@@ -47,6 +47,10 @@ func Lex(f *source.File, diags *diag.List) []Token {
 	bad := func(start, end int, code, message, help string) {
 		diags.Add(diag.Diagnostic{Code: code, File: f, Span: source.Span{Start: start, End: end}, Message: message, Help: help})
 	}
+	// Also inside texts and comments, so that nothing in a file can control the terminal.
+	if i := strings.IndexFunc(text, source.Hidden); i >= 0 {
+		bad(i, i+1, "E104", "There is a hidden sign here that Muse does not use.", "Write this line again.")
+	}
 	for i := 0; i < len(text); {
 		start := i
 		r, size := utf8.DecodeRuneInString(text[i:])
@@ -111,6 +115,8 @@ func Lex(f *source.File, diags *diag.List) []Token {
 			}
 		case strings.ContainsRune("{}(),/=+-", r):
 			emit(Sign, i+1, string(r))
+		case source.Hidden(r):
+			emit(Bad, i+size, "") // reported above
 		default:
 			help := map[rune]string{
 				'|': "Give each measure its own { }.",

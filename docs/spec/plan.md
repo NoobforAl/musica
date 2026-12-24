@@ -1,0 +1,40 @@
+# The Performance Plan
+
+What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engine needs no knowledge of music. This is version 1, written as JSON.
+
+```json
+{
+  "version": 1,
+  "title": "Song",
+  "length": 3386880000,
+  "gain": 2.5,
+  "tracks": [
+    {"name": "Violin", "instrument": "Violin", "synth": "bowed", "sfz": "/sounds/vsco/muse/Violin.sfz", "sfzGain": 2, "gain": 1, "pan": -0.3}
+  ],
+  "notes": [
+    {"start": 0, "length": 670320000, "track": 0, "key": 69, "velocity": 76, "line": 12}
+  ]
+}
+```
+
+| Name | Meaning |
+|---|---|
+| `version` | The engine refuses any other version |
+| `length`, `start` | Time in units of 1/705,600,000 second. They fit every usual sample rate exactly |
+| `gain` | Size of the sound wave; 1 changes nothing |
+| `pan` | −1 is left, 1 is right |
+| `synth` | Built-in sound: `struck` `plucked` `bowed` `blown` `reed` `brass` `organ` `voice` `drums` |
+| `sfz` | File of a recorded instrument, used in place of `synth` |
+| `sfzGain` | Makes recordings from different places equally loud |
+| `track` | Place in `tracks`, counted from 0 |
+| `key` | MIDI key; 60 is middle C |
+| `velocity` | Strength, 1 to 127 |
+| `line` | Line in the source file, for showing the note while it plays |
+
+`title`, `name`, `instrument` and `line` are only for people. The engine ignores names it does not know.
+
+**Limits:** 1,000,000 notes, 256 tracks, 12 hours. A plan that breaks a rule is refused as a whole.
+
+**Rounding:** a note begins at the sample nearest to `start` and ends at the one nearest to `start + length`. It lasts at least one sample. At the same sample, notes end before others begin.
+
+**Why JSON and not FlatBuffers:** loading is fast enough; see the [measurements](../phase3-plan.md#results). FlatBuffers stays possible.

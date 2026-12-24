@@ -3,6 +3,7 @@ package source
 import (
 	"sort"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -47,4 +48,10 @@ func (f *File) LineText(line int) string {
 // Column returns how many characters come before an offset on its line.
 func (f *File) Column(offset int) int {
 	return utf8.RuneCountInString(f.Text[f.lines[f.Line(offset)-1]:offset])
+}
+
+// Hidden reports whether a sign cannot be seen and has no use in a piece. Printed, some of
+// them would control the terminal.
+func Hidden(r rune) bool {
+	return unicode.IsControl(r) && r != '\n' && r != '\t' && r != '\r'
 }

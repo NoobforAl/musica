@@ -12,6 +12,13 @@
 #include <thread>
 #include <vector>
 
+#if defined(__clang__) && __clang_major__ >= 20
+#define MUSE_REALTIME [[clang::nonblocking]]
+#pragma clang diagnostic error "-Wfunction-effects"
+#else
+#define MUSE_REALTIME
+#endif
+
 namespace muse::output {
 
 namespace {
@@ -51,7 +58,8 @@ struct Player::State {
     ma_device device; // filled in by ma_device_init
     std::thread worker;
 
-    void take(float* out, std::int64_t count) {
+    // Clang checks while compiling that this never waits and never asks for memory.
+    void take(float* out, std::int64_t count) noexcept MUSE_REALTIME {
         if (paused.load(std::memory_order_relaxed)) return; // the device has already written silence
         const auto start = skipTo.load(std::memory_order_acquire);
         const auto from = std::max(taken.load(std::memory_order_relaxed), start);

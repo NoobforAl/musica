@@ -79,7 +79,12 @@ func (l *List) Errors() int {
 // Print shows a message with its place in the text.
 func Print(w io.Writer, d Diagnostic) {
 	line := d.Line()
-	text := strings.ReplaceAll(d.File.LineText(line), "\t", " ")
+	text := strings.Map(func(r rune) rune {
+		if r == '\t' || r == '\r' || source.Hidden(r) {
+			return ' '
+		}
+		return r
+	}, d.File.LineText(line))
 	trimmed := strings.TrimLeft(text, " ")
 	before := d.File.Column(d.Span.Start) - (len(text) - len(trimmed))
 	before = max(before, 0)

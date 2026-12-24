@@ -58,6 +58,7 @@ set(SFIZZ_RENDER OFF CACHE BOOL "" FORCE)
 set(SFIZZ_UNRANDOMIZE OFF CACHE BOOL "" FORCE)
 set(SFIZZ_SHARED OFF CACHE BOOL "" FORCE)
 set(ENABLE_LTO OFF CACHE BOOL "" FORCE)
+set(ABSL_MSVC_STATIC_RUNTIME ON CACHE BOOL "" FORCE) # like the rest of the engine
 set(JSON_BuildTests OFF CACHE INTERNAL "")
 
 FetchContent_MakeAvailable(miniaudio sfizz json)
@@ -103,14 +104,26 @@ foreach(part avformat avcodec swresample avutil)
     target_link_libraries(muse_ffmpeg INTERFACE ${MUSE_${part}})
 endforeach()
 
-# On Windows the DLL files must sit beside the program.
+# Puts the FFmpeg libraries beside the program, so that both can be moved together.
 function(muse_copy_ffmpeg target)
-    if(WIN32)
-        file(GLOB dlls ${MUSE_FFMPEG_ROOT}/bin/avformat-*.dll ${MUSE_FFMPEG_ROOT}/bin/avcodec-*.dll
-            ${MUSE_FFMPEG_ROOT}/bin/swresample-*.dll ${MUSE_FFMPEG_ROOT}/bin/avutil-*.dll)
-        add_custom_command(TARGET ${target} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${dlls} $<TARGET_FILE_DIR:${target}>)
+    set(files "")
+    foreach(part avformat avcodec swresample avutil)
+        if(WIN32)
+            file(GLOB found ${MUSE_FFMPEG_ROOT}/bin/${part}-*.dll)
+        else()
+            file(GLOB found ${MUSE_FFMPEG_ROOT}/lib/lib${part}.so.* ${MUSE_FFMPEG_ROOT}/lib/lib${part}.*.dylib)
+            list(FILTER found INCLUDE REGEX "(\\.so\\.[0-9]+|${part}\\.[0-9]+\\.dylib)$") # the name that programs ask for
+        endif()
+        list(APPEND files ${found})
+    endforeach()
+    if(APPLE)
+        set_target_properties(${target} PROPERTIES BUILD_RPATH "@loader_path" BUILD_WITH_INSTALL_RPATH OFF)
+    elseif(UNIX)
+        set_target_properties(${target} PROPERTIES BUILD_RPATH_USE_ORIGIN ON BUILD_RPATH "$ORIGIN")
+        target_link_options(${target} PRIVATE -Wl,--disable-new-dtags) # also for what the libraries need
     endif()
+    add_custom_command(TARGET ${target} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${files} $<TARGET_FILE_DIR:${target}>)
 endfunction()
 
 if(MUSE_TESTS)

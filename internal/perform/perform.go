@@ -2,6 +2,7 @@ package perform
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -24,7 +25,7 @@ func Piece(p *ir.Piece) (*plan.Plan, error) {
 		return nil, fmt.Errorf("%s plays too many measures", p.Name)
 	}
 	tempo := p.Timeline.TempoMap(played)
-	out := &plan.Plan{Version: plan.Version, Gain: 1, Title: strings.Trim(p.Name, `"`), Tempos: tempo.Steps()}
+	out := &plan.Plan{Version: plan.Version, Gain: level(len(p.Players)), Title: strings.Trim(p.Name, `"`), Tempos: tempo.Steps()}
 	for _, c := range p.Credits {
 		out.Credits = append(out.Credits, c.Role+": "+c.Text)
 	}
@@ -59,6 +60,9 @@ func Piece(p *ir.Piece) (*plan.Plan, error) {
 	sort.SliceStable(out.Notes, func(i, j int) bool { return out.Notes[i].Start < out.Notes[j].Start })
 	return out, nil
 }
+
+// level leaves room for many players, and lets a few be heard well.
+func level(players int) float64 { return 2.5 / math.Sqrt(float64(max(players, 1))) }
 
 func track(x *ir.Player) plan.Track {
 	i := &instrument.Instrument{Name: x.Instrument, Like: x.Like}

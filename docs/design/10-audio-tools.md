@@ -106,6 +106,8 @@ Store and distribute samples as **FLAC**: lossless and smaller than WAV.
 - The full mapping is in the [instrument list](../spec/instruments.md).
 - Test synth when nothing has been downloaded.
 
+The exact files are in `internal/sounds/catalog.json`, written by `tools/sound_catalog.py`. Muse uses its own SFZ files for all of them. The original VSCO files left the highest or lowest notes of 10 instruments silent, differed by up to 30 dB between notes, and started some clarinet notes 0.2 seconds late. Now every note in Muse's range sounds, and all instruments are equally loud.
+
 A CC BY sample library requires credit when the *samples* are redistributed. How this applies to finished recordings depends on the licence text, so Muse should always offer users a ready-made credits list.
 
 ### Rules for adding a sound library

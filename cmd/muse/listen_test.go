@@ -94,7 +94,17 @@ func TestListening(t *testing.T) {
 			t.Error(out.String())
 		}
 	}
-	if left, _ := filepath.Glob("*.part.*"); len(left) > 0 {
+	if err := os.WriteFile("precious", []byte("keep"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if os.Symlink("precious", "link.mid") == nil { // Windows may not allow links
+		var out bytes.Buffer
+		run(strings.Fields("export midi two.muse link.mid --piece One"), &out, &out)
+		if text, _ := os.ReadFile("precious"); string(text) != "keep" {
+			t.Error("a link was followed")
+		}
+	}
+	if left, _ := filepath.Glob(".muse-*"); len(left) > 0 {
 		t.Error("left behind:", left)
 	}
 }

@@ -41,6 +41,7 @@ MuseLang/
 │   │   └── musicxml/
 │   ├── project/                  muse.toml, muse.lock
 │   ├── pkgmgr/                   fetching, cache, registry
+│   ├── sounds/                   recorded instruments: list and downloads
 │   └── lsp/                      language server
 │
 ├── engine/                       C++ audio engine
@@ -55,7 +56,7 @@ MuseLang/
 │   └── cmake/                    pinned third-party libraries
 │
 ├── schema/
-│   └── plan.fbs                  the only contract between Go and C++
+│   └── README.md                 points to docs/spec/plan.md and protocol.md, the only contract between Go and C++
 │
 ├── library/                      official packages written in Muse
 │   ├── orchestra/                strings, winds, brass, percussion
@@ -107,7 +108,7 @@ An arrow means "is used by". A CI check enforces these rules:
 2. `ir` never imports `syntax`. Importers must be able to build IR without source text.
 3. `lint` and `export/musicxml` never import `plan`; they work on music, not on audio events.
 4. Only `internal/engine` starts the C++ process.
-5. `engine/` knows nothing about Go. It sees only `schema/plan.fbs`.
+5. `engine/` knows nothing about Go. It sees only the plan and the protocol.
 6. `cmd/muse` contains no musical logic, so the language server can reuse everything.
 
 ## Why this shape

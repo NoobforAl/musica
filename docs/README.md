@@ -90,6 +90,8 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 | [Grammar](spec/grammar.md) | Diagrams, common patterns and formal rules |
 | [Meaning](spec/meaning.md) | Exact rules for notes, measures, repeats and time |
 | [Messages](spec/messages.md) | Every mistake, with its message and suggestion |
+| [Playing](spec/playing.md) | What each word does to the sound |
+| [Plan](spec/plan.md) and [protocol](spec/protocol.md) | What the compiler sends to the audio engine |
 | [Packages](dependencies.md) | Every Go and C++ package, its licence and why it is used |
 | [Examples](../examples/README.md) | 10 pieces to read, including Mozart's Dies irae, and deliberate mistakes |
 

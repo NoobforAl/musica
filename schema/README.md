@@ -1,1 +1,1 @@
-The contract between the Go compiler and the C++ engine: the Performance Plan schema (phase 3).
+The contract between the Go compiler and the C++ engine is in [plan](../docs/spec/plan.md) and [protocol](../docs/spec/protocol.md).

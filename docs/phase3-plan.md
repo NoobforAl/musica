@@ -7,6 +7,8 @@
 | **Depends on** | Phase 2; experiment S2 |
 | **Unlocks** | Phase 4 |
 
+**Status (2026-12-24): built** for Windows and Linux. What is left needs a Mac, or people: see the [open boxes](#acceptance-and-exit-criteria).
+
 ## Objective
 
 Hear a piece. Prove the whole route from text to speakers, across Go and C++.
@@ -69,12 +71,38 @@ miniaudio, sfizz (pinned commit), FFmpeg, nlohmann/json, Catch2 and `gomidi/midi
 
 ## Acceptance and exit criteria
 
-- [ ] The Bach invention plays and renders on all three platforms.
-- [ ] Two renders of the same piece are identical on one platform.
-- [ ] MIDI opens correctly in MuseScore and one DAW.
-- [ ] Ten minutes of playback without a dropout on an ordinary laptop.
-- [ ] Killing the engine gives a clear message and a clean exit.
-- [ ] A new user can install and hear a piece without building anything.
+- [ ] The Bach invention plays and renders on all three platforms. Windows and Linux do; macOS is not built yet.
+- [x] Two renders of the same piece are identical on one platform.
+- [ ] MIDI opens correctly in MuseScore and one DAW. So far only checked with another library (mido): right notes, lengths and times in all 11 examples.
+- [ ] Ten minutes of playback without a dropout on an ordinary laptop. Ten minutes with 9 recorded instruments had none, on a desktop PC that was also compiling, with a silent output. A laptop with real speakers is not tried yet.
+- [x] Killing the engine gives a clear message and a clean exit.
+- [ ] A new user can install and hear a piece without building anything. The packages work in an empty Windows folder and on a clean Ubuntu 24.04, but no new user has tried them.
+
+## Results
+
+Measured on 2026-12-24 on one Windows PC, and in Linux containers on the same PC.
+
+| Check | Result |
+|---|---|
+| Built-in sounds, Windows compared with Linux | Exactly the same |
+| MIDI, Windows compared with Linux | Exactly the same |
+| Start of each note, built-in synth | Within one sample, at 44.1, 48 and 96 kHz |
+| Recorded instruments: every note in Muse's range | All 17 sound. Medium loudness is −28 to −31 dB for all |
+| Recorded instruments: delay before a note is heard | Middle 0 to 14 ms, worst 44 ms |
+| Requiem passage, 9 recorded players, 28 seconds | Rendered in 1.9 seconds |
+| Loading a plan | 10,000 notes in 0.03 s, 1,000,000 in 2.4 s, so JSON stays |
+| Checks for memory mistakes and thread mistakes | None in 29 tests |
+| Audio callback asks for memory or waits | Impossible: Clang refuses to compile it |
+
+Known limits:
+
+- One held sound for each instrument, as planned. Notes longer than the recording end early.
+- Starting in the middle leaves out notes that began before.
+- The bass guitar has recordings for one octave only.
+- The Linux package needs Ubuntu 24.04 or newer, because it is built there.
+- The programs are not signed, so Windows and macOS show a warning.
+- FFmpeg makes the packages about 60 MB. A smaller build is planned before the first public release.
+- Nobody has listened to the instruments yet.
 
 ## Milestones
 

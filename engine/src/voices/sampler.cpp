@@ -9,6 +9,9 @@ namespace muse::voices {
 namespace {
 
 constexpr int kVoices = 128;
+// How carefully recordings change pitch, from 1 to 10. A test shows that unwanted sound stays
+// 60 dB below the music at 3; the usual 10 takes several times longer.
+constexpr int kQuality = 3;
 
 class Sampler final : public Instrument {
 public:
@@ -22,6 +25,7 @@ public:
         // Wait for samples instead of dropping them: the same music must always sound the same.
         // Playback prepares its sound ahead, so waiting does not interrupt it.
         sfizz_enable_freewheeling(synth_.get());
+        sfizz_set_sample_quality(synth_.get(), SFIZZ_PROCESS_FREEWHEELING, kQuality);
     }
 
     void noteOn(int offset, int key, int velocity) override { sfizz_send_note_on(synth_.get(), offset, key, velocity); }

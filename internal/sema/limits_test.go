@@ -104,3 +104,24 @@ func TestManySpellings(t *testing.T) {
 		}
 	})
 }
+
+// Someone else's piece must not be able to control the terminal, wherever the signs are.
+func TestHiddenSigns(t *testing.T) {
+	for _, text := range []string{
+		"composition \"A\x1b[2J\" {\n    instrument Piano\n    measure 1 { C4 whole }\n}\n",
+		"composition A {\n    instrument Piano\n    measure 1 { C4 whole } // \u009b2J\n}\n",
+		"composition A {\n    measure 1 { C4 \x07 whole }\n}\n",
+	} {
+		_, diags := compile("a.muse", text)
+		if diags.Errors() != 1 {
+			t.Errorf("%q: %d mistakes, want 1", text, diags.Errors())
+		}
+		var out strings.Builder
+		for _, d := range diags.Sorted() {
+			diag.Print(&out, d)
+		}
+		if strings.ContainsAny(out.String(), "\x1b\x07\u009b") {
+			t.Errorf("printed: %q", out.String())
+		}
+	}
+}

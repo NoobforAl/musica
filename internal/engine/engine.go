@@ -64,10 +64,12 @@ func Find() (string, error) {
 		return "", err
 	}
 	folder := filepath.Dir(self)
-	for _, path := range []string{
-		filepath.Join(folder, name),
-		filepath.Join(folder, "..", "engine", "build", "release", name), // for people who work on Muse
-	} {
+	places := []string{folder}
+	if developer != "" {
+		places = append(places, filepath.Join(folder, developer))
+	}
+	for _, place := range places {
+		path := filepath.Join(place, name)
 		if info, err := os.Stat(path); err == nil && !info.IsDir() {
 			return path, nil
 		}

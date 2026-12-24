@@ -74,7 +74,7 @@ Go standard library first. A small command-line library is optional. No parser g
 - [x] All valid phase 1 examples within scope compile; all invalid ones give the agreed message. All 64 invalid examples match word for word.
 - [x] A wrong bar is reported at that bar, and later bars are still checked.
 - [x] Nested tuplets and septuplets are exact.
-- [ ] No fuzzing crash in an extended run. So far one minute: 1.3 million tries, no crash.
+- [x] No fuzzing crash in an extended run: nine minutes, 2 million tries, no crash and no hang. The 317 unusual inputs it found check in 0.2 seconds together.
 - [ ] IR output is identical on all three platforms. Windows and Linux are; macOS is not checked.
 - [x] A 10,000-note piece checks in under 200 ms on an ordinary laptop. It takes about 60 ms.
 - [x] A two-part Bach invention is written in Muse and compiles: [Invention No. 1](../examples/11-bach-invention.muse). Its 466 notes match an independent edition.

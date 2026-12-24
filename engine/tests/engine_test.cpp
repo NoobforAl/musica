@@ -164,16 +164,14 @@ TEST_CASE("a piece is saved as a file", "[file]") {
     std::filesystem::remove(file);
 }
 
-TEST_CASE("too loud is reported, and an old file survives a failure", "[file]") {
+TEST_CASE("too loud is reported, and so is a file that cannot be written", "[file]") {
     const auto file = std::filesystem::temp_directory_path() / "muse-loud.wav";
     auto plan = one("organ", {{0, kPerSecond, 0, 69, 127}}, 1);
     plan.gain = 10;
     Renderer renderer(plan, kRate);
     CHECK(muse::output::save(renderer, file, {}).peak > 1);
-    const auto size = std::filesystem::file_size(file);
     renderer.seek(0);
     CHECK_THROWS(muse::output::save(renderer, file.parent_path() / "no-such-folder" / "a.wav", {}));
-    CHECK(std::filesystem::file_size(file) == size);
     std::filesystem::remove(file);
 }
 

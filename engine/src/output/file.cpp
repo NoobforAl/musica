@@ -6,7 +6,6 @@
 #include <cmath>
 #include <memory>
 #include <stdexcept>
-#include <system_error>
 #include <vector>
 
 #include "media/audio_file.h"
@@ -56,33 +55,22 @@ private:
 
 Saved save(schedule::Renderer& renderer, const std::filesystem::path& file,
            const std::map<std::string, std::string>& tags) {
-    // Write beside the file first. The ending stays last, because it chooses the format.
-    auto part = file;
-    part.replace_filename(file.stem().concat(".part").concat(file.extension().native()));
     const bool wav = file.extension() == ".wav" || file.extension() == ".WAV";
     Saved saved;
-    try {
-        std::unique_ptr<Wav> out = wav ? std::make_unique<Wav>(part, renderer.rate()) : nullptr;
-        media::Audio audio{renderer.rate(), 2, {}, tags};
-        std::vector<float> block(size_t(schedule::kBlock) * 2);
-        std::int64_t frames = 0;
-        for (; renderer.block(block.data()); frames += schedule::kBlock) {
-            for (const float s : block) saved.peak = std::max(saved.peak, std::abs(s));
-            if (out) {
-                out->write(block);
-            } else {
-                for (const float s : block) audio.samples.push_back(std::clamp(s, -1.0F, 1.0F));
-            }
+    const std::unique_ptr<Wav> out = wav ? std::make_unique<Wav>(file, renderer.rate()) : nullptr;
+    media::Audio audio{renderer.rate(), 2, {}, tags};
+    std::vector<float> block(size_t(schedule::kBlock) * 2);
+    std::int64_t frames = 0;
+    for (; renderer.block(block.data()); frames += schedule::kBlock) {
+        for (const float s : block) saved.peak = std::max(saved.peak, std::abs(s));
+        if (out) {
+            out->write(block);
+        } else {
+            for (const float s : block) audio.samples.push_back(std::clamp(s, -1.0F, 1.0F));
         }
-        out.reset();
-        if (!wav) media::writeAudio(part, audio);
-        std::filesystem::rename(part, file);
-        saved.seconds = double(frames) / renderer.rate();
-    } catch (...) {
-        std::error_code ignored;
-        std::filesystem::remove(part, ignored);
-        throw;
     }
+    if (!wav) media::writeAudio(file, audio);
+    saved.seconds = double(frames) / renderer.rate();
     return saved;
 }
 

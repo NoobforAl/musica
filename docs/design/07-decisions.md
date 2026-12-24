@@ -70,6 +70,12 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | From the same review, kept for after the test: one-letter lengths, `f` next to `F`, and whether the key changes notes | Only musicians can answer these |
 | 2026-12-24 | `muse fmt` keeps the spaces between notes | Musicians line up columns with them |
 | 2026-12-24 | A note tied from the measure before takes no syllable | It is still the same sung note |
+| 2026-12-24 | The plan and the messages are JSON, one message on each line | Loading is fast enough, and people can read it |
+| 2026-12-24 | Playback prepares sound 0.7 seconds ahead in its own thread | No gaps, and the speakers get exactly what a file gets |
+| 2026-12-24 | Own SFZ files, made from the original recordings | The original ones had silent, uneven and late notes |
+| 2026-12-24 | Recorded sounds are downloaded only when asked for: `muse sounds get` | They are 3 to 230 MB for each instrument |
+| 2026-12-24 | A piece with few players is played louder | A single guitar was hard to hear |
+| 2026-12-24 | Hidden control signs in a piece are a mistake (E104) | A piece from someone else could otherwise control the terminal |
 
 ## Decisions the project owner must make
 

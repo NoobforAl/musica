@@ -145,7 +145,7 @@ Automation { track, parameter, points[] }
 
 - `start` and `length` are in flicks. `musicalStart` is retained for MIDI export and the playback cursor.
 - `sourceId` lets an editor highlight the note being played.
-- Encoded with FlatBuffers, with a JSON form for tests.
+- Encoded as JSON. FlatBuffers only if loading becomes too slow. The exact format is in the [plan](../spec/plan.md).
 - The schema is versioned; the engine refuses versions it does not know.
 
 ## Audio engine
@@ -163,7 +163,7 @@ flowchart LR
 ```
 
 - **One render path.** Live playback and offline export call the same block function. Only the output differs.
-- **Real-time rules.** The audio callback never allocates, locks, logs or reads files. Samples are preloaded in the MVP and streamed later.
+- **Real-time rules.** The audio callback only copies sound that another thread prepared up to 0.7 seconds before. It never allocates, locks, logs or reads files. So a slow disk does not interrupt the music, and playback sounds exactly like the file.
 - **Test synth.** A small sine/saw generator gives sound with no downloads and stable output for tests.
 - **Determinism.** Offline rendering uses fixed block sizes and seeded randomness. Target: bit-identical on one platform, within a tolerance across platforms.
 - **No bar or beat logic.** If the engine needs musical knowledge, the design is wrong.
@@ -180,14 +180,7 @@ flowchart LR
 
 ### Process protocol
 
-Length-prefixed messages over stdin and stdout; logs go to stderr.
-
-| To engine | From engine |
-|---|---|
-| `hello(version)` | `ready(version, capabilities)` |
-| `load(plan)` | `loaded` or `error(code, detail)` |
-| `play`, `pause`, `seek(time)`, `stop` | `position(time)`, `finished` |
-| `render(path, format)` | `progress(percent)`, `done` |
+One JSON message on each line, over stdin and stdout; logs go to stderr. The messages are in the [protocol](../spec/protocol.md).
 
 If the engine crashes, the CLI reports it and the user's work is unaffected. If the CLI exits, the engine sees its input close and quits.
 

@@ -6,6 +6,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF) # not used, and needs an extra tool on Linux
 
+# Everything the engine needs from the C++ library goes into the program, because many
+# computers do not have it.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 option(MUSE_TESTS "Build the engine tests" ON)
 
 set(MUSE_SANITIZE "" CACHE STRING "Look for memory mistakes or races: address or thread")
@@ -39,6 +43,9 @@ target_compile_definitions(muse-engine PRIVATE MUSE_ENGINE_VERSION="${PROJECT_VE
 target_link_libraries(muse-engine PRIVATE muse_engine)
 muse_utf8(muse-engine)
 muse_copy_ffmpeg(muse-engine)
+if(LINUX)
+    target_link_options(muse-engine PRIVATE -static-libstdc++ -static-libgcc)
+endif()
 
 if(MUSE_TESTS)
     enable_testing()

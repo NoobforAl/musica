@@ -100,7 +100,7 @@ func TestSameKeyInBothHands(t *testing.T) {
 		t.Fatal(err)
 	}
 	on, notes := 0, 0
-	for _, l := range strings.Split(list(t, out.Bytes()), "\n") {
+	for l := range strings.SplitSeq(list(t, out.Bytes()), "\n") {
 		if strings.Contains(l, "NoteOn") {
 			on++
 			notes++

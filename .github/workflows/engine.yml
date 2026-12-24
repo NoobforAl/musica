@@ -1,0 +1,48 @@
+# Builds and tests the audio engine, and makes the packages people can install.
+name: Engine
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, name: linux}
+          - {os: windows-latest, name: windows}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang
+        if: matrix.name == 'linux'
+      - run: choco install ninja -y
+        if: matrix.name == 'windows'
+      - run: cmake -S engine -B engine/build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+      - run: cmake --build engine/build/release
+      - run: ctest --test-dir engine/build/release -j4 --output-on-failure
+      - run: go test ./...
+      - run: go run ./tools/package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muse-${{ matrix.name }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+  sanitize:
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [address, thread]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang llvm libclang-rt-dev
+      - run: cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DMUSE_SANITIZE=${{ matrix.kind }}
+      - run: cmake --build build
+      - run: ctest --test-dir build -j4 --output-on-failure

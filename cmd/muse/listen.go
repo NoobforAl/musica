@@ -105,7 +105,7 @@ func (r *request) perform(stderr io.Writer) (*plan.Plan, bool) {
 	if err == nil {
 		var p *plan.Plan
 		if p, err = perform.Piece(piece); err == nil {
-			p.Gain = r.volume
+			p.Gain *= r.volume
 			return p, true
 		}
 	}
@@ -193,8 +193,32 @@ func megabytes(size int64) string {
 }
 
 func clock(t timing.Flicks) string {
-	s := int(t.Seconds())
+	s := int(t.Seconds() + 0.5)
 	return fmt.Sprintf("%d:%02d", s/60, s%60)
+}
+
+// replace writes a file whole or not at all. The work happens in a new file beside it, which
+// then takes its name. So a link that came with someone's piece is replaced, not followed.
+func replace(name string, write func(part string) error) error {
+	f, err := os.CreateTemp(filepath.Dir(name), ".muse-*"+filepath.Ext(name))
+	if err != nil {
+		return err
+	}
+	part := f.Name()
+	err = f.Close()
+	if err == nil {
+		err = write(part)
+	}
+	if err == nil {
+		err = os.Chmod(part, 0o644) // temporary files are private at first
+	}
+	if err == nil {
+		err = os.Rename(part, name)
+	}
+	if err != nil {
+		_ = os.Remove(part)
+	}
+	return err
 }
 
 // ---- muse export midi ----
@@ -217,12 +241,15 @@ func export(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	name := r.name(".mid")
-	// The file is written whole or not at all.
-	var data strings.Builder
-	shared, err := midi.Write(&data, p)
-	if err == nil {
-		err = os.WriteFile(name, []byte(data.String()), 0o644)
-	}
+	shared := 0
+	err = replace(name, func(part string) error {
+		f, err := os.Create(part)
+		if err != nil {
+			return err
+		}
+		shared, err = midi.Write(f, p)
+		return errors.Join(err, f.Close())
+	})
 	if err != nil {
 		fmt.Fprintln(stderr, "Muse cannot write", name+":", err)
 		return 1
@@ -278,7 +305,11 @@ func render(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	defer e.Close()
-	m, err := e.Render(name, from, map[string]string{"title": p.Title, "comment": strings.Join(p.Credits, "\n")})
+	var m engine.Message
+	err = replace(name, func(part string) (err error) {
+		m, err = e.Render(part, from, map[string]string{"title": p.Title, "comment": strings.Join(p.Credits, "\n")})
+		return err
+	})
 	if err != nil {
 		fmt.Fprintln(stderr, "Muse cannot write", name+":", err)
 		return 1
