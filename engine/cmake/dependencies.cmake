@@ -126,6 +126,50 @@ function(muse_copy_ffmpeg target)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${files} $<TARGET_FILE_DIR:${target}>)
 endfunction()
 
+# Draws sheet music. LGPL-3.0: it is a program of its own, which muse starts, never a part of
+# ours. Only what Muse needs is built: MusicXML in, SVG out.
+option(MUSE_VEROVIO "Build Verovio, which draws sheet music" ON)
+if(MUSE_VEROVIO)
+    include(ExternalProject)
+    set(verovio_flags -DCMAKE_BUILD_TYPE=Release
+        -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER} -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
+        -DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded)
+    foreach(part HUMDRUM ABC PAE GABC MXL EDIT)
+        list(APPEND verovio_flags -DNO_${part}_SUPPORT=ON)
+    endforeach()
+    if(LINUX)
+        list(APPEND verovio_flags "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -static-libgcc")
+    endif()
+    ExternalProject_Add(verovio
+        URL https://github.com/rism-digital/verovio/archive/7b6b58d8201a1f42245a09f20c024806bd9ae6ec.tar.gz # 6.5.0
+        URL_HASH SHA256=597a487a31a8bff21a162eb0ebcec481636789769421226558d89d20381f5385
+        SOURCE_DIR ${CMAKE_BINARY_DIR}/_deps/verovio-src
+        BINARY_DIR ${CMAKE_BINARY_DIR}/_deps/verovio-build
+        SOURCE_SUBDIR cmake
+        CMAKE_ARGS ${verovio_flags}
+        # Its own build writes this file from git, which an archive does not have.
+        PATCH_COMMAND ${CMAKE_COMMAND} -E echo "#define GIT_COMMIT \"\"" > <SOURCE_DIR>/include/vrv/git_commit.h
+        INSTALL_COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            <BINARY_DIR>/verovio${CMAKE_EXECUTABLE_SUFFIX} ${CMAKE_BINARY_DIR}
+        COMMAND ${CMAKE_COMMAND} -E copy_directory <SOURCE_DIR>/data ${CMAKE_BINARY_DIR}/verovio-data
+        USES_TERMINAL_BUILD ON)
+
+    # Fonts that look handwritten, for notes and for words. SIL Open Font License.
+    set(hand ${CMAKE_BINARY_DIR}/verovio-data/hand)
+    ExternalProject_Add(petaluma
+        URL https://github.com/steinbergmedia/petaluma/archive/95d295f722128cfc8521c2899366615732896373.tar.gz # 1.065
+        URL_HASH SHA256=05f34063ac045f6ed18361d9180bb4cad8a3a443596d0c9a42ae74121b7aa6f7
+        SOURCE_DIR ${CMAKE_BINARY_DIR}/_deps/petaluma-src
+        CONFIGURE_COMMAND ""
+        BUILD_COMMAND ""
+        INSTALL_COMMAND ${CMAKE_COMMAND} -E make_directory ${hand}
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            <SOURCE_DIR>/redist/otf/Petaluma.otf <SOURCE_DIR>/redist/otf/PetalumaScript.otf ${hand}
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            <SOURCE_DIR>/redist/petaluma_metadata.json ${hand}/Petaluma_metadata.json
+        DEPENDS verovio)
+endif()
+
 if(MUSE_TESTS)
     # Test runner, with sound-friendly comparisons and speed measurements. Boost 1.0.
     FetchContent_Declare(Catch2

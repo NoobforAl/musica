@@ -206,6 +206,21 @@ func (p *Piece) loudnessFor(player string) []Loudness {
 	return out
 }
 
+// Level gives the loudness word in force for a player at a position, or "" if nothing was
+// written, which means mf.
+func (p *Piece) Level(player string) func(at Rat) string {
+	sorted := p.loudnessFor(player)
+	return func(at Rat) string {
+		i := sort.Search(len(sorted), func(i int) bool { return at.Less(sorted[i].From) })
+		for i--; i >= 0; i-- {
+			if at.Less(sorted[i].To) {
+				return sorted[i].Word
+			}
+		}
+		return ""
+	}
+}
+
 // level finds the loudness at a position: the one that started last wins, then the
 // narrower one. Without any it is mf.
 func level(sorted []Loudness, at Rat) string {

@@ -15,6 +15,8 @@ import {
 	type PlayResult,
 	playbackNote,
 	playRequest,
+	type ScoreResult,
+	scoreRequest,
 	stopRequest,
 } from './protocol.ts';
 import type { Music } from './result/music.ts';
@@ -77,6 +79,15 @@ export class Server implements vscode.Disposable {
 
 	async music(document: vscode.TextDocument): Promise<Music | null> {
 		return (await this.#ask<MusicResult>(musicRequest, document)).music;
+	}
+
+	score(document: vscode.TextDocument, hand: boolean): Promise<ScoreResult> {
+		return this.#ask(scoreRequest, document, { hand });
+	}
+
+	/** All pages of the sheet music as one file for a browser, which can print it. */
+	async printed(document: vscode.TextDocument, hand: boolean): Promise<string> {
+		return (await this.#ask<{ page: string }>(scoreRequest, document, { print: true, hand })).page;
 	}
 
 	play(

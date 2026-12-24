@@ -28,7 +28,7 @@ What the compiler makes from a `.muse` file: the music itself, without layout, s
 | Field | Holds |
 |---|---|
 | `measures` | `number`, `start`, `length`, `meter` |
-| `tempos` | `at`, `from`, `to`, `length`, in quarter notes per minute. If `from` and `to` differ, the tempo changes evenly over `length` |
+| `tempos` | `at`, `from`, `to`, `length`, in quarter notes per minute. If `from` and `to` differ, the tempo changes evenly over `length`. `unit` is the note that the composer counted, if it is not the quarter |
 | `keys` | `at`, `key`. Only for printing and for spelling notes |
 | `sections` | `name`, `from`, `to` |
 | `flow` | The order of playing: ranges of measures, and repeats with `count`, `body` and `endings` |

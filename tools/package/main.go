@@ -50,6 +50,7 @@ var licences = []struct{ name, file string }{
 	{"mda effects", "{deps}/sfizz-src/external/mda/LICENSE"},
 	{"spline", "{deps}/sfizz-src/external/spline/LICENSE"},
 	{"st_audiofile", "{deps}/sfizz-src/external/st_audiofile/LICENSE.md"},
+	{"Petaluma, the handwritten fonts", "{deps}/petaluma-src/redist/OFL.txt"},
 	{"tunings", "{deps}/sfizz-src/external/tunings/LICENSE.md"},
 }
 
@@ -96,6 +97,15 @@ func main() {
 	}
 }
 
+const verovioNotice = `Verovio
+=======
+
+The program verovio draws the sheet music. It is a program of its own, which Muse starts, and
+its licence is the GNU Lesser General Public License, version 3. Its source code is at
+https://github.com/rism-digital/verovio, version 6.5.0. You may replace it with your own build.
+
+`
+
 func pack(goos, arch, engine, deps, only string) error {
 	name := fmt.Sprintf("muse-%s-%s", goos, arch)
 	folder := filepath.Join("dist", name)
@@ -125,7 +135,7 @@ func pack(goos, arch, engine, deps, only string) error {
 	if err := build.Run(); err != nil {
 		return err
 	}
-	files := []string{filepath.Join(engine, "muse-engine"+exe)}
+	files := []string{filepath.Join(engine, "muse-engine"+exe), filepath.Join(engine, "verovio"+exe)}
 	for _, pattern := range libraries {
 		found, err := filepath.Glob(filepath.Join(engine, pattern))
 		if err != nil || len(found) == 0 {
@@ -137,6 +147,10 @@ func pack(goos, arch, engine, deps, only string) error {
 		if err := copyFile(f, filepath.Join(folder, filepath.Base(f)), 0o755); err != nil {
 			return err
 		}
+	}
+	// The fonts and measurements that Verovio reads.
+	if err := os.CopyFS(filepath.Join(folder, "verovio-data"), os.DirFS(filepath.Join(engine, "verovio-data"))); err != nil {
+		return err
 	}
 	if err := copyFile("LICENSE", filepath.Join(folder, "licences", "Muse.txt"), 0o644); err != nil {
 		return err
@@ -191,6 +205,12 @@ func thirdParty(deps string) (string, error) {
 	}
 	for _, l := range licences {
 		if err := add(l.name, places.Replace(l.file)); err != nil {
+			return "", err
+		}
+	}
+	b.WriteString(verovioNotice)
+	for _, f := range []string{"COPYING.LESSER", "THIRD_PARTY_NOTICES.md"} {
+		if err := add("", filepath.Join(deps, "verovio-src", f)); err != nil {
 			return "", err
 		}
 	}

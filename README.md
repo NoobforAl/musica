@@ -1,6 +1,6 @@
 # Muse
 
-A text language for composing music. Early development: it plays music, checks it, and saves it as sound or MIDI.
+A text language for composing music. Early development: it plays music, checks it, draws sheet music, and saves it as sound, MIDI or MusicXML.
 "Muse" is a working title and will change.
 
 New here? Start with the [tutorial](docs/tutorial.md) and the [examples](examples/README.md), or [make an instrument](docs/making-instruments.md). See [docs/README.md](docs/README.md) for the design and roadmap.
@@ -16,7 +16,7 @@ make lint    # check all code, changing nothing
 make fix     # fix and format all code, then report what is left
 ```
 
-Add `-go` or `-cpp` for one language, such as `make test-go`. The VS Code extension needs Node.js 24.5+; use `make build-vscode`, `make test-vscode`, `make lint-vscode` and `make fix-vscode`; its linter, Biome, is installed for you. `make test-vscode-app` also tries it in a real VS Code window. The first C++ build downloads its libraries and takes about 4 minutes.
+Add `-go` or `-cpp` for one language, such as `make test-go`. The VS Code extension needs Node.js 24.5+; use `make build-vscode`, `make test-vscode`, `make lint-vscode` and `make fix-vscode`; its linter, Biome, is installed for you. `make test-vscode-app` also tries it in a real VS Code window. The first C++ build downloads its libraries and takes several minutes, mostly for Verovio, which draws the sheet music.
 
 `lint` and `fix` also need [golangci-lint](https://golangci-lint.run) 2, clang-format and clang-tidy. On Windows, the engine is built with Clang.
 

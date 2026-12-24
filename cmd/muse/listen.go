@@ -201,8 +201,11 @@ func replace(name string, write func(part string) error) error {
 // ---- muse export midi ----
 
 func export(args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == "musicxml" {
+		return exportMusicXML(args[1:], stdout, stderr)
+	}
 	if len(args) == 0 || args[0] != "midi" {
-		fmt.Fprintln(stderr, "Write the format: muse export midi song.muse")
+		fmt.Fprintln(stderr, "Write the format: muse export midi song.muse, or muse export musicxml song.muse")
 		return 2
 	}
 	r, err := soundRequest(args[1:])

@@ -43,6 +43,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y ninja-build clang llvm libclang-rt-dev
-      - run: cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DMUSE_SANITIZE=${{ matrix.kind }}
+      - run: cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DMUSE_SANITIZE=${{ matrix.kind }} -DMUSE_VEROVIO=OFF
       - run: cmake --build build
       - run: ctest --test-dir build -j4 --output-on-failure

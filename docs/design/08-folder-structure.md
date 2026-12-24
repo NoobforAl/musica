@@ -37,9 +37,9 @@ MuseLang/
 │   ├── export/
 │   │   ├── midi/
 │   │   └── musicxml/
-│   ├── importer/
-│   │   ├── midi/
-│   │   └── musicxml/
+│   ├── musicxml/                 reads and writes the XML itself
+│   ├── engrave/                  draws sheet music with Verovio, printed or handwritten
+│   ├── importer/                 MusicXML and MIDI to Muse source
 │   ├── project/                  muse.toml, muse.lock
 │   ├── pkgmgr/                   fetching, cache, registry
 │   ├── sounds/                   recorded instruments: list and downloads

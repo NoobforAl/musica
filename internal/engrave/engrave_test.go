@@ -1,0 +1,130 @@
+package engrave
+
+import (
+	"context"
+	"encoding/xml"
+	"errors"
+	"io"
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+
+	"muselang/internal/diag"
+	"muselang/internal/engine"
+	"muselang/internal/export/musicxml"
+	"muselang/internal/ir"
+	"muselang/internal/sema"
+	"muselang/internal/source"
+	"muselang/internal/syntax"
+)
+
+func piece(t *testing.T, text string) *ir.Piece {
+	t.Helper()
+	diags := &diag.List{}
+	m := sema.Compile(syntax.Parse(source.New("song.muse", text), diags), nil, diags)
+	if all := diags.Sorted(); len(all) > 0 {
+		t.Fatal(all[0].Message)
+	}
+	return m.Pieces[0]
+}
+
+// needVerovio skips a test on computers where only the Go part was built.
+func needVerovio(t *testing.T) {
+	t.Helper()
+	if os.Getenv("MUSE_VEROVIO") != "" {
+		return
+	}
+	path := "../../engine/build/release/verovio"
+	for _, end := range []string{"", ".exe"} {
+		if _, err := os.Stat(path + end); err == nil {
+			t.Setenv("MUSE_VEROVIO", path+end)
+			return
+		}
+	}
+	if _, err := engine.Program("verovio", "MUSE_VEROVIO", ""); err != nil {
+		t.Skip("verovio is not built")
+	}
+}
+
+const song = `use Soprano as so
+composition "Tom & <b>Jerry</b>" {
+    meter 4/4
+    measure 1 {
+        so. C5 D5 half  E5
+        sings "a<script>alert(1)</script> b c"
+    }
+    measure 2 { so.C5 whole tie }
+    measure 3 { so.C5 whole }
+}`
+
+// Each note keeps its place in the text, so that a click can find it.
+func TestDraw(t *testing.T) {
+	needVerovio(t)
+	s, err := Draw(context.Background(), piece(t, song), Options{Options: musicxml.Options{Places: "song.muse"}, Narrow: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(s.Pages) != 1 {
+		t.Fatal("pages:", len(s.Pages))
+	}
+	var found []string
+	for _, m := range regexp.MustCompile(`id="m(\d+)-(\d+)-\d+-\d+" class="note"`).FindAllStringSubmatch(s.Pages[0], -1) {
+		found = append(found, m[1]+"-"+m[2])
+	}
+	if len(found) != 5 {
+		t.Errorf("notes with a place: %v\n%.3000s", found, s.Pages[0])
+	}
+	if strings.Contains(s.Pages[0], "<script") || strings.Contains(s.Page(), "<b>") {
+		t.Error("text from the piece became part of the page")
+	}
+	d := xml.NewDecoder(strings.NewReader(s.Pages[0]))
+	for {
+		_, err := d.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if out := os.Getenv("MUSE_OUT"); out != "" {
+		if err := os.WriteFile(out, []byte(s.Pages[0]), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestStops(t *testing.T) {
+	needVerovio(t)
+	ctx, stop := context.WithCancel(context.Background())
+	stop()
+	if _, err := Draw(ctx, piece(t, song), Options{}); err == nil {
+		t.Error("a drawing that nobody waits for went on")
+	}
+}
+
+func TestByHand(t *testing.T) {
+	needVerovio(t)
+	hand := func(text string) string {
+		s, err := Draw(context.Background(), piece(t, text), Options{Options: musicxml.Options{Places: "song.muse"}, Hand: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s.Pages[0]
+	}
+	page := hand(song)
+	if page != hand(song) {
+		t.Error("the page looks different each time")
+	}
+	if n := len(regexp.MustCompile(`id="m\d+-\d+-\d+-\d+" class="note"`).FindAllString(page, -1)); n != 5 {
+		t.Errorf("%d notes with a place", n)
+	}
+	if strings.Contains(page, "<text") || !strings.Contains(page, " rotate(") || !strings.Contains(page, `d="M`) || strings.Contains(page, `stroke-width="18"`) && !strings.Contains(page, "stroke-linecap") {
+		t.Error("the page is not written by hand")
+	}
+	// The font has no Persian letters, so they stay text.
+	if page := hand(strings.Replace(song, "Tom", "شب", 1)); !strings.Contains(page, "شب") {
+		t.Error("letters are missing")
+	}
+}

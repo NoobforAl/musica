@@ -53,6 +53,7 @@ type (
 	tempoAt struct {
 		measure  int
 		from, to timing.Rat
+		unit     timing.Rat
 		at       source.Span
 	}
 	keyAt struct {
@@ -756,7 +757,7 @@ func (b *builder) tempo(s *syntax.Setting, pos int) {
 		to, ok = read(v[2])
 	}
 	if ok {
-		b.tempos = append(b.tempos, tempoAt{pos, from, to, s.Span})
+		b.tempos = append(b.tempos, tempoAt{pos, from, to, unit, s.Span})
 	}
 }
 
@@ -924,6 +925,9 @@ func (b *builder) finish(x *syntax.Composition) {
 			continue
 		}
 		n := ir.Tempo{At: start(x.measure), From: x.from, To: x.to}
+		if x.unit.Cmp(timing.R(1, 4)) != 0 {
+			n.Unit = x.unit
+		}
 		if x.from.Cmp(x.to) != 0 {
 			n.Length = t.Measures[x.measure].Length
 		}

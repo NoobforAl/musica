@@ -45,11 +45,30 @@ exports.run = async () => {
 				assert.ok(commands.includes(command), command);
 			}
 		},
-		'the real muse: the result is a picture': async () => {
+		'the real muse: the result is sheet music': async () => {
 			assert.equal(muse.server.running, true);
 			await vscode.commands.executeCommand('muse.showResult');
-			await until('the picture', () => /Nocturne.*F5/s.test(shown('picture')?.svg));
+			const { pages } = await until('the sheet music', () => shown('score'));
+			assert.equal(shown('score').hand, true); // at first, a page written by hand
+			assert.match(pages[0], /id="m\d+-\d+-1-\d+" class="note"/);
 			assert.equal(shown('problem'), undefined);
+			assert.equal(shown('picture'), undefined);
+		},
+		'a printed note leads to its text': async () => {
+			const editor = vscode.window.visibleTextEditors[0];
+			const text = editor.document.getText();
+			const [, from, to] = /id="m(?<from>\d+)-(?<to>\d+)-1-\d+"/.exec(shown('score').pages[0]);
+			await muse.panel.openNote(Number(from), Number(to));
+			const selected = editor.document.getText(vscode.window.activeTextEditor.selection);
+			assert.match(selected, /^[A-G]/);
+			assert.ok(text.includes(selected));
+		},
+		'the notes can also be printed, or blocks': async () => {
+			muse.panel.setView('score');
+			await until('the printed page', () => /Nocturne/.test(shown('score')?.pages[0]));
+			muse.panel.setView('blocks');
+			await until('the picture', () => /Nocturne.*F5/s.test(shown('picture')?.svg));
+			assert.equal(shown('score'), undefined);
 		},
 		'the picture follows the cursor and the typing': async () => {
 			const editor = vscode.window.visibleTextEditors[0];
@@ -70,6 +89,15 @@ exports.run = async () => {
 				() => muse.player.now?.notes?.length > 0 && muse.player.now
 			);
 			assert.equal(now.title, 'Nocturne');
+			muse.panel.setView('score');
+			const heard = await until('the sounding notes', () => {
+				const s = shown('sounding');
+				return s?.places.length > 0 && s;
+			});
+			for (const place of heard.places) {
+				const id = new RegExp(`id="m${place}-\\d+-${heard.measure}-`);
+				assert.match(shown('score').pages[0], id);
+			}
 			await vscode.commands.executeCommand('muse.stop');
 			assert.equal(muse.player.now, undefined);
 		},

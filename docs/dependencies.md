@@ -1,6 +1,6 @@
 # Packages Muse Uses
 
-Every third-party package in the project, checked on 2026-12-24. None of them needs payment, and none is GPL or AGPL. One, **FFmpeg, is LGPL** and has [rules to follow](#ffmpeg-rules).
+Every third-party package in the project, checked on 2026-12-24. None of them needs payment, and none is GPL or AGPL. Two are LGPL, **FFmpeg and Verovio**, and have rules to follow: [FFmpeg](#ffmpeg-rules), [Verovio](#sheet-music).
 
 Each package has a small test that uses it for its real job, so an update that breaks something is noticed.
 
@@ -10,9 +10,10 @@ Each package has a small test that uses it for its real job, so an update that b
 |---|---|---|---|---|
 | [gomidi/midi](https://gitlab.com/gomidi/midi) | 2.3.24 | MIT | Writing MIDI files, with sung text and copyright | 3 |
 | [BurntSushi/toml](https://github.com/BurntSushi/toml) | 1.6.0 | MIT | Reading `muse.toml`; reports the line of a mistake | 4 |
+| [go-muse/musicxml](https://github.com/go-muse/musicxml) | 0.2.2 | MIT | Tests only: checks exported files against the MusicXML rules | 7 |
 | [google/go-cmp](https://github.com/google/go-cmp) | 0.7.0 | BSD-3-Clause | Tests only: shows what differs | 2 |
 
-Everything else in Go uses the standard library: the parser, the checker, JSON and the command line.
+Everything else in Go uses the standard library: the parser, the checker, JSON, reading and writing MusicXML, reading MIDI and the command line.
 
 ## C++ audio engine (`engine/cmake/dependencies.cmake`)
 
@@ -53,6 +54,15 @@ Measured on one Windows PC. The tests repeat these checks, except the last three
 | All together: the [guitar exercise](../examples/10-guitar-fingers.muse) on a recorded guitar, saved as MP3 | All 96 notes found at the right pitch |
 
 Numbers cannot say whether an instrument sounds *beautiful*. That depends on the recordings, and people must listen. Tested on Windows and Linux; macOS is not tested yet.
+
+### Sheet music
+
+| Package | Version | Licence | Used for |
+|---|---|---|---|
+| [Verovio](https://www.verovio.org) | 6.5.0, built from source | LGPL-3.0 | Draws MusicXML as pictures |
+| [Petaluma](https://github.com/steinbergmedia/petaluma) | 1.065 | SIL Open Font License 1.1 | The handwritten look: notes, and Petaluma Script for words |
+
+Verovio stays **a program of its own**, `verovio`, which Muse starts, so people can replace it. The packages include its licence and say where its source is. The fonts are included unchanged, with their licence. Without Verovio (`-DMUSE_VEROVIO=OFF`), everything works but `muse score` and the sheet music in the editor.
 
 ### FFmpeg rules
 
@@ -104,8 +114,6 @@ Only `vscode-languageclient`, with the packages it brings, is part of the releas
 | Package | Why it waits | Phase |
 |---|---|---|
 | FlatBuffers | JSON comes first. Added only if measurements show JSON is too slow | 3 or later |
-| go-muse/musicxml | Must pass the W3C test files first | 7 |
-| Verovio | Runs as a separate program (LGPL) | 7 |
 | Effects, plugins, live MIDI | See [audio tools](design/10-audio-tools.md) | 10 |
 
 ## Check them yourself

@@ -34,8 +34,14 @@ Usage:
   muse play [file]      Play a piece
   muse render [file] [out.wav]
                         Save a piece as sound: .wav .flac .mp3 .ogg .opus .m4a
+  muse score [file] [out.html]
+                        Write the sheet music: .html to read and print, or .svg
+  muse import song.musicxml [out.muse]
+                        Make a Muse file from MusicXML, .mxl or MIDI
   muse export midi [file] [out.mid]
                         Save a piece as MIDI, for other music programs
+  muse export musicxml [file] [out.musicxml]
+                        Save the sheet music for MuseScore, Dorico and others
   muse instruments      List the instruments, or tell more: muse instruments Violin
   muse sounds           List the recorded instruments and get them
   muse lsp              Help an editor while you write. Editors start this
@@ -55,6 +61,15 @@ For play and render:
   --volume 70%          Make everything softer or louder
   --room church         The room around the players: none, small, hall or church
   --simple              Use only the built-in sounds
+
+For score and export musicxml:
+  --piece Name          Choose one of several pieces in the file
+  --only alto,tenor     Write only these players
+  --concert             Write every note as it sounds, also for the clarinet
+  --handwritten         score: like a page that someone wrote with a pen
+
+For import of MIDI:
+  --grid eighth         The shortest note to round to. Without it: sixteenth
 `
 
 // firstSong is what muse init writes.
@@ -115,6 +130,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return play(rest, os.Stdin, stdout, stderr)
 	case "render":
 		return render(rest, stdout, stderr)
+	case "import":
+		return importFile(rest, stdout, stderr)
+	case "score":
+		return score(rest, stdout, stderr)
 	case "export":
 		return export(rest, stdout, stderr)
 	case "instruments":

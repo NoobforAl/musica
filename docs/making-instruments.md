@@ -109,7 +109,7 @@ instrument MyGuitar like Guitar {
 | `volume`, `octave` | Loudness, and moving by octaves | `volume 80%  octave -1` |
 | `loudness` | When a layer plays | `loudness ppp to mf` |
 
-`clef` and `written` are kept for sheet music, which comes in [phase 7](phase7-plan.md).
+`clef` and `written` are for sheet music: `muse score song.muse`.
 
 ## Ensembles
 

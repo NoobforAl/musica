@@ -1,0 +1,1074 @@
+package importer
+
+import (
+	"errors"
+	"fmt"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"muselang/internal/instrument"
+	xml "muselang/internal/musicxml"
+	"muselang/internal/syntax"
+	"muselang/internal/theory"
+	"muselang/internal/timing"
+)
+
+// limits for files from strangers
+const (
+	maxMeasures = 100_000
+	maxParts    = 200
+)
+
+// MusicXML reads a score, plain or compressed.
+func MusicXML(data []byte) (out *Result, err error) {
+	defer calm(&err)
+	root, err := xml.Read(data)
+	if err != nil {
+		return nil, err
+	}
+	switch root.Name {
+	case "score-partwise":
+	case "score-timewise":
+		root = partwise(root)
+	default:
+		return nil, errors.New("this file is XML, but not a MusicXML score")
+	}
+	r := reader{s: &song{}, root: root}
+	r.credits()
+	if err := r.parts(); err != nil {
+		return nil, err
+	}
+	r.tempos()
+	return finish(r.s)
+}
+
+// calm turns lengths that are too complicated for exact fractions into an error.
+func calm(err *error) {
+	if x := recover(); x != nil {
+		o, ok := x.(timing.Overflow)
+		if !ok {
+			panic(x)
+		}
+		*err = o
+	}
+}
+
+// partwise turns the old layout, with parts inside measures, around.
+func partwise(root *xml.Node) *xml.Node {
+	out := xml.El("score-partwise")
+	parts := map[string]*xml.Node{}
+	for _, k := range root.Kids {
+		if k.Name != "measure" {
+			out.Add(k)
+			continue
+		}
+		for _, p := range k.All("part") {
+			id := p.Is("id")
+			if parts[id] == nil {
+				parts[id] = xml.El("part", xml.Attr{Name: "id", Value: id})
+				out.Add(parts[id])
+			}
+			m := &xml.Node{Name: "measure", Attr: k.Attr, Kids: p.Kids}
+			parts[id].Add(m)
+		}
+	}
+	return out
+}
+
+type reader struct {
+	s      *song
+	root   *xml.Node
+	keyed  bool // the keys come from a part that is not transposed
+	jumped bool
+	most   int // measures in the longest part
+}
+
+func (r *reader) credits() {
+	s, id := r.s, r.root.Get("identification")
+	work, movement := r.root.Say("work/work-title"), r.root.Say("movement-title")
+	s.title = work
+	if s.title == "" {
+		s.title = movement
+	} else if movement != "" && movement != work {
+		s.title += " - " + movement
+	}
+	for _, c := range r.root.All("credit") {
+		if s.title == "" && c.Say("credit-type") == "title" {
+			s.title = c.Say("credit-words")
+		}
+	}
+	add := func(role, text string) {
+		if text != "" {
+			s.credits = append(s.credits, [2]string{role, text})
+		}
+	}
+	roles := syntax.Words("credit")
+	for _, c := range id.All("creator") {
+		role, text := c.Is("type"), strings.TrimSpace(c.Text)
+		switch {
+		case role == "lyricist" || role == "poet":
+			add("words", text)
+		case role == "":
+			add("composer", text)
+		case slices.Contains(roles, role):
+			add(role, text)
+		case text != "":
+			add("remark", role+": "+text)
+		}
+	}
+	for _, c := range id.All("rights") {
+		add("license", strings.TrimSpace(c.Text))
+	}
+	add("source", id.Say("source"))
+	for _, c := range id.Get("miscellaneous").All("miscellaneous-field") {
+		name, text := c.Is("name"), strings.TrimSpace(c.Text)
+		inside, based := strings.CutPrefix(name, "based on: ")
+		switch {
+		case text == "":
+		case name == "based on" && s.basedOn == "":
+			s.basedOn = text
+		case based && s.basedOn != "" && slices.Contains(roles, inside):
+			s.based = append(s.based, [2]string{inside, text})
+		case name == "language":
+			if regexp.MustCompile(`^[A-Z][a-z]+$`).MatchString(text) {
+				s.language = text
+			}
+		case slices.Contains(roles, name):
+			add(name, text)
+		default:
+			add("remark", name+": "+text)
+		}
+	}
+}
+
+func (r *reader) parts() error {
+	parts := r.root.All("part")
+	if len(parts) > maxParts {
+		return errors.New("this file has too many parts")
+	}
+	info := map[string]*xml.Node{}
+	for _, p := range r.root.Get("part-list").All("score-part") {
+		info[p.Is("id")] = p
+	}
+	var readers []*partReader
+	for i, x := range parts {
+		if len(x.All("measure")) > maxMeasures {
+			return errors.New("this file has too many measures")
+		}
+		p := &partReader{reader: r, info: info[x.Is("id")], p: &part{}, order: map[string]int{}, divisions: 1, first: i == 0}
+		p.identify(x)
+		readers = append(readers, p)
+		r.s.parts = append(r.s.parts, p.p)
+	}
+	// Meters and lengths come first, because every part must fill its measures.
+	for k, x := range parts {
+		for i, m := range x.All("measure") {
+			readers[k].read(i, m)
+		}
+	}
+	meter := timing.Meter{Beats: 4, Unit: 4}
+	for i, m := range r.s.measures {
+		if m.meter.Unit == 0 {
+			m.meter = meter
+		}
+		meter = m.meter
+		if m.length.IsZero() {
+			m.length = meter.Length()
+		}
+		if m.length.Den() > 32 || m.length.Den()&(m.length.Den()-1) != 0 {
+			m.length = timing.R(m.length.Times(32).Floor()+1, 32)
+			r.s.tell("the notes do not add up to an ordinary length, so rests were added.", i+1)
+		}
+	}
+	for _, p := range readers {
+		p.loudness()
+	}
+	names := map[string]int{}
+	for _, m := range r.s.measures {
+		if m.section != "" {
+			if names[m.section]++; names[m.section] > 1 {
+				m.section += fmt.Sprintf(" (%d)", names[m.section])
+			}
+		}
+	}
+	return nil
+}
+
+// tempos joins "rit." and "accel." with the tempo that follows.
+func (r *reader) tempos() {
+	now, unit := timing.R(120, 1), rat{}
+	list := r.s.measures
+	for i, m := range list {
+		if m.tempo.Sign() > 0 {
+			now, unit = m.tempo, m.unit
+		}
+		if !m.gradual {
+			continue
+		}
+		if i+1 < len(list) && list[i+1].tempo.Sign() > 0 && list[i+1].tempo.Cmp(now) != 0 {
+			m.tempo, m.unit = now, unit
+			if list[i+1].unit.Cmp(unit) != 0 {
+				list[i+1].unit = unit
+			}
+		} else {
+			m.gradual = false
+			r.s.tell("the tempo changes slowly here, but the file does not say how far, so this is left out.", i+1)
+		}
+	}
+}
+
+// measure returns a measure, and makes it if this is the first part that has it.
+func (r *reader) measure(i int) *measure {
+	for len(r.s.measures) <= i {
+		r.s.measures = append(r.s.measures, &measure{})
+	}
+	return r.s.measures[i]
+}
+
+// partReader reads one part. These values go on from measure to measure.
+type partReader struct {
+	*reader
+	first     bool
+	info      *xml.Node
+	p         *part
+	order     map[string]int // the voices, in the order they appeared
+	divisions int64
+	moves     struct {
+		steps, half int
+		plain       bool // without steps
+	}
+	key   theory.Key
+	sound map[string]int // MIDI key by instrument id
+	names map[int]string // drum by MIDI key
+
+	plucked, muted bool
+	slurs          map[string]map[string]bool // open ones, by voice
+	events         []event
+}
+
+// event is a loudness word with its place.
+type event struct {
+	measure int
+	at      rat
+	word    string // f, cresc, accent, or stop
+}
+
+// identify chooses the instrument and the drums.
+func (p *partReader) identify(x *xml.Node) {
+	label := p.info.Say("part-name")
+	if strings.EqualFold(label, "MusicXML Part") {
+		label = ""
+	}
+	p.p.label = label
+	p.sound, p.slurs = map[string]int{}, map[string]map[string]bool{}
+	pitched, struck := 0, 0
+	want := map[int]bool{}
+	for _, m := range p.info.All("midi-instrument") {
+		if k := m.Int("midi-unpitched", 0); k > 0 && k <= 128 {
+			p.sound[m.Is("id")] = k - 1
+		}
+	}
+	for _, m := range x.All("measure") {
+		for _, n := range m.All("note") {
+			if n.Has("pitch") {
+				pitched++
+			}
+			if n.Has("unpitched") {
+				struck++
+				want[p.drum(n)] = true
+			}
+		}
+	}
+	if struck > pitched {
+		p.p.drums = true
+		p.p.instrument, p.names = drums(want)
+		for _, k := range kits { // an exact name is better
+			if i := instrument.Built[k]; i != nil && known(label) == k {
+				p.p.instrument = k
+			}
+		}
+		return
+	}
+	for _, i := range p.info.All("score-instrument") {
+		if name := i.Say("instrument-name"); instrument.Built[name] != nil {
+			p.p.instrument = name
+			return
+		}
+	}
+	tries := []string{label, p.info.Say("score-instrument/instrument-name")}
+	sounds := strings.Split(p.info.Say("score-instrument/instrument-sound"), ".")
+	slices.Reverse(sounds)
+	for _, name := range append(tries, sounds...) {
+		if name != "" {
+			if p.p.instrument = known(name); p.p.instrument != "" {
+				break
+			}
+		}
+	}
+	if p.p.instrument == "" {
+		p.p.instrument = program(p.info.Int("midi-instrument/midi-program", 0))
+	}
+	if i := instrument.Built[p.p.instrument]; i == nil || i.Unpitched() {
+		p.p.instrument = "Piano"
+		if label == "" {
+			p.s.tell("The file does not say which instrument plays, so a piano does.", 0)
+		} else {
+			p.s.tell(fmt.Sprintf("Muse does not know the instrument %s, so a piano plays it.", quote(label)), 0)
+		}
+	}
+}
+
+// drumPlaces are the usual places on the staff, for files that do not name the drum.
+var drumPlaces = map[string]int{"F4": 36, "E4": 36, "C5": 38, "A4": 41, "D5": 45, "E5": 48, "F5": 51, "G5": 42, "A5": 49, "B5": 49, "D4": 42}
+
+// drum is the MIDI key of a drum note.
+func (p *partReader) drum(n *xml.Node) int {
+	if k, ok := p.sound[n.Get("instrument").Is("id")]; ok {
+		return k
+	}
+	if k, ok := drumPlaces[n.Say("unpitched/display-step")+n.Say("unpitched/display-octave")]; ok {
+		return k
+	}
+	if len(p.sound) == 1 {
+		for _, k := range p.sound {
+			return k
+		}
+	}
+	return 38
+}
+
+// clock follows the time in a measure. Files count in whole numbers, which cannot hold every
+// tuplet exactly, so it remembers the exact place that belongs to each number.
+type clock struct {
+	pos   rat // as counted in the file
+	exact map[rat]rat
+}
+
+func (c *clock) at() rat {
+	if x, ok := c.exact[c.pos]; ok {
+		return x
+	}
+	return c.pos
+}
+
+func (p *partReader) read(i int, x *xml.Node) {
+	m := p.measure(i)
+	c := &clock{exact: map[rat]rat{}}
+	voices := map[string]*voice{}
+	var last *note // for the other notes of a chord
+	var group []*note
+	var end rat
+	length := func(n *xml.Node) rat {
+		d, ok := timing.ParseDecimal(n.Say("duration"))
+		if !ok || d.Sign() < 0 {
+			return rat{}
+		}
+		return d.Div(timing.R(4*p.divisions, 1))
+	}
+	for _, k := range x.Kids {
+		switch k.Name {
+		case "attributes":
+			p.attributes(i, k, c.at())
+		case "backup":
+			c.pos = c.pos.Sub(length(k))
+			if c.pos.Sign() < 0 {
+				c.pos = rat{}
+			}
+			last = nil
+		case "forward":
+			c.pos = c.pos.Add(length(k))
+			last = nil
+		case "barline":
+			p.barline(i, k)
+		case "direction", "sound":
+			p.direction(i, k, c.at())
+		case "note":
+			if k.Has("grace") {
+				p.s.tell("Muse has no grace notes yet, so they are left out.", i+1)
+				continue
+			}
+			long := length(k)
+			if k.Has("chord") {
+				if last != nil && !k.Has("cue") {
+					group = p.chord(i, k, last, group, voices)
+				}
+				continue
+			}
+			at := c.at()
+			exact := written(k, long)
+			c.pos = c.pos.Add(long)
+			if exact.Cmp(long) != 0 || at.Add(long).Cmp(c.pos) != 0 {
+				if _, ok := c.exact[c.pos]; !ok {
+					c.exact[c.pos] = at.Add(exact)
+				}
+			}
+			last = nil
+			if long.IsZero() {
+				continue
+			}
+			if e := c.at(); end.Less(e) {
+				end = e
+			}
+			if k.Has("cue") {
+				p.s.tell("small cue notes are left out.", i+1)
+				continue
+			}
+			n := &note{at: at, length: c.at().Sub(at)}
+			if n.length.Sign() <= 0 {
+				continue
+			}
+			p.note(i, k, n)
+			if n.rest() && !k.Has("rest") {
+				last = nil
+			} else {
+				last = n
+			}
+			group = nil
+			v := p.voice(voices, k, n)
+			p.marks(k, n, v.name)
+			v.items = append(v.items, n)
+		}
+	}
+	if m.length.Less(end) {
+		m.length = end
+	}
+	for len(p.p.music) < i {
+		p.p.music = append(p.p.music, nil)
+	}
+	var list []*voice
+	for _, v := range voices {
+		list = append(list, v)
+	}
+	slices.SortFunc(list, func(a, b *voice) int { return p.order[a.name] - p.order[b.name] })
+	p.p.music = append(p.p.music, list)
+}
+
+// written is the length that the note's shape says, if it is close to the length in numbers.
+func written(k *xml.Node, long rat) rat {
+	shapes := map[string]rat{"breve": timing.R(2, 1), "64th": timing.R(1, 64), "128th": timing.R(1, 128), "32nd": timing.R(1, 32), "16th": timing.R(1, 16)}
+	kind := k.Say("type")
+	shape, ok := shapes[kind]
+	for _, w := range lengths {
+		if w.name == kind {
+			shape, ok = w.is, true
+		}
+	}
+	if !ok {
+		return long
+	}
+	part := shape
+	for range min(4, len(k.All("dot"))) {
+		part = part.Mul(timing.R(1, 2))
+		shape = shape.Add(part)
+	}
+	if r := ratio(k); r.Sign() > 0 {
+		shape = shape.Mul(r)
+	}
+	if d := shape.Sub(long); d.Times(20).Cmp(long) > 0 || d.Times(-20).Cmp(long) > 0 {
+		return long
+	}
+	return shape
+}
+
+func ratio(k *xml.Node) rat {
+	a, n := k.Int("time-modification/actual-notes", 1), k.Int("time-modification/normal-notes", 1)
+	if a < 1 || n < 1 || a == n || a > 999 || n > 999 {
+		return rat{}
+	}
+	return timing.R(int64(n), int64(a))
+}
+
+// voice finds the voice for a note. Some files use one number for two voices, so a note that
+// begins too early gets another one.
+func (p *partReader) voice(voices map[string]*voice, k *xml.Node, n *note) *voice {
+	name := k.Say("voice")
+	for try := 0; ; try++ {
+		full := name
+		if try > 0 {
+			full = fmt.Sprintf("%s/%s/%d", name, k.Say("staff"), try)
+		}
+		v := voices[full]
+		if v == nil {
+			v = &voice{name: full}
+			voices[full] = v
+			if _, ok := p.order[full]; !ok {
+				p.order[full] = len(p.order)
+			}
+		}
+		if len(v.items) == 0 {
+			return v
+		}
+		if z := v.items[len(v.items)-1]; !n.at.Less(z.at.Add(z.length)) {
+			return v
+		}
+	}
+}
+
+func (p *partReader) note(i int, k *xml.Node, n *note) {
+	n.ratio = ratio(k)
+	for _, t := range k.Get("notations").All("tuplet") {
+		n.stops = n.stops || t.Is("type") == "stop"
+	}
+	switch {
+	case k.Has("unpitched") && p.p.drums:
+		n.drum = p.names[p.drum(k)]
+	case k.Has("pitch") && !p.p.drums:
+		if q, ok := p.pitch(i, k); ok {
+			n.pitches = append(n.pitches, q)
+		}
+	case !k.Has("rest"):
+		p.s.tell("this part mixes notes and drums. Only the kind it has most of is kept.", i+1)
+	}
+	for _, t := range append(k.All("tie"), k.Get("notations").All("tied")...) {
+		n.tie = n.tie || t.Is("type") == "start" && !n.rest()
+		n.tied = n.tied || t.Is("type") == "stop"
+	}
+	if n.tie {
+		n.open = slices.Clone(n.pitches)
+	}
+	if !n.rest() {
+		p.words(k, n)
+	}
+}
+
+// chord adds a note to the one before it. Drums cannot be a chord, so each gets a voice.
+func (p *partReader) chord(i int, k *xml.Node, last *note, group []*note, voices map[string]*voice) []*note {
+	if p.p.drums {
+		if !k.Has("unpitched") {
+			return group
+		}
+		n := *last
+		n.drum, n.words, n.before = p.names[p.drum(k)], nil, nil
+		if n.drum == last.drum || slices.ContainsFunc(group, func(g *note) bool { return g.drum == n.drum }) {
+			return group
+		}
+		v := p.voice(voices, k, &n)
+		v.items = append(v.items, &n)
+		return append(group, &n)
+	}
+	if q, ok := p.pitch(i, k); ok && !slices.Contains(last.pitches, q) {
+		last.pitches = append(last.pitches, q)
+	}
+	tie := false
+	for _, t := range append(k.All("tie"), k.Get("notations").All("tied")...) {
+		tie = tie || t.Is("type") == "start"
+		last.tied = last.tied || t.Is("type") == "stop"
+	}
+	if last.open == nil {
+		last.open = []theory.Pitch{}
+	}
+	if q, ok := p.pitch(i, k); ok && tie {
+		last.open = append(last.open, q)
+	}
+	last.tie = last.tie || tie
+	if k.Has("notations/arpeggiate") && !slices.Contains(last.marks, "strum") {
+		last.marks = append(last.marks, "strum")
+	}
+	return group
+}
+
+var semitones = [7]int{0, 2, 4, 5, 7, 9, 11}
+
+// pitch reads a note and gives it as it sounds.
+func (p *partReader) pitch(i int, k *xml.Node) (theory.Pitch, bool) {
+	step := strings.Index("CDEFGAB", k.Say("pitch/step"))
+	octave, err := strconv.Atoi(k.Say("pitch/octave"))
+	if len(k.Say("pitch/step")) != 1 || step < 0 || err != nil || octave < -1 || octave > 10 {
+		if k.Has("pitch") {
+			p.s.tell("a note is damaged, so it is left out.", i+1)
+		}
+		return theory.Pitch{}, false
+	}
+	alter := 0
+	if text := k.Say("pitch/alter"); text != "" {
+		v, err := strconv.ParseFloat(text, 64)
+		if err != nil || v < -3 || v > 3 {
+			v = 0
+		}
+		alter = int(v)
+		if float64(alter) != v {
+			p.s.tell("Muse has no quarter tones, so this note is a little lower or higher.", i+1)
+		}
+	}
+	line := step + 7*octave + p.moves.steps
+	midi := 12*(octave+1) + semitones[step] + alter + p.moves.half
+	if midi < 0 || midi > 140 || line < 0 {
+		p.s.tell("a note is too low or too high to exist, so it is left out.", i+1)
+		return theory.Pitch{}, false
+	}
+	q := theory.Pitch{Step: line % 7, Octave: line / 7}
+	q.Alter = midi - q.MIDI()
+	if q.Alter < -2 || q.Alter > 2 || p.moves.plain {
+		q = p.key.Spell(midi)
+	}
+	if q.Octave < 0 || q.Octave > 9 {
+		p.s.tell("a note is too low or too high to exist, so it is left out.", i+1)
+		return theory.Pitch{}, false
+	}
+	return q, true
+}
+
+var (
+	majors = strings.Fields("Cb Gb Db Ab Eb Bb F C G D A E B F# C#")
+	minors = strings.Fields("Ab Eb Bb F C G D A E B F# C# G# D# A#")
+)
+
+func (p *partReader) attributes(i int, k *xml.Node, at rat) {
+	if d, ok := timing.ParseDecimal(k.Say("divisions")); ok && d.Sign() > 0 && d.Den() == 1 && d.Num() < 1<<24 {
+		p.divisions = d.Num()
+	}
+	if t := k.Get("transpose"); t != nil {
+		small := func(n int) int { return max(-60, min(60, n)) }
+		octave := small(t.Int("octave-change", 0))
+		p.moves.half = small(t.Int("chromatic", 0)) + 12*octave
+		p.moves.steps = small(t.Int("diatonic", 0)) + 7*octave
+		p.moves.plain = !t.Has("diatonic") && p.moves.half%12 != 0
+	}
+	if x := k.Get("key"); x != nil {
+		p.keys(i, x, at)
+	}
+	if t := k.Get("time"); t != nil {
+		p.meter(i, t, at)
+	}
+}
+
+func (p *partReader) keys(i int, x *xml.Node, at rat) {
+	if !x.Has("fifths") {
+		if !x.Has("cancel") {
+			p.s.tell("Muse does not have this kind of key.", i+1)
+		}
+		return
+	}
+	// The key is printed for the player, so it moves like the notes.
+	f := x.Int("fifths", 0) + 7*p.moves.half - 12*p.moves.steps
+	for f > 7 {
+		f -= 12
+	}
+	for f < -7 {
+		f += 12
+	}
+	names, kind := majors, "major"
+	if x.Say("mode") == "minor" {
+		names, kind = minors, "minor"
+	}
+	tonic, _, _ := theory.ParsePitch(names[f+7])
+	p.key = theory.NewKey(tonic, kind == "minor")
+	if at.Sign() > 0 {
+		p.s.tell("the key changes inside a measure. Muse prints it at the next one.", i+1)
+		i++
+		if i >= maxMeasures {
+			return
+		}
+	}
+	if p.p.drums || p.keyed && p.moves.half != 0 {
+		return
+	}
+	if i == 0 && f == 0 && !x.Has("mode") {
+		p.keyed = p.keyed || p.moves.half == 0
+		return // no sharps, no flats and no name: there is no key
+	}
+	m := p.measure(i)
+	if m.key == "" || !p.keyed && p.moves.half == 0 {
+		m.key = names[f+7] + " " + kind
+	}
+	p.keyed = p.keyed || p.moves.half == 0
+}
+
+func (p *partReader) meter(i int, t *xml.Node, at rat) {
+	units := t.All("beat-type")
+	var sum rat
+	unit := int64(0)
+	for k, b := range t.All("beats") {
+		if k >= len(units) {
+			break
+		}
+		u, err := strconv.ParseInt(strings.TrimSpace(units[k].Text), 10, 64)
+		if err != nil || u < 1 || u > 32 || u&(u-1) != 0 {
+			p.s.tell("Muse does not have this meter.", i+1)
+			return
+		}
+		for n := range strings.SplitSeq(b.Text, "+") {
+			v, err := strconv.ParseInt(strings.TrimSpace(n), 10, 64)
+			if err != nil || v < 1 || v > 200 {
+				p.s.tell("Muse does not have this meter.", i+1)
+				return
+			}
+			sum = sum.Add(timing.R(v, u))
+		}
+		unit = max(unit, u)
+	}
+	if unit == 0 {
+		return
+	}
+	if at.Sign() > 0 {
+		p.s.tell("the meter changes inside a measure, which Muse does not have.", i+1)
+		return
+	}
+	if m := p.measure(i); m.meter.Unit == 0 {
+		m.meter = timing.Meter{Beats: sum.Times(unit).Num(), Unit: unit}
+	}
+}
+
+func (p *partReader) barline(i int, k *xml.Node) {
+	if !p.first {
+		return
+	}
+	m := p.measure(i)
+	if r := k.Get("repeat"); r != nil {
+		if r.Is("direction") == "forward" {
+			m.forward = true
+		} else {
+			m.back = 2
+			if n, err := strconv.Atoi(r.Is("times")); err == nil && n > 0 {
+				m.back = n
+			}
+		}
+	}
+	if e := k.Get("ending"); e != nil {
+		if e.Is("type") == "start" {
+			for n := range strings.FieldsFuncSeq(e.Is("number"), func(r rune) bool { return r < '0' || r > '9' }) {
+				if v, err := strconv.Atoi(n); err == nil && v > 0 && v <= 100 {
+					m.ending = append(m.ending, v)
+				}
+			}
+		} else {
+			m.closes = true
+		}
+	}
+}
+
+var (
+	number   = regexp.MustCompile(`[0-9]+(\.[0-9]+)?`)
+	loudness = map[string]string{
+		"pppp": "ppp", "ppppp": "ppp", "pppppp": "ppp", "ffff": "fff", "fffff": "fff", "ffffff": "fff",
+		"n": "ppp", "fp": "f", "pf": "f", "sf": "accent", "sfz": "accent", "sffz": "accent", "sfp": "accent", "sfpp": "accent",
+		"fz": "accent", "rf": "accent", "rfz": "accent", "sfzp": "accent",
+	}
+)
+
+func (p *partReader) loud(i int, at rat, d *xml.Node) {
+	for _, x := range d.Kids {
+		word := x.Name
+		if instrument.Louder(word) < 0 {
+			word = loudness[word]
+		}
+		if word != "" {
+			p.events = append(p.events, event{i, at, word})
+		}
+	}
+}
+
+func (p *partReader) direction(i int, k *xml.Node, at rat) {
+	if d, err := strconv.ParseFloat(k.Say("offset"), 64); err == nil && d > -1e9 && d < 1e9 {
+		at = at.Add(timing.R(int64(d), 4*p.divisions))
+		if at.Sign() < 0 {
+			at = rat{}
+		}
+	}
+	sound := k.Get("sound")
+	if k.Name == "sound" {
+		sound = k
+	}
+	var tempo, unit rat
+	for _, t := range k.All("direction-type") {
+		for _, d := range t.Kids {
+			switch d.Name {
+			case "dynamics":
+				p.loud(i, at, d)
+			case "wedge":
+				word := map[string]string{"crescendo": "cresc", "diminuendo": "dim", "stop": "stop"}[d.Is("type")]
+				if word != "" {
+					p.events = append(p.events, event{i, at, word})
+				}
+			case "rehearsal":
+				if m := p.measure(i); m.section == "" && strings.TrimSpace(d.Text) != "" {
+					m.section = strings.Trim(quote(d.Text), `"`)
+				}
+			case "segno", "coda":
+				p.jump(i)
+			case "metronome":
+				tempo, unit = metronome(d)
+			case "words":
+				p.said(i, at, strings.ToLower(strings.TrimSpace(d.Text)))
+			}
+		}
+	}
+	switch sound.Is("pizzicato") {
+	case "yes":
+		p.plucked = true
+	case "no":
+		p.plucked = false
+	}
+	for _, a := range []string{"dacapo", "dalsegno", "tocoda", "fine"} {
+		if sound.Is(a) != "" {
+			p.jump(i)
+		}
+	}
+	if t, ok := timing.ParseDecimal(sound.Is("tempo")); ok && t.Sign() > 0 {
+		tempo = t
+	}
+	if tempo.Sign() > 0 && tempo.Less(timing.R(1000, 1)) {
+		if at.Sign() > 0 {
+			i++
+			p.s.tell("the tempo changes inside a measure. In Muse it changes at the next one.", i)
+		}
+		if i < maxMeasures {
+			if m := p.later(i); m != nil && m.tempo.IsZero() {
+				m.tempo, m.unit = tempo, unit
+			}
+		}
+	}
+}
+
+// later returns a measure if some part has it. Otherwise a mark at the end of the piece would
+// make it longer.
+func (p *partReader) later(i int) *measure {
+	if i < len(p.s.measures) || i < p.longest() {
+		return p.measure(i)
+	}
+	return nil
+}
+
+func (p *partReader) longest() int {
+	if p.most == 0 {
+		for _, x := range p.root.All("part") {
+			p.most = max(p.most, len(x.All("measure")))
+		}
+	}
+	return p.most
+}
+
+func (p *partReader) jump(i int) {
+	if !p.jumped {
+		p.jumped = true
+		p.s.tell("Muse does not follow D.C., D.S. and coda. To play the parts in another order, make sections and write order.", i+1)
+	}
+}
+
+// said reads words above the staff that change how to play.
+func (p *partReader) said(i int, at rat, text string) {
+	starts := func(list ...string) bool {
+		return slices.ContainsFunc(list, func(w string) bool { return strings.HasPrefix(text, w) })
+	}
+	switch {
+	case starts("pizz"):
+		p.plucked = true
+	case starts("arco"):
+		p.plucked = false
+	case starts("con sord", "with mute", "mit dämpfer"):
+		p.muted = true
+	case starts("senza sord", "without mute", "ohne dämpfer", "open"):
+		p.muted = false
+	case starts("rit", "rall", "accel", "string"):
+		p.measure(i).gradual = true
+	case starts("cresc"):
+		p.events = append(p.events, event{i, at, "cresc"})
+	case starts("dim", "decresc"):
+		p.events = append(p.events, event{i, at, "dim"})
+	case starts("d.c.", "d.s.", "da capo", "dal segno", "to coda", "al fine"):
+		p.jump(i)
+	}
+}
+
+func metronome(d *xml.Node) (tempo, unit rat) {
+	if len(d.All("beat-unit")) != 1 {
+		return rat{}, rat{}
+	}
+	for _, w := range lengths {
+		if w.name == d.Say("beat-unit") || w.name == "sixteenth" && d.Say("beat-unit") == "16th" {
+			unit = w.is
+		}
+	}
+	if d.Has("beat-unit-dot") {
+		unit = unit.Mul(timing.R(3, 2))
+	}
+	v, ok := timing.ParseDecimal(number.FindString(d.Say("per-minute")))
+	if !ok || unit.IsZero() || !v.Less(timing.R(10000, 1)) {
+		return rat{}, rat{}
+	}
+	return v.Mul(unit).Times(4), unit
+}
+
+// marks reads how to play a note.
+func (p *partReader) marks(k *xml.Node, n *note, voice string) {
+	x := k.Get("notations")
+	open := p.slurs[voice]
+	if open == nil {
+		open = map[string]bool{}
+		p.slurs[voice] = open
+	}
+	for _, s := range x.All("slur") {
+		id := s.Is("number")
+		if s.Is("type") == "start" {
+			open[id] = true
+		} else if s.Is("type") == "stop" {
+			delete(open, id)
+		}
+	}
+	if n.rest() {
+		return
+	}
+	add := func(m string) {
+		if !slices.Contains(n.marks, m) {
+			n.marks = append(n.marks, m)
+		}
+	}
+	inside := func(name string) (out []*xml.Node) {
+		for _, g := range x.All(name) {
+			out = append(out, g.Kids...)
+		}
+		return out
+	}
+	for _, a := range inside("articulations") {
+		switch a.Name {
+		case "staccato", "staccatissimo", "spiccato":
+			add("staccato")
+		case "accent", "strong-accent", "stress":
+			add("accent")
+		case "tenuto", "detached-legato":
+			add("tenuto")
+		}
+	}
+	for _, o := range inside("ornaments") {
+		switch o.Name {
+		case "trill-mark":
+			add("trill")
+		case "tremolo":
+			add("tremolo")
+		case "accidental-mark", "wavy-line":
+		default:
+			p.s.tell("Muse does not have the ornament "+strings.ReplaceAll(o.Name, "-", " ")+" yet, so it is left out.", len(p.p.music)+1)
+		}
+	}
+	if len(open) > 0 {
+		add("legato")
+	}
+	if p.plucked {
+		add("pizzicato")
+	}
+	if p.muted {
+		add("muted")
+	}
+	if x.Has("fermata") {
+		add("hold")
+	}
+	if x.Has("arpeggiate") {
+		add("strum")
+	}
+	for _, d := range x.All("dynamics") {
+		p.loud(len(p.p.music), n.at, d)
+	}
+}
+
+// words reads the syllables under a note.
+func (p *partReader) words(k *xml.Node, n *note) {
+	for i, l := range k.All("lyric") {
+		verse, err := strconv.Atoi(l.Is("number"))
+		if err != nil || verse < 1 || verse > 50 {
+			verse = i + 1
+		}
+		var texts []string
+		for _, t := range l.All("text") {
+			if x := strings.Join(strings.Fields(t.Text), "‿"); x != "" {
+				texts = append(texts, x)
+			}
+		}
+		text := strings.Join(texts, "‿")
+		more := strings.HasSuffix(text, "-")
+		text = strings.ReplaceAll(strings.Trim(text, "-_"), "-", "‑")
+		text = strings.Trim(quote(strings.ReplaceAll(text, "_", "‿")), `"`)
+		if text == "" {
+			continue
+		}
+		if s := l.Say("syllabic"); s == "begin" || s == "middle" || more {
+			text += "-"
+		}
+		if n.words == nil {
+			n.words = map[int]string{}
+		}
+		if n.words[verse] == "" {
+			n.words[verse] = text
+		}
+	}
+}
+
+// loudness puts the loudness words before their notes.
+func (p *partReader) loudness() {
+	rank := func(e event) int {
+		switch e.word {
+		case "stop":
+			return 0
+		case "cresc", "dim":
+			return 2
+		}
+		return 1
+	}
+	slices.SortStableFunc(p.events, func(a, b event) int {
+		if a.measure != b.measure {
+			return a.measure - b.measure
+		}
+		if c := a.at.Cmp(b.at); c != 0 {
+			return c
+		}
+		return rank(a) - rank(b)
+	})
+	now, wedge := "mf", ""
+	due := 0
+	for i, voices := range p.p.music {
+		if due == len(p.events) {
+			return
+		}
+		var notes []*note
+		for _, v := range voices {
+			for _, n := range v.items {
+				if !n.rest() {
+					notes = append(notes, n)
+				}
+			}
+		}
+		slices.SortStableFunc(notes, func(a, b *note) int { return a.at.Cmp(b.at) })
+		for _, n := range notes {
+			owed := ""
+			for ; due < len(p.events); due++ {
+				e := p.events[due]
+				if e.measure > i || e.measure == i && n.at.Less(e.at) {
+					break
+				}
+				switch e.word {
+				case "accent":
+					if !slices.Contains(n.marks, "accent") {
+						n.marks = append(n.marks, "accent")
+					}
+				case "stop":
+					if wedge != "" { // it needs a loudness to arrive at
+						k := instrument.Louder(now) + map[string]int{"cresc": 1, "dim": -1}[wedge]
+						owed, wedge = loudWords[max(0, min(len(loudWords)-1, k))], ""
+					}
+				case "cresc", "dim":
+					if wedge == e.word {
+						continue
+					}
+					if owed != "" {
+						n.before, now, owed = append(n.before, owed), owed, ""
+					}
+					wedge = e.word
+					n.before = append(n.before, e.word)
+				default:
+					owed, wedge = "", ""
+					if now == e.word && len(n.before) > 0 && slices.Contains(n.before, e.word) {
+						continue
+					}
+					now = e.word
+					n.before = append(n.before, e.word)
+				}
+			}
+			if owed != "" {
+				n.before, now = append(n.before, owed), owed
+			}
+		}
+	}
+}
+
+var loudWords = []string{"ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"}

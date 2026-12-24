@@ -53,6 +53,8 @@ type server struct {
 	due         time.Time
 	later       chan func() // work from other goroutines, done one at a time
 	player      playing
+	drawn       int               // counts the requests for sheet music
+	turns       map[string]int    // the newest of them for each file
 	stops       map[string]func() // stop a request that is still working, by id
 }
 
@@ -76,7 +78,7 @@ func Serve(in io.Reader, out io.Writer, o Options) error {
 	}
 	s := &server{
 		conn: &conn{in: bufio.NewReaderSize(in, 1<<16), out: out}, Options: o, log: log.New(o.Log, "", 0),
-		files: map[string]*file{}, playability: true, later: make(chan func()), stops: map[string]func(){},
+		files: map[string]*file{}, playability: true, later: make(chan func()), stops: map[string]func(){}, turns: map[string]int{},
 	}
 	s.player.gone = make(chan struct{})
 	defer s.close()
@@ -330,6 +332,8 @@ func (s *server) request(m *message, p params) (result any, waits bool, err erro
 			return object{"music": nil}, false, nil
 		}
 		return object{"music": c.Music}, false, nil
+	case "muse/score":
+		return nil, true, s.score(f, m)
 	case "muse/play":
 		return nil, true, s.play(f, m)
 	case "muse/getSounds":
@@ -390,7 +394,7 @@ func (s *server) initialize(raw json.RawMessage) (any, error) {
 			"documentSymbolProvider":     true,
 			"renameProvider":             object{"prepareProvider": true},
 			"codeActionProvider":         object{"codeActionKinds": []string{"quickfix"}},
-			"experimental":               object{"museMusic": true, "musePlay": true},
+			"experimental":               object{"museMusic": true, "musePlay": true, "museScore": true},
 		},
 	}, nil
 }

@@ -87,6 +87,13 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | The server checks the whole text again after each pause in typing | 10,000 notes take about 60 ms. Checking only changes would be harder and could be wrong |
 | 2026-12-24 | The help for each word is one page, [help](../spec/help.md), which the program contains | Tests compile every example in it, and no word can be missing |
 | 2026-12-24 | The extension includes `muse`, `muse-engine` and FFmpeg | A musician installs one thing |
+| 2026-12-24 | Muse reads and writes MusicXML itself; `go-muse/musicxml` only checks it in tests | A tree of elements is about 300 lines, also reads imperfect files, and the check stays independent |
+| 2026-12-24 | MIDI is imported by our own reader | The library reserves as much memory as a damaged file asks for |
+| 2026-12-24 | A slur goes from the first `legato` note to the note after the last one | `legato` joins a note to the next one |
+| 2026-12-24 | `muse import` never overwrites a file, and says what it left out, with the measure | Someone may have changed the music since |
+| 2026-12-24 | `muse score` makes a page for a browser, which prints it or saves it as PDF | No PDF library to ship |
+| 2026-12-24 | The editor first shows a handwritten page; printed notes and blocks are a choice | The owner's wish: like notes that someone wrote on paper |
+| 2026-12-24 | The unevenness of the handwriting is made from the shapes themselves, not by chance | The page must not tremble while someone types |
 
 ## Decisions the project owner must make
 

@@ -11,6 +11,8 @@ MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and 
 
 **[Decision]** Export 4.0 `score-partwise`. Import 3.x and 4.0, both plain and compressed. Never export timewise.
 
+**Built** on 2026-12-24: `muse export musicxml`, `muse score` and `muse import`. What is left is in [open checks](../open-checks.md#left-for-later-in-sheet-music).
+
 ## Why not use it internally?
 
 | Muse needs | MusicXML |
@@ -25,14 +27,14 @@ MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and 
 
 | Tool | Language, licence | Use |
 |---|---|---|
-| **go-muse/musicxml** | Go, MIT | **Chosen.** Typed 4.0 model generated from the official XSD, validation, `.mxl` support, standard library only |
-| **Our own writer** | Go | Fallback. Export needs only a modest subset |
+| **Our own reader and writer** | Go | **Chosen.** A small tree of elements, `internal/musicxml` |
+| **go-muse/musicxml** | Go, MIT | **Tests only:** checks every exported file. Typed 4.0 model generated from the official XSD, validation, `.mxl` support, standard library only |
 | **webern/mx** 0.7.6 | C++20, MIT | Not suitable: exporting belongs on the Go side |
 | **music21** | Python, BSD | Independent checker in tests |
 | **W3C musicxmlTestSuite** | MIT | 185 files covering pitches to lyrics, plus damaged files found in the wild |
 | **Verovio** | LGPL-3.0 | Draws the score |
 
-**[Fact]** `go-muse/musicxml` describes itself as pre-1.0, developed with substantial AI assistance, and advises evaluation before production use. It [passed the W3C suite](../phase1/experiments.md#go-musemusicxml-022) in our test on 2026-12-24, so we use it, but keep it behind `internal/export/musicxml` so it can be replaced. It is unrelated to this project despite its name, and is one more example of the naming problem.
+**[Fact]** `go-muse/musicxml` describes itself as pre-1.0, developed with substantial AI assistance, and advises evaluation before production use. It [passed the W3C suite](../phase1/experiments.md#go-musemusicxml-022) in our test on 2026-12-24. Because it is young, it only checks our files. It is unrelated to this project despite its name, and is one more example of the naming problem.
 
 ## How Muse maps to MusicXML
 
@@ -96,6 +98,22 @@ Import produces **readable Muse source**, not only an IR.
 Finding repeated patterns automatically is appealing but is **not** in scope for phase 7.
 
 Imported files often have bars of the wrong length. Import must continue, flag the bar and keep the notes.
+
+## What survives a round trip
+
+Muse → MusicXML → Muse gives the same music for all examples: notes with their spelling, lengths, tuplets, ties, chords, layers, meters, keys, tempos, loudness, articulations, repeats with endings, sung text, sections and credits.
+
+Through MIDI, only what is heard survives: which keys are pressed, when, for how long and how hard. Spelling, layers and repeats are guessed or written out.
+
+| Program | Reads our files | Checked |
+|---|---|---|
+| Verovio 6.5.0 | Yes | All examples, some pages looked at |
+| music21 | Yes | Compared by program |
+| MuseScore, Dorico, Sibelius | Not known | [Not tried yet](../open-checks.md) |
+
+## The handwritten page
+
+`muse score --handwritten`, and the first view in the editor, draw the page with the fonts Petaluma and Petaluma Script. Then `internal/engrave/hand.go` makes it uneven, as a pen does: lines are not quite straight, beams differ in thickness, and note heads and signs are turned and moved a little. The same shape always gets the same unevenness.
 
 ## Interoperability
 

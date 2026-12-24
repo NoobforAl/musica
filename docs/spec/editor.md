@@ -18,11 +18,12 @@ To document your own pattern or instrument, write a comment on the lines just ab
 
 ## What the server adds
 
-If the server has these, `capabilities.experimental` has `museMusic` and `musePlay` as `true`.
+If the server has these, `capabilities.experimental` has `museMusic`, `museScore` and `musePlay` as `true`.
 
 | Request | Parameters | Answer |
 |---|---|---|
 | `muse/music` | `{textDocument}` | `{music}`: the same JSON as `muse ir`, or `null` if there are mistakes |
+| `muse/score` | `{textDocument, print, hand}` | `{pages, notes, version}`: sheet music as SVG pictures, and what it shows in another way. With `print`: `{page}`, one HTML page. With `hand`, it looks handwritten. A newer request for the same file cancels the older one |
 | `muse/play` | `{textDocument, position, fromCursor}` | When the music starts: `{title, length, version, warnings, missing}`. `missing` has the `instruments` without recordings on this computer, and the download `size` |
 | `muse/stop` | `{}` | `null` |
 | `muse/getSounds` | `{textDocument}` | `null` when the recordings are there. It can be cancelled |
@@ -31,6 +32,8 @@ If the server has these, `capabilities.experimental` has `museMusic` and `musePl
 |---|---|
 | `muse/playback` | `{uri, state, title, measure, seconds, length, notes, problem}`. `state` is `playing` or `stopped`; `notes` are the places in the text that sound now |
 | `muse/download` | `{instrument, percent}` |
+
+In the pictures, the `id` of a note begins with `m`, then the first and last byte of its place in the text: `m120-125-3-1`. This is how a click finds the text, and how sounding notes are marked.
 
 The setting `playability` (true or false) comes in `initializationOptions`, or later as `muse.playability` in `workspace/didChangeConfiguration`.
 

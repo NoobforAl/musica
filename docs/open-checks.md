@@ -1,6 +1,6 @@
 # Open Checks
 
-Phases 1 to 5 and 8 are built, except the score panel of phase 8, which needs phase 7. This page keeps what is still to be checked, and what was measured. The old plans are in the git history.
+Phases 1 to 5, 7 and 8 are built. This page keeps what is still to be checked, and what was measured. The old plans are in the git history.
 
 ## Still to check
 
@@ -15,6 +15,7 @@ Needs musicians or other people:
 - [ ] Musicians agree with the ranges behind the P101 warnings.
 - [ ] Someone listens to each recorded instrument.
 - [ ] A musician reads the sheet music test pages.
+- [ ] Players of a string quartet, and a choir, can read a page from `muse score`, printed and handwritten.
 - [ ] A new user installs a package and hears a piece. The packages work in an empty Windows folder and on a clean Ubuntu 24.04.
 
 Needs a Mac, or the CI files running once:
@@ -29,15 +30,24 @@ Needs a decision first:
 Needs other programs or computers:
 
 - [ ] The extension is installed on a clean Windows, macOS and Linux computer. Only the Windows package was made.
+- [ ] Exported MusicXML opens in MuseScore, Dorico and Sibelius without a warning, and looks right. Only Verovio, music21 and the checker of go-muse have read it.
+- [ ] A file saved by MuseScore itself is imported well. The files tried so far come from the W3C.
 - [ ] `muse lsp` works in Neovim with the [setup](spec/editor.md#neovim).
 - [ ] MIDI opens correctly in MuseScore and one music production program. Another library (mido) reads the first 11 examples correctly.
 - [ ] Ten minutes of playback on an ordinary laptop with real speakers have no gaps. On a desktop PC with a silent output there were none.
 
 ## Left for later in the editor
 
-- The score beside the text (phase 7).
+- Export and import of sheet music from the menu. Now they are commands: `muse export musicxml` and `muse import`.
 - An interactive tutorial.
 - Colours from the server for names, and listening to one pattern alone.
+
+## Left for later in sheet music
+
+- Grace notes, ornaments other than the trill, fermatas, D.C., D.S. and coda. The language has no words for them yet.
+- Repeats inside repeats are written out when they are imported.
+- Quarter tones, guitar tablature and figured bass.
+- The handwritten font has only Western letters. A page with others, such as Persian or Russian, uses an ordinary font for them.
 
 ## Known limits of the sound
 
@@ -73,4 +83,7 @@ Made on 2026-12-24 on one Windows PC, and in Linux containers on the same PC.
 | Audio callback asks for memory or waits | Impossible: Clang refuses to compile it |
 | `main` with different tempos, read as MIDI by mido | Largest difference 0.44 ms |
 | Turning pieces by part and by measure and back | 5,393 made-up pieces and all examples: same music, no comment lost, and the same text the second time |
+| Sheet music: all 14 examples, exported and imported again | The same music |
+| The 185 MusicXML files of the W3C | All give source that compiles. 172 have the same notes as in music21; the others have quarter tones, unusual ties or repeats, no meter, or cannot be read by music21 |
+| Drawing the Requiem, 9 players | 1.6 seconds |
 | Random text and random `main` blocks | 420,000 tries in the last run without a crash or a wrong result |

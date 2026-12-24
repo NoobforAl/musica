@@ -96,7 +96,7 @@ A family that misses its target ships with only its `proven` checks.
 
 ## Parallel work
 
-After task 2, the families are independent, as are arrangement and theory rules. Phase 7 can run alongside.
+After task 2, the families are independent, as are arrangement and theory rules.
 
 ## Deferred
 

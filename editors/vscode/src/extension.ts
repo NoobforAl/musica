@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { Player } from './player.ts';
 import { findProgram, type Program } from './program.ts';
+import type { ScoreResult } from './protocol.ts';
 import { type Compiled, type Compiler, ResultPanel } from './result/panel.ts';
 import { Server } from './server.ts';
 
@@ -20,6 +21,7 @@ class Muse implements vscode.Disposable, Compiler {
 		this.panel = new ResultPanel(context.extensionUri, this);
 		this.#status.name = 'Muse';
 		this.server.onDidChange(() => this.#showStatus());
+		this.server.onPlayback((p) => this.panel.follow(p));
 	}
 
 	/** Finds the program and starts the server, one start at a time. */
@@ -61,6 +63,26 @@ class Muse implements vscode.Disposable, Compiler {
 				problem: 'The language server stopped while reading this file. See Muse: Show Log.',
 			};
 		}
+	}
+
+	async score(
+		document: vscode.TextDocument,
+		hand: boolean
+	): Promise<ScoreResult | { problem: string }> {
+		try {
+			// A muse from before sheet music gives no answer.
+			return (
+				(await this.server.score(document, hand)) ?? {
+					problem: 'This muse cannot draw sheet music.',
+				}
+			);
+		} catch (error) {
+			return { problem: (error as Error).message };
+		}
+	}
+
+	printed(document: vscode.TextDocument, hand: boolean): Promise<string> {
+		return this.server.printed(document, hand);
 	}
 
 	showLog(): void {

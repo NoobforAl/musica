@@ -6,6 +6,8 @@ import type { Music } from './result/music.ts';
 
 /** Asks for the compiled music of an open file, including changes that are not saved. */
 export const musicRequest = 'muse/music';
+/** Draws an open file as sheet music. */
+export const scoreRequest = 'muse/score';
 /** Plays an open file. The answer comes when the music starts. */
 export const playRequest = 'muse/play';
 export const stopRequest = 'muse/stop';
@@ -18,6 +20,16 @@ export const downloadNote = 'muse/download';
 export interface MusicResult {
 	/** The same JSON as `muse ir`, or null if there are mistakes. */
 	music: Music | null;
+}
+
+export interface ScoreResult {
+	/** SVG pictures. The id of a note is m, then the first and last byte of its text (UTF-8),
+	 * its measure and a number of its own: m120-125-3-17. */
+	pages: string[];
+	/** What sheet music shows in another way. */
+	notes: string[];
+	/** The version of the text that was drawn. */
+	version: number;
 }
 
 export interface PlayParams {

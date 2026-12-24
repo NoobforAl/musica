@@ -25,6 +25,8 @@ let engine =
 if (!fs.existsSync(engine)) {
 	engine = '';
 }
+const drawing =
+	process.env.MUSE_VEROVIO ?? path.join(root, 'engine', 'build', 'release', `verovio${exe}`);
 
 try {
 	const settings = path.join(temporary, 'data', 'User');
@@ -48,6 +50,7 @@ try {
 		extensionTestsEnv: {
 			MUSE_TEST_EXAMPLES: path.join(temporary, 'examples'),
 			MUSE_ENGINE: engine,
+			MUSE_VEROVIO: drawing,
 			MUSE_SILENT: '1',
 			MUSE_SOUNDS: path.join(temporary, 'sounds'),
 			MUSE_TEST_FAKE: build('fake-muse', './editors/vscode/tests/fake-muse'),

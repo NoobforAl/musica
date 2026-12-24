@@ -68,6 +68,7 @@ type Tempo struct {
 	From   Rat `json:"from"`
 	To     Rat `json:"to"`
 	Length Rat `json:"length"`
+	Unit   Rat `json:"unit,omitzero"` // the note that was counted, if not a quarter; only for printing
 }
 
 // KeyAt is a key signature from a position on.

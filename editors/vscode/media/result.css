@@ -13,7 +13,8 @@ header {
 	background: var(--vscode-editor-background);
 }
 
-button {
+button,
+select {
 	min-width: 26px;
 	padding: 3px 8px;
 	border: 1px solid var(--vscode-button-border, transparent);
@@ -41,4 +42,70 @@ button {
 .note.here rect {
 	stroke: var(--vscode-focusBorder);
 	stroke-width: 2;
+}
+
+/* Sheet music. The colours follow the theme of the editor. */
+#picture.score > svg {
+	display: block;
+	height: auto;
+	color: var(--vscode-editor-foreground);
+	fill: currentColor;
+}
+
+/* Verovio writes these rules into its pictures, but this page allows styles only from files. */
+.score :is(path, ellipse, polygon, polyline, rect) {
+	stroke: currentColor;
+}
+
+.score :is(.ending, .fing, .reh, .tempo) {
+	font-weight: bold;
+}
+
+.score :is(.dir, .dynam, .mNum) {
+	font-style: italic;
+}
+
+.score .placeholder {
+	visibility: hidden;
+}
+
+.score .note:not(.known) {
+	cursor: default;
+}
+
+.score .note.here,
+.score .note.known:hover {
+	color: var(--vscode-textLink-foreground);
+	fill: currentColor;
+}
+
+.score .note.sounding {
+	color: var(--vscode-charts-orange, #d18616);
+	fill: currentColor;
+}
+
+/* A page written by hand: ink on paper, in every theme. */
+#picture.hand {
+	padding: 12px;
+}
+
+#picture.hand > svg {
+	margin-bottom: 16px;
+	color: #1b2440;
+	background: #fbf5e6;
+	box-shadow: 0 1px 6px rgb(0 0 0 / 45%);
+}
+
+.hand .note.here,
+.hand .note.known:hover {
+	color: #2456c4;
+}
+
+.hand .note.sounding {
+	color: #c2410c;
+}
+
+/* Verovio writes black into its pictures. */
+#picture.score [color="black"] {
+	color: inherit;
 }

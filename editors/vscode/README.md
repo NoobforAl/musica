@@ -8,7 +8,7 @@ For writing `.muse` files. Muse is a text language for composing music.
 - **Suggestions** appear while you type, or press Ctrl+Space.
 - **Rename** a player or a pattern everywhere with F2. Go to where it is made with F12.
 - **Snippets:** type `composition`, `measure`, `part` or `pattern` and press Tab.
-- **Result:** press the preview button at the top right to see the music as a picture. Click a note to go to its line.
+- **Result:** press the preview button at the top right to see the music as sheet music while you type. Click a note to go to its place in the text. At the top of the panel, choose **Handwritten**, like a page someone wrote with a pen, **Printed**, or **Blocks**, notes over time. **Save Result as Image** at the top right makes a page to print.
 
 The first time, you hear simple sounds. Muse offers to download recorded instruments, which sound much better.
 

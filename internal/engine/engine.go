@@ -46,13 +46,18 @@ type Message struct {
 	Dropouts int64         `json:"dropouts"`
 }
 
-// Find returns the engine that belongs to this muse program. It never looks in the current
-// folder, where a file from someone else could wait under the same name.
+// Find returns the engine that belongs to this muse program.
 func Find() (string, error) {
-	if path := os.Getenv("MUSE_ENGINE"); path != "" {
+	return Program("muse-engine", "MUSE_ENGINE", "the program that makes sound")
+}
+
+// Program finds a program that comes with Muse. variable can name another copy. It never looks
+// in the current folder, where a file from someone else could wait under the same name.
+func Program(name, variable, what string) (string, error) {
+	if path := os.Getenv(variable); path != "" {
 		return path, nil
 	}
-	name := "muse-engine"
+	base := name
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -74,7 +79,7 @@ func Find() (string, error) {
 			return path, nil
 		}
 	}
-	return "", fmt.Errorf("muse-engine, the program that makes sound, is missing. It belongs in %s", folder)
+	return "", fmt.Errorf("%s, %s, is missing. It belongs in %s", base, what, folder)
 }
 
 // Start starts the engine and checks that both programs fit together.
