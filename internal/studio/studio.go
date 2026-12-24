@@ -3,7 +3,9 @@
 package studio
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path"
 	"path/filepath"
@@ -51,20 +53,46 @@ func Loader(name string, open Open) sema.Load {
 	}
 }
 
-// readUsed reads a file that a piece uses. os.Root refuses links that lead out of the
-// folder of the piece, which people may have received from someone else.
+// readUsed reads a file that a piece uses.
 func readUsed(piece, other string) (string, error) {
 	inside, err := filepath.Rel(path.Dir(path.Clean(piece)), other)
 	if err != nil {
 		return "", err
 	}
-	root, err := os.OpenRoot(filepath.Dir(piece))
+	return ReadInside(filepath.Dir(piece), inside)
+}
+
+// maxFile is the most bytes of a file that another file uses. Music is much smaller.
+const maxFile = 8 << 20
+
+// ReadInside reads a file in a folder that may come from someone else. os.Root refuses links
+// that lead out of the folder. Only ordinary files count: a device or a pipe could have no end.
+func ReadInside(folder, name string) (string, error) {
+	root, err := os.OpenRoot(folder)
 	if err != nil {
 		return "", err
 	}
 	defer func() { _ = root.Close() }()
-	text, err := root.ReadFile(inside)
-	return string(text), err
+	info, err := root.Stat(name) // before opening, because opening a pipe waits
+	if err != nil {
+		return "", err
+	}
+	if !info.Mode().IsRegular() {
+		return "", errors.New("this is not an ordinary file")
+	}
+	f, err := root.Open(name)
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = f.Close() }()
+	text, err := io.ReadAll(io.LimitReader(f, maxFile+1))
+	if err == nil && len(text) > maxFile {
+		err = errors.New("this file is too large")
+	}
+	if err != nil {
+		return "", err
+	}
+	return string(text), nil
 }
 
 // Lint adds warnings about music that people cannot play.

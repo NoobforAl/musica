@@ -26,13 +26,13 @@ func sortedKeys[V any](m map[string]V) []string { return slices.Sorted(maps.Keys
 // writing, the last ones are used.
 func (s *server) namesOf(f *file) *names {
 	if f.names == nil {
-		w := &world{read: func(name string) *syntax.File {
-			tree := s.tree(name)
-			if name == f.name && len(tree.Decls) == 0 {
+		w := newWorld(mostUsed, func(folder, name string) *syntax.File {
+			tree := s.tree(folder, name)
+			if tree != nil && name == f.name && len(tree.Decls) == 0 {
 				return closed(tree)
 			}
 			return tree
-		}, files: map[string]*names{}}
+		})
 		f.names = w.names(f.name)
 	}
 	if len(f.names.tree.Decls) > 0 || f.before == nil {
@@ -69,12 +69,13 @@ func (s *server) definition(f *file, p position) any {
 	if !ok || m.symbol.file == "" {
 		return nil
 	}
-	tree := s.namesOf(f).tree
+	n := s.namesOf(f)
 	if m.symbol.file != f.name {
-		if tree = s.tree(m.symbol.file); tree == nil {
+		if n = n.w.names(m.symbol.file); n == nil {
 			return nil
 		}
 	}
+	tree := n.tree
 	end := m.at
 	if m.kind != aFile {
 		end += len(m.name)
@@ -125,7 +126,7 @@ type use struct {
 // folder that is open. It reports false if there were too many files to look at all.
 func (s *server) mentions(f *file, y symbol) (out []use, all bool) {
 	list, all := s.neighbours(f)
-	w := &world{read: s.tree, files: map[string]*names{}}
+	w := newWorld(2*maxFiles, s.tree)
 	for _, name := range list {
 		n := w.names(name)
 		if n == nil {
@@ -292,8 +293,8 @@ func unusable(k kind, to string, quoted bool) string {
 func (s *server) sameMusic(name string, texts map[string]string, to string) error {
 	f := s.open(name)
 	if f == nil {
-		text, ok := readFile(name)
-		if !ok {
+		text, err := studio.ReadInside(filepath.Dir(name), filepath.Base(name))
+		if err != nil {
 			return nil
 		}
 		f = &file{name: name, saved: true, text: text}

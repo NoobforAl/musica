@@ -70,19 +70,34 @@ type names struct {
 
 // world reads files for their names. Each file is read once.
 type world struct {
-	read  func(name string) *syntax.File // nil if there is no such file
+	// read gives nil if there is no such file in the folder.
+	read  func(folder, name string) *syntax.File
 	files map[string]*names
+	most  int // how many files are read; package sema has the same limit for one piece
+}
+
+// mostUsed is the limit for one piece with the files that it uses.
+const mostUsed = 200
+
+func newWorld(most int, read func(folder, name string) *syntax.File) *world {
+	return &world{read, map[string]*names{}, most}
 }
 
 // names returns the names of a file, or nil.
-func (w *world) names(file string) *names {
+func (w *world) names(file string) *names { return w.used(path.Dir(file), file) }
+
+// used returns the names of a file that must be in a folder.
+func (w *world) used(folder, file string) *names {
 	if n, ok := w.files[file]; ok {
 		return n // nil while it is being read, for files that use each other
+	}
+	if len(w.files) >= w.most {
+		return nil // names are not enough to notice a circle where A.muse and a.muse are one file
 	}
 	w.files[file] = nil
 	var tree *syntax.File
 	if file != "" {
-		tree = w.read(file)
+		tree = w.read(folder, file)
 	}
 	if tree == nil {
 		return nil
@@ -144,7 +159,7 @@ func (n *names) collect() {
 				nick = path.Base(u.What.Text)
 			}
 			n.files[nick] = n.usedFile(u)
-			other := n.w.names(n.usedFile(u))
+			other := n.w.used(path.Dir(n.file()), n.usedFile(u))
 			if other == nil {
 				continue
 			}

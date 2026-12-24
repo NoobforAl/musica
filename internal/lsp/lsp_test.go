@@ -217,10 +217,7 @@ func TestRenameEverything(t *testing.T) {
 		uri := e.read(name)
 		e.mistakes(uri, 1)
 		text := e.texts[uri]
-		n := (&world{read: func(name string) *syntax.File {
-			text, _ := readFile(name)
-			return syntax.Parse(source.New(name, text), &diag.List{})
-		}, files: map[string]*names{}}).names(filepath.ToSlash(name))
+		n := newWorld(mostUsed, (&server{}).tree).names(filepath.ToSlash(name))
 		for _, m := range n.mentions {
 			if !m.made() || m.kind == aFile || m.kind == aPlayer && n.isInstrument(m) {
 				continue
@@ -508,6 +505,41 @@ func TestOtherFiles(t *testing.T) {
 	e.c.notify("textDocument/didChange", object{"textDocument": object{"uri": basic, "version": 2}, "contentChanges": []object{{"text": "pattern Leap(a) {\n    a half.\n}\n"}}})
 	if found := e.mistakes(song, 1); len(found) != 0 {
 		t.Fatalf("%+v", found)
+	}
+}
+
+// A file cannot lead out of its folder, and files that use each other come to an end.
+func TestFilesOfStrangers(t *testing.T) {
+	folder, away := t.TempDir(), t.TempDir()
+	secret := filepath.Join(away, "secret.muse")
+	if err := os.WriteFile(secret, []byte("pattern Secret { C4 whole }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	name := filepath.ToSlash(filepath.Join(folder, "a.muse"))
+	if err := os.WriteFile(name, []byte("use \"link\"\nuse \"../secret\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(secret, filepath.Join(folder, "link.muse")); err != nil {
+		t.Log("links cannot be made here:", err)
+	}
+	w := newWorld(mostUsed, (&server{}).tree)
+	n := w.names(name)
+	if n == nil {
+		t.Fatal("the file was not read")
+	}
+	for file, other := range w.files {
+		if file != name && other != nil {
+			t.Error("was read:", file)
+		}
+	}
+	reads := 0
+	w = newWorld(mostUsed, func(_, name string) *syntax.File {
+		reads++
+		return syntax.Parse(source.New(name, fmt.Sprintf("use \"a%d\"\nuse \"b%d\"\n", reads, reads)), &diag.List{})
+	})
+	w.names("/x/a.muse")
+	if reads != mostUsed {
+		t.Error("files read:", reads)
 	}
 }
 

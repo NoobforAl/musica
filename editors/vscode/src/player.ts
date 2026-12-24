@@ -2,6 +2,7 @@
 
 import * as path from 'node:path';
 import * as vscode from 'vscode';
+import { plain } from './plain.ts';
 import type { Playback } from './protocol.ts';
 import type { Server } from './server.ts';
 
@@ -65,7 +66,7 @@ export class Player implements vscode.Disposable {
 		try {
 			const started = await this.#server.play(document, editor.selection.active, fromCursor);
 			for (const warning of started.warnings) {
-				void vscode.window.showWarningMessage(warning);
+				void vscode.window.showWarningMessage(plain(warning));
 			}
 			if (started.missing) {
 				void this.#offer(document, started.missing);
@@ -94,7 +95,7 @@ export class Player implements vscode.Disposable {
 		this.#simple.add(key);
 		const get = `Download (${missing.size})`;
 		const answer = await vscode.window.showInformationMessage(
-			`You hear simple sounds for: ${missing.instruments}. Recorded instruments sound much better.`,
+			`You hear simple sounds for: ${plain(missing.instruments)}. Recorded instruments sound much better.`,
 			get
 		);
 		if (answer !== get) {
@@ -134,14 +135,14 @@ export class Player implements vscode.Disposable {
 		if (code !== forUser) {
 			this.#log.error(message);
 		}
-		void vscode.window.showErrorMessage(message);
+		void vscode.window.showErrorMessage(plain(message));
 		return true;
 	}
 
 	#show(p: Playback): void {
 		if (p.state === 'stopped') {
 			if (p.problem) {
-				void vscode.window.showErrorMessage(p.problem);
+				void vscode.window.showErrorMessage(plain(p.problem));
 			}
 			this.#end();
 			return;

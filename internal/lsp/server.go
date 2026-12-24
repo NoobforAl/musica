@@ -10,7 +10,6 @@ import (
 	"io"
 	"log"
 	"net/url"
-	"os"
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
@@ -610,26 +609,19 @@ func (s *server) tidy(f *file) []textEdit {
 	return []textEdit{{rangeOf(src, source.Span{End: len(src.Text)}), text}}
 }
 
-// read gives the tree of a file for its names: from the editor, or from the disk.
-func (s *server) tree(name string) *syntax.File {
+// tree gives the tree of a file for its names: from the editor, or from the disk. A file on
+// the disk must be in folder, also after following links.
+func (s *server) tree(folder, name string) *syntax.File {
 	if f := s.open(name); f != nil {
 		return s.check(f).File
 	}
-	text, ok := readFile(name)
-	if !ok {
+	inside, err := filepath.Rel(folder, name)
+	if err != nil {
+		return nil
+	}
+	text, err := studio.ReadInside(folder, inside)
+	if err != nil {
 		return nil
 	}
 	return syntax.Parse(source.New(name, text), &diag.List{})
-}
-
-// maxFile is the most bytes of a file that is only read for its names.
-const maxFile = 8 << 20
-
-func readFile(name string) (string, bool) {
-	info, err := os.Lstat(name) // a link could lead anywhere
-	if err != nil || !info.Mode().IsRegular() || info.Size() > maxFile {
-		return "", false
-	}
-	text, err := os.ReadFile(name)
-	return string(text), err == nil
 }

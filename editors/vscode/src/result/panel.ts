@@ -3,6 +3,7 @@
 import { randomBytes } from 'node:crypto';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
+import { plain } from '../plain.ts';
 import { draw } from './draw.ts';
 import type { FromPage, ToPage } from './messages.ts';
 import type { Music } from './music.ts';
@@ -232,6 +233,6 @@ async function openLine(file: string, line: number): Promise<void> {
 			selection: at,
 		});
 	} catch {
-		void vscode.window.showWarningMessage(`Muse cannot open ${file}.`);
+		void vscode.window.showWarningMessage(plain(`Muse cannot open ${file}.`));
 	}
 }
