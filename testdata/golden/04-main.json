@@ -344,5 +344,46 @@
     }
    ]
   }
- ]
+ ],
+ "main": {
+  "tempo": {
+   "at": "0",
+   "from": "100",
+   "to": "100",
+   "length": "0"
+  },
+  "plays": [
+   {
+    "name": "Melody",
+    "repeat": 1,
+    "volume": 0.8,
+    "pan": -0.5,
+    "origin": {
+     "file": "examples/04-main.muse",
+     "line": 28
+    }
+   },
+   {
+    "name": "Bass",
+    "repeat": 1,
+    "volume": 0.7,
+    "pan": 0.5,
+    "origin": {
+     "file": "examples/04-main.muse",
+     "line": 33
+    }
+   },
+   {
+    "name": "Percussion",
+    "startMeasure": 2,
+    "repeat": 1,
+    "volume": 1,
+    "pan": 0,
+    "origin": {
+     "file": "examples/04-main.muse",
+     "line": 38
+    }
+   }
+  ]
+ }
 }

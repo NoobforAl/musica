@@ -62,7 +62,7 @@ int guarded(const std::vector<std::filesystem::path>& args) {
 } // namespace
 
 #ifdef _WIN32
-// Wide characters keep file names such as "موسیقی.mp3" intact.
+// Wide characters keep file names in every language intact.
 int wmain(int count, wchar_t** values) { return guarded({values + 1, values + count}); }
 #else
 int main(int count, char** values) { return guarded({values + 1, values + count}); }

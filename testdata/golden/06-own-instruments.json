@@ -66,5 +66,19 @@
     }
    ]
   }
- ]
+ ],
+ "main": {
+  "plays": [
+   {
+    "name": "Hymn",
+    "repeat": 1,
+    "volume": 1,
+    "pan": 0,
+    "origin": {
+     "file": "examples/06-own-instruments.muse",
+     "line": 16
+    }
+   }
+  ]
+ }
 }

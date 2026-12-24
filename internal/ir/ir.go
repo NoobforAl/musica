@@ -14,6 +14,9 @@ type Rat = timing.Rat
 // Music is everything in one source file. Nothing in it changes after it is built.
 type Music struct {
 	Pieces []*Piece `json:"pieces"`
+	Main   *Main    `json:"main,omitempty"`
+
+	Sources map[string]*source.File `json:"-"` // every file that was read, by name
 }
 
 // Piece is one composition.

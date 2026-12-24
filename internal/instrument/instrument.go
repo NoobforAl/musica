@@ -2,7 +2,10 @@
 // with instrument packages. The figures come from docs/spec/instruments.md.
 package instrument
 
-import "strings"
+import (
+	"strconv"
+	"strings"
+)
 
 // Instrument is what the compiler needs to know about an instrument.
 type Instrument struct {
@@ -12,7 +15,22 @@ type Instrument struct {
 	Strings   []string // for plucking chord shapes: lowest string first
 	Drums     []string // names used in place of pitches
 	Voice     bool
+	Kind      Kind
+	Open      []string // the open strings of a fretted or bowed instrument
+	Frets     int
 }
+
+// Kind is how an instrument makes its notes, as far as it limits what one person can play.
+type Kind string
+
+const (
+	Keyboard Kind = "keyboard" // two hands on keys
+	Fretted  Kind = "fretted"
+	Bowed    Kind = "bowed"
+	Wind     Kind = "wind"  // one note at a time; also voices
+	Fixed    Kind = "fixed" // has only its own notes, such as a harp or a marimba
+	Kit      Kind = "kit"   // drums for two hands and two feet
+)
 
 // Built lists the built-in instruments by name.
 var Built = map[string]*Instrument{}
@@ -91,6 +109,36 @@ Baritone G2 G4
 Bass E2 E4`)
 	Built["Guitar"].Strings = []string{"E2", "A2", "D3", "G3", "B3", "E4"}
 	Built["ElectricGuitar"].Strings = Built["Guitar"].Strings
+	kinds := map[Kind]string{
+		Keyboard: "Piano UprightPiano ElectricPiano Harpsichord Celesta",
+		Wind: `Piccolo Flute Oboe EnglishHorn Clarinet BassClarinet Bassoon Contrabassoon SopranoRecorder AltoRecorder
+			Horn Trumpet Trombone BassTrombone Euphonium Tuba SopranoSax AltoSax TenorSax BaritoneSax
+			Soprano MezzoSoprano Alto Tenor Baritone Bass`,
+		Fixed: "Harp Organ Accordion Timpani Marimba Vibraphone Xylophone Glockenspiel TubularBells SteelDrum",
+		Kit:   "DrumKit",
+	}
+	for kind, names := range kinds {
+		for n := range strings.FieldsSeq(names) {
+			Built[n].Kind = kind
+		}
+	}
+	for row := range strings.Lines(`Violin 0 G3 D4 A4 E5
+Viola 0 C3 G3 D4 A4
+Cello 0 C2 G2 D3 A3
+Contrabass 0 E1 A1 D2 G2
+Guitar 19 E2 A2 D3 G3 B3 E4
+ElectricGuitar 22 E2 A2 D3 G3 B3 E4
+BassGuitar 20 E1 A1 D2 G2
+Ukulele 12 G4 C4 E4 A4
+Mandolin 17 G3 D4 A4 E5
+Banjo 22 G4 D3 G3 B3 D4`) {
+		f := strings.Fields(row)
+		i := Built[f[0]]
+		i.Open, i.Kind = f[2:], Bowed
+		if i.Frets, _ = strconv.Atoi(f[1]); i.Frets > 0 {
+			i.Kind = Fretted
+		}
+	}
 	Built["DrumKit"].Drums = strings.Fields("kick snare rim tom1 tom2 tom3 hihat openhat ride crash")
 }
 

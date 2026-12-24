@@ -63,6 +63,7 @@ func Write(w io.Writer, p *plan.Plan) (shared int, err error) {
 			{0, 0, smf.Message(gomidi.ControlChange(ch, 7, uint8(math.Round(100*math.Sqrt(t.Gain)))))},
 			{0, 0, smf.Message(gomidi.ControlChange(ch, 10, uint8(math.Round(64+63*t.Pan))))},
 		}
+		events = append(events, fades(ch, t.Fade, p)...)
 		last := map[int]int64{} // where each key was last struck
 		for _, n := range p.Notes {
 			at := tick(n.At)
@@ -85,6 +86,34 @@ func Write(w io.Writer, p *plan.Plan) (shared int, err error) {
 	}
 	_, err = s.WriteTo(w)
 	return shared, err
+}
+
+// fades writes a change of loudness as small steps of the expression controller.
+func fades(ch uint8, points []plan.Point, p *plan.Plan) (out []event) {
+	const steps = 32
+	for i := 1; i < len(points); i++ {
+		a, b := points[i-1], points[i]
+		if a.Gain == b.Gain {
+			continue
+		}
+		for k := range steps + 1 {
+			part := float64(k) / steps
+			at := a.At + timing.Flicks(part*float64(b.At-a.At))
+			gain := a.Gain + part*(b.Gain-a.Gain)
+			out = append(out, event{tick(position(p, at)), 0, smf.Message(gomidi.ControlChange(ch, 11, uint8(math.Round(127*math.Sqrt(gain)))))})
+		}
+	}
+	return out
+}
+
+// position is the musical position of a time, worked out from the tempos.
+func position(p *plan.Plan, at timing.Flicks) timing.Rat {
+	var m timing.TempoMap
+	for _, t := range p.Tempos {
+		tempo := timing.R(int64(math.Round(t.QPM*1000)), 1000)
+		m.Add(t.At, timing.Rat{}, tempo, tempo)
+	}
+	return m.At(at)
 }
 
 // tempo writes a tempo. MIDI has no room for one below 3.6 quarter notes per minute.

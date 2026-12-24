@@ -12,6 +12,7 @@ namespace {
 constexpr Flicks kLongest = kPerSecond * 60 * 60 * 12;
 constexpr size_t kMaxTracks = 256;
 constexpr size_t kMaxNotes = 1'000'000;
+constexpr size_t kMaxPoints = 1000;
 
 void need(bool ok, const char* what) {
     if (!ok) throw std::runtime_error(std::string("wrong plan: ") + what);
@@ -43,6 +44,14 @@ Plan read(const nlohmann::json& json) {
             track.sfzGain = number(item, "sfzGain", 1, 0, 100);
             track.gain = number(item, "gain", 1, 0, 10);
             track.pan = number(item, "pan", 0, -1, 1);
+            if (item.contains("fade")) {
+                need(item["fade"].size() <= kMaxPoints, "too many points");
+                for (const auto& each : item["fade"]) {
+                    const Point point{each.at("at"), number(each, "gain", 1, 0, 1)};
+                    need(point.at >= (track.fade.empty() ? 0 : track.fade.back().at) && point.at <= kLongest, "fade");
+                    track.fade.push_back(point);
+                }
+            }
             plan.tracks.push_back(std::move(track));
         }
         need(json.at("notes").size() <= kMaxNotes, "too many notes");

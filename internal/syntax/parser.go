@@ -426,12 +426,11 @@ func (p *parser) play() *Play {
 	}
 	p.i++
 	x.Target, x.File = Name{w.Text, w.Span}, w.Kind == String
-	if p.tok().Is("(") {
-		for !p.lineEnds() && !p.tok().Is(")") {
-			p.i++
-		}
-		if p.tok().Is(")") {
-			p.i++
+	if !x.File {
+		x.Call = Item{Span: w.Span, Name: x.Target, Prefix: x.Prefix, Times: 1}
+		if !p.call(&x.Call) {
+			p.skipLine()
+			return nil
 		}
 	}
 	if p.tok().Is("on") {

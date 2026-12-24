@@ -1,0 +1,429 @@
+package sema
+
+import (
+	"fmt"
+	"strconv"
+
+	"muselang/internal/diag"
+	"muselang/internal/ir"
+	"muselang/internal/source"
+	"muselang/internal/syntax"
+	"muselang/internal/theory"
+	"muselang/internal/timing"
+)
+
+// mainReader reads the main block.
+type mainReader struct {
+	*compiler
+	s     *scope
+	comps map[string]*syntax.Composition
+	music *ir.Music
+	on    map[string]string // the instrument each piece was compiled with, if main chose it
+	m     *ir.Main
+	spans map[*ir.Play]source.Span
+}
+
+func (r *mainReader) fail(at source.Span, code, message, help string) {
+	r.s.fail(r.compiler, at, code, message, help)
+}
+
+// chosen finds the instruments that main gives to pieces that do not name their own.
+func chosen(x *syntax.Main, comps map[string]*syntax.Composition) map[string]string {
+	on := map[string]string{}
+	for _, p := range x.Plays {
+		if c := comps[p.Target.Text]; c != nil && p.On.Text != "" && on[p.Target.Text] == "" && !namesInstrument(c) {
+			on[p.Target.Text] = p.On.Text
+		}
+	}
+	return on
+}
+
+func namesInstrument(c *syntax.Composition) bool {
+	for _, s := range c.Body {
+		if x, ok := s.(*syntax.Setting); ok && x.Word == "instrument" {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *mainReader) read(x *syntax.Main) {
+	before := r.diags.Errors()
+	r.m = &ir.Main{Plays: []*ir.Play{}}
+	r.settings(x)
+	for _, p := range x.Plays {
+		r.play(p)
+	}
+	if t := r.m.Tempo; t != nil && t.From.Cmp(t.To) != 0 {
+		// A change of tempo takes the first measure, as in a composition.
+		t.Length = timing.R(1, 1)
+		if r.m.Meter != nil {
+			t.Length = r.m.Meter.Length()
+		} else if len(r.m.Plays) > 0 && r.m.Plays[0].Piece != nil && len(r.m.Plays[0].Piece.Timeline.Measures) > 0 {
+			t.Length = r.m.Plays[0].Piece.Timeline.Measures[0].Length
+		}
+	}
+	if len(x.Plays) == 0 {
+		r.fail(x.Span, "E109", "main plays nothing.", "Write play and the name of a composition, such as play Melody.")
+	}
+	for i, p := range x.Plays {
+		if i < len(r.m.Plays) {
+			r.after(i, p)
+		}
+	}
+	if r.diags.Errors() > before {
+		return
+	}
+	defer func() {
+		if e := recover(); e != nil {
+			if _, ok := e.(timing.Overflow); !ok {
+				panic(e)
+			}
+			r.fail(x.Span, "E801", "The lengths here are too complicated to calculate exactly.", "Use simpler numbers in main.")
+		}
+	}()
+	if r.broken() {
+		return // main cannot be judged before its pieces are right
+	}
+	layout, problem := r.m.Layout()
+	if problem != nil {
+		r.fail(r.spans[problem.Play], problem.Code, problem.Message, problem.Help)
+		return
+	}
+	for _, p := range layout.Plays {
+		t := p.Piece.Timeline.Tempos
+		if r.m.Tempo != nil && p.Own == nil && !p.OwnTempo && (len(t) > 1 || len(t) == 1 && t[0].From.Cmp(t[0].To) != 0) {
+			r.report(diag.Info, r.s.file, r.spans[p.Play], "I102", p.Name+" follows the tempo of main, so its own tempo changes are not heard.", "To keep them, write own tempo in play "+p.Name+" { }.")
+		}
+	}
+	r.music.Main = r.m
+}
+
+// broken reports whether there is any mistake in the file.
+func (r *mainReader) broken() bool { return r.diags.Errors() > 0 }
+
+func (r *mainReader) settings(x *syntax.Main) {
+	b := &builder{compiler: r.compiler, s: r.s}
+	for _, st := range x.Settings {
+		s, ok := st.(*syntax.Setting)
+		if !ok || s == nil {
+			continue
+		}
+		switch s.Word {
+		case "tempo":
+			b.tempos = nil
+			b.tempo(s, 0)
+			if len(b.tempos) > 0 {
+				r.m.Tempo = &ir.Tempo{From: b.tempos[0].from, To: b.tempos[0].to}
+			}
+		case "meter":
+			if m, ok := b.readMeter(s); ok {
+				r.m.Meter = &m
+			}
+		default:
+			r.fail(s.Span, "E110", fmt.Sprintf("%q does not belong in main.", s.Word), "Move it into the composition.")
+		}
+	}
+}
+
+// play reads one play. The list keeps a place for it even after a mistake.
+func (r *mainReader) play(x *syntax.Play) {
+	p := &ir.Play{Name: x.Target.Text, Repeat: 1, Volume: 1, Origin: ir.Origin{File: r.s.file.Name, Line: r.s.file.Line(x.Span.Start), Span: x.Span}}
+	r.m.Plays = append(r.m.Plays, p)
+	if r.spans == nil {
+		r.spans = map[*ir.Play]source.Span{}
+	}
+	r.spans[p] = x.Span.To(x.Target.Span)
+	r.piece(x, p)
+	r.options(x, p)
+}
+
+func (r *mainReader) piece(x *syntax.Play, p *ir.Play) {
+	// A name before the dot is a file with patterns, or who plays.
+	inFile := false
+	for _, n := range x.Prefix {
+		if _, ok := r.s.files[n.Text]; ok {
+			inFile = true
+		} else if x.On.Text == "" {
+			x.On = n
+		}
+	}
+	if x.On.Text != "" && r.s.instrument(x.On.Text) == nil && r.s.uses[x.On.Text] == nil {
+		r.noInstrument(r.s, x.On)
+		return
+	}
+	c := r.comps[x.Target.Text]
+	if c == nil && x.File {
+		r.fail(x.Target.Span, "E213", "Muse cannot play sound files yet.", "Write the name of a composition, such as play Melody.")
+		return
+	}
+	if c == nil && !inFile && r.s.patterns[x.Target.Text] == nil {
+		known := map[string]bool{}
+		for n := range r.comps {
+			known[n] = true
+		}
+		help := "Write composition " + x.Target.Text + " { }, or check the spelling."
+		if n := syntax.Closest(x.Target.Text, known); n != "" {
+			help = "Did you mean " + n + "?"
+		}
+		r.fail(x.Target.Span, "E207", "There is no composition called "+x.Target.Text+".", help)
+		return
+	}
+	if c == nil || inFile {
+		p.Piece = r.pattern(x)
+		p.Made = p.Piece
+		return
+	}
+	if len(x.Call.Args)+len(x.Call.Changes) > 0 {
+		r.fail(x.Target.Span, "E110", x.Target.Text+" is a composition, so it takes no inputs or changes.", "Write play "+x.Target.Text+".")
+		return
+	}
+	for _, m := range r.music.Pieces {
+		if m.Name == c.Name.Text {
+			p.Piece = m
+		}
+	}
+	if x.On.Text == "" || p.Piece == nil {
+		return
+	}
+	if r.on[c.Name.Text] != x.On.Text {
+		// The same piece for another instrument. Its mistakes were reported already, unless
+		// they are about this instrument.
+		mine := r.diags
+		own := &diag.List{}
+		r.diags = own
+		made := r.compiler.piece(r.s, c, x.On.Text)
+		r.diags = mine
+		if mine.Errors() == 0 {
+			for _, d := range own.Sorted() {
+				mine.Add(d)
+			}
+		}
+		p.Piece, p.Made = made, made
+	}
+	if len(p.Piece.CellsOf(x.On.Text)) == 0 && r.diags.Errors() == 0 {
+		r.fail(x.On.Span, "E210", fmt.Sprintf("%s says in each line who plays, so \"on %s\" changes nothing.", x.Target.Text, x.On.Text), "Remove it, or write those lines without a short name.")
+	}
+}
+
+// pattern makes a piece of one pattern. Its last measure is as long as the notes in it, so
+// that it can repeat without a gap.
+func (r *mainReader) pattern(x *syntax.Play) *ir.Piece {
+	if x.On.Text == "" {
+		r.fail(x.Target.Span, "E404", "Who plays this?", "Write play "+x.Target.Text+" on Piano.")
+		return nil
+	}
+	b := newBuilder(r.compiler, r.s, x.Target.Text)
+	if r.m.Meter != nil {
+		b.meter, b.newMeter = *r.m.Meter, *r.m.Meter
+	}
+	b.playOn(x.On.Text)
+	b.safely(x.Target.Span, func() {
+		who := b.p.Player(b.deflt)
+		inst := b.instrumentOf(who)
+		pl := &place{b: b, s: b.s, inst: inst, who: who.ID, octave: startOctave(inst)}
+		u, ok := pl.unit(&x.Call)
+		if !ok {
+			return
+		}
+		var room timing.Rat
+		n := 0
+		for ; room.Less(*u.length); n++ {
+			if !b.ensure(n, x.Target.Span) {
+				return
+			}
+			if left := u.length.Sub(room); left.Less(b.p.Timeline.Measures[n].Length) {
+				b.p.Timeline.Measures[n].Length = left
+			}
+			room = room.Add(b.p.Timeline.Measures[n].Length)
+		}
+		b.p.Timeline.Flow = []ir.Flow{{From: 0, To: n}}
+		b.cell(who, 0, n, []voice{{units: []unit{u}}}, x.Target.Span)
+		b.finish(&syntax.Composition{Span: x.Target.Span})
+	})
+	return b.p
+}
+
+// after finds the piece that another one waits for: the nearest above it, or else below.
+func (r *mainReader) after(i int, x *syntax.Play) {
+	for _, o := range x.Options {
+		if o.Name.Text != "after" || len(o.Values) != 1 {
+			continue
+		}
+		name := o.Values[0]
+		found := -1
+		for k, p := range r.m.Plays {
+			if p.Name == name.Text && k != i && (k < i || found < 0) {
+				found = k
+			}
+		}
+		if found < 0 {
+			known := map[string]bool{}
+			for k, p := range r.m.Plays {
+				if k != i {
+					known[p.Name] = true
+				}
+			}
+			help := "Add play " + name.Text + "."
+			if n := syntax.Closest(name.Text, known); n != "" {
+				help = "Did you mean " + n + "?"
+			}
+			if name.Text == x.Target.Text {
+				help = "Write the name of another piece in main."
+			}
+			r.fail(name.Span, "E211", "main plays no other piece called "+name.Text+".", help)
+			continue
+		}
+		r.m.Plays[i].After = &found
+	}
+}
+
+// examples shows how each option is written.
+var examples = map[string][2]string{
+	"start":  {"a measure or a time", "start measure 3, or start 2.5 seconds"},
+	"after":  {"the name of a piece", "after Melody"},
+	"pan":    {"left, right or center", "pan left 30%"},
+	"volume": {"a percentage from 0% to 100%", "volume 80%"},
+	"repeat": {"a number of times", "repeat 2"},
+	"for":    {"a time or a number of measures", "for 30 seconds, or for 8 measures"},
+	"own":    {"the word tempo", "own tempo"},
+	"fade":   {"in or out, and a time", "fade in 3 seconds"},
+}
+
+func (r *mainReader) options(x *syntax.Play, p *ir.Play) {
+	seen := map[string]bool{}
+	for _, o := range x.Options {
+		word := o.Name.Text
+		id := word
+		if word == "fade" {
+			id += " " + o.Values[0].Text
+		}
+		other := map[string]string{"start": "after", "after": "start", "repeat": "for", "for": "repeat"}[word]
+		switch {
+		case seen[id]:
+			r.fail(o.Name.Span, "E214", id+" is written twice.", "Keep one of them.")
+			continue
+		case seen[other]:
+			r.fail(o.Name.Span, "E214", fmt.Sprintf("%s and %s cannot be used together.", other, word), "Keep one of them.")
+			continue
+		}
+		seen[id] = true
+		if !option(word, o.Values, p) {
+			r.fail(o.Name.Span, "E109", word+" needs "+examples[word][0]+".", "Write "+examples[word][1])
+		}
+	}
+}
+
+// option reads one option. It reports false if the values do not fit.
+func option(word string, v []syntax.Token, p *ir.Play) bool {
+	shape := ""
+	for _, t := range v {
+		switch t.Kind {
+		case syntax.Number:
+			shape += "n"
+		case syntax.Percent:
+			shape += "%"
+		case syntax.Word:
+			shape += "w"
+		case syntax.String:
+			shape += "s"
+		default:
+			return false
+		}
+	}
+	whole := func(i int) (int, bool) {
+		n, err := strconv.Atoi(v[i].Text)
+		return n, err == nil && n > 0 && n <= ir.MaxPlayed
+	}
+	part := func(i int) (float64, bool) {
+		n, err := strconv.ParseFloat(v[i].Text, 64)
+		return n / 100, err == nil && n >= 0 && n <= 100
+	}
+	var ok bool
+	switch {
+	case word == "start" && shape == "wn" && v[0].Is("measure"):
+		p.Measure, ok = whole(1)
+	case word == "start" && shape == "nw":
+		p.Start, ok = timeOf(v)
+		if !ok && v[0].Text == "0" && v[1].Is("seconds") {
+			ok = true
+		}
+	case word == "after":
+		ok = shape == "w" || shape == "s"
+	case word == "pan" && (shape == "w" || shape == "w%"):
+		amount := 0.5 // just "left"
+		ok = true
+		if len(v) > 1 {
+			amount, ok = part(1)
+		}
+		switch v[0].Text {
+		case "left":
+			p.Pan = -amount
+		case "right":
+			p.Pan = amount
+		default:
+			ok = shape == "w" && v[0].Is("center")
+		}
+	case word == "volume" && shape == "%":
+		p.Volume, ok = part(0)
+	case word == "repeat" && shape == "n":
+		p.Repeat, ok = whole(0)
+	case word == "for" && (shape == "nw" || shape == "nww" && v[2].Is("cut")):
+		p.Cut = len(v) == 3
+		if v[1].Is("measures") || v[1].Is("measure") {
+			p.Measures, ok = whole(0)
+		} else {
+			p.Seconds, ok = timeOf(v)
+		}
+	case word == "own":
+		p.OwnTempo = shape == "w" && v[0].Is("tempo")
+		ok = p.OwnTempo
+	case word == "fade" && shape == "wnw":
+		var t timing.Rat
+		t, ok = timeOf(v[1:])
+		switch v[0].Text {
+		case "in":
+			p.FadeIn = t
+		case "out":
+			p.FadeOut = t
+		default:
+			ok = false
+		}
+	}
+	return ok
+}
+
+// timeOf reads 2.5 seconds or 500 ms, more than 0 and at most 12 hours.
+func timeOf(v []syntax.Token) (timing.Rat, bool) {
+	n, ok := timing.ParseDecimal(v[0].Text)
+	if !ok || n.Sign() <= 0 || timing.R(12*60*60*1000, 1).Less(n) || n.Den() > 1000 {
+		return timing.Rat{}, false
+	}
+	switch {
+	case v[1].Is("ms"):
+		n = n.Div(timing.R(1000, 1))
+	case !v[1].Is("seconds") && !v[1].Is("second"):
+		return timing.Rat{}, false
+	}
+	return n, !timing.R(12*60*60, 1).Less(n)
+}
+
+// playOn makes the player of lines without a name. An instrument named in the piece does
+// not replace it.
+func (b *builder) playOn(on string) {
+	b.chosen = true
+	b.deflt = on
+	if u := b.s.uses[on]; u != nil {
+		b.player(on, u.What.Text, u)
+	} else {
+		b.player(on, on, nil)
+	}
+}
+
+func newBuilder(c *compiler, s *scope, name string) *builder {
+	four := timing.Meter{Beats: 4, Unit: 4}
+	return &builder{
+		compiler: c, s: s, p: &ir.Piece{Name: name, Players: []*ir.Player{}, Cells: []*ir.Cell{}}, meter: four, newMeter: four,
+		laterMeter: map[int]timing.Meter{}, laterKey: map[int]theory.Key{}, members: map[string]*syntax.Use{}, taken: map[string]map[int]*ir.Cell{}, last: map[string]theory.Pitch{},
+	}
+}

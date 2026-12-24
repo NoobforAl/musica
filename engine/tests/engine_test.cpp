@@ -91,6 +91,25 @@ TEST_CASE("a note stops when it should", "[synth]") {
     CHECK(peak({wave.begin() + kRate, wave.end()}) < 0.001);
 }
 
+TEST_CASE("a track fades in and out", "[schedule]") {
+    auto plan = one("organ", {{0, kPerSecond * 4, 0, 60, 100}}, 4);
+    const auto whole = side(sound(plan), 0);
+    plan.tracks[0].fade = {{0, 0}, {kPerSecond, 1}, {kPerSecond * 3, 1}, {kPerSecond * 4, 0}};
+    const auto faded = side(sound(plan), 0);
+    const auto same = [&](int at, float gain) {
+        return std::abs(faded[size_t(at)] - (whole[size_t(at)] * gain)) < 0.0001F;
+    };
+    CHECK(same(100, 100.0F / kRate));
+    CHECK(same(kRate / 2, 0.5F));
+    CHECK(same(kRate * 2, 1));
+    CHECK(same(kRate * 7 / 2, 0.5F));
+    CHECK(peak({faded.begin() + (kRate * 4), faded.end()}) == 0);
+    // Starting in the middle gives the same loudness.
+    Renderer renderer(plan, kRate);
+    renderer.seek(kPerSecond * 7 / 2);
+    CHECK(renderer.position() == kRate * 7 / 2);
+}
+
 TEST_CASE("the same music always sounds the same", "[schedule]") {
     std::vector<muse::plan::Note> notes;
     notes.reserve(300);

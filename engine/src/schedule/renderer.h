@@ -34,12 +34,19 @@ private:
         int key;
         int velocity; // 0 ends the note
     };
+    struct Point {
+        std::int64_t at;
+        float gain;
+    };
     struct Track {
         std::unique_ptr<voices::Instrument> instrument;
         float left, right; // gain
         std::vector<Event> events;
+        std::vector<Point> fade;
         size_t next = 0;
     };
+
+    static float loudness(const std::vector<Point>& fade, std::int64_t at);
 
     int rate_;
     float gain_;

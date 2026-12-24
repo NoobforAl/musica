@@ -21,6 +21,7 @@ type Plan struct {
 	Tempos   []timing.Step `json:"-"`
 	End      timing.Rat    `json:"-"`
 	Credits  []string      `json:"-"`
+	Free     []string      `json:"-"` // pieces with a tempo of their own, which the measures do not follow
 }
 
 // Track is one player.
@@ -32,8 +33,15 @@ type Track struct {
 	SFZGain    float64 `json:"sfzGain,omitempty"`
 	Gain       float64 `json:"gain"` // 1 leaves the sound as it is
 	Pan        float64 `json:"pan"`  // -1 is left, 1 is right
+	Fade       []Point `json:"fade,omitempty"`
 	Program    int     `json:"-"`
 	Drums      bool    `json:"-"`
+}
+
+// Point is how loud a track is at a time. Between two points it changes evenly.
+type Point struct {
+	At   timing.Flicks `json:"at"`
+	Gain float64       `json:"gain"`
 }
 
 // Note is one key of one track. The musical positions are kept for MIDI, which counts beats.

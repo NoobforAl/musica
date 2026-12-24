@@ -24,7 +24,9 @@ Renderer::Renderer(const plan::Plan& plan, int rate)
         tracks_.push_back({recorded ? voices::makeSampler(track.sfz, rate) : voices::makeSynth(track.synth, rate),
                            float(gain * std::cos(angle)),
                            float(gain * std::sin(angle)),
+                           {},
                            {}});
+        for (const auto& point : track.fade) tracks_.back().fade.push_back({plan::frame(point.at, rate), point.gain});
     }
     for (const auto& note : plan.notes) {
         const auto start = plan::frame(note.start, rate);
@@ -51,6 +53,15 @@ void Renderer::seek(plan::Flicks time) {
     }
 }
 
+float Renderer::loudness(const std::vector<Point>& fade, std::int64_t at) {
+    if (at <= fade.front().at) return fade.front().gain;
+    for (size_t i = 1; i < fade.size(); ++i) {
+        const auto &a = fade[i - 1], &b = fade[i];
+        if (at < b.at) return a.gain + ((b.gain - a.gain) * float(at - a.at) / float(b.at - a.at));
+    }
+    return fade.back().gain;
+}
+
 bool Renderer::block(float* out) {
     if (position_ >= end_ && (quiet_ >= rate_ / 10 || position_ >= end_ + (std::int64_t(kLongestTail) * rate_)))
         return false;
@@ -63,6 +74,13 @@ bool Renderer::block(float* out) {
             else track.instrument->noteOff(offset, event.key);
         }
         track.instrument->render(left_.data(), right_.data(), kBlock);
+        if (!track.fade.empty()) {
+            for (int i = 0; i < kBlock; ++i) {
+                const float gain = loudness(track.fade, position_ + i);
+                left_[size_t(i)] *= gain;
+                right_[size_t(i)] *= gain;
+            }
+        }
         for (size_t i = 0; i < size_t(kBlock); ++i) {
             out[2 * i] += left_[i] * track.left * gain_;
             out[(2 * i) + 1] += right_[i] * track.right * gain_;

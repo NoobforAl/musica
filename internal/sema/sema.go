@@ -21,9 +21,11 @@ type Load func(name string) (string, error)
 // Compile turns a syntax tree into music. Mistakes go to diags; the result is only
 // complete if there are none.
 func Compile(f *syntax.File, load Load, diags *diag.List) *ir.Music {
-	c := &compiler{diags: diags, load: load, loading: map[string]bool{}, loaded: map[string]*scope{}}
+	c := &compiler{sources: map[string]*source.File{}, diags: diags, load: load, loading: map[string]bool{}, loaded: map[string]*scope{}}
 	s := c.scope(f)
-	return c.music(f, s)
+	m := c.music(f, s)
+	m.Sources = c.sources
+	return m
 }
 
 // maxFiles is how many files one piece may use. Names are not enough to notice a circle,
@@ -31,6 +33,8 @@ func Compile(f *syntax.File, load Load, diags *diag.List) *ir.Music {
 const maxFiles = 200
 
 type compiler struct {
+	sources map[string]*source.File
+	calls   []diag.Place // the uses of patterns that are being worked out
 	diags   *diag.List
 	load    Load
 	loading map[string]bool   // files being read, to stop files that use each other
@@ -56,7 +60,11 @@ type pattern struct {
 }
 
 func (c *compiler) report(sev diag.Severity, f *source.File, at source.Span, code, message, help string) {
-	c.diags.Add(diag.Diagnostic{Severity: sev, Code: code, File: f, Span: at, Message: message, Help: help})
+	d := diag.Diagnostic{Severity: sev, Code: code, File: f, Span: at, Message: message, Help: help}
+	if len(c.calls) > 0 {
+		d.From = &c.calls[0]
+	}
+	c.diags.Add(d)
 }
 
 func (s *scope) fail(c *compiler, at source.Span, code, message, help string) {
@@ -73,6 +81,7 @@ var shortNames = map[string]string{
 }
 
 func (c *compiler) scope(f *syntax.File) *scope {
+	c.sources[f.Source.Name] = f.Source
 	s := &scope{
 		file: f.Source, uses: map[string]*syntax.Use{}, files: map[string]map[string]*pattern{},
 		patterns: map[string]*pattern{}, made: map[string]*instrument.Instrument{}, ensembles: map[string]*syntax.Ensemble{},
@@ -236,7 +245,7 @@ func (c *compiler) useFile(s *scope, u *syntax.Use) {
 func (c *compiler) music(f *syntax.File, s *scope) *ir.Music {
 	m := &ir.Music{Pieces: []*ir.Piece{}}
 	comps := map[string]*syntax.Composition{}
-	on := map[string]string{} // compositions that main gives an instrument
+	var main *syntax.Main
 	for _, d := range f.Decls {
 		if x, ok := d.(*syntax.Composition); ok {
 			if old := comps[x.Name.Text]; old != nil {
@@ -245,31 +254,17 @@ func (c *compiler) music(f *syntax.File, s *scope) *ir.Music {
 			comps[x.Name.Text] = x
 		}
 	}
+	on := map[string]string{} // compositions that main gives an instrument
 	for _, d := range f.Decls {
 		x, ok := d.(*syntax.Main)
 		if !ok {
 			continue
 		}
-		for _, p := range x.Plays {
-			if p.On.Text != "" {
-				if s.instrument(p.On.Text) == nil && s.uses[p.On.Text] == nil {
-					c.noInstrument(s, p.On)
-				}
-				on[p.Target.Text] = p.On.Text
-			}
-			if p.File || len(p.Prefix) > 0 || comps[p.Target.Text] != nil || s.patterns[p.Target.Text] != nil {
-				continue
-			}
-			known := map[string]bool{}
-			for n := range comps {
-				known[n] = true
-			}
-			help := "Write composition " + p.Target.Text + " { }, or check the spelling."
-			if n := syntax.Closest(p.Target.Text, known); n != "" {
-				help = "Did you mean " + n + "?"
-			}
-			s.fail(c, p.Target.Span, "E207", "There is no composition called "+p.Target.Text+".", help)
+		if main != nil {
+			s.fail(c, x.Span, "E202", fmt.Sprintf("There is already a main, on line %d.", s.file.Line(main.Span.Start)), "Put everything in one main { }.")
+			continue
 		}
+		main, on = x, chosen(x, comps)
 	}
 	for _, d := range f.Decls {
 		switch x := d.(type) {
@@ -278,6 +273,9 @@ func (c *compiler) music(f *syntax.File, s *scope) *ir.Music {
 		case *syntax.Pattern:
 			c.checkPattern(s.patterns[x.Name.Text])
 		}
+	}
+	if main != nil {
+		(&mainReader{compiler: c, s: s, comps: comps, music: m, on: on}).read(main)
 	}
 	return m
 }

@@ -17,6 +17,7 @@ import (
 	"muselang/internal/sema"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
+	"muselang/internal/timing"
 )
 
 const version = "0.0.0-dev"
@@ -27,6 +28,8 @@ Usage:
   muse init [folder]    Start a new piece: writes song.muse
   muse check [files]    Look for mistakes
   muse fmt [files]      Tidy the layout of the files
+  muse lint [files]     Warn about music that people cannot play
+  muse explain P201     Explain a warning or a mistake
   muse play [file]      Play a piece
   muse render [file] [out.wav]
                         Save a piece as sound: .wav .flac .mp3 .ogg .opus .m4a
@@ -36,7 +39,7 @@ Usage:
   muse version          Print the version
   muse help             Show this message
 
-Without files, check and fmt use every .muse file in this folder.
+Without files, check, lint and fmt use every .muse file in this folder.
 
 For play and render:
   --from "bar 12"       Start at this measure
@@ -80,6 +83,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return initialize(rest, stdout, stderr)
 	case "check":
 		return each(rest, stderr, func(name string) bool { return check(name, stdout, stderr) })
+	case "lint":
+		return each(rest, stderr, func(name string) bool { return lintFile(name, stdout, stderr) })
+	case "explain":
+		return explain(rest, stdout, stderr)
 	case "fmt":
 		return each(rest, stderr, func(name string) bool { return tidy(name, stdout, stderr) })
 	case "play":
@@ -208,20 +215,23 @@ func printAll(w io.Writer, diags *diag.List) {
 
 func check(name string, stdout, stderr io.Writer) bool {
 	music, ok := compile(name, stderr)
-	if !ok {
+	if _, fine := settings(name, stderr); !ok || !fine {
 		return false
 	}
 	fmt.Fprintf(stdout, "%s: no mistakes\n", name)
 	for _, p := range music.Pieces {
 		played, _ := p.Timeline.Play()
-		var seconds float64
+		var end timing.Flicks
 		if n := len(played); n > 0 {
 			last := played[n-1]
-			end := last.Start.Add(p.Timeline.Measures[last.Measure].Length)
-			seconds = p.Timeline.TempoMap(played).Time(end).Seconds()
+			end = p.Timeline.TempoMap(played).Time(last.Start.Add(p.Timeline.Measures[last.Measure].Length))
 		}
-		s := int(seconds + 0.5)
-		fmt.Fprintf(stdout, "  %s: measures played %d, players %d, time %d:%02d\n", p.Name, len(played), len(p.Players), s/60, s%60)
+		fmt.Fprintf(stdout, "  %s: measures played %d, players %d, time %s\n", p.Name, len(played), len(p.Players), clock(end))
+	}
+	if m := music.Main; m != nil {
+		if l, problem := m.Layout(); problem == nil {
+			fmt.Fprintf(stdout, "  main: pieces %d, time %s\n", len(m.Plays), clock(l.End))
+		}
 	}
 	return true
 }

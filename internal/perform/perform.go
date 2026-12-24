@@ -25,40 +25,58 @@ func Piece(p *ir.Piece) (*plan.Plan, error) {
 		return nil, fmt.Errorf("%s plays too many measures", p.Name)
 	}
 	tempo := p.Timeline.TempoMap(played)
-	out := &plan.Plan{Version: plan.Version, Gain: level(len(p.Players)), Title: strings.Trim(p.Name, `"`), Tempos: tempo.Steps()}
-	for _, c := range p.Credits {
-		out.Credits = append(out.Credits, c.Role+": "+c.Text)
-	}
+	out := &plan.Plan{Version: plan.Version, Gain: level(len(p.Players)), Title: strings.Trim(p.Name, `"`), Tempos: tempo.Steps(), Tracks: []plan.Track{}, Notes: []plan.Note{}}
+	out.Credits = credits(p)
 	times := map[int]int{}
 	for _, m := range played {
 		w := p.Timeline.Measures[m.Measure]
 		times[m.Measure]++
 		out.Measures = append(out.Measures, plan.Measure{
-			Number: w.Number, Time: times[m.Measure], At: m.Start, Start: tempo.Time(m.Start), Meter: w.Meter, Key: keyAt(p, w.Start),
+			Number: w.Number, Time: times[m.Measure], At: m.Start, Start: tempo.Time(m.Start), Meter: w.Meter, Key: p.Timeline.KeyAt(w.Start),
 		})
 		out.End = m.Start.Add(w.Length)
 	}
 	out.Length = tempo.Time(out.End)
-	out.Tracks = make([]plan.Track, 0, len(p.Players))
-	out.Notes = []plan.Note{}
-	for i, x := range p.Players {
-		out.Tracks = append(out.Tracks, track(x))
+	err := add(out, p, played, func(n *plan.Note) bool {
+		n.Start = tempo.Time(n.At)
+		n.Length = max(1, tempo.Time(n.Until)-n.Start)
+		return true
+	})
+	finish(out)
+	return out, err
+}
+
+func credits(p *ir.Piece) (out []string) {
+	for _, c := range p.Credits {
+		out = append(out, c.Role+": "+c.Text)
+	}
+	return out
+}
+
+// add appends the players of a piece and their notes. place gives each note its time, or
+// reports false to leave it out.
+func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note) bool) error {
+	for _, x := range p.Players {
 		notes, err := player(p, x, played)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		for _, n := range notes {
-			n.Track = i
-			n.Start = tempo.Time(n.At)
-			n.Length = max(1, tempo.Time(n.Until)-n.Start)
-			out.Notes = append(out.Notes, n)
+			n.Track = len(out.Tracks)
+			if place(&n) {
+				out.Notes = append(out.Notes, n)
+			}
 		}
+		out.Tracks = append(out.Tracks, track(x))
 		if len(out.Notes) > maxNotes {
-			return nil, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
+			return fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
 		}
 	}
+	return nil
+}
+
+func finish(out *plan.Plan) {
 	sort.SliceStable(out.Notes, func(i, j int) bool { return out.Notes[i].Start < out.Notes[j].Start })
-	return out, nil
 }
 
 // level leaves room for many players, and lets a few be heard well.
@@ -91,17 +109,6 @@ func track(x *ir.Player) plan.Track {
 	return t
 }
 
-func keyAt(p *ir.Piece, at timing.Rat) theory.Key {
-	k := theory.Key{}
-	for _, x := range p.Timeline.Keys {
-		if at.Less(x.At) {
-			break
-		}
-		k = x.Key
-	}
-	return k
-}
-
 // sound is a note that may still grow through ties.
 type sound struct {
 	plan.Note
@@ -128,7 +135,7 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played) ([]plan.Note, error) 
 	var sounds []sound
 	for _, m := range played {
 		w := measures[m.Measure]
-		key := keyAt(p, w.Start)
+		key := p.Timeline.KeyAt(w.Start)
 		for _, e := range written[m.Measure] {
 			at := m.Start.Add(e.At.Sub(w.Start))
 			end := at.Add(e.Length)

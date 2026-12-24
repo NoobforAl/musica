@@ -1089,7 +1089,13 @@ func (pl *place) call(it *syntax.Item, origin ir.Origin) (ir.Node, bool) {
 	if !known {
 		p.open = true
 		inner := &place{b: pl.b, s: p.scope, inst: pl.inst, who: pl.who, inputs: inputs, octave: startOctave(pl.inst)}
+		if len(p.Params) > 0 { // otherwise it is wrong wherever it is used
+			pl.b.calls = append(pl.b.calls, diag.Place{File: pl.s.file, Span: it.Span})
+		}
 		body = inner.body(p)
+		if len(p.Params) > 0 {
+			pl.b.calls = slices.Clone(pl.b.calls[:len(pl.b.calls)-1])
+		}
 		p.open = false
 		p.done[id] = body
 	}

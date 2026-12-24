@@ -101,16 +101,30 @@ func (r *request) perform(stderr io.Writer) (*plan.Plan, bool) {
 	if !ok {
 		return nil, false
 	}
-	piece, err := choose(music, r.piece)
-	if err == nil {
-		var p *plan.Plan
-		if p, err = perform.Piece(piece); err == nil {
-			p.Gain *= r.volume
-			return p, true
-		}
+	set, ok := settings(r.song, stderr)
+	if !ok {
+		return nil, false
 	}
-	fmt.Fprintln(stderr, err)
-	return nil, false
+	p, err := r.plan(music)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return nil, false
+	}
+	p.Credits = set.Credits(p.Credits)
+	p.Gain *= r.volume
+	return p, true
+}
+
+// plan makes what is heard: main if the file has one, unless the user chose a piece.
+func (r *request) plan(music *ir.Music) (*plan.Plan, error) {
+	if music.Main != nil && r.piece == "" {
+		return perform.Main(music.Main, strings.TrimSuffix(filepath.Base(r.song), ".muse"))
+	}
+	piece, err := choose(music, r.piece)
+	if err != nil {
+		return nil, err
+	}
+	return perform.Piece(piece)
 }
 
 func choose(music *ir.Music, name string) (*ir.Piece, error) {
@@ -255,6 +269,9 @@ func export(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	fmt.Fprintln(stdout, "Wrote", name)
+	if len(p.Free) > 0 {
+		fmt.Fprintf(stdout, "These keep their own tempo, so in MIDI they sound right but do not line up with the measures: %s.\n", strings.Join(p.Free, ", "))
+	}
 	if shared > 0 {
 		fmt.Fprintf(stdout, "MIDI has room for 16 instruments. %d of yours will sound like another one.\n", shared)
 	}

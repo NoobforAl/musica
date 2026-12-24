@@ -31,6 +31,7 @@ type builder struct {
 	laterKey   map[int]theory.Key
 	steps      int    // times a repeat in a part was read
 	deflt      string // the player for lines without a name
+	chosen     bool   // main chose that player
 	members    map[string]*syntax.Use
 	taken      map[string]map[int]*ir.Cell
 	last       map[string]theory.Pitch // for text without a note
@@ -98,17 +99,9 @@ func (b *builder) safely(at source.Span, do func()) {
 }
 
 func (c *compiler) piece(s *scope, x *syntax.Composition, on string) *ir.Piece {
-	b := &builder{
-		compiler: c, s: s, p: &ir.Piece{Name: x.Name.Text, Players: []*ir.Player{}, Cells: []*ir.Cell{}}, meter: timing.Meter{Beats: 4, Unit: 4}, newMeter: timing.Meter{Beats: 4, Unit: 4},
-		laterMeter: map[int]timing.Meter{}, laterKey: map[int]theory.Key{}, members: map[string]*syntax.Use{}, taken: map[string]map[int]*ir.Cell{}, last: map[string]theory.Pitch{},
-	}
+	b := newBuilder(c, s, x.Name.Text)
 	if on != "" {
-		if u := s.uses[on]; u == nil {
-			b.player(on, on, nil)
-		} else {
-			b.player(on, u.What.Text, u)
-		}
-		b.deflt = on
+		b.playOn(on)
 	}
 	b.safely(x.Span, func() {
 		b.before(x.Body)
@@ -599,6 +592,9 @@ func (b *builder) setting(s *syntax.Setting, pos int) {
 	t := &b.p.Timeline
 	switch s.Word {
 	case "instrument":
+		if b.chosen {
+			return
+		}
 		name := s.Values[0].Text
 		if b.s.instrument(name) == nil {
 			b.noInstrument(b.s, syntax.Name{Text: name, Span: s.Values[0].Span})

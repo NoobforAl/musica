@@ -15,16 +15,17 @@ type Event struct {
 	Word       string    // for loudness words
 	Syllable   *Syllable // first verse, if the note is sung
 	Loud       string    // the loudness in force, set by Piece.Events
+	Call       *Instance // the use of a pattern that it comes from, seen from the piece
 }
 
 // Walk calls fn for everything in n that sounds between from and to, in order. at is where
 // n starts. It uses the stored lengths to jump over what lies outside, so a small range of
 // a long repeat is quick. It stops when fn returns false.
 func Walk(n Node, at, from, to Rat, fn func(Event) bool) bool {
-	return walk(n, at, timing.R(1, 1), from, to, fn)
+	return walk(n, nil, at, timing.R(1, 1), from, to, fn)
 }
 
-func walk(n Node, at, scale, from, to Rat, fn func(Event) bool) bool {
+func walk(n Node, call *Instance, at, scale, from, to Rat, fn func(Event) bool) bool {
 	length := n.Length().Mul(scale)
 	end := at.Add(length)
 	if !at.Less(to) || (!from.Less(end) && (!length.IsZero() || at.Cmp(from) != 0)) {
@@ -32,28 +33,31 @@ func walk(n Node, at, scale, from, to Rat, fn func(Event) bool) bool {
 	}
 	switch n := n.(type) {
 	case *Note:
-		return fn(Event{At: at, Length: length, Note: n})
+		return fn(Event{At: at, Length: length, Note: n, Call: call})
 	case *Rest:
 		return fn(Event{At: at, Length: length})
 	case *Dynamic:
 		return fn(Event{At: at, Word: n.Word})
 	case *Sequence:
 		for _, c := range n.Items {
-			if !walk(c, at, scale, from, to, fn) {
+			if !walk(c, call, at, scale, from, to, fn) {
 				return false
 			}
 			at = at.Add(c.Length().Mul(scale))
 		}
 	case *Parallel:
 		for _, c := range n.Voices {
-			if !walk(c, at, scale, from, to, fn) {
+			if !walk(c, call, at, scale, from, to, fn) {
 				return false
 			}
 		}
 	case *Tuplet:
-		return walk(n.Child, at, scale.Mul(n.Ratio), from, to, fn)
+		return walk(n.Child, call, at, scale.Mul(n.Ratio), from, to, fn)
 	case *Instance:
-		return walk(n.Body, at, scale, from, to, fn)
+		if call == nil {
+			call = n
+		}
+		return walk(n.Body, call, at, scale, from, to, fn)
 	case *Repeat:
 		one := n.Child.Length().Mul(scale)
 		k := int64(0)
@@ -65,7 +69,7 @@ func walk(n Node, at, scale, from, to Rat, fn func(Event) bool) bool {
 			if !start.Less(to) {
 				break
 			}
-			if !walk(n.Child, start, scale, from, to, fn) {
+			if !walk(n.Child, call, start, scale, from, to, fn) {
 				return false
 			}
 		}

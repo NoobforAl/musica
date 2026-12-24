@@ -111,3 +111,48 @@ func (t *TempoMap) Time(at Rat) Flicks {
 	n.Add(n, f.Denom())
 	return Flicks(new(big.Int).Div(n, new(big.Int).Lsh(f.Denom(), 1)).Int64())
 }
+
+// Then continues with another tempo map from a position on.
+func (t *TempoMap) Then(at Rat, next *TempoMap) {
+	for _, p := range next.pieces {
+		t.Add(at.Add(p.at), Rat{}, p.from, p.from)
+		if p.from.Cmp(p.to) != 0 {
+			t.Add(at.Add(p.at), p.length, p.from, p.to)
+		}
+	}
+}
+
+// First is the tempo at the beginning.
+func (t *TempoMap) First() Rat { return t.pieces[0].from }
+
+// Constant reports whether the tempo never changes.
+func (t *TempoMap) Constant() bool {
+	return len(t.pieces) == 1 && t.pieces[0].from.Cmp(t.pieces[0].to) == 0
+}
+
+// finest is the smallest part of a whole note that At tells apart: 1/64 of a MIDI tick.
+const finest = 4 * 960 * 64
+
+// At is the position that sounds at a time: the opposite of Time. It is rounded, since
+// most times fall on no simple position.
+func (t *TempoMap) At(time Flicks) Rat {
+	now := new(big.Rat).SetInt64(int64(time))
+	i := max(0, sort.Search(len(t.pieces), func(i int) bool { return now.Cmp(t.pieces[i].start) < 0 })-1)
+	p := t.pieces[i]
+	left := now.Sub(now, p.start)
+	left.Quo(left, big.NewRat(60*PerSecond, 1)) // minutes
+	var whole *big.Rat
+	if p.from.Cmp(p.to) == 0 {
+		whole = left.Mul(left, toBig(p.from))
+	} else {
+		minutes, _ := left.Float64()
+		a, _ := toBig(p.from).Float64()
+		b, _ := toBig(p.to).Float64()
+		l, _ := toBig(p.length.Times(4)).Float64()
+		whole = new(big.Rat).SetFloat64(a * l * math.Expm1(minutes*(b-a)/l) / (b - a))
+	}
+	whole.Mul(whole, big.NewRat(finest/4, 1))
+	n := new(big.Int).Lsh(whole.Num(), 1)
+	n.Add(n, whole.Denom())
+	return p.at.Add(R(n.Div(n, new(big.Int).Lsh(whole.Denom(), 1)).Int64(), finest))
+}

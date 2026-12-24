@@ -29,6 +29,15 @@ type Diagnostic struct {
 	Span     source.Span
 	Message  string
 	Help     string
+	Where    string // the place in the music, such as measure 3, beat 1
+	Why      string // what a warning is based on
+	From     *Place // the use of a pattern that led here
+}
+
+// Place is a place in a file.
+type Place struct {
+	File *source.File
+	Span source.Span
 }
 
 // Line is the line the message is about.
@@ -42,7 +51,7 @@ type List struct {
 
 // Add records a message.
 func (l *List) Add(d Diagnostic) {
-	key := fmt.Sprint(d.Code, " ", d.File.Name, " ", d.Span.Start)
+	key := fmt.Sprint(d.Code, " ", d.File.Name, " ", d.Span.Start, " ", d.Where)
 	if l.seen[key] {
 		return
 	}
@@ -79,7 +88,30 @@ func (l *List) Errors() int {
 // Print shows a message with its place in the text.
 func Print(w io.Writer, d Diagnostic) {
 	line := d.Line()
-	text := clean(d.File.LineText(line))
+	fmt.Fprintf(w, "%s %s: %s\n  %s, line %d\n", d.Severity, d.Code, Clean(d.Message), Clean(d.File.Name), line)
+	if d.Where != "" {
+		fmt.Fprintf(w, "  %s\n", Clean(d.Where))
+	}
+	show(w, Place{d.File, d.Span})
+	if d.From != nil && (d.From.File != d.File || d.From.File.Line(d.From.Span.Start) != line) {
+		fmt.Fprintf(w, "  Used here: %s, line %d\n", Clean(d.From.File.Name), d.From.File.Line(d.From.Span.Start))
+		show(w, *d.From)
+	}
+	if d.Why != "" {
+		fmt.Fprintf(w, "  %s\n", Clean(d.Why))
+	}
+	if d.Help != "" {
+		fmt.Fprintf(w, "  Try: %s\n", Clean(d.Help))
+	}
+	if d.Why != "" || d.Help != "" {
+		fmt.Fprintln(w)
+	}
+}
+
+// show prints a line of the text with a mark under a part of it.
+func show(w io.Writer, d Place) {
+	line := d.File.Line(d.Span.Start)
+	text := Clean(d.File.LineText(line))
 	trimmed := strings.TrimLeft(text, " ")
 	before := d.File.Column(d.Span.Start) - (len(text) - len(trimmed))
 	before = max(before, 0)
@@ -89,16 +121,12 @@ func Print(w io.Writer, d Diagnostic) {
 	} else {
 		marks = max(1, utf8.RuneCountInString(strings.TrimRight(trimmed, " "))-before)
 	}
-	fmt.Fprintf(w, "%s %s: %s\n  %s, line %d\n\n", d.Severity, d.Code, clean(d.Message), clean(d.File.Name), line)
-	fmt.Fprintf(w, "    %s\n    %s%s\n\n", trimmed, strings.Repeat(" ", before), strings.Repeat("^", marks))
-	if d.Help != "" {
-		fmt.Fprintf(w, "  Try: %s\n\n", clean(d.Help))
-	}
+	fmt.Fprintf(w, "\n    %s\n    %s%s\n\n", trimmed, strings.Repeat(" ", before), strings.Repeat("^", marks))
 }
 
-// clean makes text safe to print. Messages often quote a piece, which may come from someone
+// Clean makes text safe to print. Messages often quote a piece, which may come from someone
 // else, and must not control the terminal. Damaged bytes become a visible replacement sign.
-func clean(text string) string {
+func Clean(text string) string {
 	return strings.Map(func(r rune) rune {
 		if r == '\t' || r == '\r' || r == '\n' || source.Hidden(r) {
 			return ' '

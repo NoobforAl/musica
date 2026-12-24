@@ -14,13 +14,20 @@ constexpr int kVersion = 1;
 using Flicks = std::int64_t;
 constexpr Flicks kPerSecond = 705'600'000;
 
+// How loud a track is at a time. Between two points it changes evenly.
+struct Point {
+    Flicks at = 0;
+    float gain = 1;
+};
+
 struct Track {
     std::string name;
-    std::string synth; // tone of the built-in synth: struck, plucked, bowed, ...
-    std::string sfz;   // recorded instrument to use in place of the synth, or empty
-    float sfzGain = 1; // makes recordings from different places equally loud
-    float gain = 1;    // 1 leaves the sound as it is
-    float pan = 0;     // -1 is left, 1 is right
+    std::string synth;       // tone of the built-in synth: struck, plucked, bowed, ...
+    std::string sfz;         // recorded instrument to use in place of the synth, or empty
+    float sfzGain = 1;       // makes recordings from different places equally loud
+    float gain = 1;          // 1 leaves the sound as it is
+    float pan = 0;           // -1 is left, 1 is right
+    std::vector<Point> fade; // by time; empty if the loudness stays the same
 };
 
 struct Note {

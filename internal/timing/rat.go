@@ -132,6 +132,11 @@ func (a Rat) String() string {
 	return fmt.Sprintf("%d/%d", a.n, a.Den())
 }
 
+// Decimal writes 2.5, for showing to people.
+func (a Rat) Decimal() string {
+	return strconv.FormatFloat(float64(a.n)/float64(a.Den()), 'f', -1, 64)
+}
+
 // MarshalText writes the fraction in JSON as "3/8".
 func (a Rat) MarshalText() ([]byte, error) { return []byte(a.String()), nil }
 

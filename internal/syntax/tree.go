@@ -60,7 +60,8 @@ type (
 		Span    source.Span
 		Target  Name
 		Prefix  []Name
-		File    bool
+		File    bool // a name in quotes
+		Call    Item // the inputs and changes of a pattern
 		On      Name
 		Options []Property
 	}

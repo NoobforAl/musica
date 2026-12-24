@@ -1,0 +1,59 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestLint(t *testing.T) {
+	t.Chdir(t.TempDir())
+	write := func(name, text string) {
+		if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	muse := func(args string) (int, string) {
+		var out bytes.Buffer
+		code := run(strings.Fields(args), &out, &out)
+		return code, out.String()
+	}
+	write("hard.muse", "pattern Low(root) { root quarter  root - 3 quarter }\ncomposition X {\n    instrument Guitar\n    measure 1 { Low(F2) Low(C9) }\n}\n"+
+		"composition Y {\n    measure 1 { chord C5 E5 }\n}\nmain {\n    play X\n    play Y on Flute\n    play Y on Oboe\n}\n")
+	for _, c := range []struct {
+		toml string
+		code int
+		want []string
+	}{
+		{"", 0, []string{"warning P101: D2 is too low for a guitar.", "C9 is too high", "A8 is too high", "Used here: hard.muse, line 4", "A flute plays one note", "An oboe plays one note", "5 warnings"}},
+		{"[lint.severity]\nP101 = \"off\"\n", 0, []string{"2 warnings"}},
+		{"[lint.severity]\nP202 = \"error\"\n", 1, []string{"error P202"}},
+		{"[lint]\nprofile = \"advanced\"\n", 1, []string{`does not know "lint.profile"`}},
+	} {
+		write("muse.toml", c.toml)
+		code, out := muse("lint hard.muse")
+		if code != c.code {
+			t.Errorf("%q: code %d", c.toml, code)
+		}
+		for _, w := range c.want {
+			if !strings.Contains(out, w) {
+				t.Errorf("%q: no %q in\n%s", c.toml, w, out)
+			}
+		}
+	}
+	for args, want := range map[string]string{
+		"explain": "P203", "explain p201": "allow P201", "explain E301": "Measure 1 has 5 beats", "explain E104": "the sign |.", "explain X1": "no message",
+	} {
+		if _, out := muse(args); !strings.Contains(out, want) {
+			t.Errorf("muse %s: %s", args, out)
+		}
+	}
+	write("muse.toml", "[project]\nauthors = [\"Me\"]\nlicense = \"CC0\"\n")
+	if _, out := muse("export midi hard.muse"); !strings.Contains(out, "Wrote hard.mid") {
+		t.Error(out)
+	}
+	if b, _ := os.ReadFile("hard.mid"); !bytes.Contains(b, []byte("composer: Me")) || !bytes.Contains(b, []byte("license: CC0")) {
+		t.Error("the project's credits are not in the MIDI file")
+	}
+}
