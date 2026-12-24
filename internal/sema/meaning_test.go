@@ -247,7 +247,7 @@ func TestManyMistakes(t *testing.T) {
 
 func files(t testing.TB) map[string]string {
 	out := map[string]string{}
-	for _, g := range []string{"examples/*.muse", "examples/patterns/*.muse"} {
+	for _, g := range []string{"examples/*.muse", "examples/patterns/*.muse", "examples/revolutionary/song.muse"} {
 		names, _ := filepath.Glob(root + g)
 		for _, f := range names {
 			b, err := os.ReadFile(f)
@@ -271,10 +271,16 @@ func dump(t testing.TB, m *ir.Music) string {
 	return string(b) + "\n"
 }
 
+// golden is the name of a stored result. A project is called after its folder.
+func golden(name string) string {
+	name = strings.TrimSuffix(name, "/song.muse")
+	return root + "testdata/golden/" + strings.TrimSuffix(filepath.Base(name), ".muse")
+}
+
 func TestGolden(t *testing.T) {
 	for name, text := range files(t) {
 		m, _ := compile(name, text)
-		file := root + "testdata/golden/" + strings.TrimSuffix(filepath.Base(name), ".muse") + ".json"
+		file := golden(name) + ".json"
 		got := dump(t, m)
 		if *update {
 			if err := os.WriteFile(file, []byte(got), 0o644); err != nil {
@@ -471,4 +477,56 @@ func FuzzCompile(f *testing.F) {
 			checkFormat(t, "fuzz.muse", text)
 		}
 	})
+}
+
+// A long pattern lasts beyond the measure it is written in, also at the end of a piece, a
+// section, a repeat or a part.
+func TestLongPatterns(t *testing.T) {
+	const top = "use Piano as pf\nuse Violin as vi\npattern Two { measure { C5 whole } measure { D5 whole } }\npattern Three { C3 whole D3 whole E3 whole }\ncomposition A {\n"
+	for _, c := range []struct {
+		body           string
+		played, events int
+	}{
+		{"measure 1 { pf. Two }", 2, 2},
+		{"measure 1 {\npf. Two\nalso pf. E3 whole\n}", 2, 3},
+		{"measure 1 {\npf. Two\nalso pf. Three\n}", 3, 5},
+		{"measure 1 {\npf. Three\nvi. G4 whole\n}\nmeasure 2 { vi. G4 whole }", 3, 5},
+		{"section X { measure 1 { pf. Two } }\nsection Y { measure { vi. C5 whole } }", 3, 3},
+		{"order Y, X\nsection X { measure 1 { pf. Two } }\nsection Y { measure { vi. C5 whole } }", 3, 3},
+		{"repeat 2 { measure { pf. Two } }\nmeasure { pf. C4 whole }", 5, 3},
+		{"part pf {\nrepeat 2 { measure { Two } }\nmeasure { C4 whole }\n}\npart vi { measure { C5 whole } }", 5, 6},
+		{"part pf { measure { Two } }\nmeasure { vi. C5 whole }", 3, 3},
+	} {
+		m, l := compile("test.muse", top+c.body+"\n}")
+		if l.Errors() > 0 {
+			t.Error(c.body, "\n", show(l))
+			continue
+		}
+		p := m.Pieces[0]
+		played, _ := p.Timeline.Play()
+		events := 0
+		for _, x := range p.Players {
+			p.Events(x.ID, timing.Rat{}, p.End(), func(e ir.Event) bool {
+				if e.Note != nil {
+					events++
+				}
+				return true
+			})
+		}
+		if len(played) != c.played || events != c.events {
+			t.Errorf("%s\nplays %d measures with %d notes, not %d with %d", c.body, len(played), events, c.played, c.events)
+		}
+	}
+}
+
+// A tie finds the next note of its line, also when another line stands between them.
+func TestTiesInPatterns(t *testing.T) {
+	const top = "composition A {\ninstrument Piano\nmeasure 1 { Two }\n}\npattern Two {\n"
+	if _, l := compile("test.muse", top+"measure {\nC5 whole tie\nalso E4 half F4 half\n}\nmeasure { C5 whole }\n}"); l.Errors() > 0 {
+		t.Error(show(l))
+	}
+	_, l := compile("test.muse", top+"measure {\nC5 whole tie\nalso E4 half F4 half\n}\nmeasure { D5 whole }\n}")
+	if ds := l.Sorted(); len(ds) != 1 || ds[0].Code != "E310" || ds[0].Line() != 7 {
+		t.Error(show(l))
+	}
 }

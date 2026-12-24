@@ -1,0 +1,86 @@
+// Measures 49 to 70: the theme with triplets against sixteenths, then the climax.
+use "figures" as fig
+
+// Measures 49 to 58. The left hand is in theme.muse.
+pattern RightHand {
+    measure { C3 eighth  rest eighth  rest quarter  rest half }    // 49
+    measure {    // 50
+        rest half  rest eighth  rest sixteenth  f cresc chord C5 C6 sixteenth legato
+        then { chord C#5 C#6 eighth  chord D5 D6 eighth.  chord Eb5 Eb6 sixteenth } quarter
+    }
+    measure { f chord Eb5 Eb6 half  rest eighth.  p fig.Answer }    // 51
+    measure {    // 52
+        chord Ab4 C5 Eb5 Ab5 half accent tie legato  { chord G4 C5 Eb5 G5 eighth staccato  f chord B4 B5 eighth legato  chord C5 C6 eighth } quarter
+        then { cresc chord C#5 C#6 eighth  chord D5 D6 eighth  rest sixteenth  chord Eb5 Eb6 sixteenth } quarter
+    }
+    measure { f chord Eb5 Eb6 half  rest eighth.  p fig.Answer }    // 53
+    measure { ff chord A4 C5 Eb5 A5 whole accent legato }    // 54
+    measure {    // 55
+        chord A4 D5 A5 D6 eighth staccato strum  rest eighth  chord G4 D5 G5 quarter accent
+        then { rest eighth  chord G4 Db5 G5 eighth  chord G4 Db5 G5 eighth } quarter
+        then { chord G4 Db5 G5 eighth  chord Ab4 Db5 Ab5 eighth  rest sixteenth  chord G4 Db5 G5 sixteenth } quarter
+    }
+    measure {    // 56
+        chord G4 C5 G5 sixteenth legato  chord C5 C6 sixteenth  rest eighth
+        then chord F4 C5 F5 quarter accent  { rest eighth  chord F4 C5 F5 eighth  chord F4 C5 F5 eighth } quarter
+        then cresc chord E4 C5 E5 sixteenth legato  chord F4 C5 F5 sixteenth
+        then chord G4 C5 G5 sixteenth  rest thirtysecond  chord F4 C5 F5 thirtysecond
+    }
+    measure {    // 57
+        chord E4 C5 E5 quarter staccato  chord Eb4 Eb5 half accent tie  chord Eb4 Eb5 eighth.
+        then chord Eb4 Eb5 sixteenth
+        also rest quarter  C5 half.
+    }
+    measure {    // 58
+        B4 half  rest half
+        also chord Eb4 Eb5 quarter accent legato  chord D4 D5 quarter  rest half
+    }
+}
+
+// Measures 59 to 70.
+pattern RightClimax {
+    measure { rest whole }    // 59
+    measure {    // 60
+        rest half  { rest eighth  f cresc chord B4 B5 eighth legato  chord C5 C6 eighth } quarter
+        then { chord C#5 C#6 eighth  chord D5 D6 eighth  rest sixteenth  chord Eb5 Eb6 sixteenth } quarter
+    }
+    measure { f chord Eb5 Eb6 half accent  rest eighth.  p fig.Answer }    // 61
+    measure {    // 62
+        chord Ab4 C5 Eb5 Ab5 half accent tie legato  { chord G4 C5 Eb5 G5 eighth staccato  f chord B4 B5 eighth  cresc chord C5 C6 eighth } quarter
+        then chord C#5 C#6 sixteenth legato  chord D5 D6 sixteenth  chord F5 F6 sixteenth
+        then rest thirtysecond  chord Eb5 Eb6 thirtysecond
+    }
+    measure { f chord Eb5 Eb6 half accent  rest eighth.  p fig.Answer }    // 63
+    measure { ff chord A4 Eb5 A5 whole accent }    // 64
+    measure {    // 65
+        ff chord Bb4 Db5 Bb5 half accent legato  chord Ab4 Bb4 Db5 Ab5 quarter
+        then chord Gb4 Bb4 Db5 Gb5 eighth.  chord F4 Bb4 Db5 F5 sixteenth
+    }
+    measure { chord F4 Bb4 Db5 F5 half accent tie legato  chord E4 Bb4 E5 quarter  rest quarter }    // 66
+    measure {    // 67
+        f chord Ab4 Cb5 Fb5 Ab5 half legato  chord Gb4 Ab4 Cb5 Gb5 quarter
+        then chord Fb4 Ab4 Cb5 Fb5 eighth.  chord Eb4 Ab4 Cb5 Eb5 sixteenth
+    }
+    measure { chord Eb4 Ab4 Cb5 Eb5 half accent tie legato  chord D4 Ab4 D5 quarter  rest quarter }    // 68
+    measure { chord G4 Eb5 G5 whole accent }    // 69
+    measure {    // 70
+        G5 half accent tie legato  G5 quarter.  F5 eighth
+        also G4 half  G4 half accent
+        also D5 whole
+    }
+}
+
+pattern LeftClimax {
+    measure { fig.Rise(C2)  fig.Fall(C2) }    // 59
+    measure { fig.Arch(C2, G2, C3, D3, Eb3) x2 }    // 60
+    measure { fig.Rise(C2)  fig.Fall(C2) }    // 61
+    measure { fig.Arch(C2, G2, C3, D3, Eb3) x2 }    // 62
+    measure { fig.Rise(C2)  fig.Fall(C2) }    // 63
+    measure { fig.Arch(C2, F#2, C3, D3, Eb3) x2 }    // 64
+    measure { fig.Arch(Db2, Db3, Gb3, Ab3, Bb3) x2 }    // 65
+    measure { Db2 Db3 G3 Bb3  Db4 C4 Bb3 Ab3  G3 F3 E3 Db3  C3 Bb2 Ab2 G2 each sixteenth legato }    // 66
+    measure { fig.Arch(Cb2, Cb3, Fb3, Gb3, Ab3) x2 }    // 67
+    measure { Cb2 Cb3 F3 Ab3  Cb4 Bb3 Ab3 Gb3  F3 Eb3 D3 Cb3  Bb2 Ab2 Gb2 F2 each sixteenth legato }    // 68
+    measure { p fig.Arch(Bb1, Bb2, Eb3, F3, G3) x2 }    // 69
+    measure { fig.Arch(B1, B2, D3, G3, D4) x2 }    // 70
+}

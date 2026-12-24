@@ -42,7 +42,11 @@ func examples(t testing.TB) (folder string, files []string) {
 func fromCommands(name, text string) (out []string) {
 	c := studio.Compile(name, text, studio.Loader(name, nil))
 	if c.Fine() {
-		studio.Lint(c.Music, &project.Project{}, c.Diags)
+		set, err := project.Find(filepath.Dir(name)) // the muse.toml of a project
+		if err != nil {
+			set = &project.Project{}
+		}
+		studio.Lint(c.Music, set, c.Diags)
 	}
 	for _, d := range c.Diags.Sorted() {
 		line := 0

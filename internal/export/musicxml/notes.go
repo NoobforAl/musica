@@ -2,6 +2,7 @@ package musicxml
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"sort"
 	"strings"
@@ -22,11 +23,12 @@ type leaf struct {
 	scale      rat
 	tuplets    []*tuplet
 	note       *ir.Note // nil for a rest
+	line       string   // of the lines that sound together inside a pattern: "" is the first
 	voice      int
 	item       int
 	in, out    []bool // for each pitch: tied to the note before, and to the next one
 	words      []*syllable
-	slur       string // start, stop or both
+	slur       string // start, stop or stopstart
 }
 
 func (l *leaf) end() rat { return l.at.Add(l.length) }
@@ -59,7 +61,7 @@ func leaves(p *ir.Piece, player string) (out []*leaf) {
 			at := c.Start
 			var own []*leaf
 			for k, item := range voice.Items {
-				flatten(item, at, timing.R(1, 1), nil, func(l *leaf) {
+				flatten(item, at, timing.R(1, 1), nil, "", func(l *leaf) {
 					l.voice, l.item = v, k
 					own = append(own, l)
 				})
@@ -73,38 +75,68 @@ func leaves(p *ir.Piece, player string) (out []*leaf) {
 			out = append(out, own...)
 		}
 	}
+	apart(out)
 	sort.SliceStable(out, func(i, j int) bool { return out[i].at.Less(out[j].at) })
 	tie(out)
-	slurs(out)
+	slurs(out, func(l *leaf) int { return p.At(l.at) })
 	spoken(out)
 	return out
 }
 
-func flatten(n ir.Node, at, scale rat, groups []*tuplet, add func(*leaf)) {
+// apart gives lines that sound together inside a pattern a voice of their own, after those
+// of the measures.
+func apart(list []*leaf) {
+	type strand struct {
+		voice int
+		line  string
+	}
+	next := 0
+	for _, l := range list {
+		next = max(next, l.voice+1)
+	}
+	voices := map[strand]int{}
+	for _, l := range list {
+		if l.line == "" {
+			continue
+		}
+		s := strand{l.voice, l.line}
+		if _, ok := voices[s]; !ok {
+			voices[s] = next
+			next++
+		}
+		l.voice = voices[s]
+	}
+}
+
+func flatten(n ir.Node, at, scale rat, groups []*tuplet, line string, add func(*leaf)) {
 	switch n := n.(type) {
 	case *ir.Note:
-		add(&leaf{at: at, length: n.Dur.Mul(scale), scale: scale, tuplets: groups, note: n, in: make([]bool, len(n.Pitches)), out: make([]bool, len(n.Pitches))})
+		add(&leaf{at: at, length: n.Dur.Mul(scale), scale: scale, tuplets: groups, line: line, note: n, in: make([]bool, len(n.Pitches)), out: make([]bool, len(n.Pitches))})
 	case *ir.Rest:
-		add(&leaf{at: at, length: n.Dur.Mul(scale), scale: scale, tuplets: groups})
+		add(&leaf{at: at, length: n.Dur.Mul(scale), scale: scale, tuplets: groups, line: line})
 	case *ir.Sequence:
 		for _, c := range n.Items {
-			flatten(c, at, scale, groups, add)
+			flatten(c, at, scale, groups, line, add)
 			at = at.Add(c.Length().Mul(scale))
 		}
 	case *ir.Parallel:
-		for _, c := range n.Voices {
-			flatten(c, at, scale, groups, add)
+		for i, c := range n.Voices {
+			own := line
+			if i > 0 {
+				own += fmt.Sprint(".", i)
+			}
+			flatten(c, at, scale, groups, own, add)
 		}
 	case *ir.Tuplet:
 		if one := near(n.Ratio); one.Cmp(timing.R(1, 1)) != 0 {
 			groups = append(slices.Clone(groups), &tuplet{one})
 		}
-		flatten(n.Child, at, scale.Mul(n.Ratio), groups, add)
+		flatten(n.Child, at, scale.Mul(n.Ratio), groups, line, add)
 	case *ir.Instance:
-		flatten(n.Body, at, scale, groups, add)
+		flatten(n.Body, at, scale, groups, line, add)
 	case *ir.Repeat:
 		for range n.Times {
-			flatten(n.Child, at, scale, groups, add)
+			flatten(n.Child, at, scale, groups, line, add)
 			at = at.Add(n.Child.Length().Mul(scale))
 		}
 	}
@@ -190,8 +222,12 @@ func tie(list []*leaf) {
 	}
 }
 
+// longest is how many measures one slur may touch. Longer ones are cut at the bar lines,
+// because nobody can read a line over a whole page.
+const longest = 4
+
 // slurs draws a line over notes that are played legato.
-func slurs(list []*leaf) {
+func slurs(list []*leaf, measure func(*leaf) int) {
 	voices := map[int][]*leaf{}
 	for _, l := range list {
 		voices[l.voice] = append(voices[l.voice], l)
@@ -209,8 +245,19 @@ func slurs(list []*leaf) {
 			if k+1 < len(v) && v[k+1].note != nil && v[k].end().Cmp(v[k+1].at) == 0 {
 				k++ // the last legato note lasts until the next one, so the line ends there
 			}
-			if k > i {
-				v[i].slur, v[k].slur = "start", "stop"
+			first := i
+			if measure(v[k])-measure(v[i]) >= longest {
+				for n := i + 1; n < k; n++ {
+					if measure(v[n]) != measure(v[n-1]) {
+						v[first].slur += "start"
+						v[n].slur = "stop" // and the next slur starts at the same note
+						first = n
+					}
+				}
+			}
+			if k > first {
+				v[first].slur += "start"
+				v[k].slur = "stop"
 			}
 			i = k
 		}

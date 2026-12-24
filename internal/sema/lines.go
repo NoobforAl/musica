@@ -305,6 +305,7 @@ func (b *builder) put(c *ir.Cell, at source.Span, long string) bool {
 	for k := range c.Covers {
 		mine[c.Measure+k] = c
 	}
+	b.reach = max(b.reach, c.Measure+c.Covers)
 	for _, v := range c.Voices {
 		b.notes += v.Count()
 		if b.notes > maxNotes {

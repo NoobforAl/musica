@@ -1,0 +1,42 @@
+// Measures 9 to 18: the theme. The left hand plays the same again in measures 49 to 58.
+use "figures" as fig
+
+pattern RightHand {
+    measure { C3 eighth  rest eighth  rest quarter  rest half }    // 9
+    measure { rest half  rest eighth.  f fig.Call }    // 10
+    measure { f chord Eb5 Eb6 half accent  rest eighth.  p fig.Answer }    // 11
+    measure {    // 12
+        dim chord Ab4 C5 Eb5 Ab5 half tie legato  chord G4 C5 Eb5 G5 eighth  rest sixteenth
+        then f fig.Call
+    }
+    measure { f chord Eb5 Eb6 half accent  rest eighth.  p fig.Answer }    // 13
+    measure { ff chord A4 C5 Eb5 A5 whole accent legato }    // 14
+    measure {    // 15
+        chord D5 A5 D6 eighth staccato  rest eighth  chord G4 D5 G5 quarter accent
+        then rest eighth.  chord G4 Db5 G5 sixteenth legato  chord Ab4 Db5 Ab5 eighth. accent
+        then chord G4 Db5 G5 sixteenth
+    }
+    measure {    // 16
+        chord G4 C5 G5 eighth legato  chord C5 C6 sixteenth  rest sixteenth
+        then chord F4 C5 F5 quarter accent  rest eighth.  chord F4 C5 F5 sixteenth legato
+        then chord G4 C5 G5 eighth. accent  chord F4 C5 F5 sixteenth
+    }
+    measure { chord E4 C5 E5 half. accent tie  chord E4 C5 E5 eighth.  chord Eb4 Eb5 sixteenth }    // 17
+    measure {    // 18
+        chord Eb4 Eb5 quarter accent legato  chord D4 D5 quarter  rest half
+        also B4 half  rest half
+    }
+}
+
+pattern LeftHand {
+    measure { f cresc fig.Rise(C2)  dim fig.Fall(C2) }    // 9
+    measure { fig.Arch(C2, G2, C3, D3, Eb3) x2 }    // 10
+    measure { fig.Rise(C2)  fig.Fall(C2) }    // 11
+    measure { fig.Arch(C2, G2, C3, D3, Eb3) x2 }    // 12
+    measure { fig.Rise(C2)  fig.Fall(C2) }    // 13
+    measure { fig.Arch(C2, F#2, C3, D3, Eb3) x2 }    // 14
+    measure { fig.Arch(B1, B2, D3, G3, D4)  fig.Arch(Bb1, Bb2, Db3, G3, Db4) }    // 15
+    measure { fig.Arch(A1, A2, C3, F3, C4)  fig.Arch(Ab1, Ab2, C3, F3, C4) }    // 16
+    measure { cresc G1 G2 C3 B2  Db3 C3 D3 C#3  Eb3 D3 E3 D#3  F3 E3 Gb3 F3 each sixteenth legato }    // 17
+    measure { dim G3 F#3 Ab3 G3  Bb3 Ab3 G3 F3  Eb3 D3 C3 B2  Ab2 G2 F2 D2 each sixteenth legato }    // 18
+}

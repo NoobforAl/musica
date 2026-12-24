@@ -20,6 +20,22 @@ Pieces to read, play and change. To hear one, run `muse play examples/01-first-s
 | [14 Blues band](14-blues-band.muse) | Saxophone, piano, bass guitar and drums, with patterns |
 | [15 Rain](15-rain.muse) | Mixing: a sound file, a room, tone, moving volume and side, and a fade at the end |
 
+## A project of several files
+
+[revolutionary](revolutionary) is the whole **"Revolutionary" Étude, Op. 10 No. 12, by Chopin**: 84 measures and more than 2,000 notes. It was begun with `muse init`. To hear it, run `muse play examples/revolutionary/song.muse`.
+
+| File | Holds |
+|---|---|
+| [song](revolutionary/song.muse) | The plan: sections, tempo, key, and who made the edition |
+| [figures](revolutionary/figures.muse) | Seven small patterns. Most of the left hand is made of them |
+| [opening](revolutionary/opening.muse) | Measures 1 to 8. Measures 6 to 8 come again in 46 to 48 |
+| [theme](revolutionary/theme.muse) | Measures 9 to 18. The left hand comes again in 49 to 58 |
+| [rise](revolutionary/rise.muse), [middle](revolutionary/middle.muse), [storm](revolutionary/storm.muse) | Measures 19 to 28, 29 to 40, and 41 to 45 |
+| [return](revolutionary/return.muse), [coda](revolutionary/coda.muse) | Measures 49 to 70, and 71 to 84 |
+| [muse.toml](revolutionary/muse.toml) | Says that this piece is for a professional pianist |
+
+The notes come from the free (CC0) [Mutopia](https://www.mutopiaproject.org) edition. A test exports the piece and compares every note with that edition: its name, start and length. Fingering, pedal and most swells of the left hand are left out.
+
 The rain in `sounds` was made with random numbers for Muse. Use it as you like.
 
 The notes of the Requiem come from the [Mutopia Project](https://www.mutopiaproject.org) edition; its `credits` give the details. Winds and brass are left out.

@@ -3,7 +3,6 @@ package lint
 import (
 	"fmt"
 	"os"
-	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -78,13 +77,18 @@ func TestPassages(t *testing.T) {
 // Published music must not be called impossible.
 func TestExamplesArePlayable(t *testing.T) {
 	files, _ := filepath.Glob(root + "examples/*.muse")
+	files = append(files, root+"examples/revolutionary/song.muse")
 	if len(files) < 10 {
 		t.Fatal("examples not found")
 	}
 	for _, f := range files {
 		text, _ := os.ReadFile(f)
-		for _, p := range compile(t, path.Join("examples", filepath.Base(f)), string(text)).Pieces {
-			for _, x := range Piece(p, Options{}) {
+		options := Options{}
+		if strings.Contains(f, "revolutionary") {
+			options.Profile = "professional" // as its muse.toml says
+		}
+		for _, p := range compile(t, strings.TrimPrefix(filepath.ToSlash(f), root), string(text)).Pieces {
+			for _, x := range Piece(p, options) {
 				t.Errorf("%s measure %d %s: %s %s", filepath.Base(f), x.Measure, x.Player, x.Code, x.Message)
 			}
 		}

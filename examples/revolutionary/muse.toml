@@ -1,0 +1,6 @@
+[project]
+name = "Revolutionary Étude"
+license = "CC0-1.0"
+
+[lint]
+profile = "professional"    # a concert étude, not for beginners

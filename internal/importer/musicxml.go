@@ -1035,7 +1035,7 @@ func (p *partReader) loudness() {
 		}
 		slices.SortStableFunc(notes, func(a, b *note) int { return a.at.Cmp(b.at) })
 		for _, n := range notes {
-			owed := ""
+			owed, ended := "", ""
 			for ; due < len(p.events); due++ {
 				e := p.events[due]
 				if e.measure > i || e.measure == i && n.at.Less(e.at) {
@@ -1049,14 +1049,17 @@ func (p *partReader) loudness() {
 				case "stop":
 					if wedge != "" { // it needs a loudness to arrive at
 						k := instrument.Louder(now) + map[string]int{"cresc": 1, "dim": -1}[wedge]
-						owed, wedge = loudWords[max(0, min(len(loudWords)-1, k))], ""
+						owed, ended, wedge = loudWords[max(0, min(len(loudWords)-1, k))], wedge, ""
 					}
 				case "cresc", "dim":
 					if wedge == e.word {
 						continue
 					}
 					if owed != "" {
-						n.before, now, owed = append(n.before, owed), owed, ""
+						if ended == e.word { // two of the same would be one long change
+							n.before = append(n.before, owed)
+						}
+						now, owed = owed, ""
 					}
 					wedge = e.word
 					n.before = append(n.before, e.word)

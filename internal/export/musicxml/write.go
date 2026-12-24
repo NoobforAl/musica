@@ -157,6 +157,7 @@ type player struct {
 	first     bool // of all parts; it carries what is for everyone
 	divisions int64
 	staves    int
+	arrive    map[rat]bool    // see arrivals
 	up        theory.Interval // from sounding to printed notes
 	down      bool
 	moves     bool // printed notes differ
@@ -177,6 +178,7 @@ func (s *score) part(i int, x *ir.Player, first bool) (*part, error) {
 	if t.plays == nil {
 		t.plays = &instrument.Instrument{Name: x.Instrument}
 	}
+	t.arrive = t.arrivals()
 	list := leaves(s.p, x.ID)
 	t.transpose()
 	t.split(list)

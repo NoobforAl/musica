@@ -1,0 +1,36 @@
+// Measures 41 to 45: the opening comes back. Measures 46 to 48 are in opening.muse.
+use "figures" as fig
+
+pattern RightHand {
+    measure { ff chord D5 F5 B5 D6 half accent  rest half }    // 41
+    measure { rest half  rest quarter  cresc chord Ab4 Eb5 F5 Ab5 eighth. legato  chord G4 G5 sixteenth }    // 42
+    measure { f chord F5 G5 D6 F6 half accent  rest half }    // 43
+    measure { rest half  rest quarter  cresc chord Ab4 Eb5 F5 Ab5 eighth. legato  chord G4 G5 sixteenth }    // 44
+    measure {    // 45
+        f chord F5 G5 D6 G6 eighth staccato  Ab6 accent G6 each sixteenth legato
+        then fig.Storm(F6, D6, Eb6)  fig.Storm(B5, G5, Ab5)  fig.Storm(F5, D5, Eb5)
+    }
+}
+
+pattern LeftHand {
+    measure {    // 41
+        chord G1 G2 eighth staccato  Ab4 accent G4 each sixteenth legato
+        then fig.Storm(F4, D4, Eb4)  fig.Storm(B3, G3, Ab3)  fig.Storm(F3, D3, Eb3)
+    }
+    measure {    // 42
+        fig.Storm(B2, G2, Ab2)  fig.Storm(F2, D2, Eb2)  fig.Storm(C2, G1, C2)
+        then fig.Storm(C2, G1, C2)
+    }
+    measure {    // 43
+        B1 eighth staccato  Ab4 accent G4 each sixteenth legato  fig.Storm(F4, D4, Eb4)
+        then fig.Storm(B3, G3, Ab3)  fig.Storm(F3, D3, Eb3)
+    }
+    measure {    // 44
+        fig.Storm(B2, G2, Ab2)  fig.Storm(F2, D2, Eb2)  fig.Storm(C2, G1, C2)
+        then fig.Storm(C2, G1, C2)
+    }
+    measure {    // 45
+        B2 eighth staccato  Ab5 accent G5 each sixteenth legato  fig.Storm(F5, D5, Eb5)
+        then fig.Storm(B4, G4, Ab4)  fig.Storm(F4, D4, Eb4)
+    }
+}

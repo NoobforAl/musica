@@ -1,0 +1,36 @@
+// The small figures that this piece is made of. Every other file uses them.
+
+// Four falling notes, the first one strong: F D Eb D.
+pattern Storm(first, low, middle) {
+    first sixteenth accent legato  low middle low each sixteenth legato
+}
+
+// The same, without the strong note.
+pattern Turn(first, low, middle) {
+    first low middle low each sixteenth legato
+}
+
+// Up five notes and down again. Most of the left hand is this.
+pattern Arch(a, b, c, d, top) {
+    a b c d top d c b each sixteenth legato
+}
+
+// A great wave in minor: two octaves up, and down again.
+pattern Rise(low) {
+    low  low + P5  low + P8  low + P8 + M2 each sixteenth legato
+    low + P8 + m3  low + P8 + P5  low + P8 + P8  low + P8 + P8 + M2 each sixteenth legato
+}
+
+pattern Fall(low) {
+    low + P8 + P8 + m3  low + P8 + P8 + M2  low + P8 + P8  low + P8 + P5 each sixteenth legato
+    low + P8 + m3  low + P8 + M2  low + P8  low + P5 each sixteenth legato
+}
+
+// The theme calls in octaves, and chords answer softly.
+pattern Call {
+    chord C5 C6 sixteenth legato  cresc chord D5 D6 eighth.  chord Eb5 Eb6 sixteenth
+}
+
+pattern Answer {
+    chord G4 C5 Eb5 G5 sixteenth  cresc chord G4 C5 Eb5 G5 eighth.  chord G4 C5 Eb5 G5 sixteenth
+}

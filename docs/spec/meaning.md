@@ -41,7 +41,7 @@ Rule 2 differs from printed music, so the musician test checks it.
 4. With `pickup quarter`, the first measure is number 0 and lasts a quarter.
 5. A skipped number is silence for everyone in that block.
 6. `meter` applies from the place where it is written until the next `meter`.
-7. A pattern made of measures, or longer than one, may run into the next measures if it is alone there. It must end at the end of a measure.
+7. A pattern made of measures, or longer than one, may run into the next measures if it is alone there. It must end at the end of a measure. The piece, section, repeat or part around it lasts at least as long.
 
 ## Repeats
 

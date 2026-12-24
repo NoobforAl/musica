@@ -1,0 +1,44 @@
+// Measures 19 to 28: the theme again, but now it climbs to B flat major.
+use "figures" as fig
+
+pattern RightHand {
+    measure { rest whole }    // 19
+    measure { rest half  rest eighth.  p fig.Call }    // 20
+    measure { f chord Eb5 Eb6 half accent  rest eighth.  p fig.Answer }    // 21
+    measure {    // 22
+        chord Ab4 C5 Eb5 Ab5 half accent tie legato  chord G4 C5 Eb5 G5 eighth  rest sixteenth
+        then fig.Call
+    }
+    measure { ff chord Eb5 Eb6 half accent  rest eighth.  p fig.Answer }    // 23
+    measure { ff chord A4 Eb5 F5 A5 whole accent }    // 24
+    measure {    // 25
+        p chord Bb4 F5 Bb5 quarter.  chord Bb4 F5 Bb5 quarter  chord Bb4 G5 Bb5 quarter
+        then chord B4 G5 B5 eighth tie
+    }
+    measure {    // 26
+        chord B4 G5 B5 eighth  chord C5 G5 Bb5 C6 quarter  chord C#5 Bb5 C#6 quarter
+        then chord D5 Bb5 D6 eighth  chord Eb5 Bb5 Eb6 eighth  chord E5 Bb5 E6 eighth
+    }
+    measure {    // 27
+        ff chord F5 Bb5 D6 F6 half accent  dim chord D5 F5 Bb5 D6 quarter
+        then D6 eighth. legato  C6 sixteenth
+        also rest half  rest quarter  chord Eb5 F5 A5 quarter
+    }
+    measure { chord D5 F5 Bb5 eighth staccato  rest eighth  rest quarter  rest half }    // 28
+}
+
+pattern LeftHand {
+    measure { fig.Rise(C2)  fig.Fall(C2) }    // 19
+    measure { fig.Arch(C2, G2, C3, D3, Eb3) x2 }    // 20
+    measure { fig.Rise(C2)  fig.Fall(C2) }    // 21
+    measure { fig.Arch(C2, G2, C3, D3, Eb3) x2 }    // 22
+    measure { fig.Rise(C2)  fig.Fall(C2) }    // 23
+    measure { fig.Arch(C2, F2, C3, D3, Eb3) x2 }    // 24
+    measure { fig.Arch(D2, Bb2, Cb3, Bb2, Bb3)  fig.Arch(Eb2, Bb2, Cb3, Bb2, Bb3) }    // 25
+    measure { fig.Arch(E2, Bb2, C3, Bb2, Bb3)  fig.Arch(F2, Bb2, Bb3, Bb2, Gb2) }    // 26
+    measure {    // 27
+        F2 Bb2 D3 F3  Bb3 D4 each sixteenth legato  G4 sixteenth.  F4 thirtysecond
+        then F4 D4 Bb3 G3  F3 Eb3 C3 F2 each sixteenth legato
+    }
+    measure { Bb1 Db3 C3 Cb3  Bb2 C3 Cb3 Bb2  A2 Cb3 Bb2 A2  G#2 Bb2 A2 G#2 each sixteenth legato }    // 28
+}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strings"
 
 	"muselang/internal/ir"
 	xml "muselang/internal/musicxml"
@@ -68,7 +69,7 @@ func (t *player) directions(k int, m ir.Measure, voices [][]*sign, staff []int) 
 		if loud == "" && t.loud != "" {
 			loud = "mf"
 		}
-		if loud != t.loud && n.first {
+		if n.first && (loud != t.loud || t.arrive[at]) {
 			add(n.at, false, low, xml.El("dynamics", xml.El(loud)), xml.El("sound", attr("dynamics", loudness[loud])))
 			t.loud = loud
 		}
@@ -93,17 +94,38 @@ func (t *player) directions(k int, m ir.Measure, voices [][]*sign, staff []int) 
 			t.wedge = true
 		}
 	}
-	sort.SliceStable(out, func(i, j int) bool { return out[i].at.Less(out[j].at) })
+	stops := func(w words) bool { return w.what[0].Name == "wedge" && w.what[0].Is("type") == "stop" }
+	sort.SliceStable(out, func(i, j int) bool {
+		if c := out[i].at.Cmp(out[j].at); c != 0 {
+			return c < 0
+		}
+		return stops(out[i]) && !stops(out[j])
+	})
 	return out
 }
 
 // loudness is how strong each word is, in percent of f as MusicXML counts it.
 var loudness = map[string]int{"ppp": 22, "pp": 38, "p": 53, "mp": 69, "mf": 84, "f": 102, "ff": 120, "fff": 136}
 
+// arrivals finds where a wedge ends at a loudness word. The word is then printed even if it is
+// the same as before the wedge.
+func (t *player) arrivals() map[rat]bool {
+	ends, out := map[rat]bool{}, map[rat]bool{}
+	for _, l := range t.wedges() {
+		ends[l.To] = true
+	}
+	for _, l := range t.p.Loudness {
+		if !l.IsChange() && (l.Player == "" || l.Player == t.x.ID) && ends[l.From] {
+			out[l.From] = true
+		}
+	}
+	return out
+}
+
 // wedges lists the slow changes of loudness that a player has.
 func (t *player) wedges() (out []ir.Loudness) {
 	for _, l := range t.p.Loudness {
-		if (l.Word == "cresc" || l.Word == "dim") && (l.Player == "" || l.Player == t.x.ID) && l.From.Less(l.To) {
+		if l.IsChange() && (l.Player == "" || l.Player == t.x.ID) && l.From.Less(l.To) {
 			out = append(out, l)
 		}
 	}
@@ -197,6 +219,7 @@ func (t *player) shared(k int, m ir.Measure) (out []words) {
 				word = "rit."
 			}
 			out = append(out, words{at, true, 1, []*xml.Node{xml.El("words", word)}, nil})
+			t.tempo = rat{} // it moves, so the next tempo is printed, even the same as before
 		}
 	}
 	if before != nil {
@@ -348,10 +371,10 @@ func (t *player) notations(s *sign, i int, in, on bool, voice int) *xml.Node {
 		x.Add(xml.El("tied", attr("type", "start")))
 	}
 	if i == 0 {
-		if s.last && s.slur == "stop" {
+		if s.last && strings.HasPrefix(s.slur, "stop") {
 			x.Add(xml.El("slur", attr("type", "stop"), attr("number", (voice-1)%6+1)))
 		}
-		if s.first && s.slur == "start" {
+		if s.first && strings.HasSuffix(s.slur, "start") {
 			x.Add(xml.El("slur", attr("type", "start"), attr("number", (voice-1)%6+1)))
 		}
 		for _, level := range s.begin {

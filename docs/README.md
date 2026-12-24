@@ -97,7 +97,7 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 | [Playing](spec/playing.md) | What each word does to the sound |
 | [Plan](spec/plan.md) and [protocol](spec/protocol.md) | What the compiler sends to the audio engine |
 | [Packages](dependencies.md) | Every Go and C++ package, its licence and why it is used |
-| [Examples](../examples/README.md) | 10 pieces to read, including Mozart's Dies irae, and deliberate mistakes |
+| [Examples](../examples/README.md) | 15 pieces to read, a whole Chopin étude as a project of several files, and deliberate mistakes |
 
 ## What the owner needs to do
 

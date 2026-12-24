@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	checker "github.com/go-muse/musicxml"
+	"github.com/google/go-cmp/cmp"
 
 	"muselang/internal/diag"
 	"muselang/internal/ir"
@@ -158,6 +159,9 @@ func meant(p *ir.Piece, player string) (out []string) {
 		for _, x := range names {
 			n := open[x]
 			if n == nil || n.end.Cmp(e.At) != 0 {
+				if n != nil { // of a chord, only the notes that come again are tied
+					out = append(out, fmt.Sprint(n.at, " ", n.end.Sub(n.at), " ", x))
+				}
 				n = &note{at: e.At}
 			}
 			n.end = e.At.Add(e.Length)
@@ -169,12 +173,16 @@ func meant(p *ir.Piece, player string) (out []string) {
 			}
 		}
 	}
+	for x, n := range open {
+		out = append(out, fmt.Sprint(n.at, " ", n.end.Sub(n.at), " ", x))
+	}
 	sort.Strings(out)
 	return out
 }
 
 func examples(t testing.TB) map[string]*ir.Music {
 	files, _ := filepath.Glob("../../../examples/*.muse")
+	files = append(files, "../../../examples/revolutionary/song.muse")
 	if len(files) < 14 {
 		t.Fatal("the examples are gone")
 	}
@@ -187,6 +195,91 @@ func examples(t testing.TB) map[string]*ir.Music {
 		out[filepath.Base(f)] = compile(t, filepath.ToSlash(f), string(text))
 	}
 	return out
+}
+
+// signsOf writes what stands in each measure of the first part: loudness, wedges, tempo,
+// slurs, and the voices with their notes.
+func signsOf(t *testing.T, text string) string {
+	t.Helper()
+	var out []string
+	for _, m := range draw(t, compile(t, "a.muse", text).Pieces[0], Options{}).Get("part").All("measure") {
+		row := []string{}
+		for _, x := range m.Kids {
+			for _, d := range x.All("direction-type") {
+				for _, k := range d.Kids {
+					switch k.Name {
+					case "wedge":
+						row = append(row, k.Is("type"))
+					case "dynamics":
+						row = append(row, k.Kids[0].Name)
+					case "words":
+						row = append(row, k.Text)
+					case "metronome":
+						row = append(row, k.Say("per-minute"))
+					}
+				}
+			}
+			if x.Name == "note" {
+				s := x.Say("voice") + x.Say("pitch/step")
+				for _, y := range x.Get("notations").All("slur") {
+					s += map[string]string{"start": "(", "stop": ")"}[y.Is("type")]
+				}
+				row = append(row, s)
+			}
+		}
+		out = append(out, strings.Join(row, " "))
+	}
+	return strings.Join(out, " / ")
+}
+
+func TestSigns(t *testing.T) {
+	const five = "pattern Run { measure { C4 D4 each half legato } }\ncomposition A {\ninstrument Flute\n"
+	for _, c := range []struct{ name, text, want string }{
+		{"a wedge ends at the next loudness word", "composition A {\ninstrument Flute\nmeasure 1 { p C4 half cresc D4 half }\nmeasure 2 { f E4 half dim F4 half }\nmeasure 3 { p G4 whole }\n}",
+			"p 1C crescendo 1D stop / f 1E diminuendo 1F stop / p 1G"},
+		{"a wedge back to the same word", "composition A {\ninstrument Flute\nmeasure 1 { f C4 half cresc D4 half }\nmeasure 2 { f E4 half f F4 half }\n}",
+			"f 1C crescendo 1D stop / f 1E 1F"},
+		{"swells", "composition A {\ninstrument Flute\nmeasure 1 { p cresc C4 half dim D4 half }\nmeasure 2 { cresc E4 half dim F4 half }\n}",
+			"p crescendo 1C stop diminuendo 1D stop / crescendo 1E stop diminuendo 1F stop"},
+		{"the first tempo comes back", "composition A {\ninstrument Flute\ntempo 100\nmeasure 1 { C4 whole }\nat measure 2 tempo 100 to 60\nat measure 3 tempo 100\nmeasure 2 { D4 whole }\nmeasure 3 { E4 whole }\n}",
+			"100 1C / rit. 1D / 100 1E"},
+		{"lines inside a pattern", "pattern Two {\nmeasure {\nE5 half F5 half\nalso C5 whole\n}\n}\ncomposition A {\ninstrument Flute\nmeasure 1 { Two }\n}",
+			"1E 1F 2C"},
+		{"a short slur crosses bar lines", five + "measure 1 { Run }\nmeasure 2 { Run }\nmeasure 3 { E4 whole }\n}", "1C( 1D / 1C 1D / 1E)"},
+		{"a very long one does not", five + strings.Repeat("measure { Run }\n", 5) + "}", "1C( 1D / 1C)( 1D / 1C)( 1D / 1C)( 1D / 1C)( 1D)"},
+	} {
+		if got := signsOf(t, c.text); got != c.want {
+			t.Errorf("%s:\n got %s\nwant %s", c.name, got, c.want)
+		}
+	}
+}
+
+// The étude in examples/revolutionary has every note of the original, in the right place and
+// with the right length.
+func TestOriginal(t *testing.T) {
+	const name = "../../../examples/revolutionary/song.muse"
+	text, err := os.ReadFile(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original, err := os.ReadFile("../../../testdata/revolutionary-notes.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want []string
+	for l := range strings.Lines(string(original)) {
+		if l = strings.TrimSpace(l); l != "" && l[0] != '#' {
+			want = append(want, l)
+		}
+	}
+	sort.Strings(want)
+	got, err := heard(draw(t, compile(t, name, string(text)).Pieces[0], Options{}).Get("part"))
+	if err != nil {
+		t.Error(err)
+	}
+	if d := cmp.Diff(want, got); d != "" || len(got) < 2000 {
+		t.Errorf("%d notes, not %d: %s", len(got), len(want), d)
+	}
 }
 
 // Every example gives a valid file with exactly the notes of the piece.

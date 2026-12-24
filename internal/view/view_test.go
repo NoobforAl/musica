@@ -2,7 +2,6 @@ package view
 
 import (
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -22,12 +21,13 @@ func load(n string) (string, error) {
 // the same.
 func TestExamples(t *testing.T) {
 	files, _ := filepath.Glob(root + "examples/*.muse")
+	files = append(files, root+"examples/revolutionary/song.muse")
 	if len(files) < 10 {
 		t.Fatal("examples not found")
 	}
 	for _, f := range files {
-		name := path.Join("examples", filepath.Base(f))
-		t.Run(filepath.Base(f), func(t *testing.T) {
+		name := strings.TrimPrefix(filepath.ToSlash(f), root)
+		t.Run(name, func(t *testing.T) {
 			b, _ := os.ReadFile(f)
 			round(t, name, string(b))
 		})

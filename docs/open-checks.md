@@ -18,6 +18,7 @@ Needs musicians or other people:
 - [ ] Someone outside the team makes and shares a package, using only the [guide](packages.md).
 - [ ] Someone listens to each recorded instrument.
 - [ ] A musician reads the sheet music test pages.
+- [ ] A pianist reads and hears the Chopin étude in `examples/revolutionary`. Its notes are compared with the original by a test, but nobody has judged how it plays.
 - [ ] Players of a string quartet, and a choir, can read a page from `muse score`, printed and handwritten.
 - [ ] A new user installs a package and hears a piece. The packages work in an empty Windows folder and on a clean Ubuntu 24.04.
 

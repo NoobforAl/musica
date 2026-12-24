@@ -8,7 +8,8 @@ How Muse turns written music into sound. Without the word `feel`, it plays like 
 |---|---|---|---|---|---|---|---|---|
 | Strength, 1 to 127 | 20 | 34 | 48 | 62 | 76 | 92 | 108 | 122 |
 
-- `cresc` and `dim` change evenly until the next loudness word.
+- `cresc` and `dim` change evenly until the next loudness word, or until the next `cresc` or `dim`.
+- `cresc` and then `dim` is a swell: the second begins where the first one ended. The same word again only continues.
 - If that word does not fit, such as `cresc` followed by a softer word, or if there is none, the change is 30 steps.
 - Without any word, the music is `mf`.
 

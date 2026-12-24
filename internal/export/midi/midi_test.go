@@ -63,8 +63,15 @@ func list(t *testing.T, data []byte) string {
 	return b.String()
 }
 
+// golden is the name of a stored result. A project is called after its folder.
+func golden(name string) string {
+	name = strings.TrimSuffix(name, "/song.muse")
+	return root + "testdata/golden/" + strings.TrimSuffix(filepath.Base(name), ".muse")
+}
+
 func TestGolden(t *testing.T) {
 	files, _ := filepath.Glob(root + "examples/*.muse")
+	files = append(files, root+"examples/revolutionary/song.muse")
 	if len(files) < 11 {
 		t.Fatal("examples not found")
 	}
@@ -78,14 +85,14 @@ func TestGolden(t *testing.T) {
 		if _, err := midi.Write(&out, perform1(t, name, string(text))); err != nil {
 			t.Fatal(name, err)
 		}
-		golden := root + "testdata/golden/" + strings.TrimSuffix(filepath.Base(name), ".muse") + ".midi.txt"
+		stored := golden(name) + ".midi.txt"
 		got := list(t, out.Bytes())
 		if *update {
-			if err := os.WriteFile(golden, []byte(got), 0o644); err != nil {
+			if err := os.WriteFile(stored, []byte(got), 0o644); err != nil {
 				t.Fatal(err)
 			}
 		}
-		want, err := os.ReadFile(golden)
+		want, err := os.ReadFile(stored)
 		if err != nil {
 			t.Fatal(err)
 		}

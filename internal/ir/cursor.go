@@ -199,7 +199,7 @@ func (c *Cell) syllables() map[noteKey]*Syllable {
 func (p *Piece) loudnessFor(player string) []Loudness {
 	var out []Loudness
 	for _, l := range p.Loudness {
-		if (l.Player == "" || l.Player == player) && l.Word != "cresc" && l.Word != "dim" {
+		if (l.Player == "" || l.Player == player) && !l.IsChange() {
 			out = append(out, l)
 		}
 	}
@@ -241,6 +241,54 @@ func SortLoudness(l []Loudness) {
 		}
 		return l[i].Narrow < l[j].Narrow
 	})
+}
+
+// IsChange reports whether this is cresc or dim, not a level.
+func (l Loudness) IsChange() bool { return l.Word == "cresc" || l.Word == "dim" }
+
+// EndChanges lets each cresc and dim end where the next loudness word of its player begins.
+// The list must be sorted. The same word again only continues the change before it, and of
+// two different changes that begin together the later one counts.
+func EndChanges(list []Loudness) []Loudness {
+	open := map[string]int{} // by player: the change that has not ended yet, as an index of out
+	out := make([]Loudness, 0, len(list))
+	end := func(player string, at Rat) {
+		if i, ok := open[player]; ok && out[i].From.Less(at) {
+			if at.Less(out[i].To) {
+				out[i].To = at
+			}
+			delete(open, player)
+		}
+	}
+	for _, x := range list {
+		if !x.IsChange() {
+			if x.Player != "" {
+				end(x.Player, x.From)
+			} else {
+				for player := range open {
+					end(player, x.From)
+				}
+			}
+			out = append(out, x)
+			continue
+		}
+		if i, ok := open[x.Player]; ok && x.From.Less(out[i].To) {
+			if out[i].Word == x.Word {
+				if out[i].To.Less(x.To) {
+					out[i].To = x.To
+				}
+				continue
+			}
+			if out[i].From.Cmp(x.From) == 0 {
+				out[i] = x
+				continue
+			}
+			out[i].To = x.From
+		}
+		open[x.Player] = len(out)
+		out = append(out, x)
+	}
+	return out
 }
 
 // Played is a measure in the order of playing.

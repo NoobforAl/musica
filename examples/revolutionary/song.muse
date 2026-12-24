@@ -1,0 +1,91 @@
+// Chopin, Étude Op. 10 No. 12, the "Revolutionary". The whole piece, 84 measures.
+// This file shows the plan of the piece. The notes are in the other files, by section and hand.
+// To hear it: muse play song.muse
+
+use "opening" as opening
+use "theme"   as theme
+use "rise"    as rise
+use "middle"  as middle
+use "storm"   as storm
+use "return"  as again
+use "coda"    as coda
+
+use Piano as piano
+
+composition "Étude Op. 10 No. 12" {
+    credits {
+        composer "Frédéric Chopin"
+        based on "Mutopia-2018/05/15-743" {
+            typesetter "Roland Goretzki"
+            publisher  "Mutopia Project"
+            source     "Peters, Herrmann Scholtz"
+            address    "https://www.mutopiaproject.org"
+            license    "CC0-1.0"
+        }
+        changes "Written again in Muse. Fingering, pedal and most of the left hand's swells left out."
+    }
+
+    tempo 160    // Allegro con fuoco: fast, with fire
+    meter 4/4
+    key C minor
+
+    section Opening {
+        measure 1 {
+            piano. opening.RightHand
+            also piano. opening.LeftHand
+        }
+        measure 6 {
+            piano. opening.RightRun
+            also piano. opening.LeftRun
+        }
+    }
+
+    section Theme {
+        measure 9 {
+            piano. theme.RightHand
+            also piano. theme.LeftHand
+        }
+        measure 19 {
+            piano. rise.RightHand
+            also piano. rise.LeftHand
+        }
+    }
+
+    section Middle {
+        measure 29 {
+            piano. middle.RightHand
+            also piano. middle.LeftHand
+        }
+    }
+
+    section "Storm returns" {
+        measure 41 {
+            piano. storm.RightHand
+            also piano. storm.LeftHand
+        }
+        measure 46 {
+            piano. opening.RightRun
+            also piano. opening.LeftRun
+        }
+    }
+
+    section "Theme returns" {
+        measure 49 {
+            piano. again.RightHand
+            also piano. theme.LeftHand
+        }
+        measure 59 {
+            piano. again.RightClimax
+            also piano. again.LeftClimax
+        }
+    }
+
+    section Coda {
+        measure 71 {
+            piano. coda.RightHand
+            also piano. coda.LeftHand
+        }
+        at measure 80 tempo 160 to 120    // poco rallentando: a little slower
+        at measure 81 tempo 160           // a tempo: the first speed again
+    }
+}

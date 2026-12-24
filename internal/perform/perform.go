@@ -223,15 +223,12 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) ([]plan.Note
 			keys := pitches(e.Note)
 			for i, k := range keys {
 				here := place{e.Voice, k}
-				if s, ok := tied[here]; ok {
-					delete(tied, here)
-					if sounds[s].Until.Cmp(at) == 0 {
-						sounds[s].Until = end
-						if e.Note.Tie {
-							tied[here] = s
-						}
-						continue
+				if s, ok := tied[here]; ok && sounds[s].Until.Cmp(at) == 0 {
+					sounds[s].Until = end
+					if !e.Note.Tie {
+						delete(tied, here)
 					}
+					continue
 				}
 				n := plan.Note{Key: k, Velocity: loud.velocity(e), Line: e.Note.Origin.Line, File: e.Note.Origin.File, Span: e.Note.Origin.Span, At: at, Until: end}
 				if i == 0 {
@@ -424,48 +421,69 @@ func init() {
 }
 
 // louds are the loudness words that reach one player, by start.
-type louds struct{ levels, changes []ir.Loudness }
+type louds struct {
+	levels  []ir.Loudness
+	changes []change
+}
 
+// change is a cresc or dim with the strength where it begins and ends.
+type change struct {
+	ir.Loudness
+	from, to int
+}
+
+// loudness finds how each cresc and dim moves: evenly towards the next loudness word, or by
+// two steps if that word is missing or does not fit. A change that follows another at once
+// begins where that one ended, so cresc and then dim is a swell.
 func loudness(p *ir.Piece, player string) (l louds) {
 	for _, x := range p.Loudness {
 		if x.Player != "" && x.Player != player {
 			continue
 		}
-		if x.Word == "cresc" || x.Word == "dim" {
-			l.changes = append(l.changes, x)
+		if x.IsChange() {
+			l.changes = append(l.changes, change{Loudness: x})
 		} else {
 			l.levels = append(l.levels, x)
+		}
+	}
+	level := p.Level(player)
+	for i := range l.changes {
+		c := &l.changes[i]
+		if i > 0 && l.changes[i-1].To.Cmp(c.From) == 0 && l.word(c.From) == "" {
+			c.from = l.changes[i-1].to
+		} else if w := level(c.From); w != "" {
+			c.from = velocities[w]
+		} else {
+			c.from = velocities["mf"]
+		}
+		step := 30
+		if c.Word == "dim" {
+			step = -30
+		}
+		c.to = c.from + step
+		if v, ok := velocities[l.word(c.To)]; ok && v != c.from && (v > c.from) == (step > 0) {
+			c.to = v
 		}
 	}
 	return l
 }
 
-// velocity is how hard a note is struck. During cresc and dim it moves evenly towards the
-// next loudness word, or by two steps if that word is missing or does not fit.
-func (l louds) velocity(e ir.Event) int {
-	now := velocities[e.Loud]
-	after := func(list []ir.Loudness, at timing.Rat) int {
-		return sort.Search(len(list), func(i int) bool { return at.Less(list[i].From) })
+// word is the loudness word that begins at a position, or "".
+func (l louds) word(at timing.Rat) string {
+	i := sort.Search(len(l.levels), func(i int) bool { return at.Less(l.levels[i].From) }) - 1
+	if i < 0 || l.levels[i].From.Cmp(at) != 0 {
+		return ""
 	}
-	i := after(l.changes, e.At) - 1
-	if e.Note.With != "" || i < 0 {
-		return now
+	return l.levels[i].Word
+}
+
+// velocity is how hard a note is struck.
+func (l louds) velocity(e ir.Event) int {
+	i := sort.Search(len(l.changes), func(i int) bool { return e.At.Less(l.changes[i].From) }) - 1
+	if e.Note.With != "" || i < 0 || !e.At.Less(l.changes[i].To) {
+		return velocities[e.Loud]
 	}
 	c := l.changes[i]
-	next := after(l.levels, c.From)
-	end, target := c.To, now+30
-	if c.Word == "dim" {
-		target = now - 30
-	}
-	if next < len(l.levels) && l.levels[next].From.Less(end) {
-		end = l.levels[next].From
-		if v := velocities[l.levels[next].Word]; (v > now) == (c.Word == "cresc") && v != now {
-			target = v
-		}
-	}
-	if !e.At.Less(end) {
-		return now
-	}
-	part := e.At.Sub(c.From).Div(end.Sub(c.From))
-	return now + int(part.Times(int64(target-now)).Floor())
+	part := e.At.Sub(c.From).Div(c.To.Sub(c.From))
+	return c.from + int(part.Times(int64(c.to-c.from)).Floor())
 }

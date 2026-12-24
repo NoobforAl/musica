@@ -1,0 +1,83 @@
+// Measures 71 to 84: it grows quiet, and then the last run.
+use "figures" as fig
+
+pattern RightHand {
+    measure {    // 71
+        p F5 half legato  Eb5 half
+        also chord G4 C5 whole
+    }
+    measure {    // 72
+        Eb5 eighth legato  F5 sixteenth  Eb5 sixteenth  Db5 eighth.  Eb5 sixteenth  F5 quarter
+        then Ab4 quarter
+        also chord F4 Ab4 whole
+    }
+    measure { chord Eb4 C5 whole accent tie }    // 73
+    measure { chord Eb4 C5 whole }    // 74
+    measure {    // 75
+        dim C5 quarter. legato  B4 eighth  D5 quarter  rest quarter
+        also chord D4 F4 half.  rest quarter
+    }
+    measure { rest whole }    // 76
+    measure {    // 77
+        p C5 whole tie
+        also C4 eighth  rest eighth  rest quarter  rest half
+    }
+    measure {    // 78
+        pp cresc C5 half legato  D5 half
+        also chord F4 Ab4 whole
+    }
+    measure {    // 79
+        dim E5 whole
+        also chord E4 G4 whole
+    }
+    measure {    // 80
+        p cresc C5 half. legato  chord B4 D5 quarter
+        also G4 half  F4 half
+        also chord C4 Ab4 whole
+    }
+    measure {    // 81
+        ff chord E4 G4 C5 E5 eighth staccato  Ab6 G6 each sixteenth legato
+        then fig.Turn(E6, C6, Db6)  fig.Turn(Bb5, G5, Ab5)  fig.Turn(E5, C5, Db5)
+    }
+    measure {    // 82
+        fig.Turn(Bb4, G4, Ab4)  fig.Turn(E4, C4, Db4)  fig.Turn(Bb3, G3, Ab3)
+        then fig.Turn(E3, C3, Db3)
+    }
+    measure { chord C3 F3 A3 C4 half accent staccato  chord C3 F3 Ab3 C4 half accent staccato }    // 83
+    measure {    // 84
+        chord C3 F3 G3 C4 quarter accent staccato  chord C3 E3 G3 C4 quarter accent staccato
+        then rest half
+    }
+}
+
+pattern LeftHand {
+    measure { fig.Rise(C2)  fig.Fall(C2) }    // 71
+    measure { F1 Db2 F2 G2  Ab2 Db3 F3 G3  Ab3 G3 F3 Db3  Ab2 F2 Db2 Ab1 each sixteenth legato }    // 72
+    measure {    // 73
+        G1 eighth staccato  E2 D#2  F2 E2 Gb2 F2  G2 F#2 Ab2 G2 each sixteenth legato
+        then A2 G#2 Bb2 A2 each sixteenth legato
+    }
+    measure { Cb3 Bb2 C3 B2  Db3 C3 D3 C#3  Eb3 D3 E3 D#3  F3 E3 Gb3 F3 each sixteenth legato }    // 74
+    measure { G3 F#3 Ab3 G3  Bb3 Ab3 G3 F3  Eb3 D3 F3 Eb3  G3 F3 Eb3 D3 each sixteenth legato }    // 75
+    measure { C3 B2 D3 C3  B2 Ab2 G2 F#2  G2 Ab2 F2 G2  Eb2 F2 D2 Eb2 each sixteenth legato }    // 76
+    measure {    // 77
+        C2 eighth staccato  Db4 C4 each sixteenth legato  fig.Turn(Bb3, G3, Ab3)
+        then fig.Turn(E3, C3, Db3)  fig.Turn(Bb2, G2, Ab2)
+    }
+    measure { repeat 8 { F2 C2 each sixteenth legato } }    // 78
+    measure {    // 79
+        C3 eighth staccato  Db4 C4 each sixteenth legato  fig.Turn(Bb3, G3, Ab3)
+        then fig.Turn(E3, C3, Db3)  fig.Turn(Bb2, G2, Ab2)
+    }
+    measure { repeat 8 { F2 C2 each sixteenth legato } }    // 80
+    measure {    // 81
+        C3 eighth staccato  Ab5 G5 each sixteenth legato  fig.Turn(E5, C5, Db5)
+        then fig.Turn(Bb4, G4, Ab4)  fig.Turn(E4, C4, Db4)
+    }
+    measure {    // 82
+        fig.Turn(Bb3, G3, Ab3)  fig.Turn(E3, C3, Db3)  fig.Turn(Bb2, G2, Ab2)
+        then fig.Turn(E2, C2, Db2)
+    }
+    measure { chord F1 F2 half accent staccato  chord F1 F2 half accent staccato }    // 83
+    measure { chord C1 C2 quarter accent staccato  chord C1 C2 quarter accent staccato  rest half }    // 84
+}

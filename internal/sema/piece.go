@@ -8,6 +8,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"muselang/internal/diag"
 	"muselang/internal/instrument"
 	"muselang/internal/ir"
 	"muselang/internal/source"
@@ -36,6 +37,7 @@ type builder struct {
 	chosen     bool   // main chose that player
 	members    map[string]*syntax.Use
 	taken      map[string]map[int]*ir.Cell
+	reach      int                     // the measure after the last one that has music
 	last       map[string]theory.Pitch // for text without a note
 	notes      int64
 	loud       []loud
@@ -223,6 +225,10 @@ func (b *builder) walk(body []syntax.Stmt, start, depth int, section bool) (flow
 	for _, s := range body {
 		// Parts begin together. What stands below them comes after them.
 		below := max(pos, partEnd)
+		switch s.(type) {
+		case *syntax.Section, *syntax.Repeat:
+			below = max(below, b.reach)
+		}
 		b.placed(s, below)
 		switch s := s.(type) {
 		case *syntax.Setting:
@@ -303,7 +309,7 @@ func (b *builder) walk(body []syntax.Stmt, start, depth int, section bool) (flow
 			b.fail(s.Span, "E110", `"ending" must be inside a repeat.`, "Write repeat 2 { } around it.")
 		}
 	}
-	pos = max(pos, partEnd)
+	pos = max(pos, partEnd, b.reach) // a long pattern lasts beyond the measure it is written in
 	straight(pos)
 	for _, i := range open {
 		b.loud[i].to = pos
@@ -503,6 +509,9 @@ func (r *partReader) walk(body []syntax.Stmt, pos, shift int) int {
 			last.Stmt = s
 			b.entry(last)
 		}
+	}
+	for b.taken[r.p.ID][pos] != nil { // a long pattern lasts beyond the measure it is written in
+		pos++
 	}
 	return pos
 }
@@ -974,6 +983,7 @@ func (b *builder) finish(x *syntax.Composition) {
 		}
 	}
 	ir.SortLoudness(b.p.Loudness)
+	b.p.Loudness = ir.EndChanges(b.p.Loudness)
 	if played, ok := t.Play(); !ok && !b.full {
 		b.fail(x.Span, "E802", "This composition plays too many measures.", fmt.Sprintf("Muse allows %d, repeats included.", ir.MaxPlayed))
 	} else if ok && !b.full && len(t.Measures) > 0 {
@@ -996,37 +1006,48 @@ func insert[T any](list []T, x T, at func(T) timing.Rat) []T {
 	return append(list, x)
 }
 
-// ties checks that every tie leads to the same note.
+// ties checks that every tie leads to the same note. Lines inside a pattern are read one after
+// the other, so the note that follows is found by its time, not by its place in the list.
 func (b *builder) ties(p *ir.Player) {
-	var open *ir.Event
-	const help = "A tie joins two notes of the same pitch. For a smooth change, write legato."
-	tell := func(what string) {
-		b.fail(open.Note.Origin.Span, "E310", what, help)
-		open = nil
+	type place struct {
+		voice int
+		at    timing.Rat
 	}
-	b.p.Events(p.ID, timing.Rat{}, b.p.End(), func(e ir.Event) bool {
-		if e.Word != "" {
-			return true
-		}
-		if open != nil && e.Voice == open.Voice {
-			end := open.At.Add(open.Length)
-			switch {
-			case e.Note == nil || end.Cmp(e.At) != 0:
-				tell("This tie leads to no note.")
-			case !shares(open.Note, e.Note):
-				tell("This tie leads to a different note.")
-			default:
-				open = nil
+	var open []ir.Event
+	next := map[place][]*ir.Note{} // what begins where a tie ends
+	read := func(fn func(ir.Event)) {
+		b.p.Events(p.ID, timing.Rat{}, b.p.End(), func(e ir.Event) bool {
+			if e.Note != nil {
+				fn(e)
 			}
+			return true
+		})
+	}
+	read(func(e ir.Event) {
+		if e.Note.Tie {
+			open = append(open, e)
+			next[place{e.Voice, e.At.Add(e.Length)}] = nil
 		}
-		if e.Note != nil && e.Note.Tie {
-			x := e
-			open = &x
-		}
-		return true
 	})
-	if open != nil {
-		tell("This tie leads to no note.")
+	if len(open) == 0 {
+		return
+	}
+	read(func(e ir.Event) {
+		here := place{e.Voice, e.At}
+		if list, ok := next[here]; ok {
+			next[here] = append(list, e.Note)
+		}
+	})
+	for _, e := range open {
+		what := "This tie leads to a different note."
+		list := next[place{e.Voice, e.At.Add(e.Length)}]
+		if len(list) == 0 {
+			what = "This tie leads to no note."
+		} else if slices.ContainsFunc(list, func(n *ir.Note) bool { return shares(e.Note, n) }) {
+			continue
+		}
+		from := e.Note.Origin // perhaps in another file, inside a pattern
+		b.report(diag.Error, b.sources[from.File], from.Span, "E310", what, "A tie joins two notes of the same pitch. For a smooth change, write legato.")
 	}
 }
 

@@ -53,7 +53,7 @@ MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and 
 | Chord | Following notes carry `chord` | |
 | Voices | `voice`, with `backup` to rewind | |
 | Staves | `staves`, `staff` | |
-| Slur, hairpin | `slur`, `wedge` | Start and stop pairs, numbered |
+| Slur, hairpin | `slur`, `wedge` | Start and stop pairs, numbered. A slur over more than 4 measures is cut at the bar lines. After a hairpin, the loudness word is printed even if it is the same as before |
 | Dynamics | `dynamics` in `direction` | |
 | Tempo | `metronome` **and** `sound tempo` | One is drawn, the other plays |
 | `repeat` with endings | `barline` with `repeat` and `ending` | Only when aligned with bars |

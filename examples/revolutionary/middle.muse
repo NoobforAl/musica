@@ -1,0 +1,59 @@
+// Measures 29 to 40: far away, from G sharp minor back to C minor.
+use "figures" as fig
+
+pattern RightHand {
+    measure {    // 29
+        f chord B4 D#5 G#5 B5 half. accent  cresc chord D#4 G#4 B4 D#5 eighth. legato
+        then chord E#4 E#5 sixteenth
+    }
+    measure {    // 30
+        f chord F#4 A#4 D#5 F#5 half. accent  cresc chord F#4 F#5 eighth. legato
+        then chord G#4 G#5 sixteenth
+    }
+    measure {    // 31
+        f chord A4 C#5 F#5 A5 half. accent  cresc chord C#4 F#4 A4 C#5 eighth. legato
+        then chord D#4 D#5 sixteenth
+    }
+    measure {    // 32
+        f chord E4 G#4 C#5 E5 half. accent  cresc chord E4 E5 eighth. legato
+        then chord F#4 F#5 sixteenth
+    }
+    measure {    // 33
+        f chord G#4 D#5 F#5 G#5 half. accent  cresc chord G#4 D#5 F#5 G#5 eighth. legato
+        then chord A#4 A#5 sixteenth
+    }
+    measure {    // 34
+        ff chord Cb5 F5 Ab5 Cb6 quarter accent staccato  chord Bb4 F5 Ab5 Bb5 half accent
+        then cresc chord Bb4 F5 Ab5 Bb5 eighth. legato  chord C5 C6 sixteenth
+    }
+    measure {    // 35
+        ff chord Db5 G5 Bb5 Db6 quarter accent staccato  chord C5 G5 Bb5 C6 quarter accent
+        then rest half
+    }
+    measure { rest whole }    // 36
+    measure { ff chord Ab5 C6 F6 Ab6 half legato  chord F5 C6 F6 quarter  chord C5 F5 C6 quarter }    // 37
+    measure { chord Bb4 F5 Bb5 half accent tie legato  chord Ab4 F5 Ab5 quarter  rest quarter }    // 38
+    measure { chord Ab5 C6 F6 Ab6 half legato  chord F5 C6 F6 quarter  chord C5 F5 C6 quarter }    // 39
+    measure { chord C5 F5 C6 half. accent  cresc chord B4 F5 B5 eighth. legato  chord C5 C6 sixteenth }    // 40
+}
+
+pattern LeftHand {
+    measure {    // 29
+        G#1 eighth staccato  F##2 G#2  B2 D#3 A#2 B2  D#3 G#3 C##3 D#3 each sixteenth legato
+        then G#3 B3 F##3 G#3 each sixteenth legato
+    }
+    measure { D#2 D#4 E#3 F#3  A#3 D#4 C##3 D#3  F#3 A#3 G##2 A#2  D#3 F#3 E#2 F#2 each sixteenth legato }    // 30
+    measure {    // 31
+        F#1 eighth staccato  E#2 F#2  A2 C#3 G#2 A2  C#3 F#3 B#2 C#3 each sixteenth legato
+        then F#3 A3 E#3 F#3 each sixteenth legato
+    }
+    measure { C#2 C#4 D#3 E3  G#3 C#4 B#2 C#3  E3 G#3 F##2 G#2  C#3 E3 D#2 E2 each sixteenth legato }    // 32
+    measure { B#1 D#4 F##3 G#3  A3 G#3 F#3 E3  D#3 C#3 B#2 A2  F##2 G#2 D#2 G#2 each sixteenth legato }    // 33
+    measure { D2 F4 A3 Bb3  Cb4 Bb3 Ab3 Gb3  F3 Eb3 D3 Cb3  A2 Bb2 F2 Bb2 each sixteenth legato }    // 34
+    measure { E2 G4 B3 C4  Db4 C4 Bb3 Ab3  G3 F3 E3 G3  F3 E3 Db3 C3 each sixteenth legato }    // 35
+    measure { B2 C3 Db3 C3  Bb2 Ab2 G2 F2  E2 Db2 C2 B1  C2 Bb1 Ab1 G1 each sixteenth legato }    // 36
+    measure { F1 C2 F2 G2  Ab2 C3 F3 G3  Ab3 C4 F4 G4  Ab4 G4 F4 C4 each sixteenth legato }    // 37
+    measure { Db4 F4 Db4 Ab3  F3 Db3 Ab2 F2  Db2 Ab1 Db2 F2  Db2 Ab1 Db2 F2 each sixteenth legato }    // 38
+    measure { F1 C2 F2 G2  Ab2 C3 F3 G3  Ab3 C4 F4 G4  Ab4 G4 F4 C4 each sixteenth legato }    // 39
+    measure { D4 F4 D4 C4  Ab3 F3 D3 C3  Ab2 F2 D2 C2  Ab1 C2 D2 Ab2 each sixteenth legato }    // 40
+}

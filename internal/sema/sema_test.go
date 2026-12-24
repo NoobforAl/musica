@@ -68,6 +68,8 @@ func TestMistakes(t *testing.T) {
 func TestExamples(t *testing.T) {
 	files, _ := filepath.Glob(root + "examples/*.muse")
 	more, _ := filepath.Glob(root + "examples/patterns/*.muse")
+	project, _ := filepath.Glob(root + "examples/revolutionary/*.muse")
+	more = append(more, project...)
 	if len(files) < 10 {
 		t.Fatal("examples not found")
 	}
