@@ -8,6 +8,7 @@ type Sound struct {
 
 var sounds = map[string]Sound{
 	"Violin":               {40, "bowed"},
+	"Violins":              {48, "bowed"},
 	"Viola":                {41, "bowed"},
 	"Cello":                {42, "bowed"},
 	"Contrabass":           {43, "bowed"},

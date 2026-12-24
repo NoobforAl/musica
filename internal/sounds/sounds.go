@@ -1,6 +1,7 @@
 package sounds
 
 import (
+	"compress/flate"
 	"context"
 	"crypto/sha256"
 	_ "embed" // for the catalog
@@ -41,10 +42,11 @@ type Source struct {
 
 // Instrument is one recorded instrument.
 type Instrument struct {
-	Source string  `json:"source"`
-	SFZ    string  `json:"sfz"`  // the file that describes the instrument
-	Gain   float64 `json:"gain"` // makes instruments from different libraries equally loud
-	Files  []File  `json:"files"`
+	Source string            `json:"source"`
+	SFZ    string            `json:"sfz"`              // the file that describes the held sound
+	Gain   float64           `json:"gain"`             // makes instruments from different libraries equally loud
+	Styles map[string]string `json:"styles,omitempty"` // files for other ways to play, or for other vowels
+	Files  []File            `json:"files"`
 }
 
 // File is one file of a source.
@@ -53,14 +55,26 @@ type File struct {
 	Size   int64  `json:"size"`
 	SHA256 string `json:"sha256"`
 	Text   string `json:"text,omitempty"` // the content, for small files that Muse brings itself
+
+	// For a file inside a zip file: only this part of it is downloaded.
+	Zip    string `json:"zip,omitempty"`
+	At     int64  `json:"at,omitempty"`
+	Packed int64  `json:"packed,omitempty"`
 }
 
-// Size is the size of all files in bytes.
+// Size is how many bytes must be downloaded for all files.
 func (i Instrument) Size() (total int64) {
 	for _, f := range i.Files {
-		total += f.Size
+		total += f.download()
 	}
 	return total
+}
+
+func (f File) download() int64 {
+	if f.Zip != "" {
+		return f.Packed
+	}
+	return f.Size
 }
 
 // Load returns the catalog that is part of Muse.
@@ -68,6 +82,10 @@ func Load() *Catalog {
 	c := &Catalog{}
 	if err := json.Unmarshal(catalogJSON, c); err != nil {
 		panic(err) // a test reads it, so this cannot happen in a release
+	}
+	// There are recordings of four kinds of voices. The two between them borrow the nearest.
+	for name, near := range map[string]string{"MezzoSoprano": "Alto", "Baritone": "Bass"} {
+		c.Instruments[name] = c.Instruments[near]
 	}
 	return c
 }
@@ -145,7 +163,7 @@ func (c *Catalog) Get(ctx context.Context, folder, name string, done func(int64)
 			mu.Lock()
 			defer mu.Unlock()
 			if err == nil {
-				done(f.Size)
+				done(f.download())
 			} else if first == nil {
 				first = err
 				cancel()
@@ -167,7 +185,11 @@ func fetch(ctx context.Context, base string, f File, to string) (err error) {
 	if f.Text == "" {
 		ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
 		defer cancel()
-		parts := strings.Split(f.Path, "/")
+		path := f.Path
+		if f.Zip != "" {
+			path = f.Zip
+		}
+		parts := strings.Split(path, "/")
 		for k := range parts {
 			parts[k] = url.PathEscape(parts[k])
 		}
@@ -175,15 +197,23 @@ func fetch(ctx context.Context, base string, f File, to string) (err error) {
 		if err != nil {
 			return err
 		}
+		expected := http.StatusOK
+		if f.Zip != "" {
+			req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", f.At, f.At+f.Packed-1))
+			expected = http.StatusPartialContent
+		}
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil {
 			return fmt.Errorf("the download failed: %w", err)
 		}
 		defer func() { _ = resp.Body.Close() }()
-		if resp.StatusCode != http.StatusOK {
+		if resp.StatusCode != expected {
 			return fmt.Errorf("the download of %s failed: %s", f.Path, resp.Status)
 		}
 		in = resp.Body
+		if f.Zip != "" {
+			in = flate.NewReader(io.LimitReader(resp.Body, f.Packed))
+		}
 	}
 	part, err := os.CreateTemp(filepath.Dir(to), "part-*")
 	if err != nil {

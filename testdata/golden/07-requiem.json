@@ -245,13 +245,13 @@
     },
     {
      "id": "violin1",
-     "instrument": "Violin",
+     "instrument": "Violins",
      "label": "Violin I",
      "pan": "left 30"
     },
     {
      "id": "violin2",
-     "instrument": "Violin",
+     "instrument": "Violins",
      "label": "Violin II",
      "pan": "left 10"
     },

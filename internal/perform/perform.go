@@ -251,6 +251,7 @@ func (s sound) marked() []plan.Note {
 		n.At = n.At.Add(step.Times(int64(s.i)))
 		length = n.Until.Sub(n.At)
 	}
+	n.Style = style(marks)
 	step := timing.Rat{}
 	switch {
 	case marks["trill"]:
@@ -275,6 +276,7 @@ func (s sound) marked() []plan.Note {
 			}
 			if k > 0 {
 				x.Text = ""
+				x.Again = marks["tremolo"] && !marks["trill"]
 			}
 			out = append(out, x)
 			if len(out) > maxNotes {
@@ -291,6 +293,23 @@ func (s sound) marked() []plan.Note {
 		n.Until = n.At.Add(length.Mul(timing.R(19, 20)))
 	}
 	return []plan.Note{n}
+}
+
+// style names the way to play that a recording may exist for.
+func style(marks map[string]bool) string {
+	switch {
+	case marks["trill"]:
+		return "smooth"
+	case marks["tremolo"]:
+		return "tremolo"
+	case marks["pizzicato"]:
+		return "pluck"
+	case marks["staccato"]:
+		return "short"
+	case marks["legato"], marks["tenuto"]:
+		return "smooth"
+	}
+	return ""
 }
 
 // ---- Loudness ----

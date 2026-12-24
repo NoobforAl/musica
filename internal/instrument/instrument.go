@@ -48,6 +48,7 @@ func init() {
 	}
 	add(false, `
 Violin G3 A7
+Violins G3 A7
 Viola C3 E6
 Cello C2 C6
 Contrabass E1 G4
@@ -123,6 +124,7 @@ Bass E2 E4`)
 		}
 	}
 	for row := range strings.Lines(`Violin 0 G3 D4 A4 E5
+Violins 0 G3 D4 A4 E5
 Viola 0 C3 G3 D4 A4
 Cello 0 C2 G2 D3 A3
 Contrabass 0 E1 A1 D2 G2

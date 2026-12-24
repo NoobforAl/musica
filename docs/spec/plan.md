@@ -8,6 +8,7 @@ What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engi
   "title": "Song",
   "length": 3386880000,
   "gain": 2.5,
+  "room": {"seconds": 1.8, "amount": 0.3},
   "tracks": [
     {"name": "Violin", "instrument": "Violin", "synth": "bowed", "sfz": "/sounds/vsco/muse/Violin.sfz", "sfzGain": 2, "gain": 1, "pan": -0.3}
   ],
@@ -22,6 +23,7 @@ What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engi
 | `version` | The engine refuses any other version |
 | `length`, `start` | Time in units of 1/705,600,000 second. They fit every usual sample rate exactly |
 | `gain` | Size of the sound wave; 1 changes nothing |
+| `room` | Optional echo around all tracks: `seconds` until it has died away (60 dB; 0 to 10), and `amount`, its size next to a held sound (0 to 1) |
 | `pan` | −1 is left, 1 is right |
 | `fade` | Optional, in a track: a list of `at` (time) and `gain`. Between two points the gain changes evenly |
 | `synth` | Built-in sound: `struck` `plucked` `bowed` `blown` `reed` `brass` `organ` `voice` `drums` |
@@ -31,6 +33,8 @@ What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engi
 | `key` | MIDI key; 60 is middle C |
 | `velocity` | Strength, 1 to 127 |
 | `line` | Line in the source file, for showing the note while it plays |
+
+A player who plays in several ways, such as bowed and plucked, has one track for each.
 
 `title`, `name`, `instrument` and `line` are only for people. The engine ignores names it does not know.
 

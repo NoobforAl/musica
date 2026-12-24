@@ -40,7 +40,9 @@ struct Note {
 
 struct Plan {
     Flicks length = 0;
-    float gain = 1; // of everything together
+    float gain = 1;        // of everything together
+    float roomSeconds = 0; // how long the room takes to die away; 0 for no room
+    float roomAmount = 0;  // how loud its echoes are, next to the players
     std::vector<Track> tracks;
     std::vector<Note> notes; // by start
 };

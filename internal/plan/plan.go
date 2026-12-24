@@ -15,6 +15,7 @@ type Plan struct {
 	Title    string        `json:"title"`
 	Length   timing.Flicks `json:"length"`
 	Gain     float64       `json:"gain"` // of everything together; 1 changes nothing
+	Room     *Room         `json:"room,omitempty"`
 	Tracks   []Track       `json:"tracks"`
 	Notes    []Note        `json:"notes"` // by start
 	Measures []Measure     `json:"-"`     // in the order of playing
@@ -22,6 +23,32 @@ type Plan struct {
 	End      timing.Rat    `json:"-"`
 	Credits  []string      `json:"-"`
 	Free     []string      `json:"-"` // pieces with a tempo of their own, which the measures do not follow
+}
+
+// Room is the room that the players are in.
+type Room struct {
+	Seconds float64 `json:"seconds"` // until a sound has died away
+	Amount  float64 `json:"amount"`  // how loud the echoes are, next to the players
+}
+
+// Rooms are the rooms that a user can choose.
+var Rooms = map[string]*Room{
+	"none":   nil,
+	"small":  {Seconds: 0.7, Amount: 0.15},
+	"hall":   {Seconds: 1.8, Amount: 0.3},
+	"church": {Seconds: 3.5, Amount: 0.45},
+}
+
+// RoomFor chooses a room when the user did not: a few players sit in a small one.
+func RoomFor(p *Plan) string {
+	players := map[string]bool{}
+	for _, t := range p.Tracks {
+		players[t.Name] = true // one player may have several tracks
+	}
+	if len(players) < 5 {
+		return "small"
+	}
+	return "hall"
 }
 
 // Track is one player.
@@ -55,6 +82,8 @@ type Note struct {
 	At       timing.Rat    `json:"-"`
 	Until    timing.Rat    `json:"-"`
 	Text     string        `json:"-"` // sung syllable
+	Style    string        `json:"-"` // short, pluck, tremolo or smooth, for choosing a recording
+	Again    bool          `json:"-"` // goes on with the tremolo of the note before
 }
 
 // Measure is a played measure.

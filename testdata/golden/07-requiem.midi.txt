@@ -633,8 +633,8 @@ track 4
 80640 MetaEndOfTrack
 track 5
 0 MetaTrackName text: "Violin I"
-0 MetaInstrument text: "Violin"
-0 ProgramChange channel: 4 program: 40
+0 MetaInstrument text: "Violins"
+0 ProgramChange channel: 4 program: 48
 0 ControlChange channel: 4 controller: 7 value: 100
 0 ControlChange channel: 4 controller: 10 value: 45
 0 NoteOn channel: 4 key: 74 velocity: 92
@@ -1222,8 +1222,8 @@ track 5
 80640 MetaEndOfTrack
 track 6
 0 MetaTrackName text: "Violin II"
-0 MetaInstrument text: "Violin"
-0 ProgramChange channel: 5 program: 40
+0 MetaInstrument text: "Violins"
+0 ProgramChange channel: 5 program: 48
 0 ControlChange channel: 5 controller: 7 value: 100
 0 ControlChange channel: 5 controller: 10 value: 58
 0 NoteOn channel: 5 key: 65 velocity: 92

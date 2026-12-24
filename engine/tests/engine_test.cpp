@@ -103,7 +103,7 @@ TEST_CASE("a track fades in and out", "[schedule]") {
     CHECK(same(kRate / 2, 0.5F));
     CHECK(same(kRate * 2, 1));
     CHECK(same(kRate * 7 / 2, 0.5F));
-    CHECK(peak({faded.begin() + (kRate * 4), faded.end()}) == 0);
+    CHECK(peak({faded.begin() + (std::ptrdiff_t(kRate) * 4), faded.end()}) == 0);
     // Starting in the middle gives the same loudness.
     Renderer renderer(plan, kRate);
     renderer.seek(kPerSecond * 7 / 2);
@@ -248,4 +248,29 @@ TEST_CASE("wrong plans are refused", "[plan]") {
     bad.merge_patch(nlohmann::json::parse(patch));
     CAPTURE(patch);
     CHECK_THROWS(muse::plan::read(bad));
+}
+
+TEST_CASE("a room adds echoes that die away in time", "[room]") {
+    auto plan = one("organ", {{0, kPerSecond * 2, 0, 60, 100}}, 2);
+    const auto dry = sound(plan);
+    plan.roomSeconds = 1.5F;
+    plan.roomAmount = 0.3F;
+    const auto wet = sound(plan);
+    CHECK(wet == sound(plan));
+    // Loudness in dB of what the room added, from one time in seconds to another.
+    const auto added = [&](double from, double to) {
+        double sum = 0;
+        const auto a = size_t(from * kRate) * 2, b = size_t(to * kRate) * 2;
+        for (size_t i = a; i < b; ++i) {
+            const double x = i < wet.size() ? wet[i] - (i < dry.size() ? dry[i] : 0) : 0;
+            sum += x * x;
+        }
+        return 10 * std::log10((sum / double(b - a)) + 1e-20);
+    };
+    CHECK(added(0, 0.018) < -150);
+    const double full = added(1.2, 2);
+    CHECK(added(2.3, 2.4) < full - 5);
+    // 60 dB in 1.5 seconds is 20 dB in half a second.
+    CHECK_THAT(added(2.3, 2.4) - added(2.8, 2.9), WithinAbs(20, 6));
+    CHECK(peak(wet) < 2 * peak(dry));
 }

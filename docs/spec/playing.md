@@ -26,11 +26,12 @@ How Muse turns written music into sound. It plays like a careful but plain playe
 |---|---|
 | `accent` | 16 steps stronger |
 | `muted` | 16 steps softer, and short |
-| `tremolo` | Repeated in sixteenths |
+| `tremolo` | Repeated in sixteenths, or a recording of a real tremolo if there is one |
 | `trill` | Changes with the next note of the key, in thirty-seconds |
 | `strum` | Each string a 1/128 note after the one before, taking at most half the chord |
 | `tie` | One long note |
-| `pizzicato`, `bowed`, `hold` | No effect on the sound yet; planned for phases 5 and 10 |
+| `pizzicato` | Uses plucked recordings if there are any; otherwise no effect |
+| `bowed`, `hold` | No effect on the sound yet; planned for phases 5 and 10 |
 
 ## Details
 
@@ -41,7 +42,11 @@ How Muse turns written music into sound. It plays like a careful but plain playe
 - To leave room for many players, the whole piece is played at 2.5 divided by the square root of the number of players. With `main`, it is the most players at the same time. `--volume` changes this.
 - Starting in the middle, such as `--from "bar 12"`, leaves out notes that began before.
 - Percussion other than the drum kit has no own sounds yet, and sounds like a stick.
-- Singers sound like a simple tone. They do not sing words yet.
+- Recorded singers are a choir, not one person. They sing the vowels of the words (ah, eh, ee, oh, oo) but no consonants yet.
+
+## The room
+
+Players sit in a room with a soft echo. One to four players get a small room, and more get a hall. `--room` chooses another one: `none`, `small`, `hall` or `church`. MIDI files have no room.
 
 ## Pieces together
 
@@ -53,8 +58,20 @@ How Muse turns written music into sound. It plays like a careful but plain playe
 
 ## Recorded sounds
 
-`muse sounds` lists 17 recorded instruments. Muse uses them when they have been downloaded, and simple built-in sounds otherwise. `--simple` always uses the built-in ones.
+`muse sounds` lists the recorded instruments. Muse uses them when they have been downloaded, and simple built-in sounds otherwise. `--simple` always uses the built-in ones.
 
-- Each instrument has one held sound. `pizzicato` on a violin is still bowed.
+- Each instrument has a held sound. Some have more ways to play:
+
+| Players | Own recordings for |
+|---|---|
+| Violin, violins, viola, cello, contrabass | `staccato`, `pizzicato`, `tremolo` |
+| Flute, oboe, clarinet, bassoon, horn, trumpet, trombone, tuba | `staccato` |
+| Timpani | `tremolo` (a roll) |
+| Singers | Five vowels |
+
+- Notes that sound for less than 0.18 seconds use the `staccato` recordings too, unless they are `legato` or `tenuto`. The held recordings are too slow for them.
+- `Violins`, `Viola` and `Cello` are recordings of several players. `Violin` and `Contrabass` are one player.
+- `MezzoSoprano` uses the alto recordings, and `Baritone` the bass ones.
+- Music made with the recorded singers or the piano must name who recorded them (CC BY). `muse sounds credits` shows the text.
 - A note longer than its recording ends early.
 - The bass guitar has recordings for one octave only, so its high notes sound less natural.

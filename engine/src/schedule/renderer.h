@@ -5,8 +5,10 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <vector>
 
+#include "effects/room.h"
 #include "plan/plan.h"
 #include "voices/instrument.h"
 
@@ -54,6 +56,7 @@ private:
     std::int64_t position_ = 0;
     int quiet_ = 0; // samples of silence after the end
     std::vector<Track> tracks_;
+    std::optional<effects::Room> room_;
     std::array<float, kBlock> left_{}, right_{};
 };
 

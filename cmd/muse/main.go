@@ -51,6 +51,7 @@ For play and render:
   --from "bar 12"       Start at this measure
   --piece Name          Choose one of several pieces in the file
   --volume 70%          Make everything softer or louder
+  --room church         The room around the players: none, small, hall or church
   --simple              Use only the built-in sounds
 `
 

@@ -4,7 +4,7 @@ Run it only to add or change an instrument:
 
     python -I tools/sound_catalog.py <folder for downloads>
 
-It needs numpy, and downloads every file once (about 0.9 GB) to record its size and
+It needs numpy, and downloads every file once (about 2 GB) to record its size and
 SHA-256 sum. The orchestra gets new SFZ files: the original ones leave some notes silent,
 and some notes are 20 dB louder or 0.2 s later than others.
 Read docs/design/10-audio-tools.md first for the rules about licences.
@@ -16,6 +16,7 @@ import re
 import sys
 import time
 import wave
+import zipfile
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -38,11 +39,18 @@ SOURCES = {
     "bass": ("freepats/electric-bass-YR", "8dcb7ea9116f417273ef8c030d15e7b3aa654301", {
         "name": "Finger Bass YR", "author": "Andrea Biasior, for the FreePats project",
         "licence": "CC0 1.0", "page": "https://github.com/freepats/electric-bass-YR"}),
+    # No commit: the recordings are in the zip files of a release.
+    "choir": ("thepok/epic-choir", "", {
+        "name": "epic-choir, made from VocalSet", "author": "thepok, and Wilkins, Seetharaman, Wahl and Pardo (2018)",
+        "licence": "CC BY 4.0", "page": "https://github.com/thepok/epic-choir",
+        "changes": "new SFZ files with even loudness, tuning and timing, and every note of the range",
+        "files": "https://github.com/thepok/epic-choir/releases/download/v1.0/"}),
 }
 
-# One held sound for each instrument, and a gain that makes all of them equally loud.
+# The held sound of each instrument, and a gain that makes all of them equally loud.
 INSTRUMENTS = {
     "Violin": ("vsco", "SViolinVib.sfz", 2),
+    "Violins": ("vsco", "ViolinEnsSusVib.sfz", 2),
     "Viola": ("vsco", "ViolaEnsSusVib.sfz", 2),
     "Cello": ("vsco", "CelloEnsSusVib.sfz", 2),
     "Contrabass": ("vsco", "ContrabassSusVB.sfz", 2),
@@ -56,14 +64,53 @@ INSTRUMENTS = {
     "Trombone": ("vsco", "TromboneSus.sfz", 2),
     "Tuba": ("vsco", "TubaSus.sfz", 1.35),
     "Timpani": ("vsco", "Timpani.sfz", 2),
+    "Organ": ("vsco", "OrganLoud.sfz", 2),
+    "Soprano": ("choir", "S", 2.8),
+    "Alto": ("choir", "A", 2.8),
+    "Tenor": ("choir", "T", 2.8),
+    "Bass": ("choir", "B", 2.8),
     "Piano": ("salamander", "", 1.3),
     "Guitar": ("guitar", "SpanishClassicalGuitar-20190618.sfz", 0.75),
     "BassGuitar": ("bass", "FingerBassYR 20190930.sfz", 0.66),
 }
 
+# Other ways to play, with recordings of their own.
+STYLES = {
+    "Violin": {"short": "SViolinSpic.sfz", "pluck": "SViolinPizz.sfz", "tremolo": "SViolinTrem.sfz"},
+    "Violins": {"short": "ViolinEnsSpic.sfz", "pluck": "ViolinEnsPizz.sfz", "tremolo": "ViolinEnsTrem.sfz"},
+    "Viola": {"short": "ViolaEnsSpic.sfz", "pluck": "ViolaEnsPizz.sfz", "tremolo": "ViolaEnsTrem.sfz"},
+    "Cello": {"short": "CelloEnsSpic.sfz", "pluck": "CelloEnsPizz.sfz", "tremolo": "CelloEnsTrem.sfz"},
+    "Contrabass": {"short": "ContrabassSpic.sfz", "pluck": "ContrabassPizz.sfz", "tremolo": "ContrabassTrem.sfz"},
+    "Flute": {"short": "FluteStac.sfz"},
+    "Oboe": {"short": "OboeStac.sfz"},
+    "Clarinet": {"short": "ClarinetStac.sfz"},
+    "Bassoon": {"short": "BassoonStac.sfz"},
+    "Horn": {"short": "FHornStac.sfz"},
+    "Trumpet": {"short": "TrumpetStac.sfz"},
+    "Trombone": {"short": "TromboneStac.sfz"},
+    "Tuba": {"short": "TubaStac.sfz"},
+    "Timpani": {"tremolo": "TimpaniRolls.sfz"},
+}
+# Soft notes use another recording: the quiet stops of the organ.
+SOFT = {"OrganLoud.sfz": "OrganQuiet.sfz"}
+VOWELS = ["ah", "eh", "ee", "oh", "oo"]
+
 LAYERS = [(3, 1, 36), (6, 37, 58), (9, 59, 80), (12, 81, 104), (15, 105, 127)]  # layer, softest, loudest
 
 folder = sys.argv[1]
+
+
+def home(source):
+    """The address of the folder with the files of a source."""
+    repo, commit, about = SOURCES[source]
+    return about.get("files", f"https://raw.githubusercontent.com/{repo}/{commit}/")
+
+
+def archive(path):
+    """The zip file of the choir that a recording is in."""
+    name = f"epic-choir-v1.0-{path.split('/')[1]}.zip"
+    get("choir", name)
+    return os.path.join(folder, "choir", name)
 
 
 def get(source, path):
@@ -71,11 +118,16 @@ def get(source, path):
     if os.path.exists(place):
         with open(place, "rb") as f:
             return f.read()
-    repo, commit, _ = SOURCES[source]
+    if source == "choir" and not path.endswith(".zip"):
+        packed = archive(path)
+        os.makedirs(os.path.dirname(place), exist_ok=True)
+        with zipfile.ZipFile(packed) as z, open(place, "wb") as f:
+            f.write(z.read(path))
+        return get(source, path)
     for attempt in range(4):
         try:
-            address = f"https://raw.githubusercontent.com/{repo}/{commit}/" + urllib.parse.quote(path)
-            data = urllib.request.urlopen(address, timeout=60).read()
+            address = home(source) + urllib.parse.quote(path)
+            data = urllib.request.urlopen(address, timeout=300).read()
             break
         except OSError:
             if attempt == 3:
@@ -115,10 +167,10 @@ def piano():
     return "\n".join(out) + "\n"
 
 
-def load(path):
+def load(source, path):
     """Both sides of a recording mixed, and its sample rate."""
-    get("vsco", path)
-    with wave.open(os.path.join(folder, "vsco", *path.split("/"))) as f:
+    get(source, path)
+    with wave.open(os.path.join(folder, source, *path.split("/"))) as f:
         width, sides, rate = f.getsampwidth(), f.getnchannels(), f.getframerate()
         raw = np.frombuffer(f.readframes(f.getnframes()), np.uint8).reshape(-1, sides, width)
     whole = np.zeros(raw.shape[:2], np.int32)
@@ -136,13 +188,20 @@ def rms(sound, window):
 OVERTONES = {"Timpani": 1}  # the other tones of a drum are not multiples of its note
 
 
-def measure(path, key, overtones):
+# How far a tone must have grown, next to its full loudness, where Muse begins to play it.
+# Singers and string sections grow slowly, and would seem late.
+GROWN = {"Soprano": 0.6, "Alto": 0.6, "Tenor": 0.6, "Bass": 0.6,
+         "Violins": 0.35, "Viola": 0.35, "Cello": 0.35, "Contrabass": 0.35}
+
+
+def measure(source, path, key, overtones, short, grown):
     """Where a recording really starts, how loud it is, and how far out of tune."""
-    sound, rate = load(path)
-    level = rms(sound[: 2 * rate], int(0.3 * rate)).max()
-    begins = np.argmax(rms(sound, int(0.005 * rate)) > level / 10)
+    sound, rate = load(source, path)
+    level = rms(sound[: 2 * rate], int((0.1 if short else 0.3) * rate)).max()
+    # With a slow tone, one vibration must not count as its loudness.
+    begins = np.argmax(rms(sound, int((0.005 if short or grown <= 0.1 else 0.03) * rate)) > level * grown)
     skip = max(0, int(begins - 0.005 * rate))
-    held = sound[skip + int(0.2 * rate) : skip + int(1.5 * rate)]
+    held = sound[skip + int((0.03 if short else 0.2) * rate) : skip + int((0.5 if short else 1.5) * rate)]
     size = 1 << 19
     strength = np.abs(np.fft.rfft(held * np.hanning(len(held)), size))
     hertz = 440 * 2 ** ((key - 69) / 12)
@@ -155,42 +214,72 @@ def measure(path, key, overtones):
 
 
 LEVEL = -20  # dB of the loudest notes
+SHORTER = 2.5  # dB less for short notes, which follow each other closely
 
 
-def orchestra(name, sfz):
-    """A new SFZ file for a VSCO instrument, made from the recordings in the original one."""
+def regions_of(sfz, soft=None):
+    """The recordings of a VSCO sound file: path, key, softest, loudest, and which of several
+    recordings of the same note it is, counted from 1."""
     text = re.sub(r"//.*", "", get("vsco", sfz).decode("latin1").replace("\r", ""))
     base = re.search(r"default_path=(.*)", text)[1].strip().replace("\\", "/")
     release = re.search(r"ampeg_release=(\S+)", text)[1]
-    known, regions = names("vsco"), []
+    known, out = names("vsco"), []
     for group in text.split("<group>")[1:]:
-        if re.search(r"seq_position=([2-9])", group):
-            continue  # another recording of the same note, to vary repeated notes
+        turn = int((re.search(r"seq_position=(\d+)", group) or [0, 1])[1])
+        if float((re.search(r"lorand=([\d.]+)", group) or [0, 0])[1]) > 0:
+            turn = 2
         for region in group.split("<region>")[1:]:
             item = dict(re.findall(r"(\w+)=(.*?)\s*(?=\n|$)", region))
             path = known[(base + item["sample"].replace("\\", "/")).lower()]
-            regions.append((path, int(item["pitch_keycenter"]), int(item["lovel"]), int(item["hivel"])))
+            low, high = (0, 127) if soft is None else (0, 62) if soft else (63, 127)
+            out.append((path, int(item["pitch_keycenter"]), max(low, int(item["lovel"])), min(high, int(item["hivel"])), turn))
+    return out, release
+
+
+def choir(part, vowel):
+    """The recordings of one vowel: soft, middle and loud."""
+    get("choir", f"epic-choir-v1.0-{part}.zip")
+    out = []
+    with zipfile.ZipFile(os.path.join(folder, "choir", f"epic-choir-v1.0-{part}.zip")) as z:
+        for path in sorted(z.namelist()):
+            found = re.fullmatch(rf"samples/{part}/{part}_{vowel}_(p|mf|f)_([A-G])(s?)(\d)\.wav", path)
+            if found:
+                loud, letter, sharp, octave = found.groups()
+                key = 12 * (int(octave) + 1) + "C D EF G A B".index(letter) + len(sharp)
+                out.append((path, key, *{"p": (0, 55), "mf": (56, 84), "f": (85, 127)}[loud], 1))
+    return out, "0.55"
+
+
+def even(name, source, regions, release, short=False):
+    """A new SFZ file in which all recordings are equally loud, in tune and on time."""
     with ThreadPoolExecutor(6) as pool:
+        grown = GROWN.get(name, 0.2 if short else 0.1)
         found = dict(zip([r[0] for r in regions], pool.map(
-            lambda r: measure(r[0], r[1], OVERTONES.get(name, 3)), regions), strict=True))
-    out = [f"// {name} from VSCO 2 Community Edition by Versilian Studios, CC0. SFZ file made for Muse.",
-           f"<global> ampeg_attack=0.003 ampeg_release={release}"]
+            lambda r: measure(source, r[0], r[1], OVERTONES.get(name, 3), short, grown), regions), strict=True))
+    about = SOURCES[source][2]
+    out = [f"// {name}: {about['name']}, {about['licence']}, {about['page']}",
+           "// SFZ file made for Muse.",
+           f"<global> ampeg_attack={0.04 if grown > 0.5 else 0.02 if grown > 0.1 and not short else 0.003} ampeg_release={release}"]
     edges = sorted({r[2] for r in regions if r[2] > 1} | {1}) + [128]
+    # Only short sounds are repeated so fast that hearing one recording again would stand out.
+    turns = max(r[4] for r in regions) if short else 1
     for low, high in zip(edges, edges[1:]):
-        out.append(f"<group> lovel={low} hivel={high - 1}")
-        # One recording for each pitch: the one made for this loudness, or the nearest.
-        best = {}
-        for path, key, soft, loud in regions:
-            away = max(soft - low, low - loud, 0)
-            if key not in best or away < best[key][0]:
-                best[key] = (away, path)
-        keys = sorted(best)
-        tops = [(a + b) // 2 for a, b in zip(keys, keys[1:])] + [127]
-        for key, bottom, top in zip(keys, [0] + [t + 1 for t in tops], tops):
-            path = best[key][1]
-            skip, level, cents = found[path]
-            out.append(f"<region> sample={path} lokey={bottom} hikey={top} pitch_keycenter={key} "
-                       f"offset={skip} volume={LEVEL - level:.1f} tune={-cents}")
+        for turn in range(1, turns + 1):
+            order = f" seq_length={turns} seq_position={turn}" if turns > 1 else ""
+            out.append(f"<group> lovel={low} hivel={high - 1}{order}")
+            # One recording for each pitch: the one made for this loudness, or the nearest.
+            best = {}
+            for path, key, soft, loud, which in regions:
+                away = (max(soft - low, low - loud, 0), which != turn)
+                if (turns > 1 or which == 1) and (key not in best or away < best[key][0]):
+                    best[key] = (away, path)
+            keys = sorted(best)
+            tops = [(a + b) // 2 for a, b in zip(keys, keys[1:])] + [127]
+            for key, bottom, top in zip(keys, [0] + [t + 1 for t in tops], tops):
+                path = best[key][1]
+                skip, level, cents = found[path]
+                out.append(f"<region> sample={path} lokey={bottom} hikey={top} pitch_keycenter={key} "
+                           f"offset={skip} volume={LEVEL - SHORTER * short - level:.1f} tune={-cents}")
     print(name, "keys", min(r[1] for r in regions), "to", max(r[1] for r in regions),
           "tuned by", sorted(-found[r[0]][2] for r in regions), file=sys.stderr)
     return "\n".join(out) + "\n"
@@ -204,36 +293,65 @@ def stretched(text):
     return text.replace(f"lokey={low}", "lokey=0").replace(f"hikey={high}", "hikey=127")
 
 
-def files(name, source, sfz):
-    """The files of one instrument: the sound file, its recordings, and the licence."""
+def texts(name, source, sfz):
+    """The sound files of one instrument, by style. The first one is for held notes."""
     if source == "vsco":
-        text = orchestra(name, sfz)
-    elif source == "salamander":
-        text = piano()
+        regions, release = regions_of(sfz, False if sfz in SOFT else None)
+        if sfz in SOFT:
+            regions += regions_of(SOFT[sfz], True)[0]
+        out = {"": even(name, source, regions, release)}
+        for style, other in STYLES.get(name, {}).items():
+            out[style] = even(name, source, *regions_of(other), style != "tremolo")
+        return out
+    if source == "choir":
+        out = {vowel: even(name, source, *choir(sfz, vowel)) for vowel in VOWELS}
+        return {"": out.pop("ah")} | out
+    return {"": piano() if source == "salamander" else stretched(get(source, sfz).decode("latin1"))}
+
+
+def instrument(name, source, sfz, gain):
+    """What the catalog says about one instrument."""
+    own, paths, styles = [], set(), {}
+    for style, text in texts(name, source, sfz).items():
+        paths |= {path.strip() for path in re.findall(r"sample=(.*?)(?=\s+\w+=|\s*$)", text, re.M)}
+        text = "<control> default_path=../\n" + text  # the file is in the folder "muse"
+        styles[style] = f"muse/{name}{'-' if style else ''}{style}.sfz"
+        own.append(entry(styles[style], text.encode()) | {"text": text})
+    if source == "choir":
+        paths.add("ATTRIBUTION.txt")
+        with zipfile.ZipFile(os.path.join(folder, "choir", f"epic-choir-v1.0-{sfz}.zip")) as z:
+            rest = [packed(z, path) for path in sorted(paths)]
     else:
-        text = stretched(get(source, sfz).decode("latin1"))
-    known = names(source)
-    paths = {known[path.strip().lower()] for path in re.findall(r"sample=(.*?)(?=\s+\w+=|\s*$)", text, re.M)}
-    paths.add(known.get("license") or known["license.txt"])
-    text = "<control> default_path=../\n" + text  # the file is in the folder "muse"
-    with ThreadPoolExecutor(12) as pool:
-        return [entry(f"muse/{name}.sfz", text.encode()) | {"text": text}] + list(
-            pool.map(lambda p: entry(p, get(source, p)), sorted(paths)))
+        known = names(source)
+        paths = {known[path.lower()] for path in paths}
+        paths.add(known.get("license") or known["license.txt"])
+        with ThreadPoolExecutor(12) as pool:
+            rest = list(pool.map(lambda p: entry(p, get(source, p)), sorted(paths)))
+    item = {"source": source, "sfz": styles.pop(""), "gain": gain}
+    return item | ({"styles": styles} if styles else {}) | {"files": own + rest}
 
 
 def entry(path, data):
     return {"path": path, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
+def packed(z, path):
+    """A file inside a zip file, and where it is there, so that Muse downloads only that part."""
+    info = z.getinfo(path)
+    if info.compress_type != zipfile.ZIP_DEFLATED:
+        raise ValueError(f"{path} is packed in another way")
+    with open(z.filename, "rb") as f:
+        f.seek(info.header_offset + 26)
+        name, extra = np.frombuffer(f.read(4), "<u2")
+    return entry(path, z.read(path)) | {
+        "zip": os.path.basename(z.filename), "at": info.header_offset + 30 + int(name) + int(extra), "packed": info.compress_size}
+
+
+with ThreadPoolExecutor(4) as several:
+    made = list(several.map(lambda x: instrument(x[0], *x[1]), INSTRUMENTS.items()))
 catalog = {
-    "sources": {
-        key: about | {"files": f"https://raw.githubusercontent.com/{repo}/{commit}/"}
-        for key, (repo, commit, about) in SOURCES.items()
-    },
-    "instruments": {
-        name: {"source": source, "sfz": f"muse/{name}.sfz", "gain": gain, "files": files(name, source, sfz)}
-        for name, (source, sfz, gain) in INSTRUMENTS.items()
-    },
+    "sources": {key: about | {"files": home(key)} for key, (_, _, about) in SOURCES.items()},
+    "instruments": dict(zip(INSTRUMENTS, made, strict=True)),
 }
 target = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "internal", "sounds", "catalog.json")
 with open(target, "w", encoding="utf8", newline="\n") as f:

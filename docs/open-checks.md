@@ -26,7 +26,8 @@ Needs other programs or computers:
 
 ## Known limits of the sound
 
-- One held sound for each instrument, as planned. Notes longer than the recording end early.
+- Notes longer than the recording end early.
+- Singers sing vowels only, and always as a choir.
 - Starting in the middle leaves out notes that began before.
 - The bass guitar has recordings for one octave only.
 - The Linux package needs Ubuntu 24.04 or newer, because it is built there.

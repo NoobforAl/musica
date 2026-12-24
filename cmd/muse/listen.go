@@ -33,6 +33,7 @@ type request struct {
 	from   string
 	volume float64
 	simple bool // only the built-in sounds
+	room   string
 }
 
 // soundRequest reads the words after muse play, render or export midi.
@@ -55,7 +56,7 @@ func soundRequest(args []string) (*request, error) {
 			r.simple = true
 			continue
 		}
-		if !slices.Contains([]string{"--from", "--piece", "--volume"}, name) {
+		if !slices.Contains([]string{"--from", "--piece", "--volume", "--room"}, name) {
 			return nil, fmt.Errorf("unknown option %s", name)
 		}
 		if !joined {
@@ -69,6 +70,11 @@ func soundRequest(args []string) (*request, error) {
 			r.from = value
 		case "--piece":
 			r.piece = value
+		case "--room":
+			if _, ok := plan.Rooms[value]; !ok {
+				return nil, errors.New("choose a room: --room none, small, hall or church")
+			}
+			r.room = value
 		case "--volume":
 			v, err := strconv.ParseFloat(strings.TrimSuffix(value, "%"), 64)
 			if err != nil || math.IsNaN(v) || v <= 0 || v > 1000 {
@@ -176,23 +182,13 @@ func (r *request) useSounds(p *plan.Plan, stdout io.Writer) {
 	if err != nil {
 		return
 	}
-	missing := map[string]int64{}
-	for i := range p.Tracks {
-		t := &p.Tracks[i]
-		if sfz, ok := catalog.SFZ(folder, t.Instrument); ok {
-			t.SFZ, t.SFZGain = sfz, catalog.Instruments[t.Instrument].Gain
-		} else if _, ok := catalog.Instruments[t.Instrument]; ok {
-			missing[t.Instrument] = catalog.Missing(folder, t.Instrument)
-		}
-	}
-	if len(missing) == 0 {
+	names := catalog.Use(p, folder)
+	if len(names) == 0 {
 		return
 	}
-	var names []string
 	var size int64
-	for name, s := range missing {
-		names = append(names, name)
-		size += s
+	for _, name := range names {
+		size += catalog.Missing(folder, name)
 	}
 	sort.Strings(names)
 	fmt.Fprintf(stdout, "Simple built-in sounds are used for: %s.\nTo hear recorded ones (%s), run: muse sounds get %s\n",
@@ -289,6 +285,11 @@ func (r *request) prepare(stdout, stderr io.Writer) (e *engine.Engine, p *plan.P
 	from, err := place(p, r.from)
 	if err == nil {
 		r.useSounds(p, stdout)
+		room := r.room
+		if room == "" {
+			room = plan.RoomFor(p)
+		}
+		p.Room = plan.Rooms[room]
 		var path string
 		if path, err = engine.Find(); err == nil {
 			e, err = engine.Start(path)

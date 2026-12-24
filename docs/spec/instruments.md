@@ -14,6 +14,7 @@ The instruments planned for Muse's official library. **Draft.**
 | Name | Range | Written | Kind | Sound | Phase |
 |---|---|---|---|---|---|
 | `Violin` | G3 to A7 | As sounding | `bowed` G3 D4 A4 E5 | VSCO 2 | 3 |
+| `Violins` (a section) | G3 to A7 | As sounding | `bowed` G3 D4 A4 E5 | VSCO 2 (section) | 5 |
 | `Viola` | C3 to E6 | As sounding | `bowed` C3 G3 D4 A4 | VSCO 2 (section) | 3 |
 | `Cello` | C2 to C6 | As sounding | `bowed` C2 G2 D3 A3 | VSCO 2 (section) | 3 |
 | `Contrabass` | E1 to G4 | Up P8 | `bowed` E1 A1 D2 G2 | VSCO 2 | 3 |
@@ -225,6 +226,7 @@ Each string rings until it is plucked again or the chord changes. The printed le
 | [Karoryfer guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars), [Karoryfer basses](https://github.com/sfzinstruments/karoryfer.black-and-blue-basses), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) | CC0 |
 | [jlearman SteelDrum](https://github.com/sfzinstruments/jlearman.SteelDrum) | Unlicense |
 | [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) | CC BY 3.0: credit required |
+| [epic-choir](https://github.com/thepok/epic-choir), made from [VocalSet](https://doi.org/10.5281/zenodo.1442513) | CC BY 4.0: credit required |
 | [MTG SoloSax](https://github.com/sfzinstruments/MTG.SoloSax) | CC BY 4.0: credit required |
 
 Licences are those stated by each repository. The recordings have not been listened to yet, and their real sampled ranges may be narrower than the tables above.

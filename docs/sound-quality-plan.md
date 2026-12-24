@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Proposed on 2026-12-24. Nothing here is started or decided |
-| **Next step** | Task 1: listen to the 17 instruments |
+| **Status** | Started on 2026-12-24. Tasks 3 and 7 are done |
+| **Next step** | Task 1: listen to the instruments |
 | **Touches** | [Phase 5](phase5-plan.md) (playing styles, sources) and [phase 10](phase10-plan.md) (reverb) |
 
 ## Objective
@@ -15,18 +15,19 @@ Make the recorded instruments sound better, mostly by using more of the recordin
 | Limit | Detail |
 |---|---|
 | Nobody has listened yet | We do not know which instruments are actually bad |
-| One held sound for each instrument | Short, plucked and tremolo notes do not use their own recordings |
 | Long notes end early | A note cannot last longer than its recording |
 | Piano uses 5 of 16 loudness layers | It also has no pedal or key noises |
 | Bass guitar has one octave of recordings | The other notes are stretched from it |
 | Viola and cello are sections | A string quartet needs solo players |
-| No reverb | Planned for phase 10 |
+| Singers have vowels only | Real words are planned for phase 10 |
 
-## Recordings we have but do not use
+## Recordings we have
+
+All are used now, except the muted horn and trumpet.
 
 Counted on 2026-12-24 in the VSCO 2 CE commit that `internal/sounds/catalog.json` uses. The licence is CC0.
 
-| Instrument | Unused styles (number of recordings) |
+| Instrument | Styles (number of recordings) |
 |---|---|
 | Solo violin | Pizzicato (44), spiccato (60), tremolo (27) |
 | Viola section | Pizzicato (46), spiccato (48), tremolo (24) |
@@ -43,11 +44,11 @@ Counted on 2026-12-24 in the VSCO 2 CE commit that `internal/sounds/catalog.json
 |---|---|---|---|
 | 1 | Render a test piece for each of the 17 instruments: low, middle and high notes, soft and loud, one long note. Listen, and write down what is bad | `examples` or `testdata` | |
 | 2 | Let long notes last, by looping the held recordings | `tools/sound_catalog.py` | 1 |
-| 3 | Pizzicato, short notes and tremolo from VSCO 2 | `perform`, `tools/sound_catalog.py` | Phase 5, task 3 |
+| 3 | **Done.** Pizzicato, short notes and tremolo from VSCO 2 | `perform`, `tools/sound_catalog.py` | Phase 5, task 3 |
 | 4 | A bass guitar with a full range. First candidate: Karoryfer | `tools/sound_catalog.py` | 1 |
 | 5 | Optional large piano with all 16 layers. Compare it with Accurate Salamander | Sound package | 1 |
 | 6 | Find a solo viola and a solo cello, CC0 or CC BY | Research | 1 |
-| 7 | Decide whether a simple reverb should come before phase 10 | `engine` | 1 |
+| 7 | **Done:** a simple room is in. Better reverb and one per track stay in phase 10 | `engine` | 1 |
 | 8 | Let users load their own SFZ libraries | Phase 5 instruments | Phase 5 |
 
 Task 1 may change the order of the others.
@@ -67,9 +68,9 @@ Task 1 may change the order of the others.
 
 - [ ] Someone has listened to all 17 instruments, and the problems are written down.
 - [ ] A 20-second held note does not stop early on bowed and wind instruments.
-- [ ] Pizzicato and staccato use their own recordings.
+- [x] Pizzicato and staccato use their own recordings.
 - [ ] The bass guitar has recordings across its range.
-- [ ] Every new sound has a verified licence and is in the credits.
+- [x] Every new sound has a verified licence and is in the credits.
 - [ ] Loudness, tuning and delay still meet the measurements in [open checks](open-checks.md).
 
 ## Risks

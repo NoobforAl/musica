@@ -16,6 +16,7 @@ constexpr int kLongestTail = 10; // seconds that the last notes may ring
 
 Renderer::Renderer(const plan::Plan& plan, int rate)
     : rate_(rate), gain_(plan.gain), end_(plan::frame(plan.length, rate)) {
+    if (plan.roomSeconds > 0 && plan.roomAmount > 0) room_.emplace(plan.roomSeconds, plan.roomAmount, rate);
     for (const auto& track : plan.tracks) {
         const bool recorded = !track.sfz.empty();
         // Moving a sound to one side keeps its power the same. In the middle nothing changes.
@@ -45,6 +46,7 @@ Renderer::Renderer(const plan::Plan& plan, int rate)
 void Renderer::seek(plan::Flicks time) {
     position_ = plan::frame(std::max<plan::Flicks>(0, time), rate_);
     quiet_ = 0;
+    if (room_) room_->silence();
     for (auto& track : tracks_) {
         track.instrument->silence();
         track.next = size_t(std::partition_point(track.events.begin(), track.events.end(),
@@ -86,6 +88,7 @@ bool Renderer::block(float* out) {
             out[(2 * i) + 1] += right_[i] * track.right * gain_;
         }
     }
+    if (room_) room_->add(out, kBlock);
     position_ += kBlock;
     const bool silent = std::all_of(out, out + kSamples, [](float s) { return std::abs(s) < kSilent; });
     quiet_ = silent ? quiet_ + kBlock : 0;

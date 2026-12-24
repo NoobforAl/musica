@@ -35,6 +35,10 @@ Plan read(const nlohmann::json& json) {
         plan.length = json.at("length");
         need(plan.length >= 0 && plan.length <= kLongest, "length");
         plan.gain = number(json, "gain", 1, 0, 100);
+        if (json.contains("room")) {
+            plan.roomSeconds = number(json["room"], "seconds", 0, 0, 10);
+            plan.roomAmount = number(json["room"], "amount", 0, 0, 1);
+        }
         need(json.at("tracks").size() <= kMaxTracks, "too many tracks");
         for (const auto& item : json.at("tracks")) {
             Track track;

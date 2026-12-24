@@ -34,6 +34,7 @@ target_link_libraries(muse_media PRIVATE muse_ffmpeg)
 
 add_library(muse_engine STATIC
     src/plan/plan.cpp src/voices/synth.cpp src/voices/sampler.cpp src/schedule/renderer.cpp
+    src/effects/room.cpp
     src/output/file.cpp src/output/player.cpp src/protocol/session.cpp)
 target_link_libraries(muse_engine
     PUBLIC muse_media nlohmann_json::nlohmann_json
