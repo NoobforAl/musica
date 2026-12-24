@@ -42,9 +42,6 @@ func Main(m *ir.Main, title string) (*plan.Plan, error) {
 		if err != nil {
 			return nil, err
 		}
-		if len(out.Tracks) > maxTracks {
-			return nil, fmt.Errorf("main has more than %d players", maxTracks)
-		}
 		if p.Own != nil && !slices.Contains(out.Free, p.Name) {
 			out.Free = append(out.Free, p.Name)
 		}

@@ -45,6 +45,7 @@ Plan read(const nlohmann::json& json) {
             track.name = item.value("name", "");
             track.synth = item.value("synth", "");
             track.sfz = item.value("sfz", "");
+            if (json.contains("texts")) track.sfzText = json["texts"].value(track.sfz, "");
             track.sfzGain = number(item, "sfzGain", 1, 0, 100);
             track.gain = number(item, "gain", 1, 0, 10);
             track.pan = number(item, "pan", 0, -1, 1);

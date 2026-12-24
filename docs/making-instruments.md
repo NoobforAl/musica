@@ -89,7 +89,7 @@ instrument MyGuitar like Guitar {
 ```
 
 - `sound` is for normal notes. `technique` gives a mark its own file: `staccato`, `pizzicato`, `tremolo`, `muted`, `legato` or `tenuto`.
-- The files must be in the folder of the piece, or in a folder inside it.
+- The sound file and all its recordings must be in the folder of the piece, or in a folder inside it. Muse tells you if one is missing.
 - Check the licence of the sounds before you share them.
 
 ## All the words

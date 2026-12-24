@@ -172,45 +172,46 @@ func place(p *plan.Plan, text string) (timing.Flicks, error) {
 	return 0, fmt.Errorf("there is no measure %d. The last one is %d", number, p.Measures[len(p.Measures)-1].Number)
 }
 
-// ownSounds finds the sound files that the piece brings itself. People share pieces, so a
-// link that leads out of the folder is refused.
+// ownSounds reads the sound files that the piece brings itself. See sounds.ReadSFZ.
 func (r *request) ownSounds(p *plan.Plan) error {
 	if r.simple {
 		return nil
 	}
 	folder := filepath.Dir(r.song)
-	find := func(file *string) error {
-		if *file == "" {
-			return nil
+	texts := map[string]string{} // by whole path
+	find := func(file string) (string, error) {
+		name := filepath.FromSlash(file)
+		whole, err := filepath.Abs(name)
+		if err != nil || texts[whole] != "" {
+			return whole, err
 		}
-		name := filepath.FromSlash(*file)
 		inside, err := filepath.Rel(folder, name)
 		if err != nil {
-			return err
+			return "", err
 		}
 		root, err := os.OpenRoot(folder)
 		if err != nil {
-			return err
+			return "", err
 		}
 		defer func() { _ = root.Close() }()
-		if info, err := root.Stat(inside); err != nil || !info.Mode().IsRegular() {
-			return fmt.Errorf("the sound file %s is missing, or it is not in the folder of the piece", *file)
-		}
-		*file, err = filepath.Abs(name)
-		return err
+		texts[whole], err = sounds.ReadSFZ(root, inside)
+		return whole, err
 	}
 	for i := range p.Tracks {
 		t := &p.Tracks[i]
-		if err := find(&t.Own); err != nil {
-			return err
-		}
-		for style, file := range t.Techniques {
-			if err := find(&file); err != nil {
+		var err error
+		if t.Own != "" {
+			if t.Own, err = find(t.Own); err != nil {
 				return err
 			}
-			t.Techniques[style] = file
+		}
+		for style, file := range t.Techniques {
+			if t.Techniques[style], err = find(file); err != nil {
+				return err
+			}
 		}
 	}
+	p.Texts = texts
 	return nil
 }
 

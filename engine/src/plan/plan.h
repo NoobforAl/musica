@@ -23,6 +23,7 @@ struct Point {
 struct Track {
     std::string name;
     std::string synth;       // tone of the built-in synth: struck, plucked, bowed, ...
+    std::string sfzText;     // content of sfz, if it must not be read from the disk
     std::string sfz;         // recorded instrument to use in place of the synth, or empty
     float sfzGain = 1;       // makes recordings from different places equally loud
     float gain = 1;          // 1 leaves the sound as it is

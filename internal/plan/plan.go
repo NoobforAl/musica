@@ -11,18 +11,19 @@ const Version = 1
 // Plan is one piece as timed notes. The engine plays it without knowing any music theory.
 // The format is described in docs/spec/plan.md.
 type Plan struct {
-	Version  int           `json:"version"`
-	Title    string        `json:"title"`
-	Length   timing.Flicks `json:"length"`
-	Gain     float64       `json:"gain"` // of everything together; 1 changes nothing
-	Room     *Room         `json:"room,omitempty"`
-	Tracks   []Track       `json:"tracks"`
-	Notes    []Note        `json:"notes"` // by start
-	Measures []Measure     `json:"-"`     // in the order of playing
-	Tempos   []timing.Step `json:"-"`
-	End      timing.Rat    `json:"-"`
-	Credits  []string      `json:"-"`
-	Free     []string      `json:"-"` // pieces with a tempo of their own, which the measures do not follow
+	Version  int               `json:"version"`
+	Title    string            `json:"title"`
+	Length   timing.Flicks     `json:"length"`
+	Gain     float64           `json:"gain"` // of everything together; 1 changes nothing
+	Room     *Room             `json:"room,omitempty"`
+	Tracks   []Track           `json:"tracks"`
+	Texts    map[string]string `json:"texts,omitempty"` // checked content of sound files, by path
+	Notes    []Note            `json:"notes"`           // by start
+	Measures []Measure         `json:"-"`               // in the order of playing
+	Tempos   []timing.Step     `json:"-"`
+	End      timing.Rat        `json:"-"`
+	Credits  []string          `json:"-"`
+	Free     []string          `json:"-"` // pieces with a tempo of their own, which the measures do not follow
 }
 
 // Room is the room that the players are in.

@@ -31,7 +31,7 @@ public:
 // The built-in synth. tone is one of the names in docs/spec/plan.md; others sound "struck".
 std::unique_ptr<Instrument> makeSynth(const std::string& tone, int rate);
 
-// Recorded sounds from an SFZ file. Throws std::runtime_error if it cannot be used.
-std::unique_ptr<Instrument> makeSampler(const std::string& sfz, int rate);
+// Recorded sounds from an SFZ file, or from its text if there is one. Throws std::runtime_error if it cannot be used.
+std::unique_ptr<Instrument> makeSampler(const std::string& sfz, const std::string& text, int rate);
 
 } // namespace muse::voices

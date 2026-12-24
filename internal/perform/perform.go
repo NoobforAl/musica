@@ -65,6 +65,9 @@ func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note)
 		if inst == nil {
 			inst = &instrument.Instrument{Name: x.Instrument, Tone: "struck", Midi: 1}
 		}
+		if len(out.Tracks)+len(inst.Parts()) > maxTracks {
+			return fmt.Errorf("%s needs more than %d players", p.Name, maxTracks)
+		}
 		for _, sound := range inst.Parts() {
 			octave := sound.Octave
 			if sound != inst {

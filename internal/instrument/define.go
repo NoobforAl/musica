@@ -13,6 +13,9 @@ import (
 	"muselang/internal/theory"
 )
 
+// maxLayers is the most sounds that one instrument may have.
+const maxLayers = 16
+
 // Fail reports a mistake in an instrument block.
 type Fail func(at source.Span, code, message, help string)
 
@@ -36,6 +39,10 @@ func Define(d *syntax.Instrument, base *Instrument, folder string, find func(syn
 	i.properties(d.Properties, folder, fail)
 	if len(d.Layers) > 0 {
 		i.Layers = nil
+	}
+	if len(d.Layers) > maxLayers {
+		fail(d.Name.Span, "E217", fmt.Sprintf("%s has %d layers, but Muse plays %d at most.", i.Name, len(d.Layers), maxLayers), "Remove some of them.")
+		return i
 	}
 	for _, l := range d.Layers {
 		of := find(l.Name)

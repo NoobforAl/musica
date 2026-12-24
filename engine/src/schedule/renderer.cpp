@@ -22,11 +22,12 @@ Renderer::Renderer(const plan::Plan& plan, int rate)
         // Moving a sound to one side keeps its power the same. In the middle nothing changes.
         const double angle = (track.pan + 1) * std::numbers::pi / 4;
         const double gain = track.gain * (recorded ? track.sfzGain : 1) * std::numbers::sqrt2;
-        tracks_.push_back({recorded ? voices::makeSampler(track.sfz, rate) : voices::makeSynth(track.synth, rate),
-                           float(gain * std::cos(angle)),
-                           float(gain * std::sin(angle)),
-                           {},
-                           {}});
+        tracks_.push_back(
+            {recorded ? voices::makeSampler(track.sfz, track.sfzText, rate) : voices::makeSynth(track.synth, rate),
+             float(gain * std::cos(angle)),
+             float(gain * std::sin(angle)),
+             {},
+             {}});
         for (const auto& point : track.fade) tracks_.back().fade.push_back({plan::frame(point.at, rate), point.gain});
     }
     for (const auto& note : plan.notes) {

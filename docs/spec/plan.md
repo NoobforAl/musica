@@ -28,6 +28,7 @@ What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engi
 | `fade` | Optional, in a track: a list of `at` (time) and `gain`. Between two points the gain changes evenly |
 | `synth` | Built-in sound: `struck` `plucked` `bowed` `blown` `reed` `brass` `organ` `voice` `drums` |
 | `sfz` | File of a recorded instrument, used in place of `synth` |
+| `texts` | Optional, beside `tracks`: the content of some `sfz` files, by path. The engine then does not read those files. Muse uses it for files that come with a piece, after checking them |
 | `sfzGain` | Makes recordings from different places equally loud |
 | `track` | Place in `tracks`, counted from 0 |
 | `key` | MIDI key; 60 is middle C |

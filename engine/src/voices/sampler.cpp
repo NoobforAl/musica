@@ -15,12 +15,14 @@ constexpr int kQuality = 3;
 
 class Sampler final : public Instrument {
 public:
-    Sampler(const std::string& sfz, int rate) : synth_(sfizz_create_synth(), &sfizz_free) {
+    Sampler(const std::string& sfz, const std::string& text, int rate) : synth_(sfizz_create_synth(), &sfizz_free) {
         if (!synth_) throw std::runtime_error("the sampler did not start");
         sfizz_set_sample_rate(synth_.get(), float(rate));
         sfizz_set_samples_per_block(synth_.get(), kBlock);
         sfizz_set_num_voices(synth_.get(), kVoices);
-        if (!sfizz_load_file(synth_.get(), sfz.c_str()) || sfizz_get_num_regions(synth_.get()) == 0)
+        const bool loaded = text.empty() ? sfizz_load_file(synth_.get(), sfz.c_str())
+                                         : sfizz_load_string(synth_.get(), sfz.c_str(), text.c_str());
+        if (!loaded || sfizz_get_num_regions(synth_.get()) == 0)
             throw std::runtime_error("the sound file cannot be used: " + sfz);
         // Wait for samples instead of dropping them: the same music must always sound the same.
         // Playback prepares its sound ahead, so waiting does not interrupt it.
@@ -42,8 +44,8 @@ private:
 
 } // namespace
 
-std::unique_ptr<Instrument> makeSampler(const std::string& sfz, int rate) {
-    return std::make_unique<Sampler>(sfz, rate);
+std::unique_ptr<Instrument> makeSampler(const std::string& sfz, const std::string& text, int rate) {
+    return std::make_unique<Sampler>(sfz, text, rate);
 }
 
 } // namespace muse::voices

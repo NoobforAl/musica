@@ -274,3 +274,10 @@ TEST_CASE("a room adds echoes that die away in time", "[room]") {
     CHECK_THAT(added(2.3, 2.4) - added(2.8, 2.9), WithinAbs(20, 6));
     CHECK(peak(wet) < 2 * peak(dry));
 }
+
+TEST_CASE("a sound file can come with the plan", "[plan]") {
+    const auto plan = muse::plan::read(nlohmann::json::parse(R"({"version": 1, "length": 705600000,
+        "texts": {"/nowhere/x.sfz": "<region>\nsample=*sine\n"}, "tracks": [{"sfz": "/nowhere/x.sfz"}],
+        "notes": [{"start": 0, "length": 705600000, "track": 0, "key": 69, "velocity": 100}]})"));
+    CHECK(peak(sound(plan)) > 0.02);
+}

@@ -33,13 +33,16 @@ func TestInstruments(t *testing.T) {
 func TestOwnSounds(t *testing.T) {
 	folder, outside := t.TempDir(), t.TempDir()
 	for _, f := range []string{filepath.Join(folder, "good.sfz"), filepath.Join(outside, "secret.sfz")} {
-		if err := os.WriteFile(f, nil, 0o644); err != nil {
+		if err := os.WriteFile(f, []byte("<region> sample=*sine"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
 	try := func(name string) (string, error) {
 		p := &plan.Plan{Tracks: []plan.Track{{Own: filepath.ToSlash(filepath.Join(folder, name)), Techniques: map[string]string{"muted": filepath.ToSlash(filepath.Join(folder, name))}}}}
 		err := (&request{song: filepath.Join(folder, "song.muse")}).ownSounds(p)
+		if err == nil && p.Texts[p.Tracks[0].Own] == "" {
+			t.Error("the engine would read the file itself")
+		}
 		return p.Tracks[0].Own, err
 	}
 	if path, err := try("good.sfz"); err != nil || path != filepath.Join(folder, "good.sfz") {

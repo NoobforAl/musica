@@ -1077,3 +1077,34 @@ composition A {
     measure 1 { C4 whole }
 }
 '''
+
+[[case]]
+code = "E217"
+line = 1
+message = 'X has 17 layers, but Muse plays 16 at most.'
+help = 'Remove some of them.'
+source = '''
+instrument X {
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+    layer Violin { volume 5% }
+}
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
