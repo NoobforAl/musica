@@ -7,7 +7,7 @@ For the person who runs the test. It answers the question everything else depend
 ## Before
 
 1. Find 5 to 8 musicians. Mix instruments, ages and experience. At most two of them should write computer programs.
-2. Print [test-pack.html](test-pack.html) once for each person: open it in a browser and print. It is 10 pages.
+2. Print [test-pack.html](test-pack.html) once for each person: open it in a browser and print on A4, **on one side only**: some sheets show answers to others. It is 12 pages.
 3. Give each person a number, and never write down names.
 4. Write on sheet 3 which card comes first, so that no card always has the advantage:
 
@@ -15,13 +15,16 @@ For the person who runs the test. It answers the question everything else depend
 |---|---|---|---|
 | Order | A, B, C | B, C, A | C, A, B |
 
+5. Write on sheet 4 which way comes first: way 1 for people with odd numbers, way 2 for even numbers.
+
 ## During
 
 - One person at a time, about an hour.
 - Hand out one sheet at a time. Give the guide (sheet 2) only after sheet 1.
 - **Do not explain and do not help.** If someone asks, say: "What would you expect?" Write the question down; it is a result.
 - After two minutes stuck on one thing, say "let's go on" and mark it as not finished.
-- Write down the start and end time of sheet 6.
+- Write down the start and end time of sheet 7.
+- On sheet 3, watch for people who read `1` as a whole note. Some music programs mean that by `1`.
 - Do not defend the language. Friends are kind, so count finished tasks, not compliments.
 
 ## Answers
@@ -29,12 +32,13 @@ For the person who runs the test. It answers the question everything else depend
 | Sheet | Answers |
 |---|---|
 | 1 | 1. Violin and cello. 2. A half note, two beats. 3. Together. 4. Rests. 5. A quarter. 6. G2 and D3 together, for the whole measure. 7. Four |
-| 3 | A: dotted quarter, eighth, half. B: half, eighth, eighth, quarter. C: quarter, eighth, eighth, half |
-| 4 | Way 1: G2. Way 2: G3 |
-| 5 | Measure 2: the last note is `D5 quarter`. Measure 3: the last note is `F4` |
-| 7 | No right answers. Muse now does this: 1. F. 2. A quarter. 3. An eighth. 4. Both players, measure 5 only. 5. F. 6. Any of the three suggestions |
+| 3 | A: dotted quarter, eighth, half. B: half, dotted quarter, eighth. C: eighth, dotted quarter, half |
+| 4 | Way 1: E3. Way 2: D3 |
+| 5 | No right answers. Muse now does this: 1. F. 2. F |
+| 6 | Length: the last note of measure 2 is `D5 quarter`. Note: the last note of measure 3 is `F4` |
+| 8 | No right answers. Muse now does this: 1. A quarter. 2. An eighth. 3. Both players, measure 5 only. 4. Any of the three suggestions |
 
-### Sheet 6
+### Sheet 7
 
 Other lengths and layouts are fine, if the music is the same.
 
@@ -88,11 +92,13 @@ composition "Evening Walk" {
 
 Fill in one row for each person.
 
-| Person | Sheet 1, of 7 | Sheet 3, of 3 | Sheet 4, of 2 | Sheet 5, of 2 | Sheet 6: correct measures, of 8 | Minutes |
-|---|---|---|---|---|---|---|
-| 1 | | | | | | |
+| Person | Sheet 1, of 7 | Sheet 3, of 3 | Sheet 4, of 2 | Sheet 6: length found | Sheet 6: note found | Sheet 7: correct measures, of 8 | Sheet 7: F4 for F#4 | Minutes |
+|---|---|---|---|---|---|---|---|---|
+| 1 | | | | | | | | |
 
-A measure on sheet 6 is correct if both instruments have the right notes and lengths. Small slips, such as a missing `}`, do not count against it, but write them down. **Count F4 in place of F#4 separately:** it shows whether people expect the key signature to change notes.
+A measure on sheet 7 is correct if both instruments have the right notes and lengths. Small slips, such as a missing `}`, do not count against it, but write them down. **Count F4 in place of F#4 separately:** it shows whether people expect the key signature to change notes.
+
+The two mistakes on sheet 6 are different. The wrong length can be found by counting, and the wrong note only by reading the sheet music, so score them apart.
 
 | Result | Needed |
 |---|---|
@@ -112,8 +118,8 @@ A measure on sheet 6 is correct if both instruments have the right notes and len
 |---|---|---|
 | Words, letters or beats? | 3 | One is clearly disliked: remove it from the guide, not from the language |
 | By measure or by part? | 4 | Most prefer parts: use parts in the first examples |
-| Does the key change notes? | 6, 7 | Half or more expect F sharp: **warn** when a note does not fit the key |
-| Do sharps last for the measure? | 7 | The same warning covers it |
-| One beat in 6/8 | 7 | Most say dotted quarter: allow only words and letters in 6/8, 9/8 and 12/8 |
-| Notes that share a measure | 1, 7 | More than one in five get it wrong: always require a length |
-| Loudness for one measure | 7 | Most expect it to continue: make it continue |
+| Does the key change notes? | 5, 7 | Half or more expect F sharp: **warn** when a note does not fit the key |
+| Do sharps last for the measure? | 5 | The same warning covers it |
+| One beat in 6/8 | 8 | Most say dotted quarter: allow only words and letters in 6/8, 9/8 and 12/8 |
+| Notes that share a measure | 1, 8 | More than one in five get it wrong: always require a length |
+| Loudness for one measure | 8 | Most expect it to continue: make it continue |
