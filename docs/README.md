@@ -43,9 +43,9 @@ composition Hello {
 | 7. Notation (built) | [Sheet music, printed or handwritten, MusicXML, import](design/11-musicxml.md) | High | 3 |
 | 8. Editor (built) | [Language server](spec/editor.md), [VS Code extension](../editors/vscode/README.md) | Medium | 2 |
 | 9. Packages (built) | [Sharing instruments and sounds](packages.md) | High | 2–3 |
-| [10. Production](phase10-plan.md) | Mixing, expression, plugins, live, singing | Very High | 5+ |
+| [10. Production](open-checks.md#phase-10) | [Expression](spec/playing.md#feel) (built); mixing, plugins, live, singing | Very High | 5+ |
 
-**Also in work:** the [sound quality plan](sound-quality-plan.md). It is not a phase of its own.
+**Also open:** better [sounds](open-checks.md#better-sounds).
 
 Effort is relative to phase 1. These are rough judgements, probably wrong by up to a factor of two, and assume the same team throughout. They are not dates.
 

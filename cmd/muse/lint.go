@@ -47,7 +47,9 @@ func lintFiles(args []string, stdout, stderr io.Writer) int {
 			files = append(files, args[i])
 		}
 	}
-	return each(files, stderr, func(name string) bool { return lintFile(name, profile, machine, stdout, stderr) })
+	return each(files, stdout, stderr, func(name string, stdout, stderr io.Writer) bool {
+		return lintFile(name, profile, machine, stdout, stderr)
+	})
 }
 
 // lintFile warns about music that people cannot play.

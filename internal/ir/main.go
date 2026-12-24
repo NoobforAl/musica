@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 
 	"muselang/internal/theory"
@@ -102,6 +103,8 @@ func (m *Main) Layout() (*Layout, *Problem) {
 		tempo := first.Piece.Timeline.TempoMap(played).First()
 		l.Tempo.Add(Rat{}, Rat{}, tempo, tempo)
 	}
+	l.plain.Then(Rat{}, l.Tempo)
+	l.moves = !slices.ContainsFunc(m.Plays, func(x *Play) bool { return !x.Piece.Breathes() })
 	for i := range m.Plays {
 		if problem := l.place(i); problem != nil {
 			return nil, problem
@@ -125,10 +128,12 @@ func (m *Main) Layout() (*Layout, *Problem) {
 type layouter struct {
 	Layout
 	m      *Main
-	meter  timing.Meter // for measures after the last piece
-	open   map[int]bool // plays being placed, to notice circles
-	played int          // measures of all pieces so far
-	until  Rat          // where the last piece that gave main its tempo ends
+	meter  timing.Meter    // for measures after the last piece
+	open   map[int]bool    // plays being placed, to notice circles
+	played int             // measures of all pieces so far
+	plain  timing.TempoMap // the tempo of main as written
+	moves  bool            // the tempo may breathe, because every piece agrees
+	until  Rat             // where the last piece that gave main its tempo ends
 }
 
 func (l *layouter) end() Rat {
@@ -199,7 +204,7 @@ func (l *layouter) place(i int) *Problem {
 	leads := l.m.Tempo == nil && !p.At.Less(l.until) && (x.After != nil || i == 0 || !p.At.IsZero())
 	switch {
 	case l.m.Tempo != nil && !x.OwnTempo, leads:
-	case own.Constant() && l.Tempo.Constant() && own.First().Cmp(l.Tempo.First()) == 0:
+	case own.Constant() && l.plain.Constant() && own.First().Cmp(l.plain.First()) == 0:
 	default:
 		p.Own = own
 	}
@@ -229,6 +234,10 @@ func (l *layouter) place(i int) *Problem {
 		p.Own = whole
 	}
 	if leads && len(p.Played) > 0 {
+		l.plain.Then(p.At, whole)
+		if l.moves {
+			whole = x.Piece.Breathing(p.Played)
+		}
 		l.Tempo.Then(p.At, whole)
 	}
 	if leads {

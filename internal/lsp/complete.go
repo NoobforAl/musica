@@ -183,6 +183,8 @@ func (s *server) complete(f *file, p position) any {
 		}
 	case before.Is("pan"):
 		l.words("1", []string{"left", "right", "center"})
+	case before.Is("feel"):
+		l.words("1", []string{"natural", "swing"})
 	case before.Is("pickup") || before.Is("tempo"):
 		l.words("1", lengths)
 	case before.Is("order") || before.Is(",") && len(x.line) > 0 && x.line[0].Is("order"):

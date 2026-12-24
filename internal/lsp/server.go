@@ -619,6 +619,11 @@ func (s *server) tree(folder, name string) *syntax.File {
 	if f := s.open(name); f != nil {
 		return s.check(f).File
 	}
+	return parse(folder, name)
+}
+
+// parse reads a file that is not open. It must stay in the folder.
+func parse(folder, name string) *syntax.File {
 	inside, err := filepath.Rel(folder, name)
 	if err != nil {
 		return nil

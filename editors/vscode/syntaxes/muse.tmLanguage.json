@@ -428,7 +428,7 @@
 				},
 				{
 					"name": "keyword.other.muse",
-					"match": "(?:players|tempo|meter|key|pickup|language|by)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+					"match": "(?:players|tempo|meter|key|pickup|language|by|feel)(?![\\p{L}\\p{Nd}\\p{M}_#])"
 				},
 				{
 					"name": "keyword.other.muse",

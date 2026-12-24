@@ -131,7 +131,7 @@ Untuned instruments use the **names of the drums** in place of pitches. The inst
 | `Baritone` | G2 to G4 | As sounding | 5 |
 | `Bass` | E2 to E4 | As sounding | 5 |
 
-All use the `singer` kind. `human(woman, high)` is another way to write `Soprano`; see [singing](grammar.md#singing). The sound is a choir of real singers with five vowels (epic-choir). Sung text is part of the language from phase 2 and is printed from phase 7. Hearing real words is planned for [phase 10E](../phase10-plan.md).
+All use the `singer` kind. `human(woman, high)` is another way to write `Soprano`; see [singing](grammar.md#singing). The sound is a choir of real singers with five vowels (epic-choir). Sung text is part of the language from phase 2 and is printed from phase 7. Hearing real words is planned for [later](../open-checks.md#phase-10).
 
 ## World instruments: `muse/world`
 

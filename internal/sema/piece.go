@@ -695,6 +695,15 @@ func (b *builder) setting(s *syntax.Setting, pos int) {
 		}
 	case "language":
 		b.p.Language = s.Values[0].Text
+	case "feel":
+		switch s.Values[0].Text {
+		case "natural":
+			b.p.Natural = true
+		case "swing":
+			b.p.Swing = true
+		default:
+			b.fail(s.Values[0].Span, "E109", "Muse does not know this feel.", "Write feel natural, feel swing, or both on two lines.")
+		}
 	case "by":
 		b.p.Credits = append(b.p.Credits, ir.Credit{Role: "composer", Text: s.Values[0].Text})
 	case "meter":

@@ -100,6 +100,8 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | Packages are copied into the folder of the piece | Simple, safe and offline; costs disk space when many pieces use the same big sounds |
 | 2026-12-24 | Packages cannot use other packages | No versions to solve; what is inside is all there is |
 | 2026-12-24 | No OCI, no Zstandard, no signatures | A zip file on any web site is enough. `muse.lock` notices every change |
+| 2026-12-24 | Expression is one word, `feel natural`, and off without it | A composer must be able to hear exactly what is written. Listeners have not compared both yet |
+| 2026-12-24 | Every rule for `feel natural` must hold in most of 1036 real performances | A rule from four pieces looked perfect and was wrong for the others |
 
 ## Decisions the project owner must make
 

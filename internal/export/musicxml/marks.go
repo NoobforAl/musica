@@ -149,6 +149,9 @@ func (t *player) shared(k int, m ir.Measure) (out []words) {
 			}
 		}
 	}
+	if k == 0 && t.p.Swing {
+		out = append(out, words{above: true, staff: 1, what: []*xml.Node{xml.El("words", "Swing")}})
+	}
 	var before *ir.Tempo
 	for i := range t.p.Timeline.Tempos {
 		x := &t.p.Timeline.Tempos[i]

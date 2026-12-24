@@ -2,12 +2,15 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
 
 	"muselang/internal/diag"
@@ -64,6 +67,8 @@ For play and render:
   --volume 70%          Make everything softer or louder
   --room church         The room around the players: none, small, hall or church
   --simple              Use only the built-in sounds
+  --feel natural        Play like a person: exact, natural or swing.
+                        Without it, the word feel in the piece decides
 
 For score and export musicxml:
   --piece Name          Choose one of several pieces in the file
@@ -109,7 +114,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "init":
 		return initialize(rest, stdout, stderr)
 	case "check":
-		return each(rest, stderr, func(name string) bool { return check(name, stdout, stderr) })
+		return each(rest, stdout, stderr, check)
 	case "lint":
 		return lintFiles(rest, stdout, stderr)
 	case "explain":
@@ -124,9 +129,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 		if by != "" {
-			return each(files, stderr, func(name string) bool { return turnFile(name, by, stdout, stderr) })
+			return each(files, stdout, stderr, func(name string, stdout, stderr io.Writer) bool { return turnFile(name, by, stdout, stderr) })
 		}
-		return each(rest, stderr, func(name string) bool { return tidy(name, stdout, stderr) })
+		return each(rest, stdout, stderr, tidy)
 	case "view":
 		return viewFile(rest, stdout, stderr)
 	case "play":
@@ -159,7 +164,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "muse ir needs one file.")
 			return 2
 		}
-		return each(rest, stderr, func(name string) bool { return dump(name, stdout, stderr) })
+		return each(rest, stdout, stderr, dump)
 	default:
 		fmt.Fprintf(stderr, "muse: unknown command %q\n\n%s", args[0], usage)
 		return 2
@@ -168,7 +173,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 }
 
 // each runs a command on every file, going on after one with mistakes.
-func each(files []string, stderr io.Writer, do func(string) bool) int {
+// each works on several files at the same time. What it prints stays in the order of the files.
+func each(files []string, stdout, stderr io.Writer, do func(name string, stdout, stderr io.Writer) bool) int {
 	if len(files) == 0 {
 		files, _ = filepath.Glob("*.muse")
 		if len(files) == 0 {
@@ -176,13 +182,43 @@ func each(files []string, stderr io.Writer, do func(string) bool) int {
 			return 2
 		}
 	}
-	code := 0
+	var names []string
 	for _, f := range files {
 		if strings.HasPrefix(f, "-") {
 			fmt.Fprintf(stderr, "muse: unknown option %s\n", f)
 			return 2
 		}
-		if !do(f) {
+		if !slices.Contains(names, f) { // muse fmt must not write a file twice at once
+			names = append(names, f)
+		}
+	}
+	type result struct {
+		out, err bytes.Buffer
+		ok       bool
+		done     chan struct{}
+	}
+	results := make([]*result, len(names))
+	places := make(chan struct{}, runtime.GOMAXPROCS(0))
+	for i := range names {
+		results[i] = &result{done: make(chan struct{})}
+	}
+	go func() {
+		for i, name := range names {
+			places <- struct{}{}
+			go func() {
+				r := results[i]
+				r.ok = do(name, &r.out, &r.err)
+				close(r.done)
+				<-places
+			}()
+		}
+	}()
+	code := 0
+	for _, r := range results {
+		<-r.done
+		_, _ = r.err.WriteTo(stderr)
+		_, _ = r.out.WriteTo(stdout)
+		if !r.ok {
 			code = 1
 		}
 	}

@@ -119,6 +119,19 @@ func Needed(music *ir.Music, folder string) (map[string][]sounds.File, error) {
 	return out, nil
 }
 
+// SetFeel plays every piece of a file with another feel: exact, natural or swing.
+func SetFeel(music *ir.Music, name string) {
+	set := func(p *ir.Piece) { p.Natural, p.Swing = name == "natural", name == "swing" }
+	for _, p := range music.Pieces {
+		set(p)
+	}
+	if music.Main != nil {
+		for _, p := range music.Main.Plays {
+			set(p.Piece)
+		}
+	}
+}
+
 // SetRoom chooses the room by name. Without a name, it fits the number of players.
 func SetRoom(p *plan.Plan, name string) {
 	if name == "" {

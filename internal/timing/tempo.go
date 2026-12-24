@@ -156,3 +156,35 @@ func (t *TempoMap) At(time Flicks) Rat {
 	n.Add(n, whole.Denom())
 	return p.at.Add(R(n.Div(n, new(big.Int).Lsh(whole.Denom(), 1)).Int64(), finest))
 }
+
+// Scale makes the tempo faster or slower from a position on.
+type Scale struct {
+	At      Rat
+	Percent int64
+}
+
+// Scaled is the same tempo with scales on it, in order. Gradual changes stay as they are.
+func (t *TempoMap) Scaled(scales []Scale) *TempoMap {
+	out := &TempoMap{}
+	next, percent := 0, int64(100)
+	for i, p := range t.pieces {
+		if p.from.Cmp(p.to) != 0 {
+			out.Add(p.at, p.length, p.from, p.to)
+			continue
+		}
+		for next < len(scales) && scales[next].At.Cmp(p.at) <= 0 {
+			percent = scales[next].Percent
+			next++
+		}
+		add := func(at Rat) {
+			tempo := p.from.Mul(R(percent, 100))
+			out.Add(at, Rat{}, tempo, tempo)
+		}
+		add(p.at)
+		for ; next < len(scales) && (i+1 == len(t.pieces) || scales[next].At.Less(t.pieces[i+1].at)); next++ {
+			percent = scales[next].Percent
+			add(scales[next].At)
+		}
+	}
+	return out
+}

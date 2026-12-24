@@ -4,9 +4,12 @@ import (
 	"cmp"
 	"io/fs"
 	"maps"
+	"path"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
+	"sync"
 
 	"muselang/internal/diag"
 	"muselang/internal/ir"
@@ -127,7 +130,7 @@ type use struct {
 // folder that is open. It reports false if there were too many files to look at all.
 func (s *server) mentions(f *file, y symbol) (out []use, all bool) {
 	list, all := s.neighbours(f)
-	w := newWorld(2*maxFiles, s.tree)
+	w := newWorld(2*maxFiles, s.reader(list))
 	for _, name := range list {
 		n := w.names(name)
 		if n == nil {
@@ -140,6 +143,32 @@ func (s *server) mentions(f *file, y symbol) (out []use, all bool) {
 		}
 	}
 	return out, all
+}
+
+// reader reads the files of a list at the same time, and later gives what was read.
+func (s *server) reader(list []string) func(folder, name string) *syntax.File {
+	trees := make([]*syntax.File, len(list))
+	at := map[string]int{}
+	var wait sync.WaitGroup
+	places := make(chan struct{}, runtime.GOMAXPROCS(0))
+	for i, name := range list {
+		if s.open(name) != nil {
+			continue // what is open belongs to the server, which does one thing at a time
+		}
+		at[name] = i
+		places <- struct{}{}
+		wait.Go(func() {
+			defer func() { <-places }()
+			trees[i] = parse(path.Dir(name), name)
+		})
+	}
+	wait.Wait()
+	return func(folder, name string) *syntax.File {
+		if i, ok := at[name]; ok && folder == path.Dir(name) {
+			return trees[i]
+		}
+		return s.tree(folder, name)
+	}
 }
 
 // neighbours are this file, the other open ones, and those in the folder that is open.

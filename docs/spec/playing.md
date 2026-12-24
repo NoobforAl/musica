@@ -1,6 +1,6 @@
 # Playing
 
-How Muse turns written music into sound. It plays like a careful but plain player: exactly what is written, with no expression of its own.
+How Muse turns written music into sound. Without the word `feel`, it plays like a careful but plain player: exactly what is written, with no expression of its own.
 
 ## Loudness
 
@@ -33,6 +33,34 @@ How Muse turns written music into sound. It plays like a careful but plain playe
 | `tie` | One long note |
 | `pizzicato` | Uses plucked recordings if there are any; otherwise no effect |
 | `bowed`, `hold` | No effect on the sound yet; planned for phases 5 and 10 |
+
+## Feel
+
+Two words in a composition change how it is played. `muse play --feel exact`, `natural` or `swing` chooses for one time.
+
+**`feel natural`** plays like a careful person:
+
+| What | How much | Real pianists |
+|---|---|---|
+| Keyboards: the melody is louder than the other notes | 10 steps | 10 steps; in 1003 of 1028 performances it is louder |
+| Higher notes are louder than the notes around them | 1 step for 2 semitones, at most 8 | The same; in 1034 of 1036 performances |
+| Keyboards: the melody comes first | 6 ms | 5 ms; in 909 of 1028 performances |
+| Slower into the last note | The last three beats at 97, 90 and 78% of the tempo | The last beat at 70%; slower in 210 of 234 pieces |
+| Slower in the beat before a long note or a silence | 95% | 93 to 97%; in 3 of 4 pieces |
+| Nothing is exactly together | Up to 20 ms, and 3 steps of loudness | |
+
+- The melody is the highest note, unless a higher one still sounds.
+- With drums, or together with `feel swing`, the tempo stays steady.
+- If silences or long notes come all the time, they are a rhythm, and the tempo stays steady too.
+- What the composer writes wins: a gradual tempo is not changed, and a tempo in the last four measures replaces the slower end.
+- In `main`, the tempo moves only if `main` has no tempo and every piece in it has `feel natural`. So pieces stay together.
+- Nothing is left to chance. The same file always gives the same sound.
+
+**`feel swing`** plays the second eighth of each beat where the last note of a triplet would come: long, short. Beats in which anyone has sixteenths stay straight, and so do triplets and meters such as 6/8. The page shows "Swing".
+
+The numbers were measured on 2026-12-24 in the [ASAP](https://github.com/fosfrancesco/asap-dataset) performances, from Bach to Prokofiev. Only these results are used here, not the data. As a check with other data, Muse was compared with 22 pianists playing four pieces ([Vienna 4x22](https://github.com/CPJKU/vienna4x22), CC BY 4.0). The loudness of the notes became more like theirs in all four: from 0.05, 0.09, 0.25 and 0.60 (as written) to 0.23, 0.23, 0.70 and 0.71, where 1 is the same.
+
+**Tried and left out:** a slower end for every fourth measure. It fits those four pieces very well, but not the 234 others.
 
 ## Details
 

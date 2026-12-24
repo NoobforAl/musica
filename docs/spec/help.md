@@ -228,6 +228,19 @@ tempo 90
 measure 1 { C4 D4 E4 F4 }
 ```
 
+## feel
+
+How the music is played. Without it, Muse plays exactly what is written.
+
+natural: like a careful person. The melody comes out, high notes are a little louder, and the players take a little time before a long note, a rest and the end.
+
+swing: eighth notes go long, short, long, short, as in jazz.
+
+```muse
+feel natural
+measure 1 { C4 E4 G4 half }
+```
+
 ## tempo in play
 
 With own before it: this piece keeps its own tempo.

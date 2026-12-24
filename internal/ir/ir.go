@@ -25,6 +25,8 @@ type Piece struct {
 	Name     string     `json:"name"`
 	Language string     `json:"language,omitempty"`
 	Credits  []Credit   `json:"credits,omitempty"`
+	Natural  bool       `json:"natural,omitempty"` // played like a person, not exactly as written
+	Swing    bool       `json:"swing,omitempty"`   // eighth notes are long and short
 	Timeline Timeline   `json:"timeline"`
 	Players  []*Player  `json:"players"`
 	Cells    []*Cell    `json:"cells"` // by measure, then in the order of Players

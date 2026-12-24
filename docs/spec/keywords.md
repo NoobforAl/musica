@@ -47,6 +47,7 @@ Each of these is followed by `{ }`.
 | `meter` | Beats in a measure | `meter 3/4` | 2 |
 | `key` | `major` or `minor`, for the printed page. It never changes a note | `key D minor` | 2 |
 | `pickup` | A short first measure | `pickup quarter` | 2 |
+| `feel` | `natural`: played like a person. `swing`: eighth notes long and short, as in jazz | `feel natural` | 10 |
 | `by` | Composer | `by "W. A. Mozart"` | 2 |
 | `language` | Language of the words | `language Latin` | 2 |
 | `at measure` | A setting or loudness from outside the measure | `at measure 9 tempo 120` | 2 |

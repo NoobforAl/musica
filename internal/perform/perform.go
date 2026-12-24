@@ -18,13 +18,16 @@ import (
 const maxNotes = 1_000_000
 
 // Piece turns written music into timed notes, the way a careful but plain player would:
-// tempo, loudness, ties, repeats and marks, and no expression of its own.
+// tempo, loudness, ties, repeats and marks. Expression comes only with a feel: see feel.go.
 func Piece(p *ir.Piece) (*plan.Plan, error) {
 	played, ok := p.Timeline.Play()
 	if !ok {
 		return nil, fmt.Errorf("%s plays too many measures", p.Name)
 	}
 	tempo := p.Timeline.TempoMap(played)
+	if p.Breathes() {
+		tempo = p.Breathing(played)
+	}
 	out := &plan.Plan{Version: plan.Version, Gain: level(voices(p)), Title: strings.Trim(p.Name, `"`), Tempos: tempo.Steps(), Tracks: []plan.Track{}, Notes: []plan.Note{}}
 	out.Credits = credits(p)
 	times := map[int]int{}
@@ -56,8 +59,9 @@ func credits(p *ir.Piece) (out []string) {
 // add appends the players of a piece and their notes. place gives each note its time, or
 // reports false to leave it out.
 func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note) bool) error {
+	f := newFeel(p)
 	for _, x := range p.Players {
-		notes, err := player(p, x, played)
+		notes, err := player(p, x, played, f)
 		if err != nil {
 			return err
 		}
@@ -167,9 +171,11 @@ type sound struct {
 	held bool // the next note goes on with the same syllable
 	i    int  // place in its chord, from the lowest string or key as written
 	of   int
+
+	written ir.Rat // where it starts in the source
 }
 
-func player(p *ir.Piece, x *ir.Player, played []ir.Played) ([]plan.Note, error) {
+func player(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) ([]plan.Note, error) {
 	// Sort what is written into measures once. Repeats then read it again without searching.
 	measures := p.Timeline.Measures
 	written := make([][]ir.Event, len(measures))
@@ -190,7 +196,8 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played) ([]plan.Note, error) 
 		key := p.Timeline.KeyAt(w.Start)
 		for _, e := range written[m.Measure] {
 			at := m.Start.Add(e.At.Sub(w.Start))
-			end := at.Add(e.Length)
+			end := at.Add(e.Length).Add(f.swung(e.At.Add(e.Length)))
+			at = at.Add(f.swung(e.At))
 			keys := pitches(e.Note)
 			for i, k := range keys {
 				here := place{e.Voice, k}
@@ -217,13 +224,14 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played) ([]plan.Note, error) 
 					}
 					sings[e.Voice] = len(sounds)
 				}
-				sounds = append(sounds, sound{Note: n, note: e.Note, key: key, sung: e.Syllable != nil, i: i, of: len(keys)})
+				sounds = append(sounds, sound{Note: n, note: e.Note, key: key, sung: e.Syllable != nil, i: i, of: len(keys), written: e.At})
 			}
 			if len(sounds) > maxNotes {
 				return nil, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
 			}
 		}
 	}
+	f.play(x, sounds)
 	var out []plan.Note
 	for _, s := range sounds {
 		out = append(out, s.marked()...)

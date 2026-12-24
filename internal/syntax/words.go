@@ -19,7 +19,7 @@ func set(words string) map[string]bool {
 
 var (
 	blockWords   = set("composition section part measure repeat ending pattern main play instrument layer ensemble credits")
-	settingWords = set("instrument players tempo meter key pickup language by")
+	settingWords = set("instrument players tempo meter key pickup language by feel")
 	loudWords    = set("ppp pp p mp mf f ff fff")
 	markWords    = set("tie tremolo trill staccato accent tenuto legato pizzicato bowed muted hold strum")
 	lineWords    = set("then also sings verse each rest chord same pluck cresc dim with")

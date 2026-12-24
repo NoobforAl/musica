@@ -207,6 +207,7 @@ setting      = "instrument" ( name | human )
              | "key" PITCH ( "major" | "minor" )
              | "pickup" length
              | "language" name
+             | "feel" ( "natural" | "swing" )
              | "by" string ;
 at           = "at" "measure" integer [ "to" integer ] ( setting | dynamic ) ;
 wide         = [ PREFIX ] dynamic ;

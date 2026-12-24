@@ -17,6 +17,7 @@ What the compiler makes from a `.muse` file: the music itself, without layout, s
 | Field | Holds |
 |---|---|
 | `name`, `language`, `credits` | As written |
+| `natural`, `swing` | How it is played. Without them, exactly as written |
 | `timeline` | What everyone shares |
 | `players` | `id` (the short name), `instrument`, `label`, `volume`, `pan` |
 | `cells` | The notes, by measure and then by player |

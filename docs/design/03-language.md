@@ -60,7 +60,7 @@ The words are part of the music from the start, so they can be printed and check
 |---|---|---|
 | 1 | The melody, with a simple synth sound | 3 |
 | 2 | Recorded choir singing "ah" or "oh", if a suitable free recording is found | 5 |
-| 3 | Real words, sung | [10E](../phase10-plan.md) |
+| 3 | Real words, sung | [Later](../open-checks.md#phase-10) |
 
 Stage 3 is hard. Pronunciation depends on the language, and good singing voices are large and often have restrictive licences.
 

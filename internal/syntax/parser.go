@@ -691,7 +691,7 @@ func (p *parser) setting() Stmt {
 	}
 	// What each setting looks like: w word, s text, n number, / = signs.
 	shapes := map[string][]string{
-		"players": {"w"}, "language": {"w"}, "by": {"s"}, "meter": {"n/n"}, "key": {"ww"},
+		"players": {"w"}, "language": {"w"}, "feel": {"w"}, "by": {"s"}, "meter": {"n/n"}, "key": {"ww"},
 		"pickup": {"w", "n"}, "tempo": {"n", "nwn", "w=n", "w=nwn", "n=n", "n=nwn"},
 	}
 	shape := ""
@@ -710,11 +710,11 @@ func (p *parser) setting() Stmt {
 		}
 	}
 	example := map[string]string{
-		"players": "players StringTrio", "language": "language Latin", "by": `by "W. A. Mozart"`,
+		"players": "players StringTrio", "language": "language Latin", "feel": "feel natural", "by": `by "W. A. Mozart"`,
 		"meter": "meter 3/4", "key": "key D minor", "pickup": "pickup quarter", "tempo": "tempo 90",
 	}[t.Text]
 	what := map[string]string{
-		"players": "the name of an ensemble", "language": "the name of a language", "by": "a text",
+		"players": "the name of an ensemble", "language": "the name of a language", "feel": "natural or swing", "by": "a text",
 		"meter": "two numbers", "key": "a note and major or minor", "pickup": "a length", "tempo": "a number",
 	}[t.Text]
 	for range fits {

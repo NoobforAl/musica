@@ -34,6 +34,7 @@ type request struct {
 	volume float64
 	simple bool // only the built-in sounds
 	room   string
+	feel   string
 }
 
 // soundRequest reads the words after muse play, render or export midi.
@@ -56,7 +57,7 @@ func soundRequest(args []string) (*request, error) {
 			r.simple = true
 			continue
 		}
-		if !slices.Contains([]string{"--from", "--piece", "--volume", "--room"}, name) {
+		if !slices.Contains([]string{"--from", "--piece", "--volume", "--room", "--feel"}, name) {
 			return nil, fmt.Errorf("unknown option %s", name)
 		}
 		if !joined {
@@ -75,6 +76,11 @@ func soundRequest(args []string) (*request, error) {
 				return nil, errors.New("choose a room: --room none, small, hall or church")
 			}
 			r.room = value
+		case "--feel":
+			if !slices.Contains([]string{"exact", "natural", "swing"}, value) {
+				return nil, errors.New("choose a feel: --feel exact, natural or swing")
+			}
+			r.feel = value
 		case "--volume":
 			v, err := strconv.ParseFloat(strings.TrimSuffix(value, "%"), 64)
 			if err != nil || math.IsNaN(v) || v <= 0 || v > 1000 {
@@ -110,6 +116,9 @@ func (r *request) perform(stderr io.Writer) (*plan.Plan, bool) {
 	set, ok := settings(r.song, stderr)
 	if !ok {
 		return nil, false
+	}
+	if r.feel != "" {
+		studio.SetFeel(music, r.feel)
 	}
 	p, err := studio.Plan(music, r.song, r.piece)
 	if err != nil {

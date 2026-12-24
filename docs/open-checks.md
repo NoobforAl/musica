@@ -40,6 +40,28 @@ Needs other programs or computers:
 - [ ] MIDI opens correctly in MuseScore and one music production program. Another library (mido) reads the first 11 examples correctly.
 - [ ] Ten minutes of playback on an ordinary laptop with real speakers have no gaps. On a desktop PC with a silent output there were none.
 
+## Phase 10
+
+Five independent parts. Muse should not become a studio program: each part must help *composing*.
+
+- [x] **Expression:** [`feel natural` and `feel swing`](spec/playing.md#feel). Still open: listeners compare it with the exact version without knowing which is which.
+- [ ] **Mixing:** audio clips, fades, automation, better reverb and one per player, EQ, compressor, limiter, loudness report, and one file for each player. Good when a musician can finish a piece without another program, and the loudness is within 0.1 LU of a reference meter. Libraries are in [audio tools](design/10-audio-tools.md).
+- [ ] **Plugins:** CLAP first, then VST3, in a program of their own, because plugins run code of other people. Needs clear consent, and never comes with a package. Good when a plugin that crashes does not stop Muse, and 10 popular ones work.
+- [ ] **Live playing:** changes are heard at the next measure without a gap; endless repeats; MIDI input.
+- [ ] **Singing real words:** try the Latin of the Requiem with an Italian voice, and compare OpenUtau, DiffSinger and NNSVS. Good when listeners can write down most words, and every voice may be shared.
+
+## Better sounds
+
+Task 1 comes first, and may change the order of the others.
+
+- [ ] Listen to every recorded instrument: low, middle and high, soft and loud, one long note. Write down what is bad.
+- [ ] Long notes last, by looping the held recordings. A 20-second note must not stop early, and no pulse may be heard.
+- [ ] A bass guitar with recordings in its whole range. First candidate: Karoryfer.
+- [ ] A solo viola and a solo cello, CC0 or CC BY. The present ones are sections.
+- [ ] An optional large piano with all 16 layers of loudness, instead of 5. Compare it with Accurate Salamander, after checking its licence.
+- [ ] Muted horn and trumpet: VSCO 2 has them, but Muse does not use them yet.
+- Not to be used: GeneralUser GS, Sonatina and the effects of JUCE, because of their licences.
+
 ## Left for later in the editor
 
 - Export and import of sheet music from the menu. Now they are commands: `muse export musicxml` and `muse import`.

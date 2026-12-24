@@ -19,8 +19,11 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"unicode"
 	"unicode/utf8"
 
@@ -359,13 +362,27 @@ func Plain(s string) string {
 // copyTo writes the files into a folder and returns the sum of the whole package. Without a
 // folder it only makes the sum. The sum counts names and contents, not how they were packed.
 func (c *Contents) copyTo(root *os.Root) (string, error) {
+	sums, errs := make([][]byte, len(c.files)), make([]error, len(c.files))
+	var wait sync.WaitGroup
+	var failed atomic.Bool
+	places := make(chan struct{}, min(8, runtime.GOMAXPROCS(0))) // files at the same time
+	for i, f := range c.files {
+		places <- struct{}{}
+		wait.Go(func() {
+			defer func() { <-places }()
+			if !failed.Load() {
+				sums[i], errs[i] = f.copyTo(root)
+				failed.CompareAndSwap(false, errs[i] != nil)
+			}
+		})
+	}
+	wait.Wait()
 	all := sha256.New()
-	for _, f := range c.files {
-		sum, err := f.copyTo(root)
-		if err != nil {
-			return "", fmt.Errorf("%s: %w", f.name, err)
+	for i, f := range c.files {
+		if errs[i] != nil {
+			return "", fmt.Errorf("%s: %w", f.name, errs[i])
 		}
-		fmt.Fprintf(all, "%x  %s\n", sum, f.name)
+		fmt.Fprintf(all, "%x  %s\n", sums[i], f.name)
 	}
 	return hex.EncodeToString(all.Sum(nil)), nil
 }
