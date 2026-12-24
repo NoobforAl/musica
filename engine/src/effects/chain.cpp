@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <numbers>
+#include <stdexcept>
 
 #include "effects/sweep.h"
 
@@ -317,7 +318,7 @@ double most(const plan::Effect& effect, Value which) {
 
 } // namespace
 
-Chain::Chain(const std::vector<plan::Effect>& effects, float loud, int rate, size_t lanes) : loud_(loud) {
+Chain::Chain(const std::vector<plan::Effect>& effects, float loud, int rate, size_t lanes) : loud_(loud), lanes_(lanes) {
     for (const auto& effect : effects) {
         const double longest = most(effect, Value::seconds);
         Step step{make(effect, longest, rate, lanes), effect.values, {}};
@@ -346,6 +347,8 @@ Chain& Chain::operator=(Chain&&) noexcept = default;
 Chain::~Chain() = default;
 
 void Chain::run(const std::vector<Lane>& lanes, int frames, std::int64_t at) {
+    if (steps_.empty()) return;
+    if (lanes.size() != lanes_) throw std::logic_error("the effects were made for another number of sounds");
     for (auto& step : steps_) {
         for (int from = 0; from < frames; from += kStep) {
             part_ = lanes;

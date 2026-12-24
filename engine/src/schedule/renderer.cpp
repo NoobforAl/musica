@@ -246,7 +246,13 @@ void Renderer::addEffects(const plan::Plan& plan) {
     for (size_t i = 0; i < tracks_.size(); ++i) {
         auto& track = tracks_[i];
         const auto& from = i < plan.tracks.size() ? plan.tracks[i] : plan.buses[i - plan.tracks.size()];
+        for (size_t k = 0; k < track.changes.size(); ++k) {
+            for (const auto& point : from.changes[k]) track.changes[k].push_back({plan::frame(point.at, rate_), point.value});
+            if (k < 4 && !from.changes[k].empty()) track.changing = true;
+        }
+        track.still = {from.bass, from.middle, from.treble, from.even};
         if (track.sum) track.sum->of({}); // always the first
+        // Every part must exist now, because the effects are made for this many.
         if (from.bus) {
             track.bus = plan.tracks.size() + *from.bus;
             auto& sum = *tracks_[*track.bus].sum;
@@ -255,11 +261,6 @@ void Renderer::addEffects(const plan::Plan& plan) {
             if (track.sum)
                 for (const auto& part : track.sum->parts) sum.of(part.space);
         }
-        for (size_t k = 0; k < track.changes.size(); ++k) {
-            for (const auto& point : from.changes[k]) track.changes[k].push_back({plan::frame(point.at, rate_), point.value});
-            if (k < 4 && !from.changes[k].empty()) track.changing = true;
-        }
-        track.still = {from.bass, from.middle, from.treble, from.even};
         const float loud = from.loud * (from.sfz.empty() ? 1 : from.sfzGain);
         track.effects = effects::Chain(from.effects, loud, rate_, remember(from.effects, track.sum ? track.sum->parts.size() : 1));
         pause += track.effects.pause();
@@ -276,22 +277,22 @@ void Renderer::pass(Track& track) {
     const auto from = sides(track, ahead_), to = track.pans.empty() ? from : sides(track, ahead_ + kBlock);
     auto& group = groups_[track.group];
     const float gain = track.bus ? 1 : gain_ * lift_;
-    const auto give = [&](const float* left, const float* right, std::optional<size_t> space, float first, float last) {
+    const auto give = [&](const float* left, const float* right, std::optional<size_t> space, bool echo = false) {
         auto* sum = track.bus ? &tracks_[*track.bus].sum->of(space) : nullptr;
         float* out = space ? group.spaces[*space].in.data() : group.now.data();
         for (size_t i = 0; i < size_t(kBlock); ++i) {
-            const float part = float(i) / kBlock, amount = first + ((last - first) * part);
+            const float part = float(i) / kBlock, amount = echo ? track.echoAt(ahead_ + std::int64_t(i)) : 1;
             const float l = left[i] * (from[0] + ((to[0] - from[0]) * part)) * gain * amount;
             const float r = right[i] * (from[1] + ((to[1] - from[1]) * part)) * gain * amount;
             (sum ? sum->left[i] : out[2 * i]) += l;
             (sum ? sum->right[i] : out[(2 * i) + 1]) += r;
         }
     };
-    give(left_.data(), right_.data(), {}, 1, 1);
-    if (track.echoes()) give(left_.data(), right_.data(), track.space, track.echoAt(ahead_), track.echoAt(ahead_ + kBlock));
+    give(left_.data(), right_.data(), {});
+    if (track.echoes()) give(left_.data(), right_.data(), track.space, true);
     if (!track.sum) return;
     for (auto& part : track.sum->parts) {
-        if (part.space) give(part.left.data(), part.right.data(), part.space, 1, 1);
+        if (part.space) give(part.left.data(), part.right.data(), part.space);
         part.left.fill(0);
         part.right.fill(0);
     }

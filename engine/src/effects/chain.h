@@ -58,6 +58,7 @@ private:
     std::vector<Step> steps_;
     std::vector<Lane> part_;
     float loud_ = 1;
+    size_t lanes_ = 0;
     double pause_ = 0, ring_ = 0;
 };
 

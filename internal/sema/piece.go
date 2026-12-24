@@ -138,7 +138,7 @@ func (b *builder) before(body []syntax.Stmt) {
 		switch s := s.(type) {
 		case *syntax.At:
 			x, ok := s.Do.(*syntax.Setting)
-			if !ok {
+			if !ok || x.At.End > 0 { // of one player
 				continue
 			}
 			switch x.Word {

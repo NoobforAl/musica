@@ -811,7 +811,7 @@ func (p *parser) at() Stmt {
 		if a.Do = p.setting(); a.Do == nil || a.Do.(*Setting) == nil {
 			return nil
 		}
-	} else if n := p.peek(1); w.Kind == Prefix && n.Kind == Word && !loudWords[n.Text] {
+	} else if n := p.peek(1); w.Kind == Prefix && n.Kind == Word && !loudWords[n.Text] && (!settingWords[n.Text] || n.Text == "room") {
 		// pad. lowpass 300 Hz to 4000 Hz. Package sema knows the effects of the player.
 		p.i += 2
 		s := &Setting{Span: w.Span.To(n.Span), Player: Name{w.Text, w.Span}, Word: n.Text, At: n.Span}

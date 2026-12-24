@@ -477,6 +477,8 @@ func FuzzCompile(f *testing.F) {
 	}
 	f.Add("composition A { instrument Piano\nmeasure 1 { C4 {")
 	f.Add("composition A {\npart Violin {\nrepeat 2 { C4 h D4 h\nending 1 { E4 w }\nending 2 { F4 w } } } }")
+	f.Add("use Cello as vc { bass up 5% effects { lowpass 3 kHz sharp 4% as a delay quarter 3% feedback 2% compressor -3 dB ratio 2 boost 50 Hz -2 dB } }\ncomposition S {\n at measure 1 to 2 vc. a 30 Hz to 50 Hz\n at measure 1 vc. bass down 3% to up 4%\n at measure 1 vc. room 3%\n measure 1 { vc. C3 whole }\n}")
+	f.Add("instrument Pad { range C2 to C7 synth { wave saw 5% octave -1 detune 3 cents attack 3 ms sustain 5% vibrato 5 Hz 3 cents lowpass 300 Hz } }\nmain { effects { chorus 3% } play S { effects { distortion 3% } } }")
 	f.Fuzz(func(t *testing.T, text string) {
 		m, l := compile("fuzz.muse", text)
 		_ = show(l)
@@ -546,5 +548,15 @@ func TestTiesInPatterns(t *testing.T) {
 	_, l := compile("test.muse", top+"measure {\nC5 whole tie\nalso E4 half F4 half\n}\nmeasure { D5 whole }\n}")
 	if ds := l.Sorted(); len(ds) != 1 || ds[0].Code != "E310" || ds[0].Line() != 7 {
 		t.Error(show(l))
+	}
+}
+
+// These words belong to everyone. After a player they are a mistake, and never a crash.
+func TestChangeWithoutValue(t *testing.T) {
+	for _, change := range []string{"meter", "key", "tempo", "pickup", "language", "instrument", "bass", "room", "even", "to", "lowpass", "lowpass to", "delay", "volume", "pan"} {
+		_, l := compile("song.muse", "use Cello as vc { effects { lowpass 300 Hz  delay eighth 30% } }\ncomposition S {\n    at measure 1 vc. "+change+"\n    measure 1 { vc. C3 whole }\n}\n")
+		if l.Errors() == 0 {
+			t.Errorf("%s: no mistake was found", change)
+		}
 	}
 }

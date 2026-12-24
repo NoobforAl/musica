@@ -277,6 +277,21 @@ TEST_CASE("many rooms cannot multiply the memory of delays without end", "[effec
     CHECK_NOTHROW(Renderer(plan, 48000));
 }
 
+TEST_CASE("a room that only comes in later also goes through the effects of a bus", "[effects]") {
+    auto plan = pad();
+    plan.tracks.pop_back();
+    plan.notes = {{0, kPerSecond * 2, 0, 45, 90}};
+    plan.room = {1.0F, 0.3F};
+    plan.tracks[0].echo = 0;
+    plan.tracks[0].changes[4] = {{kPerSecond, 0}, {kPerSecond + 1000, 2}};
+    const auto direct = all(plan);
+    plan.buses.push_back({"Piece"});
+    plan.buses[0].effects = {effect(Kind::boost, {{Value::hertz, 1000}, {Value::decibels, 0}}), effect(Kind::delay, {{Value::seconds, 0.1F}})};
+    plan.buses[0].echo = 0; // each player has their own room
+    plan.tracks[0].bus = 0;
+    CHECK(apart(direct, all(plan)) < 5e-5);
+}
+
 TEST_CASE("tone, evenness and room can change while a player plays", "[effects]") {
     auto plan = pad();
     plan.room = {};
