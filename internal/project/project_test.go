@@ -22,6 +22,11 @@ func TestFind(t *testing.T) {
 		{"[project\n", Name + ", line "},
 		{"[project]\nname = Evening\n", "line 2: Muse cannot read this setting"},
 		{"[lint]\n# who plays\nprofile = 'expert' # me\n", `line 3: There is no profile "expert"`},
+		{"[packages]\n\"Anna/Oud\" = { version = \"1.0.0\" }\n", `line 2: "Anna/Oud" cannot be a package.`},
+		{"[packages]\n'a/b' = { version = '1.0.0', from = 'http://a.b/c.zip' }\n", "line 2: The address of a/b must begin with https://"},
+		{"[packages]\n'a/b' = { version = '1.0.0', folder = 'C:/b' }\n", "line 2: The folder of a/b must be counted from this file."},
+		{"[packages]\n'a/b' = { version = '1.0.0', folder = '//server/b' }\n", "line 2: The folder"},
+		{"[packages]\n'a/b' = { version = '1.0.0', form = 'x' }\n", "Did you mean from?"},
 		{"lint.limits.piano = 99\n", "line 1: A limit here is not possible."},
 	} {
 		if err := os.WriteFile(filepath.Join(top, Name), []byte(c.text), 0o644); err != nil {

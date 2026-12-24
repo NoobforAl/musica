@@ -13,7 +13,7 @@ muse package add https://example.org/anna-oud-1.0.0.zip
 Muse shows who made it and under which licence, and then the line to write in your piece:
 
 ```text
-use "packages/anna/oud/oud"
+use "anna/oud"
 
 composition Song {
     instrument Oud
@@ -21,6 +21,7 @@ composition Song {
 }
 ```
 
+- `use "anna/oud"` reads the file `oud.muse` of the package. Another file in it is `use "anna/oud/scales"`.
 - The package is now in the folder `packages`. It works without internet, and it goes along when you copy the folder of your piece.
 - A folder or a zip file on your computer works too: `muse package add my-oud`.
 - On GitHub, use the address of the zip file of a *release* or a *tag*. The zip of a branch changes with every edit, and then Muse refuses it later.
@@ -29,28 +30,61 @@ composition Song {
 |---|---|
 | `muse package list` | Shows the packages of this piece, and whether they are complete |
 | `muse package credits` | Who made them, and under which licence. Read this before you publish your music |
-| `muse package fetch` | Gets missing packages again |
+| `muse package fetch` | Gets every package that the piece needs |
 | `muse package remove anna/oud` | Takes a package away |
 | `muse package add` and a new address | Changes to another version |
 
-Muse also writes the file `muse.lock`. Keep it with your piece. If you share the piece without the big folder `packages`, others run `muse package fetch` and get exactly the same packages. If a package was changed at its address, Muse refuses it.
+### The list in muse.toml
+
+Muse writes each package into `muse.toml`, the settings of your piece. You can also write there yourself, and then run `muse package fetch`.
+
+```toml
+[project]
+name = "Evening"
+version = "0.1.0"
+authors = ["Ben"]
+license = "CC-BY-4.0"
+
+[packages]
+"anna/oud" = { version = "1.0.0", from = "https://example.org/anna-oud-1.0.0.zip" }
+"me/patterns" = { version = "0.1.0", folder = "../my-patterns" }
+```
+
+| Word | Meaning |
+|---|---|
+| `version` | The version that you want. It must be the one at the address |
+| `from` | The address of the zip file |
+| `folder` | In place of `from`: a folder on this computer, counted from the piece. For a package that you are still writing: `muse package fetch` copies it again after each change |
+
+Only the `muse.toml` beside the piece can have this list. `muse check` tells you when the list and the folder `packages` do not agree. Playing, checking and the editor never download anything.
+
+Muse also writes the file `muse.lock`, with a checksum of each package. Do not change it, and keep it with your piece. If you share the piece without the big folder `packages`, others run `muse package fetch` and get exactly the same packages. If a package was changed at its address, Muse refuses it.
 
 Do not change files inside `packages`. If you did, Muse notices, and does not delete your work. To change an instrument, write your own with `like`: see [making instruments](making-instruments.md).
 
 ## Make a package
 
-**1. Put everything into one folder.** Music files belong at the top, sounds in a folder.
+**1. Start it.**
+
+```text
+muse package new my-oud
+```
+
+This makes a folder that works at once, with an instrument, a pattern and an example. Change what you like. Music files belong at the top, sounds in a folder. The file with the name of the package is the one that others get with the short name.
 
 ```text
 my-oud/
 ├── package.toml
-├── oud.muse
+├── oud.muse          for a package called anna/oud
+├── example.muse
+├── README.md
+├── LICENSE
 └── sounds/
     ├── oud.sfz
     └── oud-d3.wav
 ```
 
-**2. Write `package.toml`.**
+**2. Fill in `package.toml`.** Write your own name in place of `me`.
 
 ```toml
 name = "anna/oud"            # your name, then the name of the package
@@ -69,13 +103,14 @@ page = "https://example.org/ben"
 
 `about` and `page` can be left out. The rest is needed, and every recording needs its author and licence.
 
-**3. Pack it.** Muse looks for mistakes and missing sounds first.
+**3. Try it in a piece.** Go to the folder of the piece and run `muse package add ../my-oud`. After each change, run `muse package fetch`.
+
+**4. Check and pack it.** Muse looks for mistakes, missing sounds and missing licences.
 
 ```text
+muse package check my-oud
 muse package pack my-oud
 ```
-
-**4. Try it** in an empty folder: `muse package add` with the zip file, and play something.
 
 **5. Put the zip file on the web,** for example in a GitHub release. Share its address.
 

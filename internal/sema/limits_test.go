@@ -42,10 +42,13 @@ func TestUseStaysInFolder(t *testing.T) {
 			t.Errorf("%s:\n%s", name, show(l))
 		}
 	}
-	read := ""
-	load("use \"patterns/basic\" as te\n", func(n string) (string, error) { read = n; return "", nil })
-	if read != "songs/patterns/basic.muse" {
-		t.Errorf("read %q", read)
+	var read []string
+	load("use \"patterns/basic\" as te\nuse \"packages/a/b/c\"\nuse \"a/b/../../c\"\n", func(n string) (string, error) {
+		read = append(read, n)
+		return "", errors.New("no")
+	})
+	if got := strings.Join(read, " "); got != "songs/patterns/basic.muse songs/packages/patterns/basic/basic.muse songs/packages/a/b/c.muse songs/c.muse" {
+		t.Errorf("read %q", got)
 	}
 }
 

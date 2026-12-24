@@ -17,6 +17,7 @@ import (
 	"muselang/internal/format"
 	"muselang/internal/ir"
 	"muselang/internal/lsp"
+	"muselang/internal/packages"
 	"muselang/internal/project"
 	"muselang/internal/source"
 	"muselang/internal/studio"
@@ -29,7 +30,7 @@ const version = "0.0.0-dev"
 const usage = `Muse: a language for composing music.
 
 Usage:
-  muse init [folder]    Start a new piece: writes song.muse
+  muse init [folder]    Start a new piece: writes song.muse and muse.toml
   muse check [files]    Look for mistakes.
                         --json writes each one on a line for other programs
   muse fmt [files]      Tidy the layout of the files
@@ -90,18 +91,6 @@ For import of MIDI:
   --grid eighth         The shortest note to round to. Without it: sixteenth
 `
 
-// firstSong is what muse init writes.
-const firstSong = `// Your first piece. Change the notes, then run: muse play
-composition Song {
-    instrument Piano
-    tempo 100
-    meter 4/4
-
-    measure 1 { C4 C4 G4 G4 }
-    measure 2 { A4 A4 G4 half }
-}
-`
-
 // maxShown is how many messages are printed for one file.
 const maxShown = 20
 
@@ -158,7 +147,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "check":
 		machine := slices.Contains(rest, "--json")
 		rest = slices.DeleteFunc(slices.Clone(rest), func(s string) bool { return s == "--json" })
-		return each(rest, stdout, stderr, func(name string, stdout, stderr io.Writer) bool { return check(name, machine, stdout, stderr) })
+		code := each(rest, stdout, stderr, func(name string, stdout, stderr io.Writer) bool { return check(name, machine, stdout, stderr) })
+		return max(code, checkSettings(rest, machine, stdout, stderr))
 	case "lint":
 		return lintFiles(rest, stdout, stderr)
 	case "explain":
@@ -271,37 +261,6 @@ func each(files []string, stdout, stderr io.Writer, do func(name string, stdout,
 	return code
 }
 
-func initialize(args []string, stdout, stderr io.Writer) int {
-	folder := "."
-	if len(args) > 0 {
-		folder = args[0]
-	}
-	if len(args) > 1 || strings.HasPrefix(folder, "-") {
-		fmt.Fprintln(stderr, "Write one folder: muse init my-song")
-		return 2
-	}
-	if err := os.MkdirAll(folder, 0o755); err != nil {
-		fmt.Fprintln(stderr, err)
-		return 1
-	}
-	name := filepath.Join(folder, "song.muse")
-	f, err := os.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
-	if errors.Is(err, os.ErrExist) {
-		fmt.Fprintf(stderr, "%s already exists, so nothing was changed.\n", name)
-		return 1
-	}
-	if err == nil {
-		_, err = f.WriteString(firstSong)
-		err = errors.Join(err, f.Close())
-	}
-	if err != nil {
-		fmt.Fprintln(stderr, err)
-		return 1
-	}
-	fmt.Fprintf(stdout, "Wrote %s. To hear it, run: muse play %s\n", name, name)
-	return 0
-}
-
 // read gives the text of a file, or says why it cannot.
 func read(name string, stderr io.Writer) (string, bool) {
 	text, err := os.ReadFile(name)
@@ -333,32 +292,20 @@ func printAll(w io.Writer, diags *diag.List) {
 	}
 }
 
-// check looks for mistakes in a piece and in the muse.toml that belongs to it.
+// check looks for mistakes in a piece.
 func check(name string, machine bool, stdout, stderr io.Writer) bool {
 	text, ok := read(name, stderr)
 	if !ok {
 		return false
 	}
 	c := studio.Compile(name, text, studio.Loader(name, nil))
-	all := &diag.List{}
-	for _, d := range c.Diags.Sorted() {
-		all.Add(d)
-	}
-	_, err := project.Find(filepath.Dir(name))
-	var bad *project.Mistake
-	if errors.As(err, &bad) {
-		all.Add(bad.Diagnostic)
-	} else if err != nil {
-		fmt.Fprintln(stderr, diag.Clean(err.Error()))
-		return false
-	}
 	if machine {
-		forMachines(stdout, all)
-		return all.Errors() == 0
+		forMachines(stdout, c.Diags)
+		return c.Fine()
 	}
-	printAll(stderr, all)
-	if all.Errors() > 0 {
-		fmt.Fprintf(stderr, "%s: %s\n", name, counted(all))
+	printAll(stderr, c.Diags)
+	if !c.Fine() {
+		fmt.Fprintf(stderr, "%s: %s\n", name, counted(c.Diags))
 		return false
 	}
 	music := c.Music
@@ -378,6 +325,65 @@ func check(name string, machine bool, stdout, stderr io.Writer) bool {
 		}
 	}
 	return true
+}
+
+// checkSettings looks for mistakes in the muse.toml of each folder, once.
+func checkSettings(files []string, machine bool, stdout, stderr io.Writer) (code int) {
+	if len(files) == 0 {
+		files = []string{"song.muse"} // any name: only the folder counts
+	}
+	seen := map[string]bool{}
+	for _, name := range files {
+		folder := filepath.Dir(name)
+		set, err := project.Find(folder)
+		all := &diag.List{}
+		if err == nil && set.File != "" && !seen[set.File] {
+			seen[set.File] = true
+			var list []diag.Diagnostic
+			if list, err = packages.Differences(filepath.Dir(set.File)); err == nil {
+				for _, d := range list {
+					d.File = near(d.File)
+					all.Add(d)
+				}
+			}
+		}
+		var bad *project.Mistake
+		if errors.As(err, &bad) {
+			if seen[bad.File.Name] {
+				continue
+			}
+			seen[bad.File.Name] = true
+			bad.File = near(bad.File)
+			all.Add(bad.Diagnostic)
+		} else if err != nil {
+			fmt.Fprintln(stderr, "muse:", diag.Clean(err.Error()))
+			code = 1
+		}
+		if machine {
+			forMachines(stdout, all)
+		} else {
+			printAll(stderr, all)
+		}
+		if all.Errors() > 0 {
+			code = 1
+		}
+	}
+	return code
+}
+
+// near names a file from the current folder, if it is in it.
+func near(f *source.File) *source.File {
+	here, err := os.Getwd()
+	if err != nil {
+		return f
+	}
+	name, err := filepath.Rel(here, f.Name)
+	if err != nil || !filepath.IsLocal(name) {
+		return f
+	}
+	out := *f
+	out.Name = filepath.ToSlash(name)
+	return &out
 }
 
 // counted is such as 1 error, 2 warnings.

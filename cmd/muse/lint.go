@@ -21,6 +21,7 @@ func settings(song string, stderr io.Writer) (*project.Project, bool) {
 	p, err := project.Find(filepath.Dir(song))
 	var bad *project.Mistake
 	if errors.As(err, &bad) {
+		bad.File = near(bad.File)
 		style.Print(stderr, bad.Diagnostic)
 	} else if err != nil {
 		fmt.Fprintln(stderr, diag.Clean(err.Error()))

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"muselang/internal/diag"
@@ -26,10 +27,14 @@ func Compile(f *syntax.File, load Load, diags *diag.List) *ir.Music {
 }
 
 func newCompiler(load Load, diags *diag.List) *compiler {
-	return &compiler{sources: map[string]*source.File{}, diags: diags, load: load, loading: map[string]bool{}, loaded: map[string]*scope{}}
+	return &compiler{sources: map[string]*source.File{}, diags: diags, load: load, texts: map[string]struct {
+		text string
+		ok   bool
+	}{}, loading: map[string]bool{}, loaded: map[string]*scope{}}
 }
 
 func (c *compiler) compile(f *syntax.File) *ir.Music {
+	c.folder = path.Dir(strings.ReplaceAll(f.Source.Name, "\\", "/"))
 	m := c.music(f, c.scope(f))
 	m.Sources = c.sources
 	return m
@@ -47,6 +52,11 @@ type compiler struct {
 	calls   []diag.Place // the uses of patterns that are being worked out
 	diags   *diag.List
 	load    Load
+	texts   map[string]struct {
+		text string
+		ok   bool
+	}
+	folder  string            // of the piece
 	loading map[string]bool   // files being read, to stop files that use each other
 	loaded  map[string]*scope // files read before: each is read once
 	full    bool              // the limit on files was reported
@@ -236,6 +246,50 @@ func InFolder(name string) bool {
 	return !strings.ContainsAny(name, `\:`) && filepath.IsLocal(filepath.FromSlash(name))
 }
 
+var packageName = regexp.MustCompile(`^[a-z0-9-]+/[a-z0-9-]+(/[^./][^/]*)*$`)
+
+// InPackage is the file of a package that a short name can mean, counted from the folder of
+// the piece: anna/oud is packages/anna/oud/oud.muse, and anna/oud/runs is the file runs in it.
+func InPackage(name string) (file string, ok bool) {
+	if !packageName.MatchString(name) || !InFolder(name) || strings.HasPrefix(name, "packages/") {
+		return "", false
+	}
+	if strings.Count(name, "/") == 1 {
+		name += "/" + path.Base(name)
+	}
+	return "packages/" + name + ".muse", true
+}
+
+// find reads the file that a name means: one beside the file that uses it, or one of a package.
+func (c *compiler) find(s *scope, u *syntax.Use, own string) (name, text string, ok bool) {
+	text, ok = c.read(own)
+	inside, short := InPackage(u.What.Text)
+	theirs := path.Join(c.folder, inside)
+	// The files of a package do not know which other packages a piece has.
+	if short && !strings.HasPrefix(own, path.Join(c.folder, "packages")+"/") {
+		if other, there := c.read(theirs); there {
+			if ok {
+				s.fail(c, u.What.Span, "E220", fmt.Sprintf("%q is a file of yours and also a package.", u.What.Text), "Give your file another name, or write use \""+strings.TrimSuffix(inside, ".muse")+"\" for the package.")
+			}
+			return theirs, other, true
+		}
+	}
+	return own, text, ok
+}
+
+// read gives the text of a file, or false if there is none. Each file is read once.
+func (c *compiler) read(name string) (string, bool) {
+	if x, known := c.texts[name]; known || c.load == nil {
+		return x.text, x.ok
+	}
+	text, err := c.load(name)
+	c.texts[name] = struct {
+		text string
+		ok   bool
+	}{text, err == nil}
+	return text, err == nil
+}
+
 func (c *compiler) useFile(s *scope, u *syntax.Use) {
 	if !InFolder(u.What.Text) {
 		s.files[nickname(u)] = nil
@@ -245,26 +299,25 @@ func (c *compiler) useFile(s *scope, u *syntax.Use) {
 	name := path.Join(path.Dir(strings.ReplaceAll(s.file.Name, "\\", "/")), u.What.Text+".muse")
 	nick := nickname(u)
 	s.files[nick] = nil // until it is read
+	if _, known := c.texts[name]; !known && len(c.loaded)+len(c.loading) >= maxFiles {
+		if !c.full {
+			s.fail(c, u.What.Span, "E802", "This piece uses too many files.", fmt.Sprintf("Muse allows %d. Check whether files use each other.", maxFiles))
+		}
+		c.full = true
+		return
+	}
+	name, text, ok := c.find(s, u, name)
 	if c.loading[name] {
 		s.fail(c, u.What.Span, "E205", "These files use each other in a circle.", "Move what both need into a third file.")
 		return
 	}
 	other := c.loaded[name]
 	if other == nil {
-		if len(c.loaded)+len(c.loading) >= maxFiles {
-			if !c.full {
-				s.fail(c, u.What.Span, "E802", "This piece uses too many files.", fmt.Sprintf("Muse allows %d. Check whether files use each other.", maxFiles))
-			}
-			c.full = true
-			return
-		}
-		text, err := "", fmt.Errorf("no loader")
-		if c.load != nil {
-			text, err = c.load(name)
-		}
-		if err != nil {
+		if !ok {
 			help := "The place is counted from the file you are writing."
-			if strings.HasPrefix(u.What.Text, "packages/") {
+			if _, short := InPackage(u.What.Text); short {
+				help += " For a package, run: muse package fetch"
+			} else if strings.HasPrefix(u.What.Text, "packages/") {
 				help = "If it belongs to a package, get it with: muse package fetch"
 			}
 			s.fail(c, u.What.Span, "E205", fmt.Sprintf("There is no file \"%s.muse\".", u.What.Text), help)

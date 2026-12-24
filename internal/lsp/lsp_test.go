@@ -361,11 +361,13 @@ func TestRenameInPackage(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	song := e.open(filepath.Join(folder, "new.muse"), "use \"packages/anna/oud/oud\"\ncomposition Song {\n    instrument Violin\n    measure 1 { oud.Run() }\n}\n")
-	spot := e.spotOf(song, "oud.Ru^n()")
-	spot["newName"] = "Walk"
-	if p := e.try("textDocument/rename", spot, nil); p == nil || !strings.Contains(p.Message, "belongs to a package") {
-		t.Error(p)
+	for i, name := range []string{"packages/anna/oud/oud", "anna/oud"} {
+		song := e.open(filepath.Join(folder, fmt.Sprintf("new%d.muse", i)), "use \""+name+"\"\ncomposition Song {\n    instrument Violin\n    measure 1 { oud.Run() }\n}\n")
+		spot := e.spotOf(song, "oud.Ru^n()")
+		spot["newName"] = "Walk"
+		if p := e.try("textDocument/rename", spot, nil); p == nil || !strings.Contains(p.Message, "belongs to a package") {
+			t.Error(name, p)
+		}
 	}
 }
 

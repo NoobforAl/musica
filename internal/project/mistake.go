@@ -74,3 +74,8 @@ func find(f *source.File, key toml.Key, value bool) source.Span {
 }
 
 func plain(key string) string { return strings.NewReplacer(`"`, "", "'", "", " ", "").Replace(key) }
+
+// Wrong is a mistake at a key of these settings.
+func (p *Project) Wrong(key toml.Key, message, help string) *Mistake {
+	return wrong(p.source, key, false, message, help)
+}

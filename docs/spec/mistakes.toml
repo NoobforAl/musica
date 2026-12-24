@@ -223,7 +223,7 @@ composition Song {
 code = "E205"
 line = 1
 message = 'There is no file "patterns/missing.muse".'
-help = "The place is counted from the file you are writing."
+help = "The place is counted from the file you are writing. For a package, run: muse package fetch"
 source = '''
 use "patterns/missing" as te
 composition Song {

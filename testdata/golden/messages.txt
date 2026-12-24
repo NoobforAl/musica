@@ -166,7 +166,7 @@ error[E205]: There is no file "patterns/missing.muse".
 1 | use "patterns/missing" as te
   |     ^^^^^^^^^^^^^^^^^^
   |
-help: The place is counted from the file you are writing.
+help: The place is counted from the file you are writing. For a package, run: muse package fetch
   = more: muse explain E205
 
 

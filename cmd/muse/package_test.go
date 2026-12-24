@@ -47,7 +47,7 @@ func TestPackage(t *testing.T) {
 	t.Chdir(ben)
 	write("song.muse", "use \"packages/anna/oud/oud\"\ncomposition Song {\n    instrument Oud\n    measure 1 { oud.Run()  G3 half }\n}\n")
 	muse(1, "muse package fetch", "check", "song.muse")
-	muse(0, "use \"packages/anna/oud/oud\"", "package", "add", filepath.Join(anna, "anna-oud-1.0.0.zip"))
+	muse(0, "use \"anna/oud\"", "package", "add", filepath.Join(anna, "anna-oud-1.0.0.zip"))
 	muse(0, "no mistakes", "check", "song.muse")
 	muse(0, "anna/oud 1.0.0  ready", "package", "list")
 	muse(0, "Recordings in sounds by Clara, CC-BY-4.0", "package", "credits")
@@ -64,4 +64,92 @@ func TestPackage(t *testing.T) {
 	muse(0, "ready", "package", "list")
 	muse(0, "removed", "package", "remove", "anna/oud")
 	muse(2, "muse package add", "package", "ad")
+}
+
+// Someone starts a package and uses it in a piece that is still being written, by its folder.
+func TestOwnPackage(t *testing.T) {
+	t.Chdir(t.TempDir())
+	muse := func(code int, want string, args ...string) {
+		t.Helper()
+		var out bytes.Buffer
+		if got := run(args, &out, &out); got != code || !strings.Contains(out.String(), want) {
+			t.Errorf("muse %v: %d, no %q in %s", args, got, want, out.String())
+		}
+	}
+	change := func(name, from, to string) {
+		t.Helper()
+		text, err := os.ReadFile(name)
+		if err != nil || !strings.Contains(string(text), from) {
+			t.Fatalf("%s has no %q: %v", name, from, err)
+		}
+		if err := os.WriteFile(name, []byte(strings.Replace(string(text), from, to, 1)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	muse(1, "cannot be the name", "package", "new", "My Scales")
+	muse(0, "runs.muse", "package", "new", "runs")
+	muse(1, "has files in it", "package", "new", "runs")
+	muse(0, "in place of me", "package", "check", "runs")
+	for _, name := range []string{"runs/runs.muse", "runs/example.muse"} { // tidy, and possible to play
+		before, _ := os.ReadFile(name)
+		muse(0, "", "fmt", name)
+		if after, _ := os.ReadFile(name); !bytes.Equal(before, after) {
+			t.Errorf("muse fmt changed %s:\n%s", name, after)
+		}
+		muse(0, "no warnings", "lint", name)
+	}
+	muse(0, "song.muse", "init", "song")
+	t.Chdir("song")
+	const piece = "use \"me/runs\" as lib\ncomposition Song {\n    instrument SoftKeys\n    measure 1 { lib.Runs(C4)  lib.Runs(G4) }\n}\n"
+	if err := os.WriteFile("song.muse", []byte(piece), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	muse(1, "muse package fetch", "check")
+	muse(0, `use "me/runs"`, "package", "add", "../runs")
+	change("muse.toml", `"me/runs" = { version = "0.1.0", folder = "../runs" }`, `"me/runs" = { version = "0.1.0", folder = "../runs" } # mine`)
+	muse(0, "no mistakes", "check")
+	if err := os.RemoveAll("packages"); err != nil {
+		t.Fatal(err)
+	}
+	muse(0, "ready", "package", "fetch")
+	muse(0, "no mistakes", "check")
+
+	change("../runs/runs.muse", "first + P4", "first + P5") // still the same version
+	muse(0, "ready", "package", "fetch")
+	if text, _ := os.ReadFile("packages/me/runs/runs.muse"); !strings.Contains(string(text), "P5") {
+		t.Error("the change in the folder did not arrive")
+	}
+	change("packages/me/runs/runs.muse", "P5", "M7")
+	muse(1, "were changed on this computer", "package", "fetch")
+	change("packages/me/runs/runs.muse", "M7", "P5")
+
+	change("../runs/package.toml", "0.1.0", "0.2.0")
+	muse(1, "asks for version 0.1.0", "package", "fetch")
+	change("muse.toml", "0.1.0", "0.2.0")
+	muse(0, "warning[E902]", "check")
+	muse(0, "ready", "package", "fetch")
+	muse(0, "me/runs 0.2.0", "package", "list")
+
+	// Two that are called the same. Muse does not guess.
+	if err := os.MkdirAll("me", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("me/runs.muse", []byte("pattern Runs(first) { first quarter }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	muse(1, "error[E220]", "check")
+	if err := os.RemoveAll("me"); err != nil {
+		t.Fatal(err)
+	}
+
+	muse(0, "removed", "package", "remove", "me/runs")
+	if text, _ := os.ReadFile("muse.toml"); strings.Contains(string(text), "me/runs") || !strings.Contains(string(text), "[project]") {
+		t.Errorf("%s", text)
+	}
+	change("muse.toml", "[project]", "[project")
+	muse(1, "error[E901]", "check")
+	muse(1, "muse.toml", "package", "add", "../runs")
+	if _, err := os.Stat("packages/me/runs"); err == nil {
+		t.Error("it was installed, but muse.toml could not be changed")
+	}
 }

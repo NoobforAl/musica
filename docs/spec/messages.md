@@ -64,7 +64,7 @@ help: Remove 1 beat.
 | E202 | "vi" already means Violin, from line 1. | Choose another short name for Viola, such as va. |
 | E203 | "q" cannot be a short name, because it means quarter. | Choose another, such as vi. |
 | E204 | Muse does not know the instrument Violinn. | Did you mean Violin? |
-| E205 | There is no file "patterns/missing.muse". | The place is counted from the file you are writing. |
+| E205 | There is no file "patterns/missing.muse". | The place is counted from the file you are writing. For a package, run: muse package fetch |
 | E206 | There is no pattern called Arpegio. | Write pattern Arpegio { }, or check the spelling. |
 | E207 | There is no composition called Melodie. | Did you mean Melody? |
 | E208 | There is no ensemble called StringTrio. | Write ensemble StringTrio { }, or use the file that has it. |
@@ -79,6 +79,7 @@ help: Remove 1 beat.
 | E217 | Muse does not know what the layer Magic sounds like. | Name an instrument, such as layer Violin { }, or write tone bowed inside it. |
 | E218 | Both would be silent at mf, because no layer plays then. | Let one layer reach further, such as loudness ppp to mf. |
 | E219 | Muse cannot read piano.sf2 as an instrument. | Use an SFZ file, such as sound "guitar.sfz" |
+| E220 | "me/scales" is a file of yours and also a package. | Give your file another name, or write use "packages/me/scales/scales" for the package. |
 
 ## Patterns
 
@@ -154,6 +155,7 @@ help: Remove 1 beat.
 | E801 | The lengths here are too complicated to calculate exactly. | Use smaller repeats, or fewer different tuplets in one line. |
 | E802 | This composition has too many measures. | Muse allows 100000. Check the numbers and repeats. |
 | E901 | A setting in `muse.toml` is wrong. | See the line that is marked. |
+| E902 | The package anna/oud is in `muse.toml`, but it is not here yet. | Run: muse package fetch |
 
 E801 has no example file: it needs a very unusual line, such as twelve different unfinished tuplet sizes.
 

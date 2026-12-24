@@ -5,25 +5,33 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"muselang/internal/packages"
+	"muselang/internal/project"
 	"muselang/internal/studio"
 )
 
 const packageHelp = `Packages bring instruments, sounds and patterns from other people.
-Muse copies them into the folder of the piece.
+Muse copies them into the folder of the piece, and writes them into its muse.toml.
 
   muse package add https://example.org/oud.zip
                              Get a package. A folder or a zip file on this computer works too
   muse package list          Show the packages of this piece
-  muse package fetch         Get the packages again, for a piece from another computer
+  muse package fetch         Get every package that muse.toml asks for
   muse package remove anna/oud
   muse package credits       Who made them, and under which licence
-  muse package pack [folder] Make a package from your own folder, to share it
+
+To make your own:
+  muse package new my-scales Start a package, with an example
+  muse package check [folder]
+                             Look for mistakes in it
+  muse package pack [folder] Make the zip file, to share it
 `
 
 func packageCommand(args []string, stdout, stderr io.Writer) int {
@@ -31,7 +39,7 @@ func packageCommand(args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 {
 		word, args = args[0], args[1:]
 	}
-	need := map[string][2]int{"add": {1, 1}, "list": {0, 0}, "fetch": {0, 0}, "remove": {1, 1}, "credits": {0, 0}, "pack": {0, 1}}
+	need := map[string][2]int{"add": {1, 1}, "list": {0, 0}, "fetch": {0, 0}, "remove": {1, 1}, "credits": {0, 0}, "pack": {0, 1}, "check": {0, 1}, "new": {1, 1}}
 	n, ok := need[word]
 	if word == "" || word == "help" {
 		fmt.Fprint(stdout, packageHelp)
@@ -42,9 +50,14 @@ func packageCommand(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	var err error
-	if word == "pack" {
+	switch word {
+	case "pack":
 		err = pack(append(args, ".")[0], stdout)
-	} else {
+	case "check":
+		err = checkPackage(append(args, ".")[0], stdout)
+	case "new":
+		err = newPackage(args[0], stdout)
+	default:
 		err = inPiece(word, args, stdout)
 	}
 	if err != nil {
@@ -67,6 +80,9 @@ func inPiece(word string, args []string, stdout io.Writer) error {
 		return addPackage(ctx, p, args[0], stdout)
 	case "remove":
 		if err := p.Remove(args[0]); err != nil {
+			return err
+		}
+		if err := p.Record(args[0], nil); err != nil {
 			return err
 		}
 		fmt.Fprintf(stdout, "%s is removed.\n", args[0])
@@ -163,6 +179,9 @@ func addPackage(ctx context.Context, p *packages.Piece, what string, stdout io.W
 	if err != nil {
 		return fmt.Errorf("%s: %w", what, err)
 	}
+	if _, err := p.Wanted(); err != nil {
+		return err // a mistake in muse.toml, which could not be changed afterwards
+	}
 	a := c.About
 	var before packages.Locked
 	if l := p.Find(a.Name); l != nil {
@@ -170,6 +189,13 @@ func addPackage(ctx context.Context, p *packages.Piece, what string, stdout io.W
 	}
 	if err := p.Install(c, from, ""); err != nil {
 		return fmt.Errorf("%s: %w", a.Name, err)
+	}
+	x := project.Package{Version: a.Version, From: from}
+	if info, err := os.Stat(what); from == "" && err == nil && info.IsDir() && !filepath.IsAbs(what) && filepath.VolumeName(what) == "" {
+		x.Folder = filepath.ToSlash(filepath.Clean(what))
+	}
+	if err := p.Record(a.Name, &x); err != nil {
+		return err
 	}
 	printCredits(stdout, a)
 	now := *p.Find(a.Name)
@@ -187,20 +213,38 @@ func addPackage(ctx context.Context, p *packages.Piece, what string, stdout io.W
 		fmt.Fprintf(stdout, "%d files were left out, because they are not music, sound or text.\n", len(c.Left))
 	}
 	fmt.Fprintf(stdout, "Ready: %s. Write in your piece:\n", studio.Megabytes(c.Size()))
-	for i, name := range c.Music() {
+	for i, name := range c.Use() {
 		if i == 5 {
 			fmt.Fprintf(stdout, "  … and more in the folder %s/%s\n", packages.Folder, a.Name)
 			break
 		}
-		fmt.Fprintf(stdout, "  use \"%s/%s/%s\"\n", packages.Folder, a.Name, name)
+		fmt.Fprintf(stdout, "  use \"%s\"\n", name)
 	}
 	return nil
 }
 
 func fetchPackages(ctx context.Context, p *packages.Piece, stdout io.Writer) error {
-	var failed error
-	for _, l := range append([]packages.Locked{}, p.Packages...) {
-		err := fetchPackage(ctx, p, l, stdout)
+	wanted, failed := p.Wanted()
+	if failed != nil {
+		return failed
+	}
+	list := append([]packages.Locked{}, p.Packages...)
+	for _, name := range slices.Sorted(maps.Keys(wanted)) {
+		if p.Find(name) == nil {
+			list = append(list, packages.Locked{Name: name, Version: wanted[name].Version})
+		}
+	}
+	if len(list) == 0 {
+		fmt.Fprintln(stdout, "This piece needs no packages.")
+	}
+	for _, l := range list {
+		var err error
+		if x, ok := wanted[l.Name]; ok && (x.Folder != "" || !l.Fits(x) || p.Find(l.Name) == nil) {
+			l.Version = x.Version
+			err = getPackage(ctx, p, l.Name, x, stdout)
+		} else {
+			err = fetchPackage(ctx, p, l, stdout)
+		}
 		if err == nil {
 			fmt.Fprintf(stdout, "%s %s: ready\n", l.Name, l.Version)
 		} else {
@@ -208,6 +252,41 @@ func fetchPackages(ctx context.Context, p *packages.Piece, stdout io.Writer) err
 		}
 	}
 	return failed
+}
+
+// getPackage gets a package that is not in muse.lock yet, or in another version. What is in a
+// folder on this computer may have changed since.
+func getPackage(ctx context.Context, p *packages.Piece, name string, x project.Package, stdout io.Writer) error {
+	var (
+		c    *packages.Contents
+		done func()
+		err  error
+	)
+	switch {
+	case x.From != "":
+		c, done, err = download(ctx, p, x.From, stdout)
+	case x.Folder != "":
+		c, done, err = p.OpenLocal(x.Folder)
+	default:
+		return errors.New("muse.toml does not say where it is. Ask for it, then run: muse package add, and its address or folder")
+	}
+	if err != nil {
+		return err
+	}
+	defer done()
+	if a := c.About; a.Name != name || a.Version != x.Version {
+		return fmt.Errorf("there is %s %s, but muse.toml asks for version %s", a.Name, a.Version, x.Version)
+	}
+	if l := p.Find(name); l != nil && l.Same(c) && l.Fits(x) {
+		if state, err := p.State(*l); err != nil || state == packages.Ready {
+			return err
+		}
+	}
+	if err := p.Install(c, x.From, ""); err != nil {
+		return err
+	}
+	printCredits(stdout, c.About)
+	return nil
 }
 
 func fetchPackage(ctx context.Context, p *packages.Piece, l packages.Locked, stdout io.Writer) error {
@@ -231,20 +310,53 @@ func fetchPackage(ctx context.Context, p *packages.Piece, l packages.Locked, std
 	return p.Install(c, l.From, l.Sum)
 }
 
-// pack makes a zip file of a folder, after the checks that everyone who uses it relies on.
-func pack(folder string, stdout io.Writer) (err error) {
+// checked reads the folder of a package, with the checks that everyone who uses it relies on.
+func checked(folder string) (*packages.Contents, func(), error) {
 	root, err := os.OpenRoot(folder)
 	if err != nil {
-		return err
+		return nil, nil, err
 	}
-	defer func() { _ = root.Close() }()
 	c, err := packages.ReadFolder(root)
 	if err != nil {
-		return fmt.Errorf("%s: %w. How to make one: docs/packages.md", folder, err)
+		err = fmt.Errorf("%s: %w. To start a package, run: muse package new my-scales", folder, err)
+	} else {
+		err = c.Check(root)
 	}
-	if err := c.Check(root); err != nil {
+	if err != nil {
+		_ = root.Close()
+		return nil, nil, err
+	}
+	return c, func() { _ = root.Close() }, nil
+}
+
+func checkPackage(folder string, stdout io.Writer) error {
+	c, done, err := checked(folder)
+	if err != nil {
 		return err
 	}
+	defer done()
+	printCredits(stdout, c.About)
+	for _, left := range c.Left {
+		fmt.Fprintln(stdout, "Would be left out:", packages.Plain(filepath.FromSlash(left)))
+	}
+	hasOwnName(stdout, c)
+	fmt.Fprintf(stdout, "No mistakes. To share it, run: muse package pack %s\n", folder)
+	return nil
+}
+
+func hasOwnName(stdout io.Writer, c *packages.Contents) {
+	if strings.HasPrefix(c.About.Name, "me/") {
+		fmt.Fprintln(stdout, "Before you share it, write your own name in package.toml, in place of me and Me.")
+	}
+}
+
+// pack makes a zip file of a folder.
+func pack(folder string, stdout io.Writer) (err error) {
+	c, done, err := checked(folder)
+	if err != nil {
+		return err
+	}
+	defer done()
 	name := strings.ReplaceAll(c.About.Name, "/", "-") + "-" + c.About.Version + ".zip"
 	out, err := os.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if errors.Is(err, os.ErrExist) {
@@ -265,6 +377,7 @@ func pack(folder string, stdout io.Writer) (err error) {
 	for _, left := range c.Left {
 		fmt.Fprintln(stdout, "Left out:", packages.Plain(filepath.FromSlash(left)))
 	}
+	hasOwnName(stdout, c)
 	fmt.Fprintf(stdout, "Wrote %s, %s. Put it on a web site, and others can get it with: muse package add, and its address\n", name, studio.Megabytes(info.Size()))
 	return nil
 }

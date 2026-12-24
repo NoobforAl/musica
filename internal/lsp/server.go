@@ -613,7 +613,8 @@ func (s *server) wayTo(c *studio.Checked, d diag.Diagnostic) source.Span {
 			if first == (source.Span{}) {
 				first = u.What.Span
 			}
-			if strings.HasSuffix(d.File.Name, "/"+strings.TrimPrefix(u.What.Text, "./")+".muse") {
+			inside, short := sema.InPackage(u.What.Text)
+			if strings.HasSuffix(d.File.Name, "/"+strings.TrimPrefix(u.What.Text, "./")+".muse") || short && strings.HasSuffix(d.File.Name, "/"+inside) {
 				return u.What.Span
 			}
 		}

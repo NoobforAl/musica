@@ -125,7 +125,18 @@ func (n *names) usedFile(u *syntax.Use) string {
 	if !sema.InFolder(u.What.Text) {
 		return ""
 	}
-	return path.Join(path.Dir(n.file()), u.What.Text+".muse")
+	own := path.Join(path.Dir(n.file()), u.What.Text+".muse")
+	inside, short := sema.InPackage(u.What.Text)
+	if !short || n.w.used(path.Dir(n.file()), own) != nil {
+		return own
+	}
+	// The packages are in the folder of the piece, which may be one above.
+	for dir, k := path.Dir(n.file()), 0; k < 4; dir, k = path.Dir(dir), k+1 {
+		if file := path.Join(dir, inside); n.w.used(dir, file) != nil {
+			return file
+		}
+	}
+	return own
 }
 
 // collect finds what the file makes, and what it gets from other files.

@@ -11,6 +11,7 @@ import (
 	"muselang/internal/diag"
 	"muselang/internal/instrument"
 	"muselang/internal/ir"
+	"muselang/internal/packages"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
 )
@@ -427,7 +428,13 @@ func (s *server) filesBeside(l *list, f *file) {
 		case d.IsDir() && name != folder && (strings.HasPrefix(d.Name(), ".") || strings.Count(filepath.ToSlash(inside), "/") > 2):
 			return fs.SkipDir
 		case d.Type().IsRegular() && strings.HasSuffix(name, ".muse") && filepath.ToSlash(name) != f.name:
-			l.add("1", kindFile, strings.TrimSuffix(filepath.ToSlash(inside), ".muse"), "", "")
+			name := strings.TrimSuffix(filepath.ToSlash(inside), ".muse")
+			if p := strings.Split(name, "/"); len(p) == 4 && p[0] == packages.Folder {
+				if name = strings.Join(p[1:], "/"); p[2] == p[3] {
+					name = p[1] + "/" + p[2] // the short name of a package
+				}
+			}
+			l.add("1", kindFile, name, "", "")
 		}
 		return nil
 	})
