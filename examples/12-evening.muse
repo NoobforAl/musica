@@ -1,0 +1,58 @@
+// An evening in three pieces: rain, then a song over it, then a quiet end.
+use Violin as vi
+use Cello as vc
+
+composition Rain {
+    instrument Piano
+    meter 4/4
+    measure 1 { A4 E5 C5 E5  A4 E5 C5 E5  each eighth staccato }
+}
+
+composition Song {
+    meter 4/4
+    key A minor
+    mf
+
+    part vi {
+        measure 1 { A4 half  C5 quarter  B4 quarter }
+        measure 2 { E5 half.  rest quarter }
+        measure 3 { D5 half  C5 quarter  B4 quarter }
+        measure 4 { A4 whole }
+    }
+
+    part vc {
+        measure 1 { A2 whole }
+        measure 2 { C3 whole }
+        measure 3 { G2 half  E2 half }
+        measure 4 { A2 whole }
+    }
+}
+
+composition Goodnight {
+    instrument Harp
+    tempo 60
+    meter 4/4
+    measure 1 { A3 E4 A4 C5 }
+    measure 2 { chord A3 E4 A4 whole }
+}
+
+main {
+    tempo 96
+
+    play Rain {
+        for 20 seconds    // as often as it fits
+        volume 40%
+        fade in 4 seconds
+        fade out 4 seconds
+    }
+
+    play Song {
+        start measure 3
+        repeat 2
+    }
+
+    play Goodnight {
+        after Song
+        own tempo         // stays at 60
+    }
+}

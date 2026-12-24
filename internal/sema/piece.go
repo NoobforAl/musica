@@ -94,7 +94,7 @@ func (b *builder) safely(at source.Span, do func()) {
 			if _, ok := x.(timing.Overflow); !ok {
 				panic(x)
 			}
-			b.fail(at, "E801", "The lengths here are too complicated to calculate exactly.", "Use fewer different tuplets in one line.")
+			b.fail(at, "E801", "The lengths here are too complicated to calculate exactly.", "Use smaller repeats, or fewer different tuplets in one line.")
 		}
 	}()
 	do()

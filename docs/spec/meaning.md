@@ -64,7 +64,17 @@ Rule 2 differs from printed music, so the musician test checks it.
 | Parts in one composition | Together, all from its start |
 | Compositions in `main` | Together, unless `start` or `after` says otherwise |
 
-The composition is as long as its longest part.
+The composition is as long as its longest part. **What stands below parts comes after them:** measures without a number, repeats, sections, `tempo`, `key`, `meter` and loudness. Only parts begin together.
+
+## Main
+
+1. All pieces begin together, unless `start` or `after` says otherwise. `after Song` means the closest `play Song` above, or below if there is none above. It waits for the end of the last repeat.
+2. A `tempo` in `main` is for every piece. Tempo changes inside a piece are then not heard, and Muse says so (I102). With `own tempo`, a piece keeps its own.
+3. Without a `tempo` in `main`, each piece keeps its own.
+4. `start measure 3` counts the measures of `main`. They are those of the first piece in the list, as played: a repeat counts each time. A `meter` in `main` replaces them.
+5. `for 30 seconds` counts seconds as they are heard, and plays complete times only. If not even one fits, that is a mistake (E708). With `cut`, the piece stops exactly there, also in the middle of a note.
+6. `play Broken(C4) on Piano` plays a pattern as a piece.
+7. A file with `main` is played as `main` says. `--piece Name` plays one piece alone.
 
 ## Loudness
 

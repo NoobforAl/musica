@@ -122,7 +122,7 @@ composition Z {
     section B { p
         measure 3 { vi.E5 whole } }
 }
-main { play Z on Flute { volume 50% } }
+main { play Z { volume 50% } }
 // after everything`,
 		"nothing": "composition Empty { }",
 	} {

@@ -1,0 +1,29 @@
+track 0
+0 MetaTrackName text: "Rain"
+0 MetaTempo bpm: 120.00
+0 MetaTimeSig meter: 4/4
+0 MetaKeySig key: CMaj
+3840 MetaEndOfTrack
+track 1
+0 MetaTrackName text: "Piano"
+0 MetaInstrument text: "Piano"
+0 ProgramChange channel: 0 program: 0
+0 ControlChange channel: 0 controller: 7 value: 100
+0 ControlChange channel: 0 controller: 10 value: 64
+0 NoteOn channel: 0 key: 69 velocity: 76
+240 NoteOff channel: 0 key: 69
+480 NoteOn channel: 0 key: 76 velocity: 76
+720 NoteOff channel: 0 key: 76
+960 NoteOn channel: 0 key: 72 velocity: 76
+1200 NoteOff channel: 0 key: 72
+1440 NoteOn channel: 0 key: 76 velocity: 76
+1680 NoteOff channel: 0 key: 76
+1920 NoteOn channel: 0 key: 69 velocity: 76
+2160 NoteOff channel: 0 key: 69
+2400 NoteOn channel: 0 key: 76 velocity: 76
+2640 NoteOff channel: 0 key: 76
+2880 NoteOn channel: 0 key: 72 velocity: 76
+3120 NoteOff channel: 0 key: 72
+3360 NoteOn channel: 0 key: 76 velocity: 76
+3600 NoteOff channel: 0 key: 76
+3840 MetaEndOfTrack

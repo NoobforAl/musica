@@ -23,6 +23,7 @@ What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engi
 | `length`, `start` | Time in units of 1/705,600,000 second. They fit every usual sample rate exactly |
 | `gain` | Size of the sound wave; 1 changes nothing |
 | `pan` | −1 is left, 1 is right |
+| `fade` | Optional, in a track: a list of `at` (time) and `gain`. Between two points the gain changes evenly |
 | `synth` | Built-in sound: `struck` `plucked` `bowed` `blown` `reed` `brass` `organ` `voice` `drums` |
 | `sfz` | File of a recorded instrument, used in place of `synth` |
 | `sfzGain` | Makes recordings from different places equally loud |

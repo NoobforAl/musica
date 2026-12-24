@@ -45,7 +45,7 @@ func TestMistakes(t *testing.T) {
 	if _, err := toml.DecodeFile(root+"testdata/syntax/invalid.toml", &file); err != nil {
 		t.Fatal(err)
 	}
-	if len(file.Case) < 63 {
+	if len(file.Case) < 70 {
 		t.Fatalf("only %d cases", len(file.Case))
 	}
 	for _, c := range file.Case {

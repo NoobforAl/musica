@@ -59,6 +59,11 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | E207 | There is no composition called Melodie. | Did you mean Melody? |
 | E208 | There is no ensemble called StringTrio. | Write ensemble StringTrio { }, or use the file that has it. |
 | E209 | Muse only uses files in the folder of this piece, or in folders inside it. | Copy the file there, then write its name: use "patterns/basic" |
+| E210 | Duet says in each line who plays, so "on Flute" changes nothing. | Remove it, or write those lines without a short name. |
+| E211 | main plays no other piece called Melodie. | Did you mean Melody? |
+| E212 | One waits for itself, so it would never start. | Give one of the pieces a start. |
+| E213 | Muse cannot play sound files yet. | Write the name of a composition, such as play Melody. |
+| E214 | volume is written twice. | Keep one of them. |
 
 ## Patterns
 
@@ -130,7 +135,8 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | E705 | There is no section called Bridge. | This composition has: Verse. |
 | E706 | pickup must come before the first measure. | Move it to the top of the composition. |
 | E707 | Some measures are in no section, so this order would leave them out. | Put every measure in a section. |
-| E801 | The lengths here are too complicated to calculate exactly. | Use fewer different tuplets in one line. |
+| E708 | One is longer than 1 second, so it does not fit once. | Write for 1 second cut, or allow more time. |
+| E801 | The lengths here are too complicated to calculate exactly. | Use smaller repeats, or fewer different tuplets in one line. |
 | E802 | This composition has too many measures. | Muse allows 100000. Check the numbers and repeats. |
 
 E801 has no example file: it needs a very unusual line, such as twelve different unfinished tuplet sizes.
@@ -142,7 +148,21 @@ Muse also gives notes, which never stop the music:
 | Code | Message | Suggestion |
 |---|---|---|
 | I101 | No note was given, so Muse chose E3, a comfortable one. | To choose yourself, write E3 before the text. |
+| I102 | Song follows the tempo of main, so its own tempo changes are not heard. | To keep them, write own tempo in play Song { }. |
+
+## Warnings about playing
+
+`muse lint` gives these. They never stop the music. `muse explain P201` gives the reason and an example.
+
+| Code | About |
+|---|---|
+| P101 | A note is outside the range of the instrument |
+| P201 | Notes need the same string |
+| P202 | Several notes at once on an instrument that plays one |
+| P203 | Too many notes at once for one person: hands, fingers, or a drummer's sticks |
+
+To accept one, write `allow P201 "two players"` before the measure. To change a rule for a whole project, use [muse.toml](../design/06-linter-playability.md#controlling-the-linter).
 
 ## Tested
 
-All 64 examples in `invalid.toml` give exactly the message shown, on the right line, and no other message. `go test ./internal/sema` checks this. Similar mistakes share a code: E109 is "something is missing here" and E110 is "this does not belong here".
+All 70 examples in `invalid.toml` give exactly the message shown, on the right line, and no other message. `go test ./internal/sema` checks this. Similar mistakes share a code: E109 is "something is missing here" and E110 is "this does not belong here".

@@ -6,6 +6,7 @@
 | **Relative effort** | 3 |
 | **Depends on** | Phase 3 |
 | **Unlocks** | Phases 5, 7 and 8 |
+| **Status** | Built on 2026-12-24. Open: musicians have not tried it yet |
 
 ## Objective
 
@@ -70,13 +71,15 @@ Multiple files in one project. No remote packages.
 
 ## Acceptance and exit criteria
 
-- [ ] Example 04 plays, and each composition in it plays alone.
-- [ ] "Impossible" gives the documented warning; the E minor chord does not.
-- [ ] The Requiem example changes view and back without any difference.
-- [ ] No false `proven` finding on the reference pieces.
-- [ ] A pattern calling itself is rejected with a clear message.
-- [ ] Nested repeats beyond the event limit stop quickly and clearly.
+- [x] Example 04 plays, and each composition in it plays alone.
+- [x] "Impossible" gives the documented warning; the E minor chord does not.
+- [x] The Requiem example changes view and back without any difference.
+- [x] No false `proven` finding on the reference pieces: `muse lint` gives no warning on the 12 examples.
+- [x] A pattern calling itself is rejected with a clear message.
+- [x] Nested repeats beyond the event limit stop quickly and clearly.
 - [ ] At least 5 musicians write an original piece of 16 bars or more, with two parts, using only the tutorial.
+
+Everything ticked was tested on Windows. macOS and other open checks are in [open checks](open-checks.md).
 
 **Decision point.** Look at the user test before going further. If musicians do not return to Muse by choice, fix that before starting phase 5.
 

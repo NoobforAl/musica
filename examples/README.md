@@ -1,6 +1,6 @@
 # Examples
 
-Pieces to read, to judge the language. Run `muse check` to look for mistakes. **Muse cannot play them yet.**
+Pieces to read, play and change. To hear one, run `muse play examples/01-first-song.muse`. New to Muse? Start with the [tutorial](../docs/tutorial.md).
 
 | File | Shows |
 |---|---|
@@ -15,6 +15,7 @@ Pieces to read, to judge the language. Run `muse check` to look for mistakes. **
 | [09 Loudness](09-loudness.muse) | Who a loudness word covers; two hands on one piano |
 | [10 Guitar fingers](10-guitar-fingers.muse) | A finger-picking exercise with the A and D chords |
 | [11 Bach invention](11-bach-invention.muse) | **Hard:** the whole Invention No. 1, two hands on one piano |
+| [12 Evening](12-evening.muse) | `main` with `for`, `after`, `own tempo` and fades |
 
 The notes of the Requiem come from the [Mutopia Project](https://www.mutopiaproject.org) edition; its `credits` give the details. Winds and brass are left out.
 

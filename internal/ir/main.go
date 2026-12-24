@@ -85,7 +85,7 @@ const longest = 12 * 60 * 60 * timing.PerSecond
 // Layout works out when everything plays. Measures of main are those of its first piece,
 // as played, unless main has a meter of its own.
 func (m *Main) Layout() (*Layout, *Problem) {
-	l := &layouter{Layout: Layout{Tempo: &timing.TempoMap{}, Plays: make([]*Placed, len(m.Plays))}, m: m, open: map[int]bool{}}
+	l := &layouter{Tempo: &timing.TempoMap{}, Plays: make([]*Placed, len(m.Plays)), m: m, open: map[int]bool{}}
 	l.meter = timing.Meter{Beats: 4, Unit: 4}
 	first := m.Plays[0]
 	if t := first.Piece.Timeline.Measures; len(t) > 0 {
@@ -284,6 +284,9 @@ func (l *layouter) times(x *Play, p *Placed, once []Played, length Rat, own *tim
 		}
 	} else {
 		limit = x.Seconds.Decimal() + " seconds"
+		if x.Seconds == timing.R(1, 1) {
+			limit = "1 second"
+		}
 		room := seconds(x.Seconds)
 		time := func(k int) timing.Flicks {
 			if p.Own != nil || leads {

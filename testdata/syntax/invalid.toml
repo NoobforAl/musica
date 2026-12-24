@@ -837,3 +837,105 @@ help = 'Copy the file there, then write its name: use "patterns/basic"'
 source = '''
 use "../shared/basic" as te
 '''
+
+# ---- Pieces together ----
+[[case]]
+code = "E210"
+line = 6
+message = 'Duet says in each line who plays, so "on Flute" changes nothing.'
+help = "Remove it, or write those lines without a short name."
+source = '''
+use Violin as vi
+composition Duet {
+    measure 1 { vi.C5 whole }
+}
+main {
+    play Duet on Flute
+}
+'''
+
+[[case]]
+code = "E211"
+line = 12
+message = "main plays no other piece called Melodie."
+help = "Did you mean Melody?"
+source = '''
+composition Melody {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+composition End {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+main {
+    play Melody
+    play End {
+        after Melodie
+    }
+}
+'''
+
+[[case]]
+code = "E212"
+line = 10
+message = "One waits for itself, so it would never start."
+help = "Give one of the pieces a start."
+source = '''
+composition One {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+composition Two {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+main {
+    play One { after Two }
+    play Two { after One }
+}
+'''
+
+[[case]]
+code = "E213"
+line = 2
+message = "Muse cannot play sound files yet."
+help = "Write the name of a composition, such as play Melody."
+source = '''
+main {
+    play "rain.wav"
+}
+'''
+
+[[case]]
+code = "E214"
+line = 8
+message = "volume is written twice."
+help = "Keep one of them."
+source = '''
+composition One {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+main {
+    play One {
+        volume 50%
+        volume 60%
+    }
+}
+'''
+
+[[case]]
+code = "E708"
+line = 6
+message = "One is longer than 1 second, so it does not fit once."
+help = "Write for 1 second cut, or allow more time."
+source = '''
+composition One {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+main {
+    play One { for 1 seconds }
+}
+'''

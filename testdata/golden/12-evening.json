@@ -1,0 +1,640 @@
+{
+ "pieces": [
+  {
+   "name": "Rain",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 1
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "Piano",
+     "instrument": "Piano"
+    }
+   ],
+   "cells": [
+    {
+     "player": "Piano",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 8
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 8
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 8
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 8
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 8
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 8
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 8
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 8
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    }
+   ]
+  },
+  {
+   "name": "Song",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 3,
+      "start": "2",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 4,
+      "start": "3",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "A minor"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 4
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "vi",
+     "instrument": "Violin"
+    },
+    {
+     "id": "vc",
+     "instrument": "Cello"
+    }
+   ],
+   "cells": [
+    {
+     "player": "vi",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 17
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "vc",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 24
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "vi",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "3/4",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 18
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "vc",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 25
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "vi",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 19
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 19
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 19
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "vc",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G2"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 26
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E2"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 26
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "vi",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 20
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "vc",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 27
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    }
+   ],
+   "loudness": [
+    {
+     "word": "mf",
+     "from": "0",
+     "to": "4",
+     "narrow": 0
+    }
+   ]
+  },
+  {
+   "name": "Goodnight",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "60",
+      "to": "60",
+      "length": "0"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 2
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "Harp",
+     "instrument": "Harp"
+    }
+   ],
+   "cells": [
+    {
+     "player": "Harp",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 35
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "Harp",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A3",
+          "E4",
+          "A4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/12-evening.muse",
+          "line": 36
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    }
+   ]
+  }
+ ],
+ "main": {
+  "tempo": {
+   "at": "0",
+   "from": "96",
+   "to": "96",
+   "length": "0"
+  },
+  "plays": [
+   {
+    "name": "Rain",
+    "repeat": 1,
+    "forSeconds": "20",
+    "volume": 0.4,
+    "pan": 0,
+    "fadeIn": "4",
+    "fadeOut": "4",
+    "origin": {
+     "file": "examples/12-evening.muse",
+     "line": 42
+    }
+   },
+   {
+    "name": "Song",
+    "startMeasure": 3,
+    "repeat": 2,
+    "volume": 1,
+    "pan": 0,
+    "origin": {
+     "file": "examples/12-evening.muse",
+     "line": 49
+    }
+   },
+   {
+    "name": "Goodnight",
+    "after": 1,
+    "repeat": 1,
+    "ownTempo": true,
+    "volume": 1,
+    "pan": 0,
+    "origin": {
+     "file": "examples/12-evening.muse",
+     "line": 54
+    }
+   }
+  ]
+ }
+}

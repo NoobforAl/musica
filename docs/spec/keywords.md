@@ -135,7 +135,7 @@ Written after the length: `D5 quarter staccato`.
 |---|---|---|
 | `on` | Choose the instrument | `play Arpeggio(C4) on Piano` |
 | `start` | When to begin | `start measure 3`, `start 2.5 seconds` |
-| `after` | Begin when another ends | `after Melody` |
+| `after` | Begin when another ends, repeats included | `after Melody` |
 | `pan` | `left`, `right` or `center` | `pan left 40%` |
 | `volume` | Loudness | `volume 80%` |
 | `repeat` | Play again | `repeat 2` |

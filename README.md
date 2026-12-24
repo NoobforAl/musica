@@ -1,9 +1,9 @@
 # Muse
 
-A text language for composing music. Early development: nothing plays yet.
+A text language for composing music. Early development: it plays music, checks it, and saves it as sound or MIDI.
 "Muse" is a working title and will change.
 
-See [docs/README.md](docs/README.md) for the design and roadmap.
+New here? Start with the [tutorial](docs/tutorial.md) and the [examples](examples/README.md). See [docs/README.md](docs/README.md) for the design and roadmap.
 
 ## Build
 

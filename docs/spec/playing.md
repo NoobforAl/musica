@@ -38,10 +38,18 @@ How Muse turns written music into sound. It plays like a careful but plain playe
 - If a key is played again while it still sounds, the first note ends there. If both hands play the same key at once, it is one note.
 - The strings of a chord are strummed in the order they are written.
 - `volume 50%` halves the size of the sound wave. `pan` keeps the strength of a sound the same while moving it.
-- To leave room for many players, the whole piece is played at 2.5 divided by the square root of the number of players. `--volume` changes this.
+- To leave room for many players, the whole piece is played at 2.5 divided by the square root of the number of players. With `main`, it is the most players at the same time. `--volume` changes this.
 - Starting in the middle, such as `--from "bar 12"`, leaves out notes that began before.
 - Percussion other than the drum kit has no own sounds yet, and sounds like a stick.
 - Singers sound like a simple tone. They do not sing words yet.
+
+## Pieces together
+
+`main` never changes a piece. The rules for time are in [meaning](meaning.md#main).
+
+- `volume` and `pan` in `play` are added to those of each player.
+- `fade in 3 seconds` grows evenly from silence. Two fades that do not both fit share the time.
+- In MIDI, a fade is controller 11 (expression).
 
 ## Recorded sounds
 

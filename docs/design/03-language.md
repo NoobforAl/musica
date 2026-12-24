@@ -101,18 +101,14 @@ The second chord is an ordinary E minor and passes.
 # muse.toml
 [project]
 name = "evening"
-edition = "2027"
 authors = ["Your Name"]
 license = "CC-BY-4.0"       # for your music
 
-[dependencies]
-"maria/oud" = "1.2.0"
-
-[lint]
-profile = "advanced"
+[lint.severity]
+P201 = "error"              # or "warning", or "off"
 ```
 
-Only larger projects need it. Music never goes in it.
+Muse reads the `muse.toml` in the folder of the piece, or in the closest folder above it. `edition`, `[dependencies]` and a lint `profile` are planned for phases 6 and 9; until then Muse says that it does not know them. Only larger projects need the file. Music never goes in it.
 
 ## Tested so far
 

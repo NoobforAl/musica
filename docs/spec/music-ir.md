@@ -62,6 +62,19 @@ One player in one measure.
 
 Lengths and note counts are stored in each node, so reading a few measures of a long piece does not visit the rest. Copies of a pattern share one body.
 
+## Main
+
+`main` is there if the file has one. It holds `tempo` and `meter`, if written, and `plays`:
+
+| Field | Holds |
+|---|---|
+| `name`, `made` | Which piece; `made` holds it if it was made for this play, such as from a pattern |
+| `startMeasure`, `startSeconds`, `after` | When it begins; `after` is a place in `plays`, counted from 0 |
+| `repeat`, `forMeasures`, `forSeconds`, `cut` | How long |
+| `volume`, `pan`, `fadeIn`, `fadeOut`, `ownTempo` | How it sounds |
+
+`Main.Layout` gives the time of every piece and measure.
+
 ## Reading it
 
 `Piece.Events(player, from, to, …)` gives notes, rests and loudness words with their exact positions, the loudness of each note, and its syllable. It goes cell by cell, and voice by voice inside a cell.

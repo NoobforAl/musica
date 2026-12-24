@@ -2,7 +2,7 @@
 
 Muse is a text language for composing music. One source file can be played, exported, printed as sheet music, and checked for whether people can actually perform it.
 
-**Status:** phases 1 to 3 are built: Muse checks music, plays it and saves it as sound or MIDI. Phase 4 is next. Some [checks](open-checks.md) are still open, above all the [musician test](phase1/README.md). Research date: December 2026.
+**Status:** phases 1 to 4 are built: Muse checks music, plays it, warns about what nobody can play, and saves it as sound or MIDI. To try it, see the [tutorial](tutorial.md). Some [checks](open-checks.md) are still open, above all the [musician test](phase1/README.md). Research date: December 2026.
 
 ## Summary
 
@@ -37,7 +37,7 @@ composition Hello {
 | 1. Validation (built) | Tested ideas, frozen specification | Medium | 1 |
 | 2. Compiler core (built) | Checks and formats music | High | 3 |
 | 3. First sound (built) | Plays, renders, exports MIDI | High | 3 |
-| [4. Reuse and MVP](phase4-plan.md) | **v0.1:** patterns, `main`, first warnings | High | 3 |
+| [4. Reuse and MVP](phase4-plan.md) (built) | **v0.1:** patterns, `main`, first warnings | High | 3 |
 | [5. Instruments](phase5-plan.md) | User-defined instruments | High | 2–3 |
 | [6. Playability](phase6-plan.md) | Fingering and theory analysis | Very High | 4 |
 | [7. Notation](phase7-plan.md) | Sheet music, MusicXML, import | High | 3 |

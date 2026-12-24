@@ -101,6 +101,8 @@ rules = ["playability", "theory.common-practice"]
 P201 = "error"
 ```
 
+Today Muse reads `[lint.severity]` with `"error"`, `"warning"` or `"off"`. `profile` and `rules` come with phase 6.
+
 In source, `allow P201 "played by two guitarists"` silences a rule for the next measure. The reason is required.
 
 ## Measuring quality

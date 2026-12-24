@@ -76,6 +76,10 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | Recorded sounds are downloaded only when asked for: `muse sounds get` | They are 3 to 230 MB for each instrument |
 | 2026-12-24 | A piece with few players is played louder | A single guitar was hard to hear |
 | 2026-12-24 | Hidden control signs in a piece are a mistake (E104) | A piece from someone else could otherwise control the terminal |
+| 2026-12-24 | A `tempo` in `main` is for all its pieces, and the measures of `main` are those of its first piece | Simple for the usual case; `own tempo` and `meter` change it |
+| 2026-12-24 | `muse view` and `muse fmt --by` compare the music of both versions, sound included, and refuse if anything differs | Changing the layout must never change a piece |
+| 2026-12-24 | What stands below parts comes after them | A `key` or `tempo` there used to count from the start of the parts |
+| 2026-12-24 | `muse lint` only warns about what is certain, or nearly so; fingering waits for phase 6 | A false warning costs more trust than a missing one |
 
 ## Decisions the project owner must make
 
