@@ -86,7 +86,7 @@ MusicXML in and out, MIDI in, and score drawing through Verovio. See the [MusicX
 |---|---|
 | Programs interpret MusicXML differently | Test each; keep exports simple |
 | Lyrics clutter the source | Test designs with users first |
-| Imported source is hard to read | Aim for correct first; do not guess phrases |
+| Imported source is hard to read | Aim for correct first; do not guess patterns |
 | MIDI import guesses badly | Show the settings used; let the user change the grid |
 | MusicXML 4.1 arrives during the work | Stay on 4.0 |
 

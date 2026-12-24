@@ -8,7 +8,7 @@ The MVP is the result of **phases 1 to 4**. It answers one question: *will a mus
 
 - Notes, rests, chords, ties, tuplets, voices, dynamics and basic articulations.
 - Metre, key and tempo changes, including ramps.
-- `phrase` with parameters, `repeat` with endings, and transposition.
+- `pattern` with parameters, `repeat` with endings, and transposition.
 - Pieces, and arrangements with start, pan, gain and repeat.
 - 17 core instruments: piano, strings, harp, woodwinds, brass, timpani, guitar and bass guitar ([list](../spec/instruments.md)), and a test synth.
 - Commands: `init`, `check`, `fmt`, `lint`, `play`, `render` (WAV) and `export midi`.
@@ -55,7 +55,7 @@ Messages use musical terms: "bar 5 has 3½ beats but 4/4 needs 4", never "unexpe
 | Semantic analysis | One valid and one invalid example for each rule |
 | Timing | Property tests: durations of parts sum to the whole; conversions round-trip; compare with high-precision arithmetic |
 | Music IR | Structural validation; cursor output equals full expansion |
-| Loops and phrases | Zero, one and many repetitions; `cut` and `whole` at exact boundaries; event limit |
+| Loops and patterns | Zero, one and many repetitions; `cut` and `whole` at exact boundaries; event limit |
 | Theory | Tables of known values, cross-checked with music21 |
 | Playability | Playable repertoire and impossible passages; brute force compared with the optimised algorithm on small cases |
 | MIDI | Golden files; read back with an independent library |
@@ -122,7 +122,7 @@ Messages use musical terms: "bar 5 has 3½ beats but 4/4 needs 4", never "unexpe
 
 - *FlatBuffers.* JSON alone may suffice. Phase 3 starts with JSON and adopts FlatBuffers only if measurements justify it.
 - *Six playability families.* Start with fretted and keyboard. Add others when each can meet its accuracy target.
-- *Arrangements and tempo modes.* `tempo own` is subtle. If phase 4 users misunderstand it, restrict it.
+- *Arrangements and tempo modes.* `own tempo` is subtle. If phase 4 users misunderstand it, restrict it.
 
 **Known weak points**
 

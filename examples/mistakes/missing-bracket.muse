@@ -1,7 +1,5 @@
-// Expected: error. The chord is never closed.
-piece MissingBracket {
-  time 4/4
-  part piano: Piano {
-    [C4 E4 G4:w |
-  }
+// Expected: error. Measure 1 is never closed with }.
+composition MissingBracket {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4
 }

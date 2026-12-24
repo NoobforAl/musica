@@ -19,7 +19,9 @@ One file, one or more pieces, no sound yet.
 
 - Notes, rests, chords, ties, dots, tuplets, slurs, voices.
 - Key, metre and tempo, including changes and ramps; pickup bars and bar checks.
-- Dynamics, basic articulations, `gate` and `sound`.
+- Dynamics and basic articulations.
+- Lengths as words, letters, beats or `each`; notes that share a measure.
+- `part`, `use` for short names, and sung text on notes.
 - `repeat N`, without endings.
 - Commands: `muse init`, `muse check`, `muse fmt`, and a debug dump of the IR.
 
@@ -81,7 +83,7 @@ Go standard library first. A small command-line library is optional. No parser g
 
 | Risk | Response |
 |---|---|
-| Error recovery produces misleading follow-on errors | Recover at bar lines and closing braces; test with several errors in one file |
+| Error recovery produces misleading follow-on errors | Recover at `measure` and closing braces; test with several errors in one file |
 | IR shape is wrong for later phases | Hand-write IR examples for repeats with endings and for an arrangement before freezing it |
 | Fraction overflow | Detect and report it |
 
@@ -91,4 +93,4 @@ Tasks 3 and 4 are independent of 5 to 7. They meet at task 9.
 
 ## Deferred
 
-Phrases, imports, arrangements, sound, custom instruments, lint rules. Instrument names are accepted from a fixed list.
+Patterns, other files, `main`, sound, custom instruments, lint rules. Instrument names are accepted from a fixed list.

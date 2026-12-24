@@ -19,7 +19,7 @@ Five short experiments, a specification, and the owner's decisions. Prototype co
 
 | ID | Question | Method | Pass | If it fails |
 |---|---|---|---|---|
-| **S1** | Can musicians read and write Muse? | 5 to 8 musicians. On paper or in a plain editor: read a piece, fix a wrong bar, write 8 bars from sheet music. Compare `C4:q`, `C4 q` and duration words | At least 80% read it correctly; most finish the writing task with only a one-page guide | Redesign the syntax and repeat. If a second round fails, reconsider the product |
+| **S1** | Can musicians read and write Muse? | 5 to 8 musicians. On paper or in a plain editor: read a piece, fix a wrong bar, write 8 bars from sheet music. Compare `C4 quarter`, `C4 q` and `C4 1` | At least 80% read it correctly; most finish the writing task with only a one-page guide | Redesign the syntax and repeat. If a second round fails, reconsider the product |
 | **S2** | Is sfizz good enough? | Render the same phrase on piano and violin several times, on Windows and Linux | Identical output on one platform; no missing notes; acceptable to a musician | Try liquidsfz, then FluidSynth |
 | **S3** | Does fingering analysis work? | Test guitar and piano feasibility on 20 known-playable and 20 impossible passages | All impossible passages found; no playable one called `proven` impossible | Limit the MVP to range and string-count checks |
 | **S4** | Does exact time hold up? | Work through nested tuplets and a long tempo ramp | Fits in 64 bits; no drift over 10,000 bars | Use arbitrary-precision fractions |

@@ -129,7 +129,7 @@ evening/
 ├── muse.toml              project settings and dependencies
 ├── muse.lock              exact versions (generated, commit it)
 ├── evening.muse           the music
-├── phrases/               optional reusable material
+├── patterns/               optional reusable material
 ├── instruments/           optional custom instruments
 ├── assets/                audio clips
 └── build/                 output (generated, do not commit)

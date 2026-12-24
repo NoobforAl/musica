@@ -5,7 +5,7 @@
 | **Complexity** | Very High |
 | **Relative effort** | 4 |
 | **Depends on** | Phase 5 (mechanism data); experiment S3 |
-| **Unlocks** | `voicing` and instrument-aware phrases |
+| **Unlocks** | Chords by name |
 
 ## Objective
 
@@ -21,7 +21,7 @@ Six mechanism families, player profiles, arrangement checks and optional theory 
 - Profiles: beginner, intermediate, advanced, professional, custom.
 - Arrangement checks: number of players, instrument changes, crowded registers.
 - Optional rules: voice leading, key consistency, large leaps.
-- `voicing(chord, on: instrument)` and `player` in phrases.
+- Chords by name, such as `gt."Em" strum`: Muse picks a playable shape for the instrument. The exact syntax must not clash with sung text.
 - `muse lint --profile`, and machine-readable output.
 
 ## Technical tasks
@@ -33,7 +33,7 @@ Six mechanism families, player profiles, arrangement checks and optional theory 
 | 3 | Fretted family | 1, 2 |
 | 4 | Keyboard family, including splitting between hands | 1, 2 |
 | 5 | Profiles and calibration with teachers | 3, 4 |
-| 6 | `voicing`, `player`, `needs` | 3 |
+| 6 | Chords by name | 3 |
 | 7 | Bowed family | 2, 5 |
 | 8 | Wind and voice families | 5 |
 | 9 | Limbs family | 2, 5 |
@@ -75,14 +75,14 @@ None at run time. music21 for cross-checking in tests. Research is listed in [se
 - [ ] Under 5% of bars with a false `likely` finding at the professional level.
 - [ ] At least two players or teachers per family reviewed the results.
 - [ ] A 10,000-note piece is analysed in under 2 seconds.
-- [ ] The `strum` example gives playable shapes in two different guitar tunings.
+- [ ] A strummed named chord gives playable shapes in two different guitar tunings.
 - [ ] Theory rules are off by default.
 
 A family that misses its target ships with only its `proven` checks.
 
 ## Milestones
 
-1. Guitar. 2. Piano. 3. `voicing`. 4. Bowed. 5. Wind, voice and drums. 6. Arrangement and theory.
+1. Guitar. 2. Piano. 3. Chords by name. 4. Bowed. 5. Wind, voice and drums. 6. Arrangement and theory.
 
 ## Risks
 

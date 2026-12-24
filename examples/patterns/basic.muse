@@ -1,0 +1,6 @@
+// Patterns that other files can use.
+pattern Arpeggio(root) {
+    root eighth
+    root + majorThird eighth
+    root + perfectFifth eighth
+}

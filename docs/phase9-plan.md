@@ -9,7 +9,7 @@
 
 ## Objective
 
-Let people share instruments, sounds and phrases safely and reproducibly.
+Let people share instruments, sounds and patterns safely and reproducibly.
 
 ## Scope
 

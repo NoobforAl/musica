@@ -9,19 +9,23 @@ Muse is a text language for composing music. One source file can be played, expo
 - **Go** compiles the language. A small, separate **C++ program** makes the sound. They exchange simple messages, so neither depends on the other's internals.
 - The compiler builds a symbolic **Music IR** for notation and analysis, then a flat **Performance Plan** for audio and MIDI.
 - Musical time uses exact fractions, so tuplets never drift.
-- Patterns and functions are one idea, the **`phrase`**. Phrases always finish and always give the same result.
+- Reusable music is one idea, the **`pattern`**. Patterns always finish and always give the same result.
 - **Playability analysis** is the distinctive feature. It is tested in phase 1 and appears in the first release.
 - Existing standards are reused: SFZ, MusicXML, MIDI and LSP.
 - The first audio stack is **miniaudio and sfizz**, both permissively licensed. JUCE, LLVM and plugins are not needed.
 
 ```muse
-piece Hello {
-  time 4/4
-  tempo 96
-  part piano: Piano {
-    C4:q E4 G4 C5 |
-    [C4 E4 G4]:w |
-  }
+use Violin as vi
+use Cello as vc
+
+composition Hello {
+    tempo 96
+    meter 4/4
+
+    measure 1 {
+        vi.D5 quarter  F5 quarter  A5 half
+        vc.D3 whole
+    }
 }
 ```
 
@@ -32,13 +36,13 @@ piece Hello {
 | [1. Validation](phase1-plan.md) | Tested ideas, frozen specification | Medium | 1 |
 | [2. Compiler core](phase2-plan.md) | Checks and formats music | High | 3 |
 | [3. First sound](phase3-plan.md) | Plays, renders, exports MIDI | High | 3 |
-| [4. Reuse and MVP](phase4-plan.md) | **v0.1:** phrases, arrangements, first warnings | High | 3 |
+| [4. Reuse and MVP](phase4-plan.md) | **v0.1:** patterns, `main`, first warnings | High | 3 |
 | [5. Instruments](phase5-plan.md) | User-defined instruments | High | 2–3 |
 | [6. Playability](phase6-plan.md) | Fingering and theory analysis | Very High | 4 |
 | [7. Notation](phase7-plan.md) | Sheet music, MusicXML, import | High | 3 |
 | [8. Editor](phase8-plan.md) | Language server, VS Code | Medium | 2 |
 | [9. Packages](phase9-plan.md) | Sharing instruments and sounds | High | 2–3 |
-| [10. Production](phase10-plan.md) | Mixing, expression, plugins, live | Very High | 5+ |
+| [10. Production](phase10-plan.md) | Mixing, expression, plugins, live, singing | Very High | 5+ |
 
 Effort is relative to phase 1. These are rough judgements, probably wrong by up to a factor of two, and assume the same team throughout. They are not dates.
 
@@ -82,7 +86,7 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 | [Keywords](spec/keywords.md) | Every word and symbol, with examples |
 | [Instruments](spec/instruments.md) | Planned instruments, ranges and sound sources |
 | [Grammar](spec/grammar.md) | Diagrams, common patterns and formal rules |
-| [Examples](../examples/README.md) | 15 pieces to read, and 6 deliberate mistakes |
+| [Examples](../examples/README.md) | 8 pieces to read, including Mozart's Dies irae, and deliberate mistakes |
 
 ## Before phase 1
 

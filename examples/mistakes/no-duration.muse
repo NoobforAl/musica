@@ -1,7 +1,0 @@
-// Expected: error. The first note in a block must state its duration.
-piece NoDuration {
-  time 4/4
-  part flute: Flute {
-    C4 D4 E4 F4 |
-  }
-}

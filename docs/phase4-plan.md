@@ -1,4 +1,4 @@
-# Phase 4: Reuse, Arrangements and the MVP
+# Phase 4: Reuse, `main` and the MVP
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@
 
 ## Objective
 
-Make Muse worth using instead of a plain text score: reusable phrases, several pieces together, and the first playability warnings. This completes the **MVP (v0.1)**.
+Make Muse worth using instead of a plain text score: reusable patterns, several pieces together, and the first playability warnings. This completes the **MVP (v0.1)**.
 
 ## Scope
 
@@ -17,20 +17,20 @@ Multiple files in one project. No remote packages.
 
 ## Features
 
-- `phrase` with typed parameters and defaults; phrases calling phrases.
-- `transpose`, `stretch`, `reverse`, `invert`.
-- `repeat` with endings; `repeat for`, with `whole` and `cut`.
-- Local imports and `muse.toml`.
-- `arrangement`: start by bar, second or relative position; gain, pan, repeat; follow or own tempo.
+- `pattern` with inputs and defaults; patterns using patterns.
+- `up`, `down`, `stretched`, `reversed`, `mirrored`.
+- `repeat` with endings; `section` and `order`.
+- `use` for other files, and `muse.toml`.
+- `main` and `play`: start by measure, second or relative position; volume, pan, repeat, `for` with `cut`; shared or own tempo.
 - `muse lint` and `muse explain` with proven checks: range, too many notes, guitar string conflicts.
-- A diagnostic inside a phrase also shows the call that caused it.
+- A diagnostic inside a pattern also shows the call that caused it.
 
 ## Technical tasks
 
 | # | Task | Folder | Needs |
 |---|---|---|---|
 | 1 | IR nodes: `Instance`, `Transform`, endings | `ir` | |
-| 2 | Phrase checking, circular-call detection, shared bodies | `sema` | 1 |
+| 2 | Pattern checking, circular-call detection, shared bodies | `sema` | 1 |
 | 3 | Pitch and interval expressions | `sema`, `theory` | 2 |
 | 4 | Imports and project file | `project`, `sema` | |
 | 5 | Time-limited repeats | `timing`, `sema` | 1 |
@@ -54,11 +54,11 @@ A maintained Go TOML parser. Nothing else new.
 ## Deliverables
 
 - **Muse v0.1**, with installers, a tutorial and at least 10 example pieces.
-- The "Evening" and "Impossible" examples from the [language design](design/03-language.md).
+- The [examples](../examples/README.md) for this phase, all playable.
 
 ## Testing strategy
 
-- Compare phrase results with hand-written equivalents.
+- Compare pattern results with hand-written equivalents.
 - Zero, one and many repetitions; limits that fall exactly on, just before and just after a boundary.
 - Transposition keeps spelling: up a fifth from F♯ gives C♯, not D♭.
 - Playing a piece alone and inside an arrangement at the same tempo gives the same events, apart from start, gain and pan.
@@ -67,10 +67,10 @@ A maintained Go TOML parser. Nothing else new.
 
 ## Acceptance and exit criteria
 
-- [ ] The "Evening" example plays, and each piece in it plays alone.
+- [ ] Example 04 plays, and each composition in it plays alone.
 - [ ] "Impossible" gives the documented warning; the E minor chord does not.
 - [ ] No false `proven` finding on the reference pieces.
-- [ ] A phrase calling itself is rejected with a clear message.
+- [ ] A pattern calling itself is rejected with a clear message.
 - [ ] Nested repeats beyond the event limit stop quickly and clearly.
 - [ ] At least 5 musicians write an original piece of 16 bars or more, with two parts, using only the tutorial.
 
@@ -78,20 +78,20 @@ A maintained Go TOML parser. Nothing else new.
 
 ## Milestones
 
-1. Phrases. 2. Imports. 3. Arrangements. 4. First lint warning. 5. v0.1.
+1. Patterns. 2. `use` for files. 3. `main`. 4. First lint warning. 5. v0.1.
 
 ## Risks
 
 | Risk | Response |
 |---|---|
-| `tempo own` confuses users | Watch for it in tests; simplify if needed |
-| Phrase errors are hard to follow | Always show both locations |
+| `own tempo` confuses users | Watch for it in tests; simplify if needed |
+| Pattern errors are hard to follow | Always show both locations |
 | Requests to add conditions and variables | Collect real cases first |
 
 ## Parallel work
 
-Phrases (1 to 3), arrangements (6, 7) and lint (8, 9) are largely separate once the IR nodes are agreed.
+Patterns (1 to 3), arrangements (6, 7) and lint (8, 9) are largely separate once the IR nodes are agreed.
 
 ## Deferred
 
-User-defined instruments, fingering analysis, theory rules, sheet music, audio clips, editor support, remote packages, `voicing` and `strum`.
+User-defined instruments, fingering analysis, theory rules, sheet music, audio clips, editor support, remote packages, chords by name and `strum`.

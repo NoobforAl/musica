@@ -1,0 +1,220 @@
+// Mozart, Requiem K. 626: opening of "Dies irae". A hard test for the language:
+// four singers with Latin text, fast strings, ties, tremolo and a trill.
+//
+// Converted from the Mutopia Project edition (CC0), typeset by Martin Norback
+// from Breitkopf & Haertel, 1877: https://www.mutopiaproject.org (Mutopia-2014/03/24-364)
+// Measures 1 to 21, about two pages of a full score. Winds and brass are left out.
+
+use Soprano as so
+use Alto as al
+use Tenor as te
+use Bass as ba
+use Violin as vi1
+use Violin as vi2
+use Viola as va
+use Organ as og
+use Timpani as ti
+
+composition "Dies irae" {
+    by "W. A. Mozart"
+    tempo half = 90
+    meter 4/4
+    key D minor
+
+    part so {
+        measure 1 { f D5 "Di-"  A4 "es" }
+        measure 2 { E5 "i-" quarter  A4 "rae," quarter  rest half }
+        measure 3 { E5 "di-"  A4 "es" }
+        measure 4 { F5 "il-" quarter  D5 "la," quarter  rest quarter  D5 "sol-" eighth  D5 "vet" eighth }
+        measure 5 { C#5 "sae-" quarter  D5 "clum" quarter  rest quarter  D5 "in" eighth  D5 "fa-" eighth }
+        measure 6 { E5 "vil-" quarter  F5 "la:" quarter  D5 "te-" quarter.  D5 "ste" eighth }
+        measure 7 { G5 "Da-"  F5 "vid"  E5 "cum"  D5 "Si-" }
+        measure 8 { D5 "byl-" quarter  C#5 "la." quarter  rest half }
+        measure 10 { F5 "Quan-" half.  C5 "tus" quarter }
+        measure 11 { A4 "tre-"  F4 "mor"  A4 "est"  C5 "fu-" }
+        measure 12 { Eb5 "tu-"  D5 "rus," }
+        measure 13 { G5 "quan-" half.  D5 "do" quarter }
+        measure 14 { B4 "ju-"  G4 "dex"  B4 "est"  D5 "ven-" }
+        measure 15 { F5 "tu-"  E5 "rus," }
+        measure 16 { E5 "cun-"  E5 "cta" }
+        measure 17 { E5 "stri-"  D5 "cte" }
+        measure 18 { D5 "dis-" quarter  C5 "cus-" quarter  B4 "su-" half }
+        measure 19 { A4 "rus!" quarter  rest quarter  rest half }
+    }
+
+    part al {
+        measure 1 { f A4 "Di-"  A4 "es" }
+        measure 2 { A4 "i-" quarter  A4 "rae," quarter  rest half }
+        measure 3 { A4 "di-"  A4 "es" }
+        measure 4 { A4 "il-" quarter  A4 "la," quarter  rest quarter  A4 "sol-" eighth  A4 "vet" eighth }
+        measure 5 { G4 "sae-" quarter  A4 "clum" quarter  rest quarter  A4 "in" eighth  A4 "fa-" eighth }
+        measure 6 { A4 "vil-" quarter  A4 "la:" quarter  rest quarter  A4 "te-" eighth  A4 "ste" eighth }
+        measure 7 { G4 "Da-"  A4 "vid"  Bb4 "cum"  A4 "Si-" }
+        measure 8 { A4 "byl-" quarter  A4 "la." quarter  rest half }
+        measure 10 { A4 "Quan-" half.  A4 "tus" quarter }
+        measure 11 { F4 "tre-"  C4 "mor"  F4 "est"  A4 "fu-" }
+        measure 12 { C5 "tu-"  A4 "rus," }
+        measure 13 { D4 "quan-" half.  G4 "do" quarter }
+        measure 14 { D4 "ju-"  D4 "dex"  G4 "est"  B4 "ven-" }
+        measure 15 { D5 "tu-"  B4 "rus," }
+        measure 16 { A4 "cun-"  G#4 "cta" }
+        measure 17 { A4 "stri-" quarter  C5 half  B4 "cte" eighth  A4 eighth }
+        measure 18 { G#4 "dis-"  A4 "cus-"  A4 "su-"  G#4 }
+        measure 19 { A4 "rus!" quarter  rest quarter  rest half }
+    }
+
+    part te {
+        measure 1 { f F4 "Di-"  F4 "es" }
+        measure 2 { G4 "i-" quarter  G4 "rae," quarter  rest half }
+        measure 3 { G4 "di-"  G4 "es" }
+        measure 4 { F4 "il-" quarter  F4 "la," quarter  rest quarter  F4 "sol-" eighth  F4 "vet" eighth }
+        measure 5 { E4 "sae-" quarter  D4 "clum" quarter  rest quarter  A3 "in" eighth  A3 "fa-" eighth }
+        measure 6 { E4 "vil-" quarter  D4 "la:" quarter  rest quarter  F4 "te-" eighth  F4 "ste" eighth }
+        measure 7 { D4 "Da-"  D4 "vid"  C#4 "cum"  F4 "Si-" }
+        measure 8 { F4 "byl-" quarter  E4 "la." quarter  rest half }
+        measure 10 { C4 "Quan-" half.  F3 "tus," quarter }
+        measure 11 { F4 "quan-" half.  C4 "tus" quarter }
+        measure 12 { A3 "tre-"  F#3 "mor"  A3 "est"  C4 "fu-" }
+        measure 13 { C4 "tu-"  B3 "rus," }
+        measure 14 { G4 "quan-" half.  D4 "do" quarter }
+        measure 15 { B3 "ju-"  G#3 "dex"  B3 "est"  D4 "ven-" }
+        measure 16 { C4 "tu-" quarter.  A3 "rus," eighth  D4 "cun-" quarter.  B3 "cta" eighth }
+        measure 17 { E4 "stri-" quarter  A3 "cte," quarter  rest quarter  F4 "stri-" eighth  F4 "cte" eighth }
+        measure 18 { E4 "dis-" quarter  E4 "cus-" quarter  E4 "su-" half }
+        measure 19 { E4 "rus!" quarter  rest quarter  rest half }
+    }
+
+    part ba {
+        measure 1 { f D4 "Di-"  D4 "es" }
+        measure 2 { D4 "i-" quarter  D4 "rae," quarter  rest half }
+        measure 3 { C#4 "di-"  C#4 "es" }
+        measure 4 { D4 "il-" quarter  D4 "la," quarter  rest quarter  D3 "sol-" eighth  D3 "vet" eighth }
+        measure 5 { E3 "sae-" quarter  F3 "clum" quarter  rest quarter  F3 "in" eighth  F3 "fa-" eighth }
+        measure 6 { C#3 "vil-" quarter  D3 "la:" quarter  rest quarter  D4 "te-" eighth  C4 "ste" eighth }
+        measure 7 { Bb3 "Da-"  A3 "vid"  G3 "cum"  D3 "Si-" }
+        measure 8 { A3 "byl-" quarter  A3 "la." quarter  rest half }
+        measure 10 { F3 "Quan-" half.  F3 "tus" quarter }
+        measure 11 { F3 "tre-"  F3 "mor"  F3 "est"  F3 "fu-" }
+        measure 12 { F#3 "tu-"  F#3 "rus," }
+        measure 13 { G3 "quan-" half.  G3 "do" quarter }
+        measure 14 { G3 "ju-"  G3 "dex"  G3 "est"  G3 "ven-" }
+        measure 15 { G#3 "tu-"  G#3 "rus," }
+        measure 16 { A3 "cun-"  B3 "cta" }
+        measure 17 { C4 "stri-"  D4 "cte" }
+        measure 18 { E4 "dis-" quarter  A3 "cus-" quarter  E3 "su-" half }
+        measure 19 { A3 "rus!" quarter  rest quarter  rest half }
+    }
+
+    part vi1 {
+        measure 1 { f D5 A4 A4 A4 each sixteenth  A4 quarter tremolo  D5 A4 A4 A4 each sixteenth  A4 quarter tremolo }
+        measure 2 { E5 eighth  A4 A4 A4 each quarter  A4 eighth }
+        measure 3 { D5 A4 A4 A4 each sixteenth  A4 quarter tremolo  D5 A4 A4 A4 each sixteenth  A4 quarter tremolo }
+        measure 4 { F5 eighth  A4 A4 each quarter  A4 eighth staccato  D5 eighth staccato  D5 eighth staccato }
+        measure 5 { C#5 quarter  D5 A4 D5 F5 each sixteenth  A5 eighth  A5 quarter  A5 eighth tie }
+        measure 6 { A5 quarter  F5 D5 F5 A5 each sixteenth  D6 eighth  D6 quarter  D6 eighth tie }
+        measure 7 { D6 eighth  G5 G5 F5 F5 D6 D6 E5 E5 C#6 C#6 D6 D6 F5 F5 each sixteenth }
+        measure 8 { F5 eighth. trill  E5 F5 each thirtysecond  E5 A5 A4 each eighth  A4 quarter  A4 eighth tie }
+        measure 9 { A4 eighth  A4 A4 Bb4 Bb4 B4 B4 C5 C5 C#5 C#5 D5 D5 E5 E5 each sixteenth }
+        measure 10 { F5 C5 C5 C5 each sixteenth  C5 quarter tremolo  F5 C5 C5 C5 each sixteenth  C5 quarter tremolo }
+        measure 11 { F5 quarter tremolo  F4 quarter tremolo  A4 quarter tremolo  C5 quarter tremolo }
+        measure 12 { Eb5 C5 C5 C5 each sixteenth  C5 quarter tremolo  D5 C5 C5 C5 each sixteenth  C5 quarter tremolo }
+        measure 13 { G5 D5 D5 D5 each sixteenth  D5 quarter tremolo  G5 D5 D5 D5 each sixteenth  D5 quarter tremolo }
+        measure 14 { B4 quarter tremolo  G4 quarter tremolo  B4 quarter tremolo  D5 quarter tremolo }
+        measure 15 { F5 D5 D5 D5 each sixteenth  D5 quarter tremolo  E5 D5 D5 D5 each sixteenth  D5 quarter tremolo }
+        measure 16 { A5 E5 E5 E5 each sixteenth  E5 quarter tremolo  G#5 E5 E5 E5 each sixteenth  E5 quarter tremolo }
+        measure 17 { A5 E5 E5 E5 each sixteenth  E5 quarter tremolo  F5 D5 D5 D5 each sixteenth  D5 quarter tremolo }
+        measure 18 { D5 D5 B4 B4 C5 C5 A5 A5 B4 B4 A5 A5 B4 B4 G#5 G#5 }
+        measure 19 { A4 A4 C6 C6 A5 A5 G5 G5 F5 F5 E5 E5 D#5 D#5 F#5 F#5 }
+        measure 20 { E5 E5 D5 D5 B5 B5 A5 A5 G#5 G#5 F5 F5 E5 E5 D5 D5 }
+        measure 21 { C5 C5 A5 A5 F5 F5 D5 D5 C5 C5 A5 A5 B4 B4 G#5 G#5 }
+    }
+
+    part vi2 {
+        measure 1 { f F4 half tremolo  F4 half tremolo }
+        measure 2 { G4 eighth  G4 G4 G4 each quarter  G4 eighth }
+        measure 3 { G4 half tremolo  G4 half tremolo }
+        measure 4 { F4 eighth  F4 F4 F4 each quarter  F4 eighth }
+        measure 5 { G4 quarter  F4 F4 F4 each eighth  F4 quarter  F4 eighth }
+        measure 6 { A4 eighth  A4 A4 A4 each quarter  A4 eighth }
+        measure 7 { G4 quarter tremolo  A4 quarter tremolo  Bb4 quarter tremolo  A4 A4 D5 D5 each sixteenth }
+        measure 8 { D5 eighth. trill  C#5 D5 each thirtysecond  C#5 A4 A4 each eighth  A4 quarter  A4 eighth tie }
+        measure 9 { A4 eighth  A4 A4 Bb4 Bb4 B4 B4 C5 C5 C#5 C#5 D5 D5 Bb4 Bb4 each sixteenth }
+        measure 10 { A4 half tremolo  A4 half tremolo }
+        measure 11 { A4 quarter tremolo  C4 quarter tremolo  F4 quarter tremolo  A4 quarter tremolo }
+        measure 12 { C5 Eb4 Eb4 Eb4 each sixteenth  Eb4 quarter tremolo  C5 D4 D4 D4 each sixteenth  D4 quarter tremolo }
+        measure 13 { D4 G4 G4 G4 each sixteenth  G4 quarter tremolo  D4 G4 G4 G4 each sixteenth  G4 quarter tremolo }
+        measure 14 { D4 half tremolo  G4 quarter tremolo  B4 quarter tremolo }
+        measure 15 { D5 B4 B4 B4 each sixteenth  B4 quarter tremolo  D5 B4 B4 B4 each sixteenth  B4 quarter tremolo }
+        measure 16 { C5 half tremolo  D5 half tremolo }
+        measure 17 { C5 half tremolo  C5 quarter tremolo  B4 B4 A4 A4 each sixteenth }
+        measure 18 { G#4 quarter tremolo  A4 quarter tremolo  A4 A4 B4 B4 G#4 G#4 B4 B4 each sixteenth }
+        measure 19 { A4 rest each eighth  C5 C5 B4 B4 each sixteenth  A4 quarter tremolo  A4 A4 C5 C5 each sixteenth }
+        measure 20 { B4 B4 A4 A4 F5 F5 E5 E5 D5 D5 C5 C5 B4 B4 G#4 G#4 }
+        measure 21 { A4 A4 E5 E5 A4 A4 D5 D5 A4 A4 C5 C5 G#4 G#4 B4 B4 }
+    }
+
+    part va {
+        measure 1 { f A3 D4 D4 D4 each sixteenth  D4 quarter tremolo  A3 D4 D4 D4 each sixteenth  D4 quarter tremolo }
+        measure 2 { A3 eighth  E4 E4 E4 each quarter  E4 eighth }
+        measure 3 { A3 half tremolo  A3 half tremolo }
+        measure 4 { A3 eighth  D4 D4 D4 each quarter  D4 eighth }
+        measure 5 { Bb3 quarter  A3 A3 D4 each eighth  D4 quarter  D4 eighth }
+        measure 6 { E4 quarter  F4 F4 F4 each eighth  F4 quarter  F4 eighth }
+        measure 7 { D4 D4 D4 D4 C#4 E4 F4 A4 }
+        measure 8 { A4 A3 A3 A3 A3 A3 A3 A3 }
+        measure 9 { A3 A3 Bb3 B3 C4 F4 F4 G4 }
+        measure 10 { C4 F4 F4 F4 each sixteenth  F4 quarter tremolo  C4 F4 F4 F4 each sixteenth  F4 quarter tremolo }
+        measure 11 { F4 half tremolo  F4 quarter tremolo  C4 quarter tremolo }
+        measure 12 { A3 quarter tremolo  F#3 quarter tremolo  A3 quarter tremolo  C4 quarter tremolo }
+        measure 13 { C4 half tremolo  B3 half tremolo }
+        measure 14 { G4 half. tremolo  D4 quarter tremolo }
+        measure 15 { B3 quarter tremolo  G#3 quarter tremolo  B3 quarter tremolo  D4 quarter tremolo }
+        measure 16 { C4 A4 A4 A4 each sixteenth  A4 quarter tremolo  D4 G#4 G#4 G#4 each sixteenth  G#4 quarter tremolo }
+        measure 17 { E4 A4 A4 A4 each sixteenth  A4 quarter tremolo  D4 F4 F4 F4 each sixteenth  F4 quarter tremolo }
+        measure 18 { B3 B3 D4 D4 C4 C4 E4 E4 each sixteenth  E4 half tremolo }
+        measure 19 { A3 rest each quarter  rest E4 F#4 D#4 each eighth }
+        measure 20 { E4 F4 D4 A4 B3 F4 G#3 E4 }
+        measure 21 { E4 E4 F4 F4 E4 D4 E4 E3 }
+    }
+
+    part og {
+        measure 1 { f D3 F3 A3 D4 D3 F3 A3 D4 }
+        measure 2 { D3 eighth  D4 D4 D4 each quarter  D4 eighth }
+        measure 3 { C#3 E3 A3 C#4 C#3 E3 A3 C#4 }
+        measure 4 { D3 eighth  D4 D4 D4 each quarter  D3 eighth }
+        measure 5 { E3 F3 rest F3 }
+        measure 6 { C#3 D3 each quarter  rest D3 D4 C4 each eighth }
+        measure 7 { Bb3 Bb2 A2 A3 G3 G2 D3 D4 }
+        measure 8 { A3 A2 A3 A3 A3 A3 A3 A3 }
+        measure 9 { A3 A3 Bb3 B3 C4 A3 Bb3 G3 }
+        measure 10 { F3 F3 F3 F3 F3 F3 F3 F3 }
+        measure 11 { F3 F3 F3 F3 F3 F3 F3 F3 }
+        measure 12 { F#3 F#2 A2 C3 F#3 C4 A3 F#3 }
+        measure 13 { G3 G3 G3 G3 G3 G3 G3 G3 }
+        measure 14 { G3 G3 G3 G3 G3 G3 G3 G3 }
+        measure 15 { G#3 G#2 B2 D3 G#3 D4 B3 G3 }
+        measure 16 { A2 C3 E3 A3 B2 D3 G#3 B3 }
+        measure 17 { C3 E3 A3 C4 D3 F3 B3 D4 }
+        measure 18 { E4 E3 A3 C4 E4 E4 E3 E3 }
+        measure 19 { A3 rest each quarter  rest C4 B3 A3 each eighth }
+        measure 20 { G#3 F4 D4 C4 B3 A3 G#3 B3 }
+        measure 21 { A3 C3 D3 F3 E3 D3 E3 E2 }
+    }
+
+    part ti {
+        measure 1 { f D3 rest D3 rest }
+        measure 2 { rest quarter  D3 D3 D3 D3 D3 D3 each eighth }
+        measure 3 { A2 rest A2 rest }
+        measure 4 { rest quarter  D3 D3 D3 D3 D3 D3 each eighth }
+        measure 5 { rest quarter  D3 D3 each eighth  D3 rest each quarter }
+        measure 6 { rest quarter  D3 D3 each eighth  D3 rest each quarter }
+        measure 7 { D3 D3 D3 D3 each eighth  A2 D3 each quarter }
+        measure 8 { A2 eighth  A2 A2 each sixteenth  A2 A2 A2 A2 A2 A2 each eighth }
+        measure 9 { A2 rest each quarter  rest half }
+        measure 12 { rest half  D3 D3 D3 D3 each eighth }
+        measure 13 { D3 rest each quarter  rest half }
+        measure 16 { A2 rest D3 rest }
+        measure 17 { A2 rest D3 rest }
+        measure 19 { A2 rest each quarter  rest half }
+    }
+}

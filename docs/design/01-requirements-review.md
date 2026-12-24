@@ -23,10 +23,10 @@ Much of this exists separately: LilyPond engraves, TidalCycles generates pattern
 | # | Original idea | Change | Why |
 |---|---|---|---|
 | 1 | One Music IR feeds every backend | Two levels: symbolic **Music IR** and flat **Performance Plan** | Notation needs symbols (ties, spelling, repeats). An audio engine needs absolute times. One format serving both does each badly. |
-| 2 | C++ consumes a binary Music IR | C++ sees only the Performance Plan | The engine never learns about bars, keys or phrases, so the language can change without touching C++. |
-| 3 | Pattern and Function are separate concepts | One concept: **`phrase`**, with optional parameters | A pattern is a function with no parameters. Musicians already know the word. |
+| 2 | C++ consumes a binary Music IR | C++ sees only the Performance Plan | The engine never learns about bars, keys or patterns, so the language can change without touching C++. |
+| 3 | Pattern and Function are separate concepts | One concept: **`pattern`**, with optional parameters | A pattern is a function with no parameters. Musicians already know the word. |
 | 4 | Score is something the user declares | A score is a **view** generated from a piece | Declaring both would duplicate the same notes. |
-| 5 | Main is a special construct | `arrangement`, which is named and optional | A piece must play without one. A project can hold several arrangements. |
+| 5 | Main is a special construct | `main`, which is optional | A piece must play without one. |
 | 6 | Playability in late phases | Feasibility prototype in phase 1, basic checks in the MVP | It is the riskiest and most valuable claim. |
 | 7 | Numeric confidence on diagnostics | Three classes: `proven`, `likely`, `hint` | A number such as 0.73 implies calibration that we do not have. |
 | 8 | Unplayable notes are errors | A warning by default; a profile can promote it | The music is valid and still renders. It may be meant for a sampler. |
@@ -70,7 +70,7 @@ The brief uses Mozart's Requiem as its complexity benchmark. That work needs sev
 
 | Conflict | Resolution |
 |---|---|
-| `C4` is a pitch, but in LilyPond `c4` is a quarter-note C | Pitch and duration are separated by a colon: `C4:q` |
+| `C4` is a pitch, but in LilyPond `c4` is a quarter-note C | Lengths are words or letters after a space: `C4 quarter`, `C4 q` |
 | `A4` could be a pitch or an augmented fourth | Intervals spell it `aug4`; `A4` is always a pitch |
 | "Repeat for 30 seconds" inside a score with bars | Resolved once against the piece's own tempo map into a whole number of iterations or an explicit cut |
 | Independent tempos versus a single MIDI tempo map | MIDI exports per piece by default. Mixed-tempo arrangements are re-timed, with a warning |

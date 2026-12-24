@@ -1,213 +1,152 @@
 # Keywords
 
-Every word with a special meaning in Muse. **Draft:** the phase 1 user test may change it. See [grammar](grammar.md) for how the words fit together.
+Every word with a special meaning in Muse. **Draft:** the phase 1 user test may change it. See [grammar](grammar.md) for how they fit together.
 
-"Phase" is the [roadmap](../README.md#phases) phase that adds the word. A dash means it is not scheduled yet.
+**To write a first piece you need only:** `composition`, `instrument`, `measure` and note names.
 
-## Reserved and contextual words
+"Phase" is the [roadmap](../README.md#phases) phase that adds the word.
 
-| Kind | Rule | Example |
-|---|---|---|
-| **Reserved** | Can never be used as a name | You cannot call a phrase `repeat` |
-| **Contextual** | Special only in certain places | `gain` has meaning in an arrangement, but a phrase may be called `gain` |
-| **Music tokens** | Special only inside music | `C4`, `mf`, `r` |
+## Blocks
 
-Keeping the reserved list short leaves musicians free to name things as they like, and lets Muse add words later without breaking old pieces.
-
-**Reserved words:**
-
-`import` `piece` `part` `voice` `phrase` `instrument` `ensemble` `arrangement` `track` `play` `repeat` `ending` `at` `allow` `forever`
-
-All keywords are lowercase. Names of pieces, instruments and ensembles start with a capital letter by convention.
-
-## Structure
+Each of these is followed by `{ }`.
 
 | Word | Meaning | Example | Phase |
 |---|---|---|---|
-| `piece` | A complete composition | `piece Theme { … }` | 2 |
-| `part` | Music for one player or section | `part violin: Violin { … }` | 2 |
-| `voice` | An independent line in a part | `voice upper { … }` | 2 |
-| `phrase` | Reusable music, with optional parameters | `phrase riff { … }` | 4 |
-| `arrangement` | Combines pieces and audio | `arrangement Evening { … }` | 4 |
-| `import` … `from` | Uses something from another file or package | `import Violin from "muse/orchestra"` | 4 |
-| `instrument` | Defines an instrument | `instrument Guitar { … }` | 5 |
-| `ensemble` | A named group of instruments | `ensemble StringQuartet { … }` | 5 |
-| `track` | A lane of audio clips | `track rain { … }` | 10 |
+| `composition` | A piece of music | `composition Nocturne { }` | 2 |
+| `part` | Everything one instrument or singer plays | `part vi { }` | 2 |
+| `measure` | One bar; the number is optional | `measure 1 { }` | 2 |
+| `repeat` | Play again | `repeat 4 { }` | 2 |
+| `ending` | A different ending for each repeat | `ending 1 { }` | 4 |
+| `section` | A named part of the piece | `section Chorus { }` | 4 |
+| `pattern` | Music to reuse | `pattern Arpeggio(root) { }` | 4 |
+| `main` | Plays compositions together | `main { }` | 4 |
+| `play` | Plays a composition or pattern | `play Melody { }` | 4 |
+| | Plays a sound file | `play "rain.wav" { }` | 10 |
+| `instrument` | Makes an instrument | `instrument SevenString like Guitar { }` | 5 |
+| `layer` | One of several sounds in an instrument | `layer Cello { }` | 5 |
+| `ensemble` | A group of players | `ensemble StringTrio { }` | 5 |
 
-## Piece settings
+## Short names
+
+| Write | Meaning | Phase |
+|---|---|---|
+| `use Violin as vi` | Then `vi.D5` is a violin note | 2 |
+| `use Soprano as so` | The same for a singer | 2 |
+| `use "patterns/basic" as te` | Another file; then `te.Arpeggio(C4)` | 4 |
+| `use "maria/oud"` | A package made by someone else | 9 |
+
+## About the piece
 
 | Word | Meaning | Example | Phase |
 |---|---|---|---|
-| `title` | Printed title | `title "Evening Theme"` | 2 |
-| `key` | Key signature, with `major` or `minor` | `key D minor` | 2 |
-| `time` | Time signature | `time 4/4` | 2 |
-| `tempo` | Speed; quarter notes per minute by default | `tempo 96`, `tempo q. = 72` | 2 |
-| `over` | Length of a gradual change | `tempo 96 -> 120 over 4 bars` | 2 |
-| `pickup` | Length of an incomplete first bar | `pickup q` | 2 |
-| `at` | Position | `at bar 9 { … }` | 2 |
-| `bar`, `bars`, `beat` | Musical position or length | `at bar 3 beat 2` | 2 |
-| `tuning` | Pitch of A4 | `tuning 442` | 5 |
-| `pitches` | How notes are named or written | `pitches solfege`, `pitches scientific` (default), `pitches written` | - |
+| `instrument` | Who plays, if there is only one | `instrument Piano` | 2 |
+| `tempo` | Quarter notes per minute, or another length | `tempo 90`, `tempo half = 90` | 2 |
+| `to` | Gradual change over the next measure | `tempo 90 to 120` | 2 |
+| `meter` | Beats in a measure | `meter 3/4` | 2 |
+| `key` | `major` or `minor` | `key D minor` | 2 |
+| `pickup` | A short first measure | `pickup quarter` | 2 |
+| `by` | Composer | `by "W. A. Mozart"` | 2 |
+| `order` | Order of the sections | `order Verse, Chorus, Verse` | 4 |
 
-## Music
+## Notes
 
-### Notes
+| Write | Meaning |
+|---|---|
+| `C4`, `F#4`, `Bb3` | Note, sharp, flat |
+| `Do4`, `Mi4`, `Sol4` | The same with Do Re Mi. Do is always C |
+| `rest` | Silence |
+| `chord D4 F4 A4 half` | Notes together |
+| `{ C5 D5 E5 } quarter` | Three notes in the time of one quarter |
 
-| Token | Meaning | Example |
-|---|---|---|
-| `A` to `G` with an octave | Pitch | `C4` |
-| `#` `b` | Sharp, flat | `F#4`, `Bb3` |
-| `##` `bb` | Double sharp, double flat | `F##4`, `Bbb3` |
-| `r` | Rest | `r:q` |
-| `:` | Separates pitch and duration | `C4:q` |
-| `.` | Dot | `C4:q.` |
-| `~` | Tie to the next note | `C4:h~` |
-| `[ ]` | Chord | `[C4 E4 G4]:h` |
-| <code>&#124;</code> | Bar check | <code>C4:w &#124;</code> |
-| `-` | Adds an articulation | `C4:q-stacc` |
-| `( )` | Note options | `C4:q(gate: 60%)` |
-| Drum name | Replaces the pitch on untuned percussion | `snare:q` |
+## Lengths
 
-### Durations
+| Word | Letter | Beats in 4/4 | Word | Letter | Beats in 4/4 |
+|---|---|---|---|---|---|
+| `whole` | `w` | `4` | `eighth` | `e` | `0.5` |
+| `half` | `h` | `2` | `sixteenth` | `s` | `0.25` |
+| `quarter` | `q` | `1` | `thirtysecond` | `t` | `0.125` |
 
-| `w` | `h` | `q` | `e` | `s` | `t` | `3/8` |
-|---|---|---|---|---|---|---|
-| Whole | Half | Quarter | Eighth | Sixteenth | Thirty-second | Any fraction of a whole note |
+A dot makes a note half as long again: `quarter.` or `q.`
 
-### Dynamics
+`each` gives one length to many notes: `D5 F5 A5 F5 each eighth`.
 
-`ppp` `pp` `p` `mp` `mf` `f` `ff` `fff`, from softest to loudest.
+## Singing
 
-| Word | Meaning | Example |
-|---|---|---|
-| `cresc` … `to` | Grow louder | `cresc to f { … }` |
-| `dim` … `to` | Grow softer | `dim to p { … }` |
+| Write | Meaning |
+|---|---|
+| `human(woman, high)` | A voice: `woman` or `man`, and `high`, `middle` or `low` |
+| `Soprano` `MezzoSoprano` `Alto` `Tenor` `Baritone` `Bass` | The same voices by name |
+| `A4 "Haaa" 2` | Sing "Haaa" on A4 for two beats |
+| `"Mi-" "o"` | A hyphen: the word continues |
 
-### Articulations
+## Loudness
+
+`ppp` `pp` `p` `mp` `mf` `f` `ff` `fff`, from softest to loudest. Write one before a note; it stays until the next.
+
+`cresc` grows louder and `dim` grows softer, until the next loudness word.
+
+## How to play a note
+
+Written after the length: `D5 quarter staccato`.
 
 | Word | Meaning | Word | Meaning |
 |---|---|---|---|
-| `stacc` | Short | `pizz` | Plucked with the finger |
-| `tenuto` | Held for full value | `arco` | Bowed again |
-| `accent` | Emphasised | `trem` | Rapid repetition |
-| `legato` | Smoothly connected | `mute` | Muted |
+| `staccato` | Short | `pizzicato` | Plucked |
+| `accent` | Stronger | `bowed` | Bowed again |
+| `tenuto` | Full length | `tremolo` | Repeated in sixteenths |
+| `legato` | Smooth | `trill` | Quick change with the note above |
+| `hold` | Wait on this note | `muted` | Muted |
+| `tie` | Join to the next note | `strum` | Chord spread quickly |
 
-Instruments may define more.
-
-### Note options
-
-| Word | Meaning | Example |
-|---|---|---|
-| `gate` | Portion of the duration that is held | `gate: 60%` |
-| `sound` | Exact held time | `sound: 180ms` |
-| `velocity` | Strength from 1 to 127 | `velocity: 92` |
-
-### Grouping and repetition
-
-| Word | Meaning | Example | Phase |
-|---|---|---|---|
-| `triplet` | Three in the time of two | `triplet { C4:e D4 E4 }` | 2 |
-| `tuplet` | Any other ratio | `tuplet 7:4 { … }` | 2 |
-| `slur` | Play smoothly as one gesture | `slur { … }` | 2 |
-| `repeat` | Repeat a number of times | `repeat 4 { … }` | 2 |
-| `ending` | A different ending for each time | `ending 1 { … }` | 4 |
-| `for` | Repeat up to a length | `repeat for 8 bars { … }` | 4 |
-| `whole` | Complete repetitions only (default) | `repeat for 30s whole { … }` | 4 |
-| `cut` | Stop exactly at the limit | `repeat for 30s cut { … }` | 4 |
-| `grace` | Grace notes | `grace { D5:s }` | 7 |
-| `forever` | Reserved for live mode; an error today | | 10 |
-
-### Transformations
-
-| Word | Meaning | Example | Phase |
-|---|---|---|---|
-| `transpose` with `up` or `down` | Move by an interval | `transpose up P5 { … }` | 4 |
-| `semitones` | Move by semitones | `transpose down 2 semitones { … }` | 4 |
-| `stretch` | Multiply durations | `stretch 2 { … }` | 4 |
-| `reverse` | Play backwards | `reverse { … }` | 4 |
-| `invert` … `around` | Mirror around a pitch | `invert around D4 { … }` | 4 |
-| `degrees` … `in` | Movable do | `degrees in D major { do re mi }` | - |
-
-## Phrase parameters
-
-| Type | Example value |
-|---|---|
-| `pitch` | `D2` |
-| `interval` | `P5` |
-| `duration` | `q.` |
-| `time` | `18ms` |
-| `number` | `4` |
-| `chord` | `"Em"` |
-| `scale` | `"D minor"` |
-| `instrument` | `Guitar` |
-| `phrase` | `riff` |
-
-**Intervals:** `m2` `M2` `m3` `M3` `P4` `aug4` `dim5` `P5` `m6` `M6` `m7` `M7` `P8`, and larger ones such as `M9`
-
-| Word | Meaning | Phase |
-|---|---|---|
-| `needs` | Limits a phrase to instruments with a capability, such as `strings` | 6 |
-| `player` | The instrument of the part that calls the phrase | 6 |
-| `voicing`, `on` | Chooses a playable chord shape for an instrument | 6 |
-| `roll` | Spreads a chord over time | 6 |
-
-## Instruments (phase 5)
+## Patterns
 
 | Word | Meaning | Example |
 |---|---|---|
-| `family` | Instrument family | `family plucked` |
+| `+` `-` | Higher or lower | `root + perfectFifth`, `root + 7` |
+| `up`, `down` | Move the whole pattern | `Motif up perfectFifth` |
+| `reversed` | Backwards | `Motif reversed` |
+| `mirrored` | Upside down around a note | `Motif mirrored D4` |
+| `stretched` | Longer | `Motif stretched 2` |
+
+**Distances:** `minorSecond` `majorSecond` `minorThird` `majorThird` `perfectFourth` `perfectFifth` `minorSixth` `majorSixth` `minorSeventh` `majorSeventh` `octave`. Short forms also work: `m3`, `M3`, `P5`. A plain number counts semitones.
+
+## Inside `play`
+
+| Word | Meaning | Example |
+|---|---|---|
+| `on` | Choose the instrument | `play Arpeggio(C4) on Piano` |
+| `start` | When to begin | `start measure 3`, `start 2.5 seconds` |
+| `after` | Begin when another ends | `after Melody` |
+| `pan` | `left`, `right` or `center` | `pan left 40%` |
+| `volume` | Loudness | `volume 80%` |
+| `repeat` | Play again | `repeat 2` |
+| `for` | Repeat up to a length, complete times only | `for 30 seconds`, `for 8 measures` |
+| `cut` | Stop exactly at that length | `for 30 seconds cut` |
+| `own tempo` | Ignore the tempo in `main` | `own tempo` |
+| `fade` | `in` or `out` | `fade in 3 seconds` |
+
+Everything starts together unless you say otherwise.
+
+## Making instruments (phase 5)
+
+| Word | Meaning | Example |
+|---|---|---|
+| `like` | Start from another instrument | `instrument SevenString like Guitar { }` |
+| `range` | Lowest and highest note | `range B1 to D6` |
 | `clef` | Clef | `clef treble` |
-| `written` | Written pitch relative to sound | `written up P8` |
-| `range` | Lowest and highest sounding notes | `range E2..D6` |
-| `mechanism` | How it is played: `fretted`, `keyboard`, `bowed`, `wind`, `limbs`, `voice` | `mechanism fretted { … }` |
-| `strings`, `frets` | Details of a mechanism | `strings E2 A2 D3 G3 B3 E4` |
-| `articulation` | How an articulation sounds | `articulation stacc { gate 45% }` |
-| `switch` | Selects a different sample set | `switch "palm_mute"` |
-| `sound` with `sfz`, `sf2` or `synth` | Sound source | `sound sfz "guitar.sfz"` |
-| `saw`, `sine` | Synth waveform | `sound synth saw { … }` |
-| `attack`, `release` | Synth start and end times | `attack 40ms` |
-| `layer` | One of several sounds played together | `layer air { … }` |
-| `when` | Plays a layer only for certain velocities | `when velocity 80..127` |
+| `written` | Printed higher or lower than it sounds | `written up octave` |
+| `kind` | `fretted`, `keyboard`, `bowed`, `wind`, `drums` or `singer` | `kind fretted` |
+| `strings`, `frets` | For string instruments | `strings E2 A2 D3 G3 B3 E4` |
+| `sound` | A sound file | `sound "guitar.sfz"` |
+| `technique` | Sounds for a way of playing | `technique muted "palm_mute"` |
+| `octave` | Move a layer | `octave -1` |
 
-## Arrangements
+## Accepting a warning (phase 4)
 
-| Word | Meaning | Example | Phase |
-|---|---|---|---|
-| `play` | Places a piece | `play Theme { … }` | 4 |
-| `as` | Names this placement | `play Theme as echo { … }` | 4 |
-| `at` | Start position | `at bar 3`, `at 2.5s`, `at end of intro` | 4 |
-| `gain` | Volume change | `gain -8dB` | 4 |
-| `pan` with `left`, `right` or `center` | Stereo position | `pan left 40%` | 4 |
-| `tempo own` | Keeps the piece's own tempo | `tempo own` | 4 |
-| `audio` | An audio file in a track | `audio "rain.wav"` | 10 |
-| `fade` with `in` or `out` | Fade | `fade in 3s` | 10 |
+`allow P201 "two guitarists"` accepts a warning in the next measure. The reason is required.
 
-## Linter
+## Names
 
-| Word | Meaning | Example | Phase |
-|---|---|---|---|
-| `allow` | Silences a rule for a passage; the reason is required | `allow P201 "two guitarists" { … }` | 4 |
-
-## Units and symbols
-
-| Token | Meaning | Token | Meaning |
-|---|---|---|---|
-| `ms`, `s` | Milliseconds, seconds | `->` | Changes gradually to |
-| `%` | Percentage | `..` | From … to |
-| `dB` | Decibels | `+` | Add an interval or offset |
-| `//` | Comment to the end of the line | `{ }` | Block |
-
-## Words that look alike
-
-| Text | Could mean | Rule |
-|---|---|---|
-| `C4:s` and `2.5s` | Sixteenth or seconds | After `:` it is a duration; joined to a number it is seconds |
-| `A4` and `aug4` | Pitch or interval | `A4` is always a pitch |
-| `dim` and `dim5` | Getting softer or an interval | With a number it is an interval |
-| `p` and `P5` | Soft or an interval | Capitals matter |
-| `time 4/4` and `spread: time` | Time signature or a type | After a parameter name it is a type |
-| `voice` | A line of music or a singer's mechanism | After `mechanism` it means singing |
-| `sound` | A note option or an instrument source | Decided by where it appears |
-| `C4:q(…)` and `C4:q (root + P5):q` | Options or a new note | An opening bracket touching the note starts options |
-
-Inside music, names that look like a pitch, dynamic, rest or duration (`A4`, `mf`, `r`, `q`) cannot be used for phrases or parameters. Muse reports this where the name is defined.
+- Names of compositions, patterns and instruments **start with a capital**: `Arpeggio`.
+- Short names, pattern inputs and drums start with a small letter: `vi`, `root`, `kick`.
+- A name cannot be a word from this page, or look like a note or length, such as `A4` or `q`.

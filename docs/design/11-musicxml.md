@@ -15,7 +15,7 @@ MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and 
 
 | Muse needs | MusicXML |
 |---|---|
-| Parameterised phrases | None |
+| Parameterised patterns | None |
 | Arrangements of pieces with different tempos | None |
 | Exact fractional time | Integers per quarter note |
 | Audio clips and mix settings | Very limited |
@@ -56,7 +56,7 @@ MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and 
 | Lyrics | `lyric` with `syllabic` | |
 | `gate`, `sound` | `attack` and `release` where possible | Often ignored by other programs |
 
-**Lost on export:** phrase names and parameters (the notes are kept), arrangements, clips, layers, gain and pan. Muse lists these in its export report.
+**Lost on export:** pattern names and parameters (the notes are kept), arrangements, clips, layers, gain and pan. Muse lists these in its export report.
 
 ### Time
 
@@ -89,7 +89,7 @@ Import produces **readable Muse source**, not only an IR.
 4. Write formatted `.muse`.
 5. Report everything not understood, with its bar number.
 
-Finding repeated phrases automatically is appealing but is **not** in scope for phase 7.
+Finding repeated patterns automatically is appealing but is **not** in scope for phase 7.
 
 Imported files often have bars of the wrong length. Import must continue, flag the bar and keep the notes.
 

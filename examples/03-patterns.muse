@@ -1,0 +1,20 @@
+// Use a pattern from another file, with a short name.
+use "patterns/basic" as te
+
+pattern ChordProgression {
+    te.Arpeggio(C4)
+    te.Arpeggio(F4)
+    te.Arpeggio(G4)
+    te.Arpeggio(C4)
+}
+
+composition Chords {
+    instrument Piano
+    tempo 100
+    meter 12/8
+
+    measure 1 { ChordProgression }
+    measure 2 {
+        repeat 4 { te.Arpeggio(C4) }
+    }
+}

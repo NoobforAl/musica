@@ -1,0 +1,7 @@
+// Expected: error in measure 2. The flute has 5 beats, but 4/4 needs 4.
+composition TooLong {
+    instrument Flute
+    meter 4/4
+    measure 1 { C4 D4 E4 F4 }
+    measure 2 { G4 quarter  A4 quarter  B4 quarter  C5 half }
+}

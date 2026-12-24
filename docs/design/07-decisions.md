@@ -4,12 +4,12 @@ Answers to the brief's critical questions, followed by decisions that arose duri
 
 | # | Question | Alternatives | Decision | Main trade-off |
 |---|---|---|---|---|
-| 1 | Custom AST and Music IR? | Use MusicXML or MIDI internally | **Yes, both custom** | More work, but no existing format holds phrases, exact time and arrangements |
+| 1 | Custom AST and Music IR? | Use MusicXML or MIDI internally | **Yes, both custom** | More work, but no existing format holds patterns, exact time and arrangements |
 | 2 | Immutable IR? | Edit in place | **Yes** | Slightly more memory; safe caching and concurrency |
 | 3 | Patterns symbolic or expanded? | Expand at compile time | **Symbolic in Music IR, expanded in the Plan** | Consumers need a cursor |
-| 4 | How do functions work? | Embedded scripting; macros | **Pure phrases evaluated by the compiler, no recursion** | Less power; guaranteed termination |
+| 4 | How do functions work? | Embedded scripting; macros | **Pure patterns evaluated by the compiler, no recursion** | Less power; guaranteed termination |
 | 5 | How are loops represented? | Copy events | **A `Repeat` node with a finite count** | Exporters must handle repeats |
-| 6 | How do pieces synchronise? | One global tempo; all independent | **The arrangement's tempo if it has one, with `tempo own` to opt out** | Following pieces lose their own tempo changes; Muse reports this |
+| 6 | How do pieces synchronise? | One global tempo; all independent | **The arrangement's tempo if it has one, with `own tempo` to opt out** | Following pieces lose their own tempo changes; Muse reports this |
 | 7 | How do tempo changes affect absolute time? | Convert early | **Notes keep musical time; the tempo map converts at performance.** Clips placed in seconds do not move | Absolute and musical items can drift apart when tempo is edited; intended |
 | 8 | Scores and audio tracks together? | Two project types | **Parts hold notes, tracks hold clips, and both meet in the Plan** | Clips never appear in the score |
 | 9 | How are playability limits modelled? | Rules as code in packages | **Fixed algorithm families, with data from packages** | New families need a Muse release |
@@ -42,6 +42,14 @@ Answers to the brief's critical questions, followed by decisions that arose duri
 ## Changing a decision
 
 Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, record a change by adding a dated entry here with the evidence. Do not rewrite the earlier row.
+
+### Changes
+
+| Date | Change | Reason |
+|---|---|---|
+| 2026-12-24 | New syntax: `{ }` blocks, `measure`, `use … as …`, `vi.D5`, lengths as words. Replaces `C4:q`, `import`, `phrase`, `piece` and `arrangement` | The owner found the first version too close to programming |
+| 2026-12-24 | A layout with rows and `\|` was tried and rejected | Too many unfamiliar signs |
+| 2026-12-24 | Singing added: `human(woman, high)` and sung text on notes | Requested by the owner. Real sung words come in phase 10E |
 
 ## Decisions the project owner must make
 

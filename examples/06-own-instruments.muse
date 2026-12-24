@@ -1,0 +1,22 @@
+// One player, several sounds: an instrument made of layers.
+instrument StringEnsemble {
+    layer Violin { volume 80% }
+    layer Viola  { volume 60% }
+    layer Cello  { volume 90%  octave -1 }
+}
+
+// Several players: an ensemble.
+ensemble StringTrio {
+    Violin
+    Viola
+    Cello
+}
+
+main {
+    play Hymn on StringEnsemble
+}
+
+composition Hymn {
+    meter 4/4
+    measure 1 { chord D4 F4 A4 half  chord C4 E4 G4 half }
+}

@@ -19,12 +19,12 @@ A language server that works in any editor supporting LSP, and one polished exte
 
 - Syntax highlighting.
 - Live errors and playability warnings.
-- Completion for instruments, articulations, phrases and parameters.
+- Completion for instruments, articulations, patterns and parameters.
 - Hover: note name, bar and beat, sounding and written pitch, instrument range.
 - Go to definition, find uses, rename, format.
 - Quick fixes, such as "move up an octave".
 - Play from the cursor, with the current note highlighted.
-- Preview of a phrase and of the score.
+- Preview of a pattern and of the score.
 
 ## Technical tasks
 

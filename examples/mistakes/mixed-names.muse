@@ -1,9 +1,0 @@
-// Expected: error. This file uses Do Re Mi, so C4 should be written Do4.
-pitches solfege
-
-piece Mixed {
-  time 4/4
-  part flute: Flute {
-    Do4:q Re4 C4 D4 |
-  }
-}

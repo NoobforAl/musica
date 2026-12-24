@@ -24,7 +24,7 @@ Everything is Go except `muse-engine`.
 | Stage | Input to output | Notes |
 |---|---|---|
 | Lexer and parser | Text to lossless syntax tree | Keeps comments and spacing for the formatter; recovers from errors for the editor |
-| Resolver | Tree to resolved names | Imports, scopes, detection of circular phrases |
+| Resolver | Tree to resolved names | Imports, scopes, detection of circular patterns |
 | Checker | Names to typed tree | Types, bar lengths, instrument capabilities |
 | Builder | Typed tree to Music IR | Shares repeated content |
 | Linter | Music IR to diagnostics | Never changes the IR |
@@ -60,8 +60,8 @@ A metre map converts bar and beat to musical position. Neither map refers to the
 ### Properties
 
 - **Immutable.** Each edit yields a new version sharing unchanged parts. This makes caching and concurrent reading safe.
-- **Symbolic.** Repeats, phrase calls and transformations remain nodes.
-- **Traceable.** Each node records its source location and the phrase call that produced it.
+- **Symbolic.** Repeats, pattern calls and transformations remain nodes.
+- **Traceable.** Each node records its source location and the pattern call that produced it.
 - **Format-independent.** No MIDI numbers, no XML concepts, no engine settings.
 
 ### Schema (illustrative)
@@ -82,7 +82,7 @@ Node =
   | Span      { kind: slur | hairpin | …, child }
   | Mark      { kind: dynamic | text | …, value }
   | Repeat    { count, child, endings[] }
-  | Instance  { phrase, arguments, body: NodeRef }
+  | Instance  { pattern, arguments, body: NodeRef }
   | Transform { kind, parameters, child }
 
 Pitch        { letter, alteration, octave }       // spelling kept
@@ -118,7 +118,7 @@ An event limit (1,000,000 by default, configurable) stops nested repeats from pr
 
 | Item | Owned by | Referenced by |
 |---|---|---|
-| Notes | A phrase or a part | Instances |
+| Notes | A pattern or a part | Instances |
 | Tempo, metre, key | The piece | Nothing outside it |
 | Start, gain, pan, repeat | The arrangement item | Nothing |
 | Audio files | The project or a package, by content hash | Clips and instruments |
@@ -189,7 +189,7 @@ If the engine crashes, the CLI reports it and the user's work is unaffected. If 
 | Backend | Source | Loses |
 |---|---|---|
 | MIDI | Plan | Spelling, slurs, voices, layout |
-| MusicXML | Music IR | Phrases, arrangements, audio clips, engine settings |
+| MusicXML | Music IR | Patterns, arrangements, audio clips, engine settings |
 | SVG score | MusicXML through Verovio | The same |
 | WAV/FLAC | Plan | Everything symbolic |
 

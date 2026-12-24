@@ -1,0 +1,18 @@
+// People singing. Write the note, then what is sung, then the beats.
+composition Chant {
+    tempo 72
+    meter 4/4
+    key A minor
+
+    // A high woman's voice.
+    part human(woman, high) {
+        A4 "Haaa" 2  C5 "Mi-" 1  B4 "o" 1
+        A4 "Haaa" 3  rest 1
+    }
+
+    // A low man's voice. No notes given, so Muse picks a comfortable one.
+    part human(man, low) {
+        "Hooo" 4
+        "Hooo" 4
+    }
+}

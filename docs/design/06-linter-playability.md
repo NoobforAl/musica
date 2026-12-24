@@ -88,7 +88,7 @@ Opt-in rule sets, such as `theory.common-practice`: parallel fifths and octaves,
 
 Code, severity, certainty, source location, bar and beat, part and instrument, message, evidence, suggested change, and a link to an explanation (`muse explain P201`).
 
-Problems inside a phrase show both the phrase and the call that made it a problem. The same problem repeated 64 times is reported once with a count.
+Problems inside a pattern show both the pattern and the call that made it a problem. The same problem repeated 64 times is reported once with a count.
 
 ## Controlling the linter
 
@@ -101,7 +101,7 @@ rules = ["playability", "theory.common-practice"]
 P201 = "error"
 ```
 
-In source, `allow P201 "played by two guitarists" { … }` silences a rule for one passage. The reason is required.
+In source, `allow P201 "played by two guitarists"` silences a rule for the next measure. The reason is required.
 
 ## Measuring quality
 

@@ -99,7 +99,7 @@ MusicXML is covered in depth in [its own document](11-musicxml.md).
 | **LilyPond** | Text input | No | Phase 7, optional |
 | **ABC** | Informal standard | Maybe | No |
 
-**No existing format can be the internal format.** MusicXML has no parameterised phrases or arrangements. MIDI cannot tell C♯ from D♭ and has no slurs, voices or layout **[Background]**.
+**No existing format can be the internal format.** MusicXML has no parameterised patterns or arrangements. MIDI cannot tell C♯ from D♭ and has no slurs, voices or layout **[Background]**.
 
 **Engraving.** Verovio (LGPL-3.0, 6.5.0 December 2026) reads MusicXML and MEI and writes SVG. Use it as an external program. MuseScore and LilyPond stay optional tools that the user installs. VexFlow and alphaTab suit a future browser preview.
 
@@ -108,7 +108,7 @@ MusicXML is covered in depth in [its own document](11-musicxml.md).
 | Source | Contribution |
 |---|---|
 | Sayegh (1989) | Guitar fingering as a shortest path through a layered graph |
-| Radicioni | Extends Sayegh with phrase segmentation and biomechanical comfort |
+| Radicioni | Extends Sayegh with pattern segmentation and biomechanical comfort |
 | Hori and Sagayama | Minimises the *hardest* transition instead of the total. A better match for "can this be played?" |
 | Parncutt et al. (1997) | Piano fingering from twelve ergonomic rules, including maximum finger spans |
 | ISMIR 2007, paper 355 | Dynamic programming for polyphonic piano, adjustable to hand size |

@@ -1,0 +1,20 @@
+// For longer music, give each instrument its own part.
+use Violin as vi
+use Cello as vc
+
+composition Duet {
+    tempo 80
+    meter 3/4
+    key G major
+
+    part vi {
+        measure 1 { G4 half  B4 quarter }
+        measure 2 { D5 half  rest quarter }
+    }
+
+    part vc {
+        repeat 2 {
+            measure { G2 half  D3 quarter }
+        }
+    }
+}

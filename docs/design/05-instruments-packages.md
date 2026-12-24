@@ -30,7 +30,7 @@ Playability algorithms live in the Muse core. Packages supply only numbers.
 | `bowed` | String tunings, body size | Violin, viola, cello, bass |
 | `wind` | Breath model, tonguing speed, register breaks | Flute, oboe, brass |
 | `limbs` | Pieces of the kit, reach groups, hands and feet | Drum kit, percussion |
-| `voice` | Range, comfortable range, breath | Singers |
+| `singer` | Range, comfortable range, breath | Singers |
 
 **Why not let packages define algorithms?** Then linting would run other people's code, and results would vary in quality. A new family needs a change to Muse, which is acceptable because families are few.
 
@@ -38,7 +38,7 @@ Human limits (hand span, stretch, speed) belong to the **player profile**, not t
 
 ## Articulations
 
-Muse defines a standard vocabulary: `stacc`, `tenuto`, `accent`, `legato`, `pizz`, `arco`, `trem`, `mute` and others. Each instrument maps the names it supports to a sample switch or a gate change.
+Muse defines a standard vocabulary: `staccato`, `tenuto`, `accent`, `legato`, `pizzicato`, `bowed`, `tremolo`, `muted` and others. Each instrument maps the names it supports to a sample switch or a gate change.
 
 An unsupported articulation falls back to the plain sound with a warning. It still appears in the score.
 
@@ -48,7 +48,7 @@ An unsupported articulation falls back to the plain sound with a warning. It sti
 |---|---|
 | `instruments` | Instrument definitions, ensembles |
 | `sounds` | Sample references and SFZ files |
-| `phrases` | Reusable musical material |
+| `patterns` | Reusable musical material |
 | `template` | Starter projects |
 
 **Packages contain data only.** No install scripts, native code or plugins. This removes the largest supply-chain risk outright.

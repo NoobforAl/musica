@@ -1,0 +1,11 @@
+// One instrument. Notes without a length share the measure equally.
+composition Twinkle {
+    instrument Piano
+    tempo 100
+    meter 4/4
+
+    measure 1 { C4 C4 G4 G4 }
+    measure 2 { A4 A4 G4 half }
+    measure 3 { F4 F4 E4 E4 }
+    measure 4 { D4 D4 C4 half }
+}

@@ -1,7 +1,11 @@
-// Expected: error. A phrase cannot call itself; it would never end.
-phrase endless { C4:q endless }
+// Expected: error. A pattern cannot use itself; it would never end.
+pattern Endless {
+    C4 quarter
+    Endless
+}
 
-piece Loop {
-  time 4/4
-  part flute: Flute { endless }
+composition Loop {
+    instrument Flute
+    meter 4/4
+    measure 1 { Endless }
 }

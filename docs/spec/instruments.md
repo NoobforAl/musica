@@ -5,13 +5,13 @@ The instruments planned for Muse's official library. **Draft.**
 - **Range** is sounding pitch, for an experienced player. The figures are common reference values from general knowledge, not measured. Players must review them before phase 6 uses them for warnings.
 - **Written** shows how the part is printed compared with how it sounds.
 - **Sound** is a free source that contains the instrument, checked in December 2026. "None yet" means it works for notation and analysis, and plays with the test synth.
-- **Phase** is when it arrives. Until phase 5, instruments are built in and need no import.
+- **Phase** is when it arrives. Until phase 5, instruments are built in. `use` only gives them a short name.
 
 **The first set (phase 3) has 17 instruments:** piano, violin, viola, cello, contrabass, harp, flute, oboe, clarinet, bassoon, horn, trumpet, trombone, tuba, timpani, guitar and bass guitar. That covers a small orchestra and most of a band.
 
 ## Strings: `muse/orchestra`
 
-| Name | Range | Written | Mechanism | Sound | Phase |
+| Name | Range | Written | Kind | Sound | Phase |
 |---|---|---|---|---|---|
 | `Violin` | G3 to A7 | As sounding | `bowed` G3 D4 A4 E5 | VSCO 2 | 3 |
 | `Viola` | C3 to E6 | As sounding | `bowed` C3 G3 D4 A4 | VSCO 2 (section) | 3 |
@@ -34,7 +34,7 @@ The instruments planned for Muse's official library. **Draft.**
 | `SopranoRecorder` | C5 to D7 | Down P8 | VCSL | 5 |
 | `AltoRecorder` | F4 to G6 | As sounding | VCSL | 5 |
 
-All use the `wind` mechanism.
+All use the `wind` kind.
 
 ## Brass: `muse/orchestra`
 
@@ -47,7 +47,7 @@ All use the `wind` mechanism.
 | `Euphonium` | E2 to Bb4 | As sounding | None yet | 5 |
 | `Tuba` | D1 to F4 | As sounding | VSCO 2 | 3 |
 
-All use the `wind` mechanism.
+All use the `wind` kind.
 
 ## Saxophones: `muse/band`
 
@@ -58,7 +58,7 @@ All use the `wind` mechanism.
 | `TenorSax` (B♭) | Ab2 to Eb5 | Up M9 | MTG SoloSax, VCSL | 5 |
 | `BaritoneSax` (E♭) | Db2 to Ab4 | Up M13 | MTG SoloSax | 5 |
 
-All use the `wind` mechanism.
+All use the `wind` kind.
 
 ## Guitars and other fretted instruments: `muse/band`
 
@@ -130,7 +130,7 @@ Untuned instruments use the **names of the drums** in place of pitches. The inst
 | `Baritone` | G2 to G4 | As sounding | 5 |
 | `Bass` | E2 to E4 | As sounding | 5 |
 
-All use the `voice` mechanism. No free choir recording has been verified, only a synthetic choir pad (FreePats). Lyrics arrive in phase 7, and singing actual words is not planned.
+All use the `singer` kind. `human(woman, high)` is another way to write `Soprano`; see [singing](grammar.md#singing). No free choir recording has been verified, only a synthetic choir pad (FreePats). Sung text is part of the language from phase 2 and is printed from phase 7. Hearing real words is planned for [phase 10E](../phase10-plan.md).
 
 ## World instruments: `muse/world`
 
@@ -169,34 +169,23 @@ They have no mechanism, so playability is not checked.
 ## Example: a small band
 
 ```muse
-import TenorSax, ElectricGuitar, BassGuitar, DrumKit from "muse/band"
+use TenorSax as sax
+use ElectricGuitar as guitar
+use BassGuitar as bass
+use DrumKit as drums
 
-piece Groove {
-  key G minor
-  time 4/4
-  tempo 104
+composition Groove {
+    tempo 104
+    meter 4/4
+    key G minor
 
-  part sax: TenorSax {
-    mf G4:q. A4:e Bb4:h |
-    A4:q F#4 D4:h |
-  }
-
-  part guitar: ElectricGuitar {
-    [G3 Bb3 D4]:q-stacc r [G3 Bb3 D4]-stacc r |
-    [F#3 A3 D4]:q-stacc r [F#3 A3 D4]-stacc r |
-  }
-
-  part bass: BassGuitar {
-    G1:q D2 G2 D2 |
-    D2:q A2 D3 A2 |
-  }
-
-  part drums: DrumKit {
-    repeat 2 {
-      voice hands { hihat:e hihat [hihat snare] hihat hihat hihat [hihat snare] hihat | }
-      voice feet  { kick:q r kick r | }
+    measure 1 {
+        sax.G4 quarter.  A4 eighth  Bb4 half
+        guitar.chord G3 Bb3 D4 quarter staccato  rest quarter
+        guitar.chord G3 Bb3 D4 quarter staccato  rest quarter
+        bass.G1 D2 G2 D2
+        drums.kick snare kick snare
     }
-  }
 }
 ```
 

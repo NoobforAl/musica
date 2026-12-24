@@ -13,14 +13,15 @@ Raise audio quality from a good preview to something releasable, **guided by wha
 
 ## Scope
 
-Four independent releases. Choose the order from user demand; the order below is the default. Each can be dropped.
+Five independent releases. Choose the order from user demand; the order below is the default. Each can be dropped.
 
 | Release | Contents | Effort |
 |---|---|---|
 | **10A: Mixing** | Audio tracks and clips, fades, buses, automation, reverb, EQ, compressor, limiter, loudness report, FLAC and separate track export | 2 |
 | **10B: Expression** | Swing, seeded humanisation, phrase shaping, better legato | 1 to 2 |
 | **10C: Plugins** | CLAP instruments and effects, then VST3 | 2 to 3 |
-| **10D: Live** | Re-evaluating while playing, `repeat forever`, MIDI input | 2 to 3 |
+| **10D: Live** | Re-evaluating while playing, endless repeats, MIDI input | 2 to 3 |
+| **10E: Singing** | Real sung words for `human` voices, starting with one or two languages | 3 or more |
 
 ## Technical tasks
 
@@ -45,7 +46,13 @@ Four independent releases. Choose the order from user demand; the order below is
 **10D**
 1. Rules for changing music at bar boundaries.
 2. Replacing part of a plan during playback.
-3. Live-only `forever`, refused by export and by normal checking.
+3. Live-only endless repeats, refused by export and by normal checking.
+
+**10E**
+1. Compare OpenUtau, DiffSinger and NNSVS on the [Requiem example](../examples/07-requiem.muse).
+2. Turn sung text into speech sounds for each language.
+3. Run the singer as a separate program that returns audio; place it on the timeline as a clip.
+4. Voices as optional downloads, each with a clear licence and the singer's consent.
 
 ## Architectural decisions
 
@@ -78,6 +85,7 @@ One release per part, each with documentation and examples.
 - [ ] **10B:** in a blind comparison, listeners prefer the expressive version; exact mode is unchanged.
 - [ ] **10C:** a crashing plugin never stops Muse; at least 10 popular plugins work.
 - [ ] **10D:** changes take effect at the next bar without a gap.
+- [ ] **10E:** listeners can write down most of the sung words, and every voice offered has a licence that permits sharing the result.
 - [ ] Ordinary pieces still render identically to earlier versions unless the user opts in.
 
 ## Milestones
@@ -95,7 +103,7 @@ One per release, after a short review of user requests.
 
 ## Parallel work
 
-10A and 10B are independent. 10C benefits from 10A's buses. 10D needs neither.
+10A and 10B are independent. 10C benefits from 10A's buses. 10D and 10E need neither.
 
 ## Deferred or not planned
 

@@ -1,279 +1,227 @@
 # Grammar
 
-How Muse source is structured: diagrams first, formal rules after. **Draft:** the phase 1 user test may change it. Each word is explained in [keywords](keywords.md).
+How Muse is written. **Draft:** the phase 1 user test may change it. Every word is explained in [keywords](keywords.md), and the [examples](../../examples/README.md) show it in use.
 
-## The whole language
+## The idea
 
-What can go inside what:
+```muse
+use Violin as vi
+use Cello as vc
+
+composition Evening {
+    tempo 90
+    meter 4/4
+
+    measure 1 {
+        vi.D5 quarter  F5 quarter  A5 half
+        vc.D3 whole
+    }
+}
+```
+
+- `use Violin as vi` gives the violin a short name.
+- `vi.D5 quarter` means *the violin plays D5 for a quarter note*.
+- Everything in one `measure` sounds together, one line for each instrument.
+- `{ }` holds things that belong together. There are no semicolons.
+
+## What goes inside what
 
 ```mermaid
 flowchart TD
-  FILE["Source file"] --> IMPORT["import"]
-  FILE --> PHRASE["phrase"]
-  FILE --> PIECE["piece"]
-  FILE --> ARR["arrangement"]
-  FILE --> INST["instrument"]
-  FILE --> ENS["ensemble"]
-
-  PIECE --> SET["Settings<br/>title, key, time, tempo"]
-  PIECE --> PART["part"]
-  PIECE --> TRACK["track"]
-  PART --> MUSIC["Music"]
-  PHRASE --> MUSIC
-
-  ARR --> PLAY["play"]
-  ARR --> TRACK
-  TRACK --> CLIP["audio"]
-
-  INST --> LAYER["layer"]
-  INST --> MECH["mechanism"]
-  INST --> SOUND["sound"]
-  LAYER --> SOUND
+  FILE["File"] --> USE["use<br/>short names"]
+  FILE --> PAT["pattern<br/>music to reuse"]
+  FILE --> COMP["composition<br/>a piece of music"]
+  FILE --> MAIN["main<br/>play pieces together"]
+  FILE --> INST["instrument, ensemble<br/>make your own"]
+  COMP --> SET["tempo, meter, key"]
+  COMP --> PART["part<br/>one instrument or singer"]
+  COMP --> MEAS["measure"]
+  PART --> MEAS
+  MEAS --> LINE["A line for each instrument"]
+  LINE --> NOTE["notes, chords, rests, patterns"]
 ```
 
-## How things refer to each other
+Small pieces need only measures. Use `part` when the music is long.
 
-Solid arrows contain; dotted arrows refer by name.
-
-```mermaid
-flowchart LR
-  ARR["arrangement Evening"] -.->|"play"| P1["piece Theme"]
-  ARR -.->|"play"| P2["piece Drone"]
-  P1 --> V["part violin"]
-  P1 --> C["part cello"]
-  V -.->|"played on"| VI["instrument Violin"]
-  C -.->|"played on"| CI["instrument Cello"]
-  C -.->|"calls"| PH["phrase pulse"]
-```
-
-Nothing points back. A piece does not know which arrangements use it, and a phrase does not know who calls it.
-
-## Music
-
-Everything that can appear in a part, voice or phrase:
+## How long is a note?
 
 ```mermaid
 flowchart TD
-  M["Music"] --> EV["Events"]
-  M --> GR["Groups"]
-  M --> RE["Repetition"]
-  M --> TR["Transformations"]
-  M --> MK["Marks"]
-  M --> CALL["Phrase call"]
-
-  EV --> E1["Note: C4:q"]
-  EV --> E2["Chord: C4 E4 G4"]
-  EV --> E3["Rest: r:q"]
-
-  GR --> G1["triplet, tuplet"]
-  GR --> G2["slur, grace"]
-  GR --> G3["voice"]
-  GR --> G4["cresc, dim"]
-
-  RE --> R1["repeat 4"]
-  RE --> R2["repeat for 8 bars"]
-
-  TR --> T1["transpose, stretch"]
-  TR --> T2["reverse, invert"]
-
-  MK --> K1["Dynamics: p, mf, f"]
-  MK --> K2["Bar check"]
+  Q{"What do you want?"}
+  Q -->|"One note"| A["D5 quarter"]
+  Q -->|"Many notes, same speed"| B["D5 F5 A5 F5 each eighth"]
+  Q -->|"Count in beats"| C["D5 1"]
+  Q -->|"Just fill the measure"| D["D5 F5 A5 F5"]
+  Q -->|"Squeeze notes into a length"| E["{ C5 D5 E5 } quarter"]
 ```
 
-Groups, repeats and transformations contain more music, so they can be nested freely.
+1. **A length after a note** belongs to that note: `D5 quarter`, or `D5 q` for short.
+2. **`each`** gives the same length to all the notes before it on the line that have none.
+3. **A number** counts beats: in 4/4, `1` is a quarter note, `2` a half and `0.5` an eighth.
+4. **Notes with no length** share what is left of the measure equally: in 4/4, `C4 C4 G4 half` is quarter, quarter, half.
+5. **`{ }` with a length** shares that length: `{ C5 D5 E5 } quarter` is a triplet.
 
-## Anatomy of a note
+Each instrument must fill the measure exactly, or play nothing in it. If not, Muse names the measure and the instrument.
 
-`Bb4:q.-stacc-accent(gate: 60%)~`
+Sharing must give an ordinary length. Three notes alone in a 4/4 measure are an error, because usually one was forgotten.
 
-```mermaid
-flowchart LR
-  A["Bb4<br/>pitch"] --> B[":q.<br/>duration"] --> C["-stacc-accent<br/>articulations"] --> D["(gate: 60%)<br/>options"] --> E["~<br/>tie"]
+## Who plays?
+
+- `vi.` holds until the end of the line, so `vi.D5 F5 A5` is all violin. Writing `vi.D5 vi.F5 vi.A5` is also fine.
+- Two lines for the same instrument in one measure follow each other.
+- A `part` can hold notes without `measure`. They follow each other and Muse counts the measures, so every note needs a length.
+- With `instrument Piano` in the composition, or inside a `part`, no short name is needed.
+
+## Notes
+
+- Letters or Do Re Mi, mixed freely: `vi.E5` and `vi.Mi5` are the same note.
+- `#` is sharp and `b` is flat: `F#5`, `Bb3`.
+- Without a number, a note uses the octave of the note before it: `D5 F A` is D5 F5 A5. An instrument starts at octave 4, or at 3 if it reads bass clef.
+
+## Singing
+
+```muse
+composition Chant {
+    meter 4/4
+
+    part human(woman, high) {
+        A4 "Haaa" 2  C5 "Mi-" 1  B4 "o" 1
+        A4 "Haaa" 3  rest 1
+    }
+}
 ```
 
-Only the pitch is required, in this order. Without a duration, the previous one is used.
+- Write the note, then what is sung, then the length.
+- A hyphen at the end shows that the word continues: `"Mi-" "o"`.
+- A note with no text continues the last syllable.
+- Text with no note repeats the last note: `"Haaaa" 1`. If there was none yet, Muse picks a comfortable note for that voice and says which.
 
-## Choosing how to repeat
-
-```mermaid
-flowchart TD
-  Q1{"Know how many times?"} -->|"Yes"| Q2{"Different endings?"}
-  Q2 -->|"No"| A["repeat 4"]
-  Q2 -->|"Yes"| B["repeat 2 with ending 1 and ending 2"]
-  Q1 -->|"No, only how long"| Q3{"May the last one be cut short?"}
-  Q3 -->|"No"| C["repeat for 8 bars"]
-  Q3 -->|"Yes"| D["repeat for 30s cut"]
-```
-
-## From phrase to notes
-
-`repeat 2 { pulse(D2) }`, where `pulse` plays the root, fifth, octave and fifth:
-
-```mermaid
-flowchart LR
-  R["repeat 2"] --> P["pulse(D2)"]
-  P --> N1["D2:e"] --> N2["A2:e"] --> N3["D3:e"] --> N4["A2:e"]
-```
-
-Muse stores these four notes once and plays them twice.
-
-## Common patterns
-
-| Goal | Pattern |
+| Write | Voice name |
 |---|---|
-| Melody | `C4:q D4 E4 F4 \|` |
-| Chord | `[C4 E4 G4]:w \|` |
-| Broken chord | `repeat 2 { C4:e E4 G4 E4 } \|` |
-| Reusable figure | `phrase riff { E4:e G4 A4 G4 }`, then `riff riff \|` |
-| Figure on any root | `phrase fifth(root: pitch) { root:h (root + P5):h }` |
-| Same music, higher | `transpose up P8 { riff }` |
-| Two lines on one staff | `voice upper { … } voice lower { … }` |
-| First and second endings | `repeat 2 { … } ending 1 { … } ending 2 { … }` |
-| Echo in stereo | `play Theme { at bar 1 pan left 40% }` and `play Theme { at bar 3 pan right 40% gain -8dB }` |
+| `human(woman, high)` | `Soprano` |
+| `human(woman, middle)` or `human(woman)` | `MezzoSoprano` |
+| `human(woman, low)` | `Alto` |
+| `human(man, high)` | `Tenor` |
+| `human(man, middle)` or `human(man)` | `Baritone` |
+| `human(man, low)` | `Bass` |
+
+Both forms mean the same, and both can have a short name: `use Soprano as so`.
+
+## Common needs
+
+| Goal | Write |
+|---|---|
+| Chord | `chord D4 F4 A4 half` |
+| Rest | `rest quarter` |
+| Repeat | `repeat 4 { measure { … } }` or `repeat 4 { D4 eighth }` |
+| Different endings | `repeat 2 { … ending 1 { … } ending 2 { … } }` |
+| Pattern | `pattern Arpeggio(root) { … }`, then `vi.Arpeggio(C4)` |
+| Pattern from a file | `use "patterns/basic" as te`, then `te.Arpeggio(C4)` |
+| Violin plays that | `vi.te.Arpeggio(C4)` |
+| Loud, then softer | `f D5 half  dim C5 half` |
+| Repeat a note quickly, in sixteenths | `A4 quarter tremolo` |
+| Join two notes | `A5 eighth tie` |
+| Silent for some measures | Skip the numbers: `measure 1 { … }` then `measure 9 { … }` |
 
 ## Formal grammar
 
-`{ x }` means any number, `[ x ]` means optional, `|` means or. Quoted text is typed exactly.
+For whoever builds the parser. `{ x }` means any number, `[ x ]` means optional, `|` means or. Quoted text is typed exactly. `NL` is the end of a line.
 
 ```text
-file         = { pitchmode | import | piece | phrase | instrument
-                 | ensemble | arrangement } ;
-pitchmode    = "pitches" ( "scientific" | "solfege" ) ;
-import       = "import" name { "," name } "from" string ;
+file         = { NL | use | pattern | composition | main | instrument | ensemble } ;
+use          = "use" ( name | human | string ) [ "as" name ] ;
+human        = "human" "(" ( "woman" | "man" ) [ "," ( "high" | "middle" | "low" ) ] ")" ;
+title        = name | string ;
 
-(* Pieces *)
-piece        = "piece" name "{" { setting | change | part | track } "}" ;
-setting      = "title" string
-             | "key" keyname
-             | "time" integer "/" integer
-             | "tempo" tempo
-             | "pickup" duration
-             | "tuning" number ;
-change       = "at" barpos "{" { setting } "}" ;
-tempo        = [ duration "=" ] number [ "->" number "over" length ] ;
-part         = "part" name ":" name "{" [ "pitches" "written" ] music "}" ;
+(* Compositions *)
+composition  = "composition" title "{" { NL | setting | part | section | order | music } "}" ;
+setting      = "instrument" ( name | human )
+             | "tempo" [ length "=" ] number [ "to" number ]
+             | "meter" integer "/" integer
+             | "key" PITCH ( "major" | "minor" )
+             | "pickup" length
+             | "by" string ;
+part         = "part" ( name | human ) "{" { NL | setting | music | item } "}" ;
+section      = "section" title "{" { NL | setting | part | music } "}" ;
+order        = "order" title { "," title } ;
+music        = measure | repeatmusic | allow ;
+measure      = "measure" [ integer ] "{" { NL | item } "}" ;
+repeatmusic  = "repeat" integer "{" { NL | music | ending } "}" ;
+ending       = "ending" integer "{" { NL | music } "}" ;
+allow        = "allow" CODE string ;
 
-(* Phrases *)
-phrase       = "phrase" name [ "(" [ param { "," param } ] ")" ]
-               [ "needs" name ] "{" music "}" ;
-param        = name ":" type [ "=" value ] ;
-type         = "pitch" | "interval" | "duration" | "time" | "number"
-             | "chord" | "scale" | "instrument" | "phrase" ;
-call         = name [ "(" [ argument { "," argument } ] ")" ] ;
-argument     = [ name ":" ] value ;
-
-(* Music *)
-music        = { event | "|" | dynamic | group | repeat | transform
-                 | call | allow } ;
-event        = ( pitchvalue | chord | "r" ) [ ":" lengthvalue ]
-               { "-" name } [ options ] [ "~" ] ;
-chord        = "[" pitchvalue { pitchvalue } "]" | voicing ;
-voicing      = "voicing" "(" value "," "on" ":" value ")" ;
-pitchvalue   = PITCH | name | "(" pitchexpr ")" ;
-pitchexpr    = ( PITCH | name ) { ( "+" | "-" ) ( INTERVAL | name ) } ;
-lengthvalue  = duration | name ;
-options      = "(" option { "," option } ")" ;
-option       = "gate" ":" percent | "sound" ":" abstime
-             | "velocity" ":" integer ;
-
-group        = ( "triplet"
-               | "tuplet" integer ":" integer
-               | "slur"
-               | "grace"
-               | "voice" name
-               | ( "cresc" | "dim" ) "to" dynamic
-               | "roll" ( "up" | "down" ) value
-               | "degrees" "in" keyname ) "{" music "}" ;
-repeat       = "repeat" ( integer | "for" length [ "whole" | "cut" ] )
-               "{" music "}" { "ending" integer "{" music "}" } ;
-transform    = ( "transpose" ( "up" | "down" ) step
-               | "stretch" number
-               | "reverse"
-               | "invert" "around" pitchvalue ) "{" music "}" ;
-step         = INTERVAL | integer "semitones" | name ;
-allow        = "allow" CODE string "{" music "}" ;
-
-(* Instruments *)
-instrument   = "instrument" name "{" { instrumentitem } "}" ;
-instrumentitem = "family" name
-             | "clef" name
-             | "written" ( "up" | "down" ) INTERVAL
-             | "range" PITCH ".." PITCH
-             | "mechanism" ( name | "voice" ) "{" { property } "}"
-             | "articulation" name "{" { property } "}"
-             | sound
-             | "layer" name "{" sound "}" ;
-sound        = "sound" ( ( "sfz" | "sf2" ) string
-                       | "synth" name [ "{" { property } "}" ] )
-               [ "gain" decibels ]
-               [ "when" "velocity" integer ".." integer ] ;
-property     = name literal { literal } ;
-literal      = PITCH | INTERVAL | abstime | number | string | percent | decibels ;
-ensemble     = "ensemble" name "{" { name ":" name } "}" ;
-
-(* Arrangements *)
-arrangement  = "arrangement" name "{" { setting | change | play | track } "}" ;
-play         = "play" name [ "as" name ] [ "{" { placement } "}" ] ;
-placement    = "at" start | "gain" decibels | "pan" pan
-             | "repeat" integer | "tempo" "own" ;
-start        = ( barpos | abstime | "end" "of" name ) [ "+" abstime ] ;
-pan          = "center" | ( "left" | "right" ) percent ;
-track        = "track" name "{" { clip } "}" ;
-clip         = "audio" string "at" start
-               { "gain" decibels | "fade" ( "in" | "out" ) abstime } ;
-
-(* Values *)
-value        = PITCH | INTERVAL | duration | abstime | number | string
-             | percent | decibels | call | "player" | "(" pitchexpr ")" ;
-barpos       = "bar" integer [ "beat" number ] ;
-length       = integer ( "bar" | "bars" ) | abstime ;
-keyname      = LETTER [ "#" | "b" ] ( "major" | "minor" ) ;
-duration     = ( "w" | "h" | "q" | "e" | "s" | "t" | integer "/" integer )
-               { "." } ;
-abstime      = number ( "ms" | "s" ) ;
-percent      = number "%" ;
-decibels     = [ "-" | "+" ] number "dB" ;
+(* Inside a measure *)
+item         = { PREFIX } ( sound [ length ] { mark }
+                          | group | repeatnotes )
+             | "each" length | dynamic | "cresc" | "dim" ;
+sound        = pitch [ string ] | string | "rest" | "chord" pitch { pitch } | call ;
+group        = "{" { NL | item } "}" [ length ] ;
+repeatnotes  = "repeat" integer "{" { NL | item } "}" ;
+pitch        = PITCH | LOWNAME { ( "+" | "-" ) interval } ;
+call         = CAPNAME [ "(" value { "," value } ")" ] { change } ;
+change       = ( "up" | "down" ) interval | "reversed" | "mirrored" PITCH | "stretched" number ;
+mark         = "tie" | "tremolo" | "trill" | "staccato" | "accent" | "tenuto" | "legato"
+             | "pizzicato" | "bowed" | "muted" | "hold" | "strum" ;
 dynamic      = "ppp" | "pp" | "p" | "mp" | "mf" | "f" | "ff" | "fff" ;
 
-(* Tokens *)
-PITCH        = LETTER [ "#" | "##" | "b" | "bb" ] [ "-" ] DIGIT { DIGIT }
-             | SOLFEGE [ "#" | "##" | "b" | "bb" ] [ "-" ] DIGIT { DIGIT } ;
-LETTER       = "A" | "B" | "C" | "D" | "E" | "F" | "G" ;
-SOLFEGE      = "Do" | "Re" | "Mi" | "Fa" | "Sol" | "La" | "Si" ;
-INTERVAL     = ( "m" | "M" | "P" | "aug" | "dim" ) DIGIT { DIGIT } ;
-CODE         = ( "P" | "T" | "A" ) DIGIT DIGIT DIGIT ;
+(* Patterns *)
+pattern      = "pattern" name [ "(" LOWNAME [ "=" value ] { "," LOWNAME [ "=" value ] } ")" ]
+               "{" { NL | item | measure } "}" ;
+
+(* Playing pieces together *)
+main         = "main" "{" { NL | setting | play } "}" ;
+play         = "play" ( string | { PREFIX } call ) [ "on" ( name | human ) ]
+               [ "{" { NL | option } "}" ] ;
+option       = "start" ( "measure" integer | time ) | "after" title
+             | "pan" ( "center" | ( "left" | "right" ) [ percent ] )
+             | "volume" percent | "repeat" integer
+             | "for" ( integer "measures" | time ) [ "cut" ]
+             | "own" "tempo" | "fade" ( "in" | "out" ) time ;
+
+(* Making instruments *)
+ensemble     = "ensemble" name "{" { NL | name [ "as" name ] } "}" ;
+instrument   = "instrument" name [ "like" name ] "{" { NL | property | layer } "}" ;
+layer        = "layer" name "{" { NL | property } "}" ;
+property     = "range" PITCH "to" PITCH | "clef" name | "written" ( "up" | "down" ) interval
+             | "kind" name | "strings" PITCH { PITCH } | "frets" integer
+             | "sound" string | "technique" mark string
+             | "volume" percent | "octave" [ "-" ] integer ;
+
+(* Small pieces *)
+value        = PITCH | interval | length | string ;
+length       = LENGTH | number ;
+interval     = INTERVAL | integer ;
+time         = number ( "seconds" | "ms" ) ;
+percent      = number "%" ;
+name         = CAPNAME | LOWNAME ;
 ```
 
-`name`, `string`, `integer`, `number` and `DIGIT` have their usual meanings. Comments run from `//` to the end of the line. Line breaks count as spaces.
+| Token | Form | Example |
+|---|---|---|
+| `PITCH` | `A` to `G` or `Do Re Mi Fa Sol La Si`; optional `#` `##` `b` `bb`; optional octave | `F#5`, `Mi4` |
+| `LENGTH` | `whole half quarter eighth sixteenth thirtysecond` or `w h q e s t`, with an optional dot | `quarter`, `q.` |
+| `INTERVAL` | A word or its short form | `perfectFifth`, `P5` |
+| `PREFIX` | A name and a dot, touching what follows | `vi.` |
+| `CAPNAME` | Starts with a capital | `Arpeggio` |
+| `LOWNAME` | Starts with a small letter | `root`, `kick` |
+| `CODE` | A rule number | `P201` |
 
 ### Reading rules
 
-1. An opening bracket touching the previous token starts options or arguments. After a space, it starts a pitch expression.
-2. In a chord, the duration, articulations and options after `]` apply to every note.
-3. Inside `degrees`, notes are `do re mi fa sol la ti`, written in lowercase without an octave.
-4. A `CODE` is recognised only directly after `allow`.
-5. In a part for untuned percussion, a name in place of a pitch is a drum, such as `kick` or `snare`. See [instruments](instruments.md).
-6. A duration carries on until changed, within one block. The first note in each block must state its own.
-7. A name alone, such as `riff`, `kick` or `root`, is read as one plain word. Its meaning is decided once names are known: a phrase is called, while a drum or pitch parameter is played as a note. One name cannot be two of these in the same place.
-
-### Checked after parsing
-
-The grammar allows these, but the compiler rejects them:
-
-- A bar that is too long or too short.
-- A phrase that calls itself, directly or through another.
-- `gate` and `sound` on the same note.
-- A tie to a different pitch.
-- Scientific and solfège names in one block.
-- A metre change that is not at the start of a bar.
-- A bar position in an arrangement with no `time` and `tempo`.
+1. Comments run from `//` to the end of the line.
+2. A line break ends a line of notes. Elsewhere it is only a space.
+3. **Capitals matter** inside measures: `Arpeggio` is a pattern, while `root` or `kick` is a pattern's input or a drum.
+4. `chord` takes every note up to a length, `each`, a mark or the end of the line.
+5. `each` reaches back to the start of the line or the previous `each`, and skips notes that already have a length.
+6. Measure numbers are optional. A skipped number means silence, and so does a part that ends early. Going backwards is an error.
+7. A pattern must state its lengths, unless it is written in measures.
+8. Text right after a note belongs to that note.
+9. A pattern that is longer than a measure must be the only thing its instrument plays there. It continues into the next measures, where that instrument must have nothing written.
 
 ## Open points
 
 | Point | Current choice |
 |---|---|
-| Choosing the octave in `degrees` | Not designed |
-| Several staves for piano | Voices only; staff syntax comes with phase 7 |
-| Lyrics | Phase 7 |
-| Assigning a part to a member of an `ensemble` | Not designed: an ensemble can be defined but not used yet |
-| Seventh note of the scale | `Si` in fixed do, `ti` in movable do; to be tested with users |
+| What is one beat in 6/8 or 12/8? | The lower number: an eighth. Musicians usually feel a dotted quarter |
+| Two hands on one piano | Two names: `use Piano as right` and `use Piano as left` |
+| Curved slur lines | `legato` only |

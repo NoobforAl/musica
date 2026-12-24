@@ -1,0 +1,39 @@
+// Several compositions played together.
+use DrumKit as dr
+
+composition Melody {
+    instrument Violin
+    meter 4/4
+    measure 1 { D5 quarter  F5 quarter  A5 half }
+    measure 2 { G5 half  D5 half }
+}
+
+composition Bass {
+    instrument BassGuitar
+    meter 4/4
+    measure 1 { D2 D2 A2 A2 }
+    measure 2 { G2 G2 D2 D2 }
+}
+
+composition Percussion {
+    meter 4/4
+    repeat 2 {
+        measure { dr.kick snare kick snare }
+    }
+}
+
+main {
+    tempo 100
+
+    play Melody {
+        pan left
+        volume 80%
+    }
+
+    play Bass {
+        pan right
+        volume 70%
+    }
+
+    play Percussion { start measure 2 }
+}
