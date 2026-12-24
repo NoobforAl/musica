@@ -90,3 +90,17 @@ func TestSilentRepeats(t *testing.T) {
 		}
 	})
 }
+
+// Windows treats f1 and F1 as the same file, so a file can use itself under many names.
+func TestManySpellings(t *testing.T) {
+	quickly(t, func() {
+		reads := 0
+		l := load("use \"n0\" as aa\nuse \"m0\" as bb\n", func(string) (string, error) {
+			reads++
+			return fmt.Sprintf("use \"n%d\" as aa\nuse \"m%d\" as bb\n", reads, reads), nil
+		})
+		if ds := l.Sorted(); reads > maxFiles || len(ds) != 1 || ds[0].Code != "E802" {
+			t.Errorf("read %d files\n%s", reads, show(l))
+		}
+	})
+}

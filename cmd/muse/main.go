@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -152,11 +153,26 @@ func compile(name string, stderr io.Writer) (*ir.Music, bool) {
 		return nil, false
 	}
 	music := sema.Compile(f, func(other string) (string, error) {
-		text, err := os.ReadFile(filepath.FromSlash(other))
-		return string(text), err
+		return readUsed(name, other)
 	}, diags)
 	printAll(stderr, diags)
 	return music, diags.Errors() == 0
+}
+
+// readUsed reads a file that a piece uses. os.Root refuses links that lead out of the
+// folder of the piece, which people may have received from someone else.
+func readUsed(piece, other string) (string, error) {
+	inside, err := filepath.Rel(path.Dir(path.Clean(filepath.ToSlash(piece))), other)
+	if err != nil {
+		return "", err
+	}
+	root, err := os.OpenRoot(filepath.Dir(piece))
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = root.Close() }()
+	text, err := root.ReadFile(inside)
+	return string(text), err
 }
 
 func printAll(w io.Writer, diags *diag.List) {

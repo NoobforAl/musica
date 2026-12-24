@@ -14,7 +14,8 @@ import (
 )
 
 // Load reads another source file, for use "patterns/basic". The name is a path with
-// slashes, relative to the folder the compiler was started for.
+// slashes that begins like the name of the main file. The compiler refuses names that leave
+// its folder; Load must refuse links that do.
 type Load func(name string) (string, error)
 
 // Compile turns a syntax tree into music. Mistakes go to diags; the result is only
@@ -25,11 +26,16 @@ func Compile(f *syntax.File, load Load, diags *diag.List) *ir.Music {
 	return c.music(f, s)
 }
 
+// maxFiles is how many files one piece may use. Names are not enough to notice a circle,
+// because some systems treat f1 and F1 as the same file.
+const maxFiles = 200
+
 type compiler struct {
 	diags   *diag.List
 	load    Load
 	loading map[string]bool   // files being read, to stop files that use each other
 	loaded  map[string]*scope // files read before: each is read once
+	full    bool              // the limit on files was reported
 }
 
 // scope holds the names of one file.
@@ -194,6 +200,13 @@ func (c *compiler) useFile(s *scope, u *syntax.Use) {
 	}
 	other := c.loaded[name]
 	if other == nil {
+		if len(c.loaded)+len(c.loading) >= maxFiles {
+			if !c.full {
+				s.fail(c, u.What.Span, "E802", "This piece uses too many files.", fmt.Sprintf("Muse allows %d. Check whether files use each other.", maxFiles))
+			}
+			c.full = true
+			return
+		}
 		text, err := "", fmt.Errorf("no loader")
 		if c.load != nil {
 			text, err = c.load(name)

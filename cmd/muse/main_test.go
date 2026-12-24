@@ -3,8 +3,11 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -84,4 +87,36 @@ func TestFirstPiece(t *testing.T) {
 	muse(1, "check", "b.muse", "a.muse")
 	muse(1, "check", "missing.muse")
 	muse(2, "check", "--fast")
+}
+
+// A link inside the folder of a piece must not lead out of it.
+func TestUseDoesNotFollowLinksOut(t *testing.T) {
+	outside, inside := t.TempDir(), t.TempDir()
+	write := func(name, text string) {
+		t.Helper()
+		if err := errors.Join(os.MkdirAll(filepath.Dir(name), 0o755), os.WriteFile(name, []byte(text), 0o644)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const pattern = "pattern Motif { C4 whole }\n"
+	write(filepath.Join(outside, "secret.muse"), pattern)
+	write(filepath.Join(inside, "patterns", "basic.muse"), pattern)
+	link := filepath.Join(inside, "link")
+	var err error
+	if runtime.GOOS == "windows" { // a junction, which needs no special rights
+		err = exec.Command("cmd", "/c", "mklink", "/J", link, outside).Run()
+	} else {
+		err = os.Symlink(outside, link)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	for used, want := range map[string]int{"patterns/basic": 0, "link/secret": 1} {
+		song := filepath.Join(inside, "song.muse")
+		write(song, "use \""+used+"\" as te\ncomposition A {\n    instrument Piano\n    measure 1 { te.Motif }\n}\n")
+		var out bytes.Buffer
+		if code := run([]string{"check", song}, &out, &out); code != want {
+			t.Errorf("use %s: exit code %d, want %d\n%s", used, code, want, &out)
+		}
+	}
 }
