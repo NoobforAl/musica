@@ -75,6 +75,13 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 | [10 Audio tools](design/10-audio-tools.md) | C++ libraries, file formats and sound libraries |
 | [11 MusicXML](design/11-musicxml.md) | Mapping, tools, import and tests |
 
+## Language specification (draft)
+
+| Document | Contents |
+|---|---|
+| [Keywords](spec/keywords.md) | Every word and symbol, with examples |
+| [Grammar](spec/grammar.md) | Diagrams, common patterns and formal rules |
+
 ## Before phase 1
 
 The project owner needs to:

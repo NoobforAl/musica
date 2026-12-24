@@ -17,7 +17,7 @@ One file, one or more pieces, no sound yet.
 
 ## Features
 
-- Notes, rests, chords, ties, dots, tuplets, voices.
+- Notes, rests, chords, ties, dots, tuplets, slurs, voices.
 - Key, metre and tempo, including changes and ramps; pickup bars and bar checks.
 - Dynamics, basic articulations, `gate` and `sound`.
 - `repeat N`, without endings.

@@ -309,22 +309,9 @@ part guitar: Guitar {
 
 `player` is the instrument of the part calling the phrase. `voicing` picks a playable shape for that tuning. `needs strings` makes using it on a flute a clear compile error. Phase 6 supplies the fingering solver behind `voicing`, so this example is not part of the MVP.
 
-## Grammar sketch
+## Grammar and keywords
 
-```text
-file        = { import | piece | phrase | instrument | ensemble | arrangement } ;
-piece       = "piece" name "{" { setting | position | part | track } "}" ;
-part        = "part" name ":" name [ "{" music "}" ] ;
-phrase      = "phrase" name [ "(" params ")" ] [ "needs" name ] "{" music "}" ;
-music       = { note | chord | rest | barcheck | dynamic | block | repeat | call } ;
-note        = pitch [ ":" duration ] { "-" name } [ options ] [ "~" ] ;
-chord       = "[" pitch { pitch } "]" [ ":" duration ] { "-" name } [ options ] [ "~" ] ;
-pitch       = PITCH | name | "(" expr ")" ;
-repeat      = "repeat" ( number | "for" length [ "cut" | "whole" ] ) "{" music "}" { ending } ;
-options     = "(" name ":" value { "," name ":" value } ")" ;
-```
-
-**Lexical rules.** An opening parenthesis touching the previous token starts options or call arguments; one after a space starts a pitch expression. Names that look like pitches (`A4`) and dynamics (`p`, `mf`) are reserved inside music.
+The full grammar, with diagrams, is in [spec/grammar.md](../spec/grammar.md). Every word is listed in [spec/keywords.md](../spec/keywords.md).
 
 ## Open questions
 
