@@ -178,14 +178,18 @@ func (r *request) ownSounds(p *plan.Plan) error {
 		return nil
 	}
 	folder := filepath.Dir(r.song)
-	texts := map[string]string{} // by whole path
+	texts := map[string]string{}
+	names := map[string]string{} // in texts, by file
 	find := func(file string) (string, error) {
-		name := filepath.FromSlash(file)
-		whole, err := filepath.Abs(name)
-		if err != nil || texts[whole] != "" {
-			return whole, err
+		if name := names[file]; name != "" {
+			return name, nil
 		}
-		inside, err := filepath.Rel(folder, name)
+		// The engine never opens this name. It counts the recordings from its folder.
+		name, err := filepath.Abs(filepath.Join(folder, fmt.Sprintf("sound-%d.sfz", len(names)+1)))
+		if err != nil {
+			return "", err
+		}
+		inside, err := filepath.Rel(folder, filepath.FromSlash(file))
 		if err != nil {
 			return "", err
 		}
@@ -194,8 +198,9 @@ func (r *request) ownSounds(p *plan.Plan) error {
 			return "", err
 		}
 		defer func() { _ = root.Close() }()
-		texts[whole], err = sounds.ReadSFZ(root, inside)
-		return whole, err
+		texts[name], err = sounds.ReadSFZ(root, inside)
+		names[file] = name
+		return name, err
 	}
 	for i := range p.Tracks {
 		t := &p.Tracks[i]

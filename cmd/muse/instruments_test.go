@@ -45,7 +45,7 @@ func TestOwnSounds(t *testing.T) {
 		}
 		return p.Tracks[0].Own, err
 	}
-	if path, err := try("good.sfz"); err != nil || path != filepath.Join(folder, "good.sfz") {
+	if path, err := try("good.sfz"); err != nil || path != filepath.Join(folder, "sound-1.sfz") {
 		t.Error(path, err)
 	}
 	if _, err := try("none.sfz"); err == nil || !strings.Contains(err.Error(), "none.sfz is missing") {

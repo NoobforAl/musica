@@ -9,12 +9,15 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 )
 
 // Limits for sound files that come with a piece.
 const (
 	maxText  = 4 << 20 // bytes of one file, and of everything after includes and definitions
 	maxDepth = 8       // files inside files
+	maxNames = 1000    // definitions
+	maxName  = 64      // bytes in the name of a definition
 )
 
 var (
@@ -29,7 +32,8 @@ var (
 // ReadSFZ reads a sound file that came with a piece, and returns it as plain text for the
 // engine. People share pieces, so nothing in it may lead out of the folder, not even to look
 // whether a file exists: on Windows, a name such as \\server\x signs in to that server.
-// The sampler gets only what was checked here, and never reads the file itself.
+// The sampler gets only what was checked here, and never reads the file itself. In the text,
+// the places of recordings are counted from the folder of root, exactly as they were checked.
 func ReadSFZ(root *os.Root, name string) (string, error) {
 	r := &reader{root: root, folder: path.Dir(filepath.ToSlash(name)), defined: map[string]string{}}
 	if err := r.file(filepath.ToSlash(name), 0); err != nil {
@@ -48,6 +52,7 @@ type reader struct {
 	before  string // the default_path
 	regions bool
 	read    int
+	grown   int // bytes made by definitions
 	out     strings.Builder
 }
 
@@ -72,6 +77,10 @@ func (r *reader) file(name string, depth int) error {
 	}
 	if r.read += len(text); r.read > maxText {
 		return errors.New("it is too long")
+	}
+	// Other alphabets could turn into another name on the way to the sampler.
+	if !utf8.Valid(text) {
+		return fmt.Errorf("%s is not UTF-8 text", name)
 	}
 	for line := range strings.Lines(uncomment(string(text))) {
 		if err := r.line(strings.TrimSpace(line), depth); err != nil {
@@ -121,7 +130,13 @@ func (r *reader) line(s string, depth int) error {
 			if len(f) < 2 || len(f[0]) < 2 || f[0][0] != '$' {
 				return fmt.Errorf("this part makes no sense: %q", s)
 			}
-			r.defined[f[0][1:]] = r.expand(f[1])
+			value, err := r.expand(f[1])
+			if err != nil {
+				return err
+			}
+			if r.defined[f[0][1:]] = value; len(r.defined) > maxNames || len(f[0]) > maxName {
+				return errors.New("it has too many or too long definitions")
+			}
 			_, s, _ = strings.Cut(rest, f[0])
 			_, s, _ = strings.Cut(s, f[1])
 			s = strings.TrimSpace(s)
@@ -132,7 +147,11 @@ func (r *reader) line(s string, depth int) error {
 			if len(f) < 3 || strings.TrimSpace(f[0]) != "" {
 				return fmt.Errorf("this part makes no sense: %q", s)
 			}
-			if err := r.file(join(r.folder, r.expand(f[1])), depth+1); err != nil {
+			name, err := r.expand(f[1])
+			if err != nil {
+				return err
+			}
+			if err := r.file(join(r.folder, name), depth+1); err != nil {
 				return err
 			}
 			s = strings.TrimSpace(f[2])
@@ -145,7 +164,11 @@ func (r *reader) line(s string, depth int) error {
 				part, s = part[:i], part[i:]+s
 			}
 		}
-		if err := r.words(r.expand(part)); err != nil {
+		part, err := r.expand(part)
+		if err != nil {
+			return err
+		}
+		if err := r.words(part); err != nil {
 			return err
 		}
 	}
@@ -153,27 +176,30 @@ func (r *reader) line(s string, depth int) error {
 }
 
 // expand puts in the values of definitions. As in the sampler, the shortest name counts.
-func (r *reader) expand(s string) string {
+func (r *reader) expand(s string) (string, error) {
+	if !strings.Contains(s, "$") {
+		return s, nil
+	}
 	var out strings.Builder
 	for i := 0; i < len(s); i++ {
 		if s[i] == '$' {
 			found := false
-			for end := i + 2; end <= len(s) && !found; end++ {
+			for end := i + 2; end <= min(len(s), i+maxName) && !found; end++ {
 				if v, ok := r.defined[s[i+1:end]]; ok {
+					if r.grown += len(v); r.grown > maxText {
+						return "", errors.New("it is too long")
+					}
 					out.WriteString(v)
 					i, found = end-1, true
 				}
 			}
 			if found {
-				if out.Len() > maxText {
-					return out.String()
-				}
 				continue
 			}
 		}
 		out.WriteByte(s[i])
 	}
-	return out.String()
+	return out.String(), nil
 }
 
 // words reads headers such as <region>, and opcodes such as lokey=60.
@@ -234,7 +260,7 @@ func (r *reader) opcode(name, value string) error {
 		if info, err := r.root.Stat(filepath.FromSlash(file)); err != nil || !info.Mode().IsRegular() {
 			return fmt.Errorf("the recording %s is missing, or it is not in the folder of the piece", file)
 		}
-		value = path.Clean(r.before + value)
+		value = file
 		if strings.Contains(value, "=") {
 			return fmt.Errorf("the name of the recording %s has a sign that Muse cannot read", file)
 		}
@@ -242,7 +268,7 @@ func (r *reader) opcode(name, value string) error {
 		return fmt.Errorf("this part makes no sense: %s=%s", name, value)
 	}
 	// Nothing may be left that the sampler reads in another way.
-	if strings.ContainsAny(value, "$<>\x00") || strings.Contains(value, "/*") || strings.Contains(value, "#define") || strings.Contains(value, "#include") {
+	if !utf8.ValidString(value) || strings.ContainsAny(value, "$<>\x00") || strings.Contains(value, "/*") || strings.Contains(value, "#define") || strings.Contains(value, "#include") {
 		return fmt.Errorf("this part makes no sense: %s=%s", name, value)
 	}
 	fmt.Fprintf(&r.out, "%s=%s\n", name, value)

@@ -33,8 +33,8 @@ func TestReadSFZ(t *testing.T) {
 		"s/more.sfz": "<region>sample=b.wav<region>sample=b.wav key=$N", "s/wav/A#3 one.wav": "", "s/wav/b.wav": "",
 	})
 	got, err := ReadSFZ(root, "s/x.sfz")
-	want := "<control>\n<group>\nvolume=-3\n<region>\nsample=wav/b.wav\n<region>\nsample=wav/b.wav\nkey=60\n" +
-		"<region>\nsample=wav/A#3 one.wav\nkey=60\nampeg_release=0.5\n<region>\nsample=*sine\nlokey=61\n"
+	want := "<control>\n<group>\nvolume=-3\n<region>\nsample=s/wav/b.wav\n<region>\nsample=s/wav/b.wav\nkey=60\n" +
+		"<region>\nsample=s/wav/A#3 one.wav\nkey=60\nampeg_release=0.5\n<region>\nsample=*sine\nlokey=61\n"
 	if err != nil || got != want {
 		t.Errorf("%v\n%s", err, got)
 	}
@@ -61,6 +61,8 @@ func TestReadSFZStaysInside(t *testing.T) {
 		"missing":       `<region> sample=none.wav`,
 		"no recordings": `<control>`,
 		"data":          "<sample> name=a base64data=//server",
+		"alphabet":      "<region> sample=\xe9.wav",
+		"quiet bomb":    "#define $a " + strings.Repeat("x", 4000) + "\n" + strings.Repeat("<region> group_label="+strings.Repeat("$a", 100)+"\n", 20),
 		"bomb": "#define $a " + strings.Repeat("x", 1000) + "\n#define $b " + strings.Repeat("$a", 1000) + "\n#define $c " +
 			strings.Repeat("$b", 1000) + "\n<region> x=$c",
 	}
