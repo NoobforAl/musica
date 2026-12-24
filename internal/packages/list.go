@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"maps"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -96,9 +97,9 @@ func Differences(folder string) (list []diag.Diagnostic, err error) {
 
 // OpenLocal looks at the folder of a package that the muse.toml names.
 func (p *Piece) OpenLocal(folder string) (*Contents, func(), error) {
-	root, err := os.OpenRoot(filepath.Join(p.root.Name(), filepath.FromSlash(folder)))
+	root, err := p.walk(folder)
 	if err != nil {
-		return nil, nil, fmt.Errorf("the folder %s cannot be read. It is counted from the folder of the piece", folder)
+		return nil, nil, err
 	}
 	c, err := ReadFolder(root)
 	if err != nil {
@@ -106,6 +107,45 @@ func (p *Piece) OpenLocal(folder string) (*Contents, func(), error) {
 		return nil, nil, err
 	}
 	return c, func() { _ = root.Close() }, nil
+}
+
+// walk opens a folder that is counted from the piece, one step at a time. Someone else may
+// have written the piece, and a link in it could lead to another computer. Even a look at
+// such a link would sign in there, so a link is never followed.
+func (p *Piece) walk(folder string) (*os.Root, error) {
+	bad := fmt.Errorf("the folder %s cannot be read. It is counted from the folder of the piece", folder)
+	at, err := filepath.Abs(p.root.Name())
+	if err != nil {
+		return nil, bad
+	}
+	steps := strings.Split(path.Clean(folder), "/")
+	for len(steps) > 0 && steps[0] == ".." {
+		at, steps = filepath.Dir(at), steps[1:]
+	}
+	root, err := os.OpenRoot(at)
+	if err != nil {
+		return nil, bad
+	}
+	for _, step := range steps {
+		if step == "." {
+			continue
+		}
+		info, err := root.Lstat(step)
+		if err == nil && info.Mode()&(fs.ModeSymlink|fs.ModeIrregular) != 0 {
+			_ = root.Close()
+			return nil, fmt.Errorf("the folder %s goes through a link, %s. Muse does not follow links here. Write the real folder", folder, step)
+		}
+		var next *os.Root
+		if err == nil {
+			next, err = root.OpenRoot(step)
+		}
+		_ = root.Close()
+		if err != nil {
+			return nil, bad
+		}
+		root = next
+	}
+	return root, nil
 }
 
 // Same reports whether a package has exactly the contents that were installed.
