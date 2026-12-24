@@ -62,6 +62,8 @@ Numbers cannot say whether an instrument sounds *beautiful*. That depends on the
 | [Verovio](https://www.verovio.org) | 6.5.0, built from source | LGPL-3.0 | Draws MusicXML as pictures |
 | [Petaluma](https://github.com/steinbergmedia/petaluma) | 1.065 | SIL Open Font License 1.1 | The handwritten look: notes, and Petaluma Script for words |
 
+The clef in the icon of the extension is a shape from Leipzig, the music font of Verovio (SIL Open Font License 1.1).
+
 Verovio stays **a program of its own**, `verovio`, which Muse starts, so people can replace it. The packages include its licence and say where its source is. The fonts are included unchanged, with their licence. Without Verovio (`-DMUSE_VEROVIO=OFF`), everything works but `muse score` and the sheet music in the editor.
 
 ### FFmpeg rules
