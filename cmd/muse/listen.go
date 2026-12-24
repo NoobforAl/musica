@@ -183,30 +183,6 @@ func clock(t timing.Flicks) string {
 	return fmt.Sprintf("%d:%02d", s/60, s%60)
 }
 
-// replace writes a file whole or not at all. The work happens in a new file beside it, which
-// then takes its name. So a link that came with someone's piece is replaced, not followed.
-func replace(name string, write func(part string) error) error {
-	f, err := os.CreateTemp(filepath.Dir(name), ".muse-*"+filepath.Ext(name))
-	if err != nil {
-		return err
-	}
-	part := f.Name()
-	err = f.Close()
-	if err == nil {
-		err = write(part)
-	}
-	if err == nil {
-		err = os.Chmod(part, 0o644) // temporary files are private at first
-	}
-	if err == nil {
-		err = os.Rename(part, name)
-	}
-	if err != nil {
-		_ = os.Remove(part)
-	}
-	return err
-}
-
 // ---- muse export midi ----
 
 func export(args []string, stdout, stderr io.Writer) int {
@@ -231,7 +207,7 @@ func export(args []string, stdout, stderr io.Writer) int {
 	}
 	name := r.name(".mid")
 	shared := 0
-	err = replace(name, func(part string) error {
+	err = studio.Replace(name, func(part string) error {
 		f, err := os.Create(part)
 		if err != nil {
 			return err
@@ -301,7 +277,7 @@ func render(args []string, stdout, stderr io.Writer) int {
 	}
 	defer e.Close()
 	var m engine.Message
-	err = replace(name, func(part string) (err error) {
+	err = studio.Replace(name, func(part string) (err error) {
 		m, err = e.Render(part, from, map[string]string{"title": p.Title, "comment": strings.Join(p.Credits, "\n")})
 		return err
 	})

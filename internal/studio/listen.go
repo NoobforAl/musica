@@ -58,6 +58,21 @@ func (m Missing) Instruments() string {
 	return strings.Join(slices.Sorted(maps.Keys(m.Files)), ", ")
 }
 
+// Add joins what several pieces need. A recording that two of them need counts once.
+func (m *Missing) Add(other Missing) {
+	for name, files := range other.Files {
+		if m.Files == nil {
+			m.Files = map[string][]sounds.File{}
+		}
+		for _, f := range files {
+			if !slices.ContainsFunc(m.Files[name], func(g sounds.File) bool { return g.Path == f.Path }) {
+				m.Files[name] = append(m.Files[name], f)
+				m.Size += sounds.Size([]sounds.File{f})
+			}
+		}
+	}
+}
+
 // Megabytes writes a size for people.
 func Megabytes(size int64) string {
 	if size > 0 && size < 1_000_000 {

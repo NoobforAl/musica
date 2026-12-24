@@ -81,7 +81,7 @@ func exportMusicXML(args []string, stdout, stderr io.Writer) int {
 	}
 	name := r.name(".musicxml")
 	var notes []string
-	err = replace(name, func(part string) error {
+	err = studio.Replace(name, func(part string) error {
 		f, err := os.Create(part)
 		if err != nil {
 			return err
@@ -126,16 +126,17 @@ func score(args []string, stdout, stderr io.Writer) int {
 	}
 	files := map[string]string{name: s.Page()}
 	if ending == ".svg" {
-		files = map[string]string{name: s.Pages[0]}
-		if len(s.Pages) > 1 {
+		papers := s.Papers()
+		files = map[string]string{name: papers[0]}
+		if len(papers) > 1 {
 			files = map[string]string{}
-			for i, page := range s.Pages {
+			for i, page := range papers {
 				files[fmt.Sprintf("%s-%d%s", strings.TrimSuffix(name, filepath.Ext(name)), i+1, filepath.Ext(name))] = page
 			}
 		}
 	}
 	for _, f := range slices.Sorted(maps.Keys(files)) {
-		err := replace(f, func(part string) error { return os.WriteFile(part, []byte(files[f]), 0o600) })
+		err := studio.Replace(f, func(part string) error { return os.WriteFile(part, []byte(files[f]), 0o600) })
 		if err != nil {
 			fmt.Fprintln(stderr, "Muse cannot write", f+":", err)
 			return 1

@@ -336,6 +336,10 @@ func (s *server) request(m *message, p params) (result any, waits bool, err erro
 		return nil, true, s.score(f, m)
 	case "muse/play":
 		return nil, true, s.play(f, m)
+	case "muse/soundReady":
+		return nil, true, s.soundReady(f, m)
+	case "muse/saveSound":
+		return nil, true, s.saveSound(f, m)
 	case "muse/getSounds":
 		return nil, true, s.getSounds(f, m)
 	}
@@ -394,7 +398,7 @@ func (s *server) initialize(raw json.RawMessage) (any, error) {
 			"documentSymbolProvider":     true,
 			"renameProvider":             object{"prepareProvider": true},
 			"codeActionProvider":         object{"codeActionKinds": []string{"quickfix"}},
-			"experimental":               object{"museMusic": true, "musePlay": true, "museScore": true},
+			"experimental":               object{"museMusic": true, "musePlay": true, "museScore": true, "museSave": true},
 		},
 	}, nil
 }

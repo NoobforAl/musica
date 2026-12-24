@@ -168,7 +168,7 @@ func (s *Score) Page() string {
 body { margin: 0; background: #ddd }
 .page { width: 210mm; min-height: 296mm; margin: 8mm auto; background: white; box-shadow: 0 1mm 3mm #999 }
 .page > svg { display: block; width: 100%%; height: auto }
-.hand { background: #fbf5e6; color: #1b2440 }
+.hand { background: %s; color: %s }
 .hand svg { color: inherit; fill: currentColor }
 .hand svg [color="black"] { color: inherit }
 @media print {
@@ -179,7 +179,7 @@ body { margin: 0; background: #ddd }
 </style>
 </head>
 <body>
-`, html.EscapeString(s.Title))
+`, html.EscapeString(s.Title), handPaper, handInk)
 	kind := "page"
 	if s.Hand {
 		kind += " hand"

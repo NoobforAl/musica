@@ -96,7 +96,7 @@ func (s *server) score(f *file, m *message) error {
 			case err != nil:
 				s.answer(m.ID, nil, refuse("%s", diag.Clean(err.Error())))
 			case p.Print:
-				s.answer(m.ID, object{"page": all.Page()}, nil)
+				s.answer(m.ID, object{"page": all.Page(), "pages": all.Papers()}, nil)
 			default:
 				s.answer(m.ID, object{"pages": all.Pages, "notes": notes, "version": version}, nil)
 			}

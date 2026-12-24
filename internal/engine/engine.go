@@ -219,6 +219,12 @@ func (e *Engine) Close() {
 	_ = e.cmd.Wait()
 }
 
+// Stop ends the engine at once, also in the middle of its work, and waits until it is gone.
+func (e *Engine) Stop() {
+	_ = e.cmd.Process.Kill()
+	e.Close()
+}
+
 // tail keeps the start of what a program writes.
 type tail struct {
 	mu   sync.Mutex

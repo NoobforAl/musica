@@ -36,10 +36,16 @@ func TestScore(t *testing.T) {
 	if !regexp.MustCompile(want).MatchString(strings.Join(got.Pages, "")) {
 		t.Errorf("no %s in the pages", want)
 	}
-	var page struct{ Page string }
+	var page struct {
+		Page  string
+		Pages []string
+	}
 	e.ask("muse/score", object{"textDocument": object{"uri": song}, "print": true}, &page)
 	if !strings.HasPrefix(page.Page, "<!DOCTYPE html>") || regexp.MustCompile(`id="m\d+-`).MatchString(page.Page) {
 		t.Error("the page to print is not right")
+	}
+	if len(page.Pages) == 0 || !strings.Contains(page.Pages[0], `<svg width="210mm"`) || !strings.Contains(page.Pages[0], `fill="white"`) {
+		t.Error("the pictures of the pages are not right")
 	}
 	e.c.notify("textDocument/didChange", object{"textDocument": object{"uri": song, "version": 2}, "contentChanges": []object{{"text": "composition"}}})
 	if p := e.try("muse/score", doc, nil); p == nil || !strings.Contains(p.Message, "mistakes") {

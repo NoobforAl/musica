@@ -10,6 +10,7 @@ import (
 
 	"muselang/internal/diag"
 	"muselang/internal/importer"
+	"muselang/internal/studio"
 )
 
 // maxImport is the largest file that import reads.
@@ -82,7 +83,7 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "Muse cannot read", in+":", diag.Clean(err.Error()))
 		return 1
 	}
-	if err := replace(out, func(part string) error { return os.WriteFile(part, []byte(r.Text), 0o600) }); err != nil {
+	if err := studio.Replace(out, func(part string) error { return os.WriteFile(part, []byte(r.Text), 0o600) }); err != nil {
 		fmt.Fprintln(stderr, "Muse cannot write", out+":", err)
 		return 1
 	}

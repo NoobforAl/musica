@@ -1,0 +1,153 @@
+package lsp
+
+import (
+	"context"
+	"encoding/json"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+
+	"muselang/internal/diag"
+	"muselang/internal/engine"
+	"muselang/internal/ir"
+	"muselang/internal/plan"
+	"muselang/internal/project"
+	"muselang/internal/studio"
+)
+
+// soundFiles are the kinds of sound files that the engine writes, by the end of the name.
+var soundFiles = []string{".wav", ".flac", ".mp3", ".ogg", ".opus", ".m4a"}
+
+// soundReady tells what is still missing before a file can be saved as sound: the engine or
+// recordings. If the user must choose a piece, it lists them.
+func (s *server) soundReady(f *file, m *message) error {
+	c := s.check(f)
+	if !c.Fine() {
+		return refuse("There are mistakes in the music. They are underlined in the text.")
+	}
+	pieces := []string{}
+	if c.Music.Main == nil {
+		for _, p := range c.Music.Pieces {
+			pieces = append(pieces, strings.Trim(p.Name, `"`))
+		}
+	}
+	plans := make([]*plan.Plan, 0, max(1, len(pieces)))
+	for _, name := range chosen(c.Music, pieces) {
+		p, err := studio.Plan(c.Music, f.name, name)
+		if err != nil {
+			return refuse("%s", diag.Clean(err.Error()))
+		}
+		plans = append(plans, p)
+	}
+	go func() {
+		answer := object{"pieces": pieces}
+		if path, err := engine.Find(); err != nil {
+			answer["engine"] = diag.Clean(err.Error())
+		} else if e, err := engine.Start(path); err != nil {
+			answer["engine"] = diag.Clean(err.Error())
+		} else {
+			e.Close()
+		}
+		all := studio.Missing{}
+		for _, p := range plans {
+			all.Add(studio.Recorded(p))
+		}
+		if len(all.Files) > 0 {
+			answer["missing"] = object{"instruments": all.Instruments(), "size": studio.Megabytes(all.Size)}
+		}
+		s.do(func() { s.answer(m.ID, answer, nil) })
+	}()
+	return nil
+}
+
+// chosen are the names to ask a plan for: every piece, or main, which has no name.
+func chosen(music *ir.Music, pieces []string) []string {
+	if music.Main != nil || len(pieces) == 0 {
+		return []string{""}
+	}
+	return pieces
+}
+
+// saveSound writes a piece to a sound file, whole or not at all. The editor can cancel it.
+// The music that plays goes on.
+func (s *server) saveSound(f *file, m *message) error {
+	var p struct {
+		File  string `json:"file"` // an address, file:///...
+		Piece string `json:"piece"`
+	}
+	if err := json.Unmarshal(m.Params, &p); err != nil {
+		return &problem{badParams, err.Error()}
+	}
+	target, ok := fileName(p.File)
+	if !ok {
+		return refuse("Sound can only be saved in a folder on this computer.")
+	}
+	if !slices.Contains(soundFiles, strings.ToLower(filepath.Ext(target))) {
+		return refuse("The name of the sound file must end with .wav, .flac, .mp3, .ogg, .opus or .m4a.")
+	}
+	c := s.check(f)
+	if !c.Fine() {
+		return refuse("There are mistakes in the music. They are underlined in the text.")
+	}
+	music, err := studio.Plan(c.Music, f.name, p.Piece)
+	if err != nil {
+		return refuse("%s", diag.Clean(err.Error()))
+	}
+	folder := ""
+	if f.saved {
+		folder = folderOf(f.name)
+		if set, err := project.Find(folder); err == nil {
+			music.Credits = set.Credits(music.Credits)
+		}
+	}
+	ctx, stop := context.WithCancel(context.Background())
+	id := string(m.ID)
+	s.stops[id] = stop
+	go func() {
+		said, err := render(ctx, music, folder, target)
+		s.do(func() {
+			late := ctx.Err() != nil
+			stop()
+			delete(s.stops, id)
+			switch {
+			case err == nil: // also if it was cancelled too late
+				s.answer(m.ID, object{"seconds": said.Seconds, "tooLoud": said.Peak > 1, "warnings": append([]string{}, music.Warnings...)}, nil)
+			case late:
+				s.answer(m.ID, nil, &problem{cancelled, "stopped"})
+			default:
+				s.answer(m.ID, nil, refuse("%s", diag.Clean(err.Error())))
+			}
+		})
+	}()
+	return nil
+}
+
+func render(ctx context.Context, p *plan.Plan, folder, target string) (said engine.Message, err error) {
+	if _, err = studio.Sounds(p, folder); err != nil {
+		return said, err
+	}
+	studio.SetRoom(p, "")
+	path, err := engine.Find()
+	if err != nil {
+		return said, err
+	}
+	e, err := engine.Start(path)
+	if err != nil {
+		return said, err
+	}
+	end := sync.OnceFunc(e.Stop)
+	defer end()
+	defer context.AfterFunc(ctx, end)()
+	if err = e.Load(p); err != nil {
+		return said, err
+	}
+	err = studio.Replace(target, func(part string) (err error) {
+		tags := map[string]string{"title": p.Title, "comment": strings.Join(p.Credits, "\n")}
+		if said, err = e.Render(part, 0, tags); err != nil {
+			end() // it must be gone before its unfinished file can be removed
+		}
+		return err
+	})
+	return said, err
+}

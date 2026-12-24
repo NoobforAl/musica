@@ -572,7 +572,9 @@ func TestUnsavedText(t *testing.T) {
 	}
 }
 
-func TestPlaying(t *testing.T) {
+// withEngine makes the tests use the engine that was built here.
+func withEngine(t *testing.T) {
+	t.Helper()
 	path := os.Getenv("MUSE_ENGINE")
 	if path == "" {
 		name := "muse-engine"
@@ -585,6 +587,10 @@ func TestPlaying(t *testing.T) {
 	if _, err := os.Stat(path); err != nil {
 		t.Skip("muse-engine is not built")
 	}
+}
+
+func TestPlaying(t *testing.T) {
+	withEngine(t)
 	t.Setenv("MUSE_SOUNDS", t.TempDir())
 	_, e, song, _ := folderWithPiece(t)
 	var started struct {
