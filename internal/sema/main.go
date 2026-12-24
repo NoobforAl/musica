@@ -3,6 +3,7 @@ package sema
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	"muselang/internal/diag"
 	"muselang/internal/ir"
@@ -328,17 +329,17 @@ func (r *mainReader) options(x *syntax.Play, p *ir.Play) {
 
 // option reads one option. It reports false if the values do not fit.
 func option(word string, v []syntax.Token, p *ir.Play) bool {
-	shape := ""
+	var shape strings.Builder
 	for _, t := range v {
 		switch t.Kind {
 		case syntax.Number:
-			shape += "n"
+			shape.WriteString("n")
 		case syntax.Percent:
-			shape += "%"
+			shape.WriteString("%")
 		case syntax.Word:
-			shape += "w"
+			shape.WriteString("w")
 		case syntax.String:
-			shape += "s"
+			shape.WriteString("s")
 		default:
 			return false
 		}
@@ -353,16 +354,16 @@ func option(word string, v []syntax.Token, p *ir.Play) bool {
 	}
 	var ok bool
 	switch {
-	case word == "start" && shape == "wn" && v[0].Is("measure"):
+	case word == "start" && shape.String() == "wn" && v[0].Is("measure"):
 		p.Measure, ok = whole(1)
-	case word == "start" && shape == "nw":
+	case word == "start" && shape.String() == "nw":
 		p.Start, ok = timeOf(v)
 		if !ok && v[0].Text == "0" && v[1].Is("seconds") {
 			ok = true
 		}
 	case word == "after":
-		ok = shape == "w" || shape == "s"
-	case word == "pan" && (shape == "w" || shape == "w%"):
+		ok = shape.String() == "w" || shape.String() == "s"
+	case word == "pan" && (shape.String() == "w" || shape.String() == "w%"):
 		amount := 0.5 // just "left"
 		ok = true
 		if len(v) > 1 {
@@ -374,13 +375,13 @@ func option(word string, v []syntax.Token, p *ir.Play) bool {
 		case "right":
 			p.Pan = amount
 		default:
-			ok = shape == "w" && v[0].Is("center")
+			ok = shape.String() == "w" && v[0].Is("center")
 		}
-	case word == "volume" && shape == "%":
+	case word == "volume" && shape.String() == "%":
 		p.Volume, ok = part(0)
-	case word == "repeat" && shape == "n":
+	case word == "repeat" && shape.String() == "n":
 		p.Repeat, ok = whole(0)
-	case word == "for" && (shape == "nw" || shape == "nww" && v[2].Is("cut")):
+	case word == "for" && (shape.String() == "nw" || shape.String() == "nww" && v[2].Is("cut")):
 		p.Cut = len(v) == 3
 		if v[1].Is("measures") || v[1].Is("measure") {
 			p.Measures, ok = whole(0)
@@ -388,9 +389,9 @@ func option(word string, v []syntax.Token, p *ir.Play) bool {
 			p.Seconds, ok = timeOf(v)
 		}
 	case word == "own":
-		p.OwnTempo = shape == "w" && v[0].Is("tempo")
+		p.OwnTempo = shape.String() == "w" && v[0].Is("tempo")
 		ok = p.OwnTempo
-	case word == "fade" && shape == "wnw":
+	case word == "fade" && shape.String() == "wnw":
 		var t timing.Rat
 		t, ok = timeOf(v[1:])
 		switch v[0].Text {

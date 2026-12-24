@@ -119,6 +119,12 @@ func (p *Piece) End() Rat {
 	return Rat{}
 }
 
+// At is the index of the written measure at a position.
+func (p *Piece) At(at Rat) int {
+	t := p.Timeline.Measures
+	return sort.Search(len(t), func(i int) bool { return at.Less(t[i].Start) }) - 1
+}
+
 // Events calls fn for what a player has between two written positions: cell by cell, and
 // voice by voice in each cell. Notes carry their loudness and syllable.
 func (p *Piece) Events(player string, from, to Rat, fn func(Event) bool) {

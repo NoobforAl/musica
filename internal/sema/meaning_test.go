@@ -139,6 +139,34 @@ section B {
 	}
 }
 
+// What stands below parts comes after them, and settings in an ending count.
+func TestBelowParts(t *testing.T) {
+	p := piece(t, `
+part vi { measure 1 { C5 whole } measure 2 { C5 whole } }
+p
+tempo 60
+part vc { measure 1 { C3 whole } }
+measure { vi.D5 whole }
+repeat 2 {
+    measure 4 { vi.E5 whole }
+    ending 1 { measure 5 { vi.F5 whole } }
+    ending 2 {
+        at measure 6 meter 3/4
+        measure 6 { vi.G5 half. }
+    }
+}`)
+	loudOf := func(e ir.Event) string { return " " + e.Loud }
+	if s := notes(p, "vi", loudOf); s != "0:1:C5 mf 1:1:C5 mf 2:1:D5 p 3:1:E5 p 4:1:F5 p 5:3/4:G5 p" {
+		t.Error(s)
+	}
+	if s := notes(p, "vc", loudOf); s != "0:1:C3 mf" {
+		t.Error(s)
+	}
+	if n := len(p.Timeline.Tempos); n != 1 || p.Timeline.Tempos[0].At != timing.R(2, 1) {
+		t.Error(p.Timeline.Tempos)
+	}
+}
+
 func TestSinging(t *testing.T) {
 	p := piece(t, `
 measure 1 {

@@ -28,6 +28,7 @@ Usage:
   muse init [folder]    Start a new piece: writes song.muse
   muse check [files]    Look for mistakes
   muse fmt [files]      Tidy the layout of the files
+  muse view [file]      Show a piece by measure or by part
   muse lint [files]     Warn about music that people cannot play
   muse explain P201     Explain a warning or a mistake
   muse play [file]      Play a piece
@@ -40,6 +41,11 @@ Usage:
   muse help             Show this message
 
 Without files, check, lint and fmt use every .muse file in this folder.
+
+For view, and for fmt to write the file that way:
+  --by part             Each player's music in one place
+  --by measure          Everyone together, measure by measure
+  --only alto,tenor     Show only these players (view only)
 
 For play and render:
   --from "bar 12"       Start at this measure
@@ -88,7 +94,20 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "explain":
 		return explain(rest, stdout, stderr)
 	case "fmt":
+		by, only, files, err := viewOptions(rest)
+		if err == nil && only != nil {
+			err = errors.New("--only is for muse view. muse fmt always keeps everyone")
+		}
+		if err != nil {
+			fmt.Fprintln(stderr, "muse:", err)
+			return 2
+		}
+		if by != "" {
+			return each(files, stderr, func(name string) bool { return turnFile(name, by, stdout, stderr) })
+		}
 		return each(rest, stderr, func(name string) bool { return tidy(name, stdout, stderr) })
+	case "view":
+		return viewFile(rest, stdout, stderr)
 	case "play":
 		return play(rest, os.Stdin, stdout, stderr)
 	case "render":

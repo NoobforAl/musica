@@ -120,3 +120,74 @@ func TestUseDoesNotFollowLinksOut(t *testing.T) {
 		}
 	}
 }
+
+// The same music by part and by measure.
+func TestView(t *testing.T) {
+	t.Chdir(t.TempDir())
+	muse := func(want int, args ...string) string {
+		t.Helper()
+		var out bytes.Buffer
+		if code := run(args, &out, &out); code != want {
+			t.Fatalf("muse %s: exit code %d, want %d\n%s", strings.Join(args, " "), code, want, &out)
+		}
+		return out.String()
+	}
+	const byMeasure = `use Violin as vi
+use Cello as vc
+
+composition Duet {
+    measure 1 {
+        vi. D5 E5 F5 G5    // a tune
+        vc. D3 whole
+    }
+}
+`
+	const byPart = `use Violin as vi
+use Cello as vc
+
+composition Duet {
+    part vi {
+        measure 1 {
+            D5 E5 F5 G5    // a tune
+        }
+    }
+
+    part vc {
+        measure 1 { D3 whole }
+    }
+}
+`
+	if err := os.WriteFile("duet.muse", []byte(byMeasure), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	read := func() string {
+		b, _ := os.ReadFile("duet.muse")
+		return string(b)
+	}
+	if out := muse(0, "view", "--by", "part"); out != byPart || read() != byMeasure {
+		t.Errorf("got\n%s", out)
+	}
+	if out := muse(0, "view", "duet.muse", "--only=vc"); !strings.Contains(out, "measure 1 { vc. D3 whole }") || strings.Contains(out, "vi. ") {
+		t.Errorf("got\n%s", out)
+	}
+	muse(0, "fmt", "--by=part", "duet.muse")
+	if read() != byPart {
+		t.Errorf("got\n%s", read())
+	}
+	muse(0, "fmt", "duet.muse")
+	if read() != byPart {
+		t.Error("fmt changed the view")
+	}
+	muse(0, "fmt", "--by", "measure")
+	if read() != byMeasure {
+		t.Errorf("got\n%s", read())
+	}
+	if out := muse(1, "view", "--only", "flute"); !strings.Contains(out, "This file has: vi, vc") {
+		t.Error(out)
+	}
+	muse(2, "view", "--by", "page")
+	muse(2, "view", "--only")
+	muse(2, "fmt", "--only", "vi")
+	muse(2, "view", "--fast")
+	muse(1, "view", "missing.muse")
+}

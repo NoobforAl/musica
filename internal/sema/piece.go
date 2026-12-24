@@ -19,8 +19,10 @@ import (
 // builder makes one piece.
 type builder struct {
 	*compiler
-	s *scope
-	p *ir.Piece
+	places  *Places
+	waiting []func(int) // for the next measure
+	s       *scope
+	p       *ir.Piece
 	// The meter and key of the measure being read, and those for new measures.
 	meter, newMeter timing.Meter
 	key, newKey     theory.Key
@@ -103,10 +105,17 @@ func (c *compiler) piece(s *scope, x *syntax.Composition, on string) *ir.Piece {
 	if on != "" {
 		b.playOn(on)
 	}
+	if c.places != nil && c.places[x] == nil {
+		b.places = &Places{Piece: b.p, At: map[syntax.Stmt]int{}, End: map[syntax.Stmt]int{}}
+		c.places[x] = b.places
+	}
 	b.safely(x.Span, func() {
 		b.before(x.Body)
 		flow, end := b.walk(x.Body, 0, 0, true)
 		b.p.Timeline.Flow = flow
+		if b.places != nil {
+			b.places.Pickup = !b.pickup.IsZero()
+		}
 		b.order(x.Body, end)
 		b.finish(x)
 	})
@@ -136,6 +145,9 @@ func (b *builder) before(body []syntax.Stmt) {
 			b.before(s.Body)
 		case *syntax.Repeat:
 			b.before(s.Body)
+			for _, e := range s.Ending {
+				b.before(e.Body)
+			}
 		}
 	}
 }
@@ -207,9 +219,12 @@ func (b *builder) walk(body []syntax.Stmt, start, depth int, section bool) (flow
 	firstLoud := len(b.loud)
 	var open []int
 	for _, s := range body {
+		// Parts begin together. What stands below them comes after them.
+		below := max(pos, partEnd)
+		b.placed(s, below)
 		switch s := s.(type) {
 		case *syntax.Setting:
-			b.setting(s, pos)
+			b.setting(s, below)
 		case *syntax.Loud:
 			who := ""
 			if s.Player.Text != "" {
@@ -224,17 +239,17 @@ func (b *builder) walk(body []syntax.Stmt, start, depth int, section bool) (flow
 				narrow = 2
 			}
 			open = append(open, len(b.loud))
-			b.loud = append(b.loud, loud{s.Word, who, pos, -1, timing.Rat{}, narrow})
+			b.loud = append(b.loud, loud{s.Word, who, below, -1, timing.Rat{}, narrow})
 		case *syntax.At:
 			b.at(s)
 		case *syntax.Allow:
-			b.p.Allows = append(b.p.Allows, ir.Allow{Code: s.Code, Reason: s.Reason, Measure: pos})
+			b.allow(s, below, "")
 		case *syntax.Credits:
 			b.p.Credits = append(b.p.Credits, credits(s.Entries)...)
 		case *syntax.Order:
 			// read by order, when all sections are known
 		case *syntax.Section:
-			pos = max(pos, partEnd)
+			pos = below
 			for _, old := range b.p.Timeline.Sections {
 				if old.Name == s.Name.Text {
 					b.fail(s.Name.Span, "E202", fmt.Sprintf("There are two sections called %s.", s.Name.Text), "Choose another name for one of them.")
@@ -242,12 +257,16 @@ func (b *builder) walk(body []syntax.Stmt, start, depth int, section bool) (flow
 			}
 			straight(pos)
 			f, to := b.walk(s.Body, pos, 1, true)
+			b.ended(s, to)
 			flow = append(flow, f...)
 			b.p.Timeline.Sections = append(b.p.Timeline.Sections, ir.Section{Name: s.Name.Text, From: pos, To: to})
 			pos, from = to, to
 		case *syntax.Part:
 			partEnd = max(partEnd, b.part(s, pos))
 		case *syntax.Measure:
+			if !s.HasNumber {
+				pos = below
+			}
 			if i, ok := b.measureIndex(s, pos, 0); ok {
 				b.measure(s, i, nil)
 				pos = i + 1
@@ -257,6 +276,7 @@ func (b *builder) walk(body []syntax.Stmt, start, depth int, section bool) (flow
 				b.fail(s.Span, "E701", "A repeat needs a number of times, 1 or more.", "Write repeat 2 { }.")
 				continue
 			}
+			pos = below
 			straight(pos)
 			r := ir.Flow{From: pos, Count: s.Count}
 			r.Body, pos = b.walk(s.Body, pos, depth, false)
@@ -265,9 +285,12 @@ func (b *builder) walk(body []syntax.Stmt, start, depth int, section bool) (flow
 					continue
 				}
 				x := ir.Ending{Number: e.Number}
+				b.placed(e, pos)
 				x.Body, pos = b.walk(e.Body, pos, depth, false)
+				b.ended(e, pos)
 				r.Ending = append(r.Ending, x)
 			}
+			b.ended(s, pos)
 			r.To, from = pos, pos
 			flow = append(flow, r)
 		case *syntax.Line:
@@ -337,7 +360,34 @@ func (b *builder) measureIndex(m *syntax.Measure, pos, shift int) (int, bool) {
 			return 0, false
 		}
 	}
+	b.next(i)
 	return i, b.ensure(i, m.Span)
+}
+
+// allow accepts a warning in the next measure that is written, whatever its number.
+func (b *builder) allow(s *syntax.Allow, pos int, player string) {
+	n, entry := len(b.p.Allows), -1
+	b.p.Allows = append(b.p.Allows, ir.Allow{Code: s.Code, Reason: s.Reason, Measure: pos})
+	if player != "" && b.places != nil {
+		entry = len(b.places.Entries)
+		b.entry(Entry{Player: player, Measure: pos, Stmt: s})
+	}
+	b.waiting = append(b.waiting, func(i int) {
+		b.p.Allows[n].Measure = i
+		if entry >= 0 {
+			b.places.Entries[entry].Measure = i
+		} else {
+			b.placed(s, i)
+		}
+	})
+}
+
+// next tells those who wait for it that a measure begins.
+func (b *builder) next(i int) {
+	for _, tell := range b.waiting {
+		tell(i)
+	}
+	b.waiting = nil
 }
 
 // part reads what one player does. The measures inside a repeat count every time.
@@ -346,13 +396,21 @@ func (b *builder) part(x *syntax.Part, start int) int {
 	if p == nil {
 		return start
 	}
-	first := len(b.loud)
+	first, entries := len(b.loud), 0
+	if b.places != nil {
+		entries = len(b.places.Entries)
+	}
 	r := &partReader{b: b, p: p, name: x.Name.Text}
 	end := r.walk(x.Body, start, 0)
 	end = r.flush(end)
 	for i := first; i < len(b.loud); i++ {
 		if l := &b.loud[i]; l.to < 0 && l.narrow == 2 {
 			l.to = end
+		}
+	}
+	if b.places != nil {
+		for i := entries; i < len(b.places.Entries); i++ {
+			b.places.Entries[i].End = end
 		}
 	}
 	return end
@@ -367,6 +425,7 @@ type partReader struct {
 	words []lineWords
 	lines []source.Span
 	line  int // units before the last line
+	place Entry
 	bad   bool
 	// The measure that the next loose note is in, and how much of it is used.
 	now  int
@@ -388,8 +447,9 @@ func (r *partReader) walk(body []syntax.Stmt, pos, shift int) int {
 			b.fail(s.Span, "E405", "at measure is for everyone, so it cannot be inside a part.", "Move it out of part "+r.name+".")
 		case *syntax.Loud:
 			b.loud = append(b.loud, loud{s.Word, r.p.ID, pos, -1, timing.Rat{}, 2})
+			b.entry(Entry{Player: r.p.ID, Measure: pos, Stmt: s})
 		case *syntax.Allow:
-			b.p.Allows = append(b.p.Allows, ir.Allow{Code: s.Code, Reason: s.Reason, Measure: pos})
+			b.allow(s, pos, r.p.ID)
 		case *syntax.Measure:
 			if i, ok := b.measureIndex(s, pos, shift); ok {
 				b.measure(s, i, r.p)
@@ -433,6 +493,9 @@ func (r *partReader) walk(body []syntax.Stmt, pos, shift int) int {
 				continue
 			}
 			r.words = append(r.words, lineWords{s, r.line, len(r.units)})
+			last := r.place
+			last.Stmt = s
+			b.entry(last)
 		}
 	}
 	return pos
@@ -472,6 +535,16 @@ func (r *partReader) loose(l *syntax.Line, pos int) {
 		r.bad = true
 		return
 	}
+	b.next(r.now)
+	r.place = Entry{Player: r.p.ID, Measure: r.now, Stmt: l, Offset: r.used}
+	for _, u := range units {
+		var length timing.Rat
+		if u.length != nil {
+			length = *u.length
+		}
+		r.place.Lengths = append(r.place.Lengths, length)
+	}
+	b.entry(r.place)
 	b.safely(l.Span, func() {
 		for _, u := range units {
 			if u.length != nil {

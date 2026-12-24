@@ -80,6 +80,7 @@ func (b *builder) measureLines(m *syntax.Measure, i int, only *ir.Player) {
 	began := false
 	var last *voice
 	lastLine := 0 // units of that voice before its last line
+	who := ""
 	lost := false // the line above had a mistake, so its words cannot be checked
 	for _, s := range m.Body {
 		switch s := s.(type) {
@@ -103,8 +104,10 @@ func (b *builder) measureLines(m *syntax.Measure, i int, only *ir.Player) {
 				continue
 			}
 			b.loud = append(b.loud, loud{s.Word, who, i, i + 1, timing.Rat{}, 3})
+			b.entry(Entry{Player: who, Measure: i, InMeasure: true, Stmt: s})
 		case *syntax.Sings:
 			began = true
+			b.entry(Entry{Player: who, Measure: i, InMeasure: true, Stmt: s})
 			if last == nil {
 				if !lost {
 					b.fail(s.Span, "E502", "These words have no notes above them.", "Write the singer's notes first, then sings.")
@@ -119,6 +122,8 @@ func (b *builder) measureLines(m *syntax.Measure, i int, only *ir.Player) {
 				last, lost = nil, true
 				continue
 			}
+			who = p.ID
+			b.entry(Entry{Player: who, Measure: i, InMeasure: true, Stmt: s})
 			e := find(p)
 			if e == nil {
 				e = &entry{p: p}

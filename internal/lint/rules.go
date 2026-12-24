@@ -303,7 +303,7 @@ func (c *checker) drums(events []ir.Event) {
 }
 
 func (c *checker) report(code string, e ir.Event, sure Certainty, message, help, why string) {
-	m := c.measure(e.At)
+	m := c.p.At(e.At)
 	if c.allows[code][m] {
 		return
 	}
@@ -320,11 +320,6 @@ func (c *checker) report(code string, e ir.Event, sure Certainty, message, help,
 	}
 	c.found[key] = f
 	c.out = append(c.out, f)
-}
-
-func (c *checker) measure(at timing.Rat) int {
-	t := c.p.Timeline.Measures
-	return sort.Search(len(t), func(i int) bool { return at.Less(t[i].Start) }) - 1
 }
 
 // shortBeat shows a beat, such as 2 or 2.5.

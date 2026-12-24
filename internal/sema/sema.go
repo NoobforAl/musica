@@ -21,9 +21,15 @@ type Load func(name string) (string, error)
 // Compile turns a syntax tree into music. Mistakes go to diags; the result is only
 // complete if there are none.
 func Compile(f *syntax.File, load Load, diags *diag.List) *ir.Music {
-	c := &compiler{sources: map[string]*source.File{}, diags: diags, load: load, loading: map[string]bool{}, loaded: map[string]*scope{}}
-	s := c.scope(f)
-	m := c.music(f, s)
+	return newCompiler(load, diags).compile(f)
+}
+
+func newCompiler(load Load, diags *diag.List) *compiler {
+	return &compiler{sources: map[string]*source.File{}, diags: diags, load: load, loading: map[string]bool{}, loaded: map[string]*scope{}}
+}
+
+func (c *compiler) compile(f *syntax.File) *ir.Music {
+	m := c.music(f, c.scope(f))
 	m.Sources = c.sources
 	return m
 }
@@ -33,6 +39,7 @@ func Compile(f *syntax.File, load Load, diags *diag.List) *ir.Music {
 const maxFiles = 200
 
 type compiler struct {
+	places  map[*syntax.Composition]*Places // nil if nobody asked for them
 	sources map[string]*source.File
 	calls   []diag.Place // the uses of patterns that are being worked out
 	diags   *diag.List
