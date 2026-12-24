@@ -88,7 +88,7 @@ type badCase struct{ Code, Source string }
 
 func badCases(t testing.TB) []badCase {
 	var all struct{ Case []badCase }
-	if _, err := toml.DecodeFile("../../testdata/syntax/invalid.toml", &all); err != nil || len(all.Case) < 80 {
+	if _, err := toml.DecodeFile("../../docs/spec/mistakes.toml", &all); err != nil || len(all.Case) < 80 {
 		t.Fatal(len(all.Case), err)
 	}
 	return all.Case

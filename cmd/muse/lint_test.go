@@ -26,9 +26,9 @@ func TestLint(t *testing.T) {
 		code int
 		want []string
 	}{
-		{"", 0, []string{"warning P101: D2 is too low for a guitar.", "C9 is too high", "A8 is too high", "Used here: hard.muse, line 4", "A flute plays one note", "An oboe plays one note", "5 warnings"}},
+		{"", 0, []string{"warning[P101]: D2 is too low for a guitar.", "C9 is too high", "A8 is too high", "--- used here", "A flute plays one note", "An oboe plays one note", "5 warnings"}},
 		{"[lint.severity]\nP101 = \"off\"\n", 0, []string{"2 warnings"}},
-		{"[lint.severity]\nP202 = \"error\"\n", 1, []string{"error P202"}},
+		{"[lint.severity]\nP202 = \"error\"\n", 1, []string{"error[P202]"}},
 		{"[lint]\nprofile = \"advanced\"\n", 0, []string{"5 warnings"}},
 		{"[lint]\nprofile = \"expert\"\n", 1, []string{"beginner, intermediate, advanced or professional"}},
 		{"[lint]\nrules = [\"taste\"]\n", 1, []string{"playability, arrangement, theory"}},
@@ -58,7 +58,7 @@ func TestLint(t *testing.T) {
 		}
 	}
 	for args, want := range map[string]string{
-		"explain": "P203", "explain p201": "allow P201", "explain E301": "Measure 1 has 5 beats", "explain E104": "the sign |.", "explain X1": "no message",
+		"explain": "P203", "explain p201": "allow P201", "explain E301": "Corrected:", "explain E107": "C4 quarter  D4", "explain E901": "muse.toml", "explain E104": "the sign |.", "explain X1": "no message",
 	} {
 		if _, out := muse(args); !strings.Contains(out, want) {
 			t.Errorf("muse %s: %s", args, out)
@@ -70,5 +70,14 @@ func TestLint(t *testing.T) {
 	}
 	if b, _ := os.ReadFile("hard.mid"); !bytes.Contains(b, []byte("composer: Me")) || !bytes.Contains(b, []byte("license: CC0")) {
 		t.Error("the project's credits are not in the MIDI file")
+	}
+}
+
+func TestColorOption(t *testing.T) {
+	for in, want := range map[string]string{"check a --color never": "check a|never", "--color=always check": "check|always", "check --color": "check|missing", "check": "check|"} {
+		rest, color := withoutColor(strings.Fields(in))
+		if got := strings.Join(rest, " ") + "|" + color; got != want {
+			t.Errorf("%q gave %q", in, got)
+		}
 	}
 }

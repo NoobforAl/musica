@@ -44,6 +44,17 @@ type diagnostic struct {
 // fixData is what a quick fix needs. The editor sends it back.
 type fixData struct {
 	Help string `json:"help"`
+	Fix  *fix   `json:"fix,omitempty"`
+}
+
+// fix is a change of the text. Its place is counted in bytes from the start of the mistake,
+// because the editor moves the mistake while someone writes above it.
+type fix struct {
+	Title string `json:"title"`
+	From  int    `json:"from"`
+	Old   string `json:"old"` // what stands there. If it no longer does, the fix is too old
+	New   string `json:"new"`
+	Best  bool   `json:"best,omitempty"`
 }
 
 type document struct {

@@ -45,7 +45,10 @@ func init() {
 func load(name, text string) (problem string) {
 	list := &diag.List{}
 	tree := syntax.Parse(source.New(name, text), list)
-	fail := func(_ source.Span, code, message, _ string) { problem = code + " " + message }
+	fail := func(_ source.Span, code, message, _ string) *diag.Diagnostic {
+		problem = code + " " + message
+		return &diag.Diagnostic{}
+	}
 	if all := list.Sorted(); len(all) > 0 {
 		return all[0].Message
 	}

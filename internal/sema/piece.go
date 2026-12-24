@@ -32,16 +32,22 @@ type builder struct {
 	// From "at measure 9 meter 3/4", by measure number.
 	laterMeter map[int]timing.Meter
 	laterKey   map[int]theory.Key
-	steps      int    // times a repeat in a part was read
-	deflt      string // the player for lines without a name
-	chosen     bool   // main chose that player
-	members    map[string]*syntax.Use
-	taken      map[string]map[int]*ir.Cell
-	reach      int                     // the measure after the last one that has music
-	last       map[string]theory.Pitch // for text without a note
-	notes      int64
-	loud       []loud
-	words      []pendingWords
+	// Where the meters were written, for messages: now, later, and of each measure.
+	meterAt      source.Span
+	laterMeterAt map[int]source.Span
+	meters       []source.Span
+	where        map[*ir.Cell]source.Span
+	lastMeasure  source.Span
+	steps        int    // times a repeat in a part was read
+	deflt        string // the player for lines without a name
+	chosen       bool   // main chose that player
+	members      map[string]*syntax.Use
+	taken        map[string]map[int]*ir.Cell
+	reach        int                     // the measure after the last one that has music
+	last         map[string]theory.Pitch // for text without a note
+	notes        int64
+	loud         []loud
+	words        []pendingWords
 	// Some words were left out because of a mistake, so an unfinished word may be finished there.
 	wordsLost bool
 	full      bool // the limit on measures was reported
@@ -87,8 +93,8 @@ type pendingWords struct {
 
 const maxNotes = 1_000_000
 
-func (b *builder) fail(at source.Span, code, message, help string) {
-	b.s.fail(b.compiler, at, code, message, help)
+func (b *builder) fail(at source.Span, code, message, help string) *diag.Diagnostic {
+	return b.s.fail(b.compiler, at, code, message, help)
 }
 
 // safely reports a calculation that does not fit in 64 bits.
@@ -139,6 +145,7 @@ func (b *builder) before(body []syntax.Stmt) {
 			case "meter":
 				if m, ok := b.readMeter(x); ok {
 					b.laterMeter[s.From] = m
+					b.laterMeterAt[s.From] = x.Span
 				}
 			case "key":
 				if k, ok := b.readKey(x); ok {
@@ -188,7 +195,7 @@ func (b *builder) ensure(i int, at source.Span) bool {
 	}
 	for n := len(t.Measures); n <= i; n++ {
 		if m, ok := b.laterMeter[b.number(n)]; ok {
-			b.newMeter = m
+			b.newMeter, b.meterAt = m, b.laterMeterAt[b.number(n)]
 		}
 		if k, ok := b.laterKey[b.number(n)]; ok {
 			b.newKey = k
@@ -199,6 +206,7 @@ func (b *builder) ensure(i int, at source.Span) bool {
 			m.Length = b.pickup
 		}
 		t.Measures = append(t.Measures, m)
+		b.meters = append(b.meters, b.meterAt)
 	}
 	return true
 }
@@ -214,6 +222,7 @@ func (b *builder) enter(i int) {
 // a player's own loudness goes on after it.
 func (b *builder) walk(body []syntax.Stmt, start, depth int, section bool) (flow []ir.Flow, end int) {
 	pos, partEnd, from := start, start, start
+	first := map[string]source.Span{} // sections
 	straight := func(to int) {
 		if to > from {
 			flow = append(flow, ir.Flow{From: from, To: to})
@@ -260,9 +269,10 @@ func (b *builder) walk(body []syntax.Stmt, start, depth int, section bool) (flow
 			pos = below
 			for _, old := range b.p.Timeline.Sections {
 				if old.Name == s.Name.Text {
-					b.fail(s.Name.Span, "E202", fmt.Sprintf("There are two sections called %s.", s.Name.Text), "Choose another name for one of them.")
+					b.fail(s.Name.Span, "E202", fmt.Sprintf("There are two sections called %s.", s.Name.Text), "Choose another name for one of them.").Mark("the second").See(b.s.file, first[s.Name.Text], "the first")
 				}
 			}
+			first[s.Name.Text] = s.Name.Span
 			straight(pos)
 			f, to := b.walk(s.Body, pos, 1, true)
 			b.ended(s, to)
@@ -363,12 +373,13 @@ func (b *builder) measureIndex(m *syntax.Measure, pos, shift int) (int, bool) {
 			if m.Number < b.number(0) {
 				b.fail(m.Span, "E305", fmt.Sprintf("There is no measure %d. The first is measure %d.", m.Number, b.number(0)), "Correct the number.")
 			} else {
-				b.fail(m.Span, "E305", fmt.Sprintf("Measure %d comes after measure %d.", m.Number, b.number(pos-1)-shift), "Put the measures in order.")
+				b.fail(m.Span, "E305", fmt.Sprintf("Measure %d comes after measure %d.", m.Number, b.number(pos-1)-shift), "Put the measures in order.").See(b.s.file, b.lastMeasure, "the measure before")
 			}
 			return 0, false
 		}
 	}
 	b.next(i)
+	b.lastMeasure = m.Span
 	return i, b.ensure(i, m.Span)
 }
 
@@ -607,8 +618,10 @@ func (r *partReader) flush(pos int) int {
 		}
 		if m := b.p.Timeline.Measures[end-1]; total.Less(room) {
 			left := room.Sub(total)
-			b.fail(lines[len(lines)-1], "E306", fmt.Sprintf("The last measure of this part has %s, but %s has %s.", beats(m.Length.Sub(left), m.Meter), m.Meter, plainBeats(m.Length, m.Meter)),
+			d := b.fail(lines[len(lines)-1], "E306", fmt.Sprintf("The last measure of this part has %s, but %s has %s.", beats(m.Length.Sub(left), m.Meter), m.Meter, plainBeats(m.Length, m.Meter)),
 				"Add "+beats(left, m.Meter)+suggestRest(left)+".")
+			b.sayMeter(d.Mark(beats(left, m.Meter)+" missing"), end-1)
+			addRest(d, lines[len(lines)-1].End, left)
 			return
 		}
 		v := voice{units: units, words: words}
@@ -729,7 +742,7 @@ func (b *builder) setting(s *syntax.Setting, pos int) {
 		if !ok {
 			return
 		}
-		b.meter, b.newMeter = m, m
+		b.meter, b.newMeter, b.meterAt = m, m, s.Span
 		for i := pos; i < len(t.Measures); i++ {
 			if i > 0 || b.pickup.IsZero() {
 				t.Measures[i].Meter, t.Measures[i].Length = m, m.Length()
@@ -1039,15 +1052,18 @@ func (b *builder) ties(p *ir.Player) {
 		}
 	})
 	for _, e := range open {
-		what := "This tie leads to a different note."
+		what, label := "This tie leads to a different note.", "the tie begins here"
 		list := next[place{e.Voice, e.At.Add(e.Length)}]
 		if len(list) == 0 {
-			what = "This tie leads to no note."
+			what, label = "This tie leads to no note.", "nothing follows"
 		} else if slices.ContainsFunc(list, func(n *ir.Note) bool { return shares(e.Note, n) }) {
 			continue
 		}
 		from := e.Note.Origin // perhaps in another file, inside a pattern
-		b.report(diag.Error, b.sources[from.File], from.Span, "E310", what, "A tie joins two notes of the same pitch. For a smooth change, write legato.")
+		d := b.report(diag.Error, b.sources[from.File], from.Span, "E310", what, "A tie joins two notes of the same pitch. For a smooth change, write legato.").Mark(label)
+		if len(list) > 0 {
+			d.See(b.sources[list[0].Origin.File], list[0].Origin.Span, "this comes next")
+		}
 	}
 }
 

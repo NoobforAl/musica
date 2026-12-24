@@ -1,0 +1,948 @@
+error[E101]: This composition is never closed.
+ --> test.muse:1:1
+  |
+1 | composition Song {
+  | ^^^^^^^^^^^ opened here
+  |
+help: Add } at the end.
+  |
+4 | }
+  | +
+  |
+  = more: muse explain E101
+
+
+error[E102]: This } closes nothing.
+ --> test.muse:4:3
+  |
+4 | } }
+  |   ^
+  |
+help: Remove it, or check whether a { is missing above.
+  = more: muse explain E102
+
+
+error[E103]: This text has no closing quote.
+ --> test.muse:3:12
+  |
+3 |         D5 "Di-es half  A4 half
+  |            ^^^^^^^^^^^^^^^^^^^^
+  |
+help: Write "Di-es".
+  = more: muse explain E103
+
+
+error[E104]: Muse does not use the sign |.
+ --> test.muse:3:29
+  |
+3 |     measure 1 { C4 D4 E4 F4 | G4 whole }
+  |                             ^
+  |
+help: Give each measure its own { }.
+  = more: muse explain E104
+
+
+error[E104]: Muse does not use the sign ;.
+ --> test.muse:3:24
+  |
+3 |     measure 1 { C4 half; D4 half; }
+  |                        ^
+  |
+help: Leave it out. A space or a new line is enough.
+  = more: muse explain E104
+
+
+error[E105]: Muse does not know the word "mesure".
+ --> test.muse:3:5
+  |
+3 |     mesure 1 { C4 D4 E4 F4 }
+  |     ^^^^^^
+  |
+help: Did you mean measure?
+  |
+3 |     measure 1 { C4 D4 E4 F4 }
+  |     +++++++
+  |
+  = more: muse explain E105
+
+
+error[E106]: There is no note H.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { H4 whole }
+  |                 ^^
+  |
+help: Notes are A to G. The German H is B, and the German B is Bb.
+  = more: muse explain E106
+
+
+error[E107]: Muse does not know the length "quater".
+ --> test.muse:3:20
+  |
+3 |     measure 1 { C4 quater  D4 quarter  E4 half }
+  |                    ^^^^^^
+  |
+help: Did you mean quarter?
+  |
+3 |     measure 1 { C4 quarter  D4 quarter  E4 half }
+  |                    +++++++
+  |
+  = more: muse explain E107
+
+
+error[E108]: C12 is too high to exist.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { C12 whole }
+  |                 ^^^
+  |
+help: The number after a note is the octave, 0 to 9. For a length, leave a space: C4 2.
+  = more: muse explain E108
+
+
+error[E201]: "vi" is not known.
+ --> test.muse:2:17
+  |
+2 |     measure 1 { vi.D5 whole }
+  |                 ^^^
+  |
+help: Add this line at the top: use Violin as vi
+  |
+1 | use Violin as vi
+  | ++++++++++++++++
+  |
+  = more: muse explain E201
+
+
+error[E202]: "vi" already means Violin, from line 1.
+ --> test.muse:2:14
+  |
+1 | use Violin as vi
+  | ---------------- the first
+2 | use Viola as vi
+  |              ^^ used again
+  |
+help: Choose another short name for Viola, such as va.
+  = more: muse explain E202
+
+
+error[E203]: "q" cannot be a short name, because it means quarter.
+ --> test.muse:1:15
+  |
+1 | use Violin as q
+  |               ^
+  |
+help: Choose another, such as vi.
+  = more: muse explain E203
+
+
+error[E203]: "rest" cannot be a short name, because it is a Muse word.
+ --> test.muse:1:15
+  |
+1 | use Violin as rest
+  |               ^^^^
+  |
+help: Choose another, such as vi.
+  = more: muse explain E203
+
+
+error[E204]: Muse does not know the instrument Violinn.
+ --> test.muse:1:5
+  |
+1 | use Violinn as vi
+  |     ^^^^^^^
+  |
+help: Did you mean Violin?
+  |
+1 | use Violin as vi
+  |     ++++++
+  |
+  = more: muse explain E204
+
+
+error[E205]: There is no file "patterns/missing.muse".
+ --> test.muse:1:5
+  |
+1 | use "patterns/missing" as te
+  |     ^^^^^^^^^^^^^^^^^^
+  |
+help: The place is counted from the file you are writing.
+  = more: muse explain E205
+
+
+error[E206]: There is no pattern called Arpegio.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { Arpegio(C4) }
+  |                 ^^^^^^^
+  |
+help: Write pattern Arpegio { }, or check the spelling.
+  = more: muse explain E206
+
+
+error[E251]: The pattern Endless uses itself, so it would never end.
+ --> test.muse:2:17
+  |
+2 |     C4 quarter  Endless
+  |                 ^^^^^^^
+  |
+help: Use repeat 4 { } to play something several times.
+  = more: muse explain E251
+
+
+error[E252]: Arpeggio needs 1 note, but was given none.
+ --> test.muse:6:17
+  |
+6 |     measure 1 { Arpeggio }
+  |                 ^^^^^^^^
+  |
+help: Write Arpeggio(C4).
+  = more: muse explain E252
+
+
+error[E253]: Notes in a pattern need a length.
+ --> test.muse:2:5
+  |
+2 |     C4 D4 E4 F4
+  |     ^^
+  |
+help: Add one for all of them: each eighth
+  = more: muse explain E253
+
+
+error[E301]: Measure 1 has 5 beats for the piano, but 4/4 has 4.
+ --> test.muse:3:35
+  |
+3 |     measure 1 { C4 half  D4 half  E4 quarter }
+  |                                   ^^^^^^^^^^ 1 beat too many
+  |
+help: Remove 1 beat, or move the last note to measure 2.
+  = more: muse explain E301
+
+
+error[E302]: Measure 1 has 3 beats for the piano, but 4/4 has 4.
+ --> test.muse:3:26
+  |
+3 |     measure 1 { C4 half  D4 quarter }
+  |                          ^^^^^^^^^^ 1 beat missing after this
+  |
+help: Add 1 beat, such as rest quarter.
+  |
+3 |     measure 1 { C4 half  D4 quarter  rest quarter }
+  |                                    ++++++++++++++
+  |
+  = more: muse explain E302
+
+
+error[E303]: 3 notes cannot share 4 beats evenly.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { C4 D4 E4 }
+  |                 ^^^^^^^^ these have no length
+  |
+help: Add a note, write the lengths, or write { C4 D4 E4 } whole for a triplet.
+  = more: muse explain E303
+
+
+error[E304]: D4 has no length, and measure 1 is already full.
+ --> test.muse:3:27
+  |
+3 |     measure 1 { C4 whole  D4 }
+  |                           ^^ no room for this
+  |
+help: Shorten C4, or move D4 to measure 2.
+  = more: muse explain E304
+
+
+error[E305]: Measure 1 comes after measure 2.
+ --> test.muse:4:5
+  |
+3 |     measure 2 { C4 whole }
+  |     --------- the measure before
+4 |     measure 1 { D4 whole }
+  |     ^^^^^^^^^
+  |
+help: Put the measures in order.
+  = more: muse explain E305
+
+
+error[E306]: The last measure of this part has 3 beats, but 4/4 has 4.
+ --> test.muse:3:9
+  |
+3 |         C5 whole  D5 half  E5 quarter
+  |         ^^^^^^^^^^^^^^^^^^^^^ 1 beat missing
+  |
+help: Add 1 beat, such as rest quarter.
+  |
+3 |         C5 whole  D5 half  E5 quarter  rest quarter
+  |                                      ++++++++++++++
+  |
+  = more: muse explain E306
+
+
+error[E307]: Notes outside a measure need a length.
+ --> test.muse:3:9
+  |
+3 |         C5 D5 E5 F5
+  |         ^^
+  |
+help: Write C5 quarter, or put the notes in measure { }.
+  = more: muse explain E307
+
+
+error[E308]: These notes are not in a measure.
+ --> test.muse:3:5
+  |
+3 |     C4 D4 E4 F4
+  |     ^^^^^^^^^^^
+  |
+help: Write measure 1 { C4 D4 E4 F4 }.
+  = more: muse explain E308
+
+
+error[E309]: "each" has no notes before it.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { each quarter  C4 D4 E4 F4 }
+  |                 ^^^^
+  |
+help: Write the notes first: C4 D4 E4 F4 each quarter
+  = more: muse explain E309
+
+
+error[E310]: This tie leads to a different note.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { C4 half tie  D4 half }
+  |                 ^^^^^^^ the tie begins here
+  |                              ------- this comes next
+  |
+help: A tie joins two notes of the same pitch. For a smooth change, write legato.
+  = more: muse explain E310
+
+
+error[E401]: The piano has two lines in measure 1.
+ --> test.muse:5:9
+  |
+4 |         pf.C4 half
+  |         ----- the first line
+5 |         pf.E4 half
+  |         ^^^^^ the second line
+  |
+help: Write "then" if this comes after the line above, or "also" if both sound together.
+  = more: muse explain E401
+
+
+error[E402]: This line has two players, vi and vc.
+ --> test.muse:4:29
+  |
+4 |     measure 1 { vi.D5 half  vc.D3 half }
+  |                             ^^^
+  |
+help: Give each player their own line.
+  = more: muse explain E402
+
+
+error[E403]: "then" has nothing before it.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { then pf.C4 whole }
+  |                 ^^^^^^^^^^
+  |
+help: Remove "then".
+  = more: muse explain E403
+
+
+error[E404]: Who plays this?
+ --> test.muse:2:17
+  |
+2 |     measure 1 { C4 D4 E4 F4 }
+  |                 ^^^^^^^^^^^
+  |
+help: Add instrument Piano to the composition, or start the line with a short name.
+  = more: muse explain E404
+
+
+error[E405]: tempo is for everyone, so it cannot be inside a part.
+ --> test.muse:3:15
+  |
+3 |     part vi { tempo 120
+  |               ^^^^^^^^^
+  |
+help: Move it out of part vi.
+  = more: muse explain E405
+
+
+error[E406]: Loudness for the whole measure must come before the notes.
+ --> test.muse:5:9
+  |
+5 |         ff
+  |         ^^
+  |
+help: Move ff to the first line, or write it before a note: vi. ff D5
+  = more: muse explain E406
+
+
+error[E407]: The violin plays nothing in measure 1, so there is nothing to copy.
+ --> test.muse:3:17
+  |
+3 |     measure 2 { vi. same as measure 1 }
+  |                 ^^^^^^^^^^^^^^^^^^^^^
+  |
+help: Check the measure number.
+  = more: muse explain E407
+
+
+error[E408]: The piano is still playing Long from measure 1.
+ --> test.muse:7:17
+  |
+6 |     measure 1 { Long }
+  |                 ---- the other notes
+7 |     measure 2 { E4 whole }
+  |                 ^^^^^^^^
+  |
+help: Long lasts 2 measures. Start this in measure 3.
+  = more: muse explain E408
+
+
+error[E501]: There are 3 syllables but only 2 notes.
+ --> test.muse:5:9
+  |
+5 |         sings "Di-es i"
+  |         ^^^^^^^^^^^^^^^
+  |
+help: Add a note, or remove a syllable.
+  = more: muse explain E501
+
+
+error[E501]: There are 4 notes but only 2 syllables.
+ --> test.muse:5:9
+  |
+5 |         sings "Di-es"
+  |         ^^^^^^^^^^^^^
+  |
+help: To hold a syllable for one more note, write _: "Di- _ es _"
+  = more: muse explain E501
+
+
+error[E502]: These words have no notes above them.
+ --> test.muse:3:9
+  |
+3 |         sings "Di-es"
+  |         ^^^^^^^^^^^^^
+  |
+help: Write the singer's notes first, then sings.
+  = more: muse explain E502
+
+
+error[E503]: The word "Di-" is never finished.
+ --> test.muse:5:9
+  |
+5 |         sings "Di-"
+  |         ^^^^^^^^^^^
+  |
+help: Write the rest of the word, or remove the hyphen.
+  = more: muse explain E503
+
+
+error[E601]: String 6 is not played in a D chord.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { pluck D 6 3 2 1 }
+  |                 ^^^^^^^^^^^^^^^
+  |
+help: A D chord uses strings 4, 3, 2 and 1.
+  = more: muse explain E601
+
+
+error[E602]: Muse does not know the chord G#m9.
+ --> test.muse:3:23
+  |
+3 |     measure 1 { pluck G#m9 6 4 3 2 }
+  |                       ^^^^
+  |
+help: It knows chords such as D, Dm, D7, Dm7, Dmaj7, Ddim and Dsus4. For others, write the notes.
+  = more: muse explain E602
+
+
+error[E701]: A repeat needs a number of times, 1 or more.
+ --> test.muse:3:5
+  |
+3 |     repeat 0 { measure { C4 whole } }
+  |     ^^^^^^^^
+  |
+help: Write repeat 2 { }.
+  = more: muse explain E701
+
+
+error[E702]: There is no third time: this repeat plays 2 times.
+ --> test.muse:6:9
+  |
+6 |         ending 3 { measure { E4 whole } }
+  |         ^^^^^^^^
+  |
+help: Write repeat 3, or ending 2.
+  = more: muse explain E702
+
+
+error[E703]: 4/3 is not a meter.
+ --> test.muse:2:5
+  |
+2 |     meter 4/3
+  |     ^^^^^^^^^
+  |
+help: The second number is 1, 2, 4, 8, 16 or 32.
+  = more: muse explain E703
+
+
+error[E704]: The tempo must be more than 0.
+ --> test.muse:2:5
+  |
+2 |     tempo 0
+  |     ^^^^^^^
+  |
+help: A calm piece is around 70, a lively one around 130.
+  = more: muse explain E704
+
+
+error[E705]: There is no section called Bridge.
+ --> test.muse:2:18
+  |
+2 |     order Verse, Bridge
+  |                  ^^^^^^
+  |
+help: This composition has: Verse.
+  = more: muse explain E705
+
+
+error[E109]: tempo needs a number.
+ --> test.muse:4:5
+  |
+4 |     tempo
+  |     ^^^^^
+  |
+help: Write tempo 90
+  = more: muse explain E109
+
+
+error[E110]: "tempo" does not belong in a line of notes.
+ --> test.muse:4:9
+  |
+4 |         tempo 90
+  |         ^^^^^
+  |
+help: Put it on its own line, outside the measure.
+  = more: muse explain E110
+
+
+error[E207]: There is no composition called Melodie.
+ --> test.muse:6:10
+  |
+6 |     play Melodie
+  |          ^^^^^^^
+  |
+help: Did you mean Melody?
+  |
+6 |     play Melody
+  |          ++++++
+  |
+  = more: muse explain E207
+
+
+error[E208]: There is no ensemble called StringTrio.
+ --> test.muse:2:13
+  |
+2 |     players StringTrio
+  |             ^^^^^^^^^^
+  |
+help: Write ensemble StringTrio { }, or use the file that has it.
+  = more: muse explain E208
+
+
+error[E254]: root needs a note here, but was given quarter.
+ --> test.muse:2:5
+  |
+2 |     root  root + 4  root + 7  root + 4  each quarter
+  |     ^^^^
+...
+6 |     measure 1 { Arpeggio(quarter) }
+  |                 ----------------- used here
+  |
+help: Give it a note, such as C4.
+  = more: muse explain E254
+
+
+error[E255]: Muse does not know the distance "perfectSixth".
+ --> test.muse:2:23
+  |
+2 |     root half  root + perfectSixth half
+  |                       ^^^^^^^^^^^^
+...
+6 |     measure 1 { Fifth(C4) }
+  |                 --------- used here
+  |
+help: Write perfectFifth, P5 or a number of semitones.
+  = more: muse explain E255
+
+
+error[E256]: A pattern does not say who plays it.
+ --> test.muse:3:5
+  |
+3 |     vi.C4 quarter
+  |     ^^^
+  |
+help: Remove vi. here, and write it where the pattern is used.
+  = more: muse explain E256
+
+
+error[E311]: The length quarter has no note before it.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { quarter C4 }
+  |                 ^^^^^^^
+  |
+help: Write the note first: C4 quarter
+  = more: muse explain E311
+
+
+error[E312]: There is no measure 5.
+ --> test.muse:4:5
+  |
+4 |     at measure 5 f
+  |     ^^^^^^^^^^^^
+  |
+help: The last one is measure 1.
+  = more: muse explain E312
+
+
+error[E313]: Only some of these notes have a length.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { { C4 quarter D4 E4 } half  C4 half }
+  |                 ^^^^^^^^^^^^^^^^^^^^
+  |
+help: Write a length for every note in { }, or for none.
+  = more: muse explain E313
+
+
+error[E409]: The violin already has notes in measure 1.
+ --> test.muse:6:20
+  |
+4 |         measure 1 { D5 whole }
+  |                     -------- the first time
+5 |     }
+6 |     measure 1 { vi.E5 whole }
+  |                    ^^^^^^^^ again
+  |
+help: Write each measure of a player only once.
+  = more: muse explain E409
+
+
+error[E603]: Only a guitar can pluck a chord shape.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { pluck D 4 3 2 1 }
+  |                 ^^^^^^^^^^^^^^^
+  |
+help: Write the notes instead: D4 A4 D5
+  = more: muse explain E603
+
+
+error[E706]: pickup must come before the first measure.
+ --> test.muse:4:5
+  |
+4 |     pickup quarter
+  |     ^^^^^^^^^^^^^^
+  |
+help: Move it to the top of the composition.
+  = more: muse explain E706
+
+
+error[E707]: Some measures are in no section, so this order would leave them out.
+ --> test.muse:3:5
+  |
+3 |     order Verse
+  |     ^^^^^
+  |
+help: Put every measure in a section.
+  = more: muse explain E707
+
+
+error[E802]: This composition has too many measures.
+ --> test.muse:3:5
+  |
+3 |     measure 200000 { C4 whole }
+  |     ^^^^^^^^^^^^^^
+  |
+help: Muse allows 100000. Check the numbers and repeats.
+  = more: muse explain E802
+
+
+error[E209]: Muse only uses files in the folder of this piece, or in folders inside it.
+ --> test.muse:1:5
+  |
+1 | use "../shared/basic" as te
+  |     ^^^^^^^^^^^^^^^^^
+  |
+help: Copy the file there, then write its name: use "patterns/basic"
+  = more: muse explain E209
+
+
+error[E210]: Duet says in each line who plays, so "on Flute" changes nothing.
+ --> test.muse:6:18
+  |
+6 |     play Duet on Flute
+  |                  ^^^^^
+  |
+help: Remove it, or write those lines without a short name.
+  = more: muse explain E210
+
+
+error[E211]: main plays no other piece called Melodie.
+  --> test.muse:12:15
+   |
+12 |         after Melodie
+   |               ^^^^^^^
+   |
+help: Did you mean Melody?
+   |
+12 |         after Melody
+   |               ++++++
+   |
+   = more: muse explain E211
+
+
+error[E212]: One waits for itself, so it would never start.
+  --> test.muse:10:5
+   |
+10 |     play One { after Two }
+   |     ^^^^^^^^
+   |
+help: Give one of the pieces a start.
+   = more: muse explain E212
+
+
+error[E213]: There is no sound file "rain.wav".
+ --> test.muse:2:10
+  |
+2 |     play "rain.wav"
+  |          ^^^^^^^^^^
+  |
+help: The place is counted from the file you are writing.
+  = more: muse explain E213
+
+
+error[E214]: volume is written twice.
+ --> test.muse:8:9
+  |
+7 |         volume 50%
+  |         ------ the first
+8 |         volume 60%
+  |         ^^^^^^ the second
+  |
+help: Keep one of them.
+  = more: muse explain E214
+
+
+error[E708]: One is longer than 1 second, so it does not fit once.
+ --> test.muse:6:5
+  |
+6 |     play One { for 1 seconds }
+  |     ^^^^^^^^
+  |
+help: Write for 1 second cut, or allow more time.
+  = more: muse explain E708
+
+
+error[E215]: Muse does not understand range A7 to G3.
+ --> test.muse:2:5
+  |
+2 |     range A7 to G3
+  |     ^^^^^
+  |
+help: Write the lowest note first: range G3 to A7
+  = more: muse explain E215
+
+
+error[E215]: Muse does not understand octave 9.
+ --> test.muse:1:28
+  |
+1 | instrument X like Violin { octave 9 }
+  |                            ^^^^^^
+  |
+help: Write how many octaves to move, from -4 to 4, such as octave -1
+  = more: muse explain E215
+
+
+error[E215]: Muse does not understand names kick bucket.
+ --> test.muse:1:16
+  |
+1 | instrument X { names kick bucket }
+  |                ^^^^^
+  |
+help: The drums that Muse knows are: agogohigh, agogolow, bassdrum, bongohigh, bongolow, cabasa, cajon, cajonslap, claves, conga, cowbell, crash, cymbals, darbuka, darbukarim, framedrum, gong, guiro, hihat, kick, openhat, ride, rim, shaker, sleighbells, snare, suspended, tambourine, tom1, tom2, tom3, triangle, tumba, whip, woodblock.
+  = more: muse explain E215
+
+
+error[E216]: X would be made from itself.
+ --> test.muse:2:21
+  |
+2 | instrument Two like X { }
+  |                     ^
+  |
+help: Start from an instrument of Muse, such as Violin.
+  = more: muse explain E216
+
+
+error[E217]: Muse does not know what the layer Magic sounds like.
+ --> test.muse:1:22
+  |
+1 | instrument X { layer Magic { volume 50% } }
+  |                      ^^^^^
+  |
+help: Name an instrument, such as layer Violin { }, or write tone bowed inside it.
+  = more: muse explain E217
+
+
+error[E217]: Two has layers itself, so it cannot be a layer.
+ --> test.muse:2:22
+  |
+2 | instrument X { layer Two { volume 50% } }
+  |                      ^^^
+  |
+help: Write its layers here instead.
+  = more: muse explain E217
+
+
+error[E218]: X would be silent at mf, because no layer plays then.
+ --> test.muse:1:12
+  |
+1 | instrument X {
+  |            ^
+  |
+help: Let one layer reach further, such as loudness ppp to mf.
+  = more: muse explain E218
+
+
+error[E219]: Muse cannot read piano.wav as an instrument.
+ --> test.muse:1:22
+  |
+1 | instrument X { sound "piano.wav" }
+  |                      ^^^^^^^^^^^
+  |
+help: Use an SFZ, SF2 or SF3 file, such as sound "guitar.sfz"
+  = more: muse explain E219
+
+
+error[E209]: Muse only uses files in the folder of this piece, or in folders inside it.
+ --> test.muse:1:22
+  |
+1 | instrument X { sound "../piano.sfz" }
+  |                      ^^^^^^^^^^^^^^
+  |
+help: Copy the sound there, then write its name: sound "sounds/guitar.sfz"
+  = more: muse explain E209
+
+
+error[E202]: There are two instruments called X.
+ --> test.muse:2:12
+  |
+1 | instrument X like Violin { }
+  |            - the first
+2 | instrument X like Viola { }
+  |            ^ the second
+  |
+help: Give one of them another name.
+  = more: muse explain E202
+
+
+error[E217]: X has 17 layers, but Muse plays 16 at most.
+ --> test.muse:1:12
+  |
+1 | instrument X {
+  |            ^
+  |
+help: Remove some of them.
+  = more: muse explain E217
+
+
+error[E404]: Who plays this?
+ --> test.muse:5:9
+  |
+5 |         also kick whole
+  |         ^^^^^^^^^
+  |
+help: Write the short name of the player after also, such as also pf. C3 half
+  = more: muse explain E404
+
+
+error[E109]: bass needs up or down, and a percentage.
+ --> test.muse:1:20
+  |
+1 | use Violin as vi { bass 30% }
+  |                    ^^^^
+  |
+help: Write bass down 30%
+  = more: muse explain E109
+
+
+error[E109]: room needs none, small, hall or church.
+ --> test.muse:3:5
+  |
+3 |     room kitchen
+  |     ^^^^^^^^^^^^
+  |
+help: Write room hall
+  = more: muse explain E109
+
+
+error[E109]: volume needs a percentage from 0% to 100%.
+ --> test.muse:3:5
+  |
+3 |     volume loud
+  |     ^^^^^^^^^^^
+  |
+help: Write volume 80%, or for a gradual change volume 100% to 40%
+  = more: muse explain E109
+
+
+error[E404]: Who moves to another side?
+ --> test.muse:3:5
+  |
+3 |     pan left
+  |     ^^^^^^^^
+  |
+help: Start the line with a player, such as vi. pan left 30%
+  = more: muse explain E404
+
+
+error[E110]: "volume" cannot be inside a measure.
+ --> test.muse:4:21
+  |
+4 |     measure 1 { vi. volume 50% }
+  |                     ^^^^^^
+  |
+help: Write it above the measure. For loud and soft playing there are p, f and cresc.
+  = more: muse explain E110
+
+
+error[E213]: Muse cannot play "rain.txt".
+ --> test.muse:2:10
+  |
+2 |     play "rain.txt"
+  |          ^^^^^^^^^^
+  |
+help: Use a sound file that ends with .wav, .flac, .mp3, .ogg, .opus or .m4a.
+  = more: muse explain E213
+
+
+error[E109]: even needs a percentage from 0% to 100%.
+ --> test.muse:1:19
+  |
+1 | use Cello as vc { even more }
+  |                   ^^^^
+  |
+help: Write even 40%
+  = more: muse explain E109
+
+

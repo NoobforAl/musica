@@ -17,9 +17,12 @@ func TestFind(t *testing.T) {
 		{"[project]\nname = \"evening\"\nauthors = [\"A\", \"B\"]\nlicense = \"CC-BY-4.0\"\n[lint.severity]\nP201 = \"error\"\n", ""},
 		{"", ""},
 		{"[project]\nlicence = \"x\"\n", `does not know "project.licence". Did you mean license?`},
-		{"[lint.severity]\nP999 = \"error\"\n", "there is no rule P999"},
-		{"[lint.severity]\nP201 = \"loud\"\n", `can be "error", "warning" or "off", not "loud"`},
-		{"[project\n", Name},
+		{"[lint.severity]\nP999 = \"error\"\n", "line 2: There is no rule P999"},
+		{"[lint.severity]\nP201 = \"loud\"\n", `line 2: P201 cannot be "loud". Write "error", "warning" or "off".`},
+		{"[project\n", Name + ", line "},
+		{"[project]\nname = Evening\n", "line 2: Muse cannot read this setting"},
+		{"[lint]\n# who plays\nprofile = 'expert' # me\n", `line 3: There is no profile "expert"`},
+		{"lint.limits.piano = 99\n", "line 1: A limit here is not possible."},
 	} {
 		if err := os.WriteFile(filepath.Join(top, Name), []byte(c.text), 0o644); err != nil {
 			t.Fatal(err)

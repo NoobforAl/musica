@@ -11,12 +11,7 @@ import (
 	"muselang/internal/theory"
 )
 
-var (
-	didYouMean = regexp.MustCompile(`^Did you mean (\S+)\?$`)
-	addAtTop   = regexp.MustCompile(`^Add this line at the top: (use \S+ as \S+)$`)
-	addAtEnd   = regexp.MustCompile(`^Add } at the end\.$`)
-	range101   = regexp.MustCompile(`^The (lowest|highest) note is `)
-)
+var range101 = regexp.MustCompile(`^The (lowest|highest) note is `)
 
 // fixes turns the suggestions of messages into changes that need one click.
 func (s *server) fixes(f *file, found []diagnostic) []codeAction {
@@ -35,23 +30,12 @@ func (s *server) fixes(f *file, found []diagnostic) []codeAction {
 		if d.Data != nil {
 			help = d.Data.Help
 		}
-		if m := didYouMean.FindStringSubmatch(help); m != nil && span.Start < span.End {
-			text := m[1]
-			switch old := src.Text[span.Start:span.End]; {
-			case strings.HasSuffix(old, "."):
-				text += "." // vj.D5
-			case strings.HasPrefix(old, `"`):
-				text = `"` + text + `"`
+		if d.Data != nil && d.Data.Fix != nil {
+			x := d.Data.Fix
+			at := source.Span{Start: span.Start + x.From, End: span.Start + x.From + len(x.Old)}
+			if at.Start >= 0 && at.End <= len(src.Text) && src.Text[at.Start:at.End] == x.Old {
+				add(x.Title, at, x.New, x.Best)
 			}
-			add("Change to "+m[1], span, text, true)
-		}
-		if m := addAtTop.FindStringSubmatch(help); m != nil {
-			at := top(src)
-			add("Add "+m[1], source.Span{Start: at, End: at}, m[1]+"\n", true)
-		}
-		if addAtEnd.MatchString(help) {
-			end := len(strings.TrimRight(src.Text, " \t\r\n"))
-			add("Add } at the end", source.Span{Start: end, End: len(src.Text)}, "\n}\n", true)
 		}
 		if m := range101.FindStringSubmatch(help); d.Code == "P101" && m != nil {
 			octave, title := 1, "Move the note up an octave"
@@ -69,33 +53,6 @@ func (s *server) fixes(f *file, found []diagnostic) []codeAction {
 		}
 	}
 	return out
-}
-
-// top is where a new use line goes: after the ones that are there, or after the comments at
-// the start.
-func top(src *source.File) int {
-	at := 0
-	for line := 1; ; line++ {
-		start, ok := src.LineStart(line)
-		if !ok {
-			return at
-		}
-		text := strings.TrimSpace(src.LineText(line))
-		next, more := src.LineStart(line + 1)
-		if !more {
-			return at
-		}
-		switch {
-		case strings.HasPrefix(text, "use ") && !strings.HasSuffix(text, "{"):
-			at = next
-		case text == "" || strings.HasPrefix(text, "//"):
-			if at == start && text != "" {
-				at = next
-			}
-		default:
-			return at
-		}
-	}
 }
 
 // moved writes a note in another octave. A note without a number takes the octave of the

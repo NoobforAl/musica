@@ -277,6 +277,24 @@ func golden(name string) string {
 	return root + "testdata/golden/" + strings.TrimSuffix(filepath.Base(name), ".muse")
 }
 
+// same compares a result with the stored one.
+func same(t *testing.T, name, got string) {
+	t.Helper()
+	file := root + "testdata/golden/" + name
+	if *update {
+		if err := os.WriteFile(file, []byte(got), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != string(want) {
+		t.Errorf("%s changed. If that is right, run: go test ./internal/sema -update", name)
+	}
+}
+
 func TestGolden(t *testing.T) {
 	for name, text := range files(t) {
 		m, _ := compile(name, text)

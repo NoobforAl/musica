@@ -2,10 +2,8 @@ package diag
 
 import (
 	"fmt"
-	"io"
 	"sort"
 	"strings"
-	"unicode/utf8"
 
 	"muselang/internal/source"
 )
@@ -32,12 +30,44 @@ type Diagnostic struct {
 	Where    string // the place in the music, such as measure 3, beat 1
 	Why      string // what a warning is based on
 	From     *Place // the use of a pattern that led here
+	Label    string // a few words beside the mark
+	Also     []Place
+	Fix      *Fix
 }
 
-// Place is a place in a file.
+// Place is a place in a file, with a few words about it.
 type Place struct {
-	File *source.File
-	Span source.Span
+	File  *source.File
+	Span  source.Span
+	Label string
+}
+
+// Fix is a change of the text that takes the mistake away.
+type Fix struct {
+	Title string // for the editor, such as Change to Violin
+	Span  source.Span
+	Text  string
+	Best  bool // hardly anything else can be meant
+}
+
+// Mark puts a few words beside the mark.
+func (d *Diagnostic) Mark(label string) *Diagnostic {
+	d.Label = label
+	return d
+}
+
+// See adds another place that has to do with the mistake. A place without text is left out.
+func (d *Diagnostic) See(f *source.File, at source.Span, label string) *Diagnostic {
+	if f != nil && at.Start < at.End {
+		d.Also = append(d.Also, Place{f, at, label})
+	}
+	return d
+}
+
+// Correct says which change takes the mistake away.
+func (d *Diagnostic) Correct(title string, at source.Span, text string) *Diagnostic {
+	d.Fix = &Fix{Title: title, Span: at, Text: text}
+	return d
 }
 
 // Line is the line the message is about.
@@ -45,26 +75,33 @@ func (d Diagnostic) Line() int { return d.File.Line(d.Span.Start) }
 
 // List collects messages. The same mistake at the same place is kept once.
 type List struct {
-	items []Diagnostic
+	items []*Diagnostic
 	seen  map[string]bool
 }
 
-// Add records a message.
-func (l *List) Add(d Diagnostic) {
+// Add records a message. More can be said about it afterwards.
+func (l *List) Add(d Diagnostic) *Diagnostic {
+	if d.Fix == nil {
+		d.Fix = suggested(&d)
+	}
 	key := fmt.Sprint(d.Code, " ", d.File.Name, " ", d.Span.Start, " ", d.Where)
 	if l.seen[key] {
-		return
+		return &d
 	}
 	if l.seen == nil {
 		l.seen = map[string]bool{}
 	}
 	l.seen[key] = true
-	l.items = append(l.items, d)
+	l.items = append(l.items, &d)
+	return &d
 }
 
 // Sorted returns the messages in the order of the text.
 func (l *List) Sorted() []Diagnostic {
-	out := append([]Diagnostic(nil), l.items...)
+	out := make([]Diagnostic, len(l.items))
+	for i, d := range l.items {
+		out[i] = *d
+	}
 	sort.SliceStable(out, func(i, j int) bool {
 		if out[i].File.Name != out[j].File.Name {
 			return out[i].File.Name < out[j].File.Name
@@ -83,45 +120,6 @@ func (l *List) Errors() int {
 		}
 	}
 	return n
-}
-
-// Print shows a message with its place in the text.
-func Print(w io.Writer, d Diagnostic) {
-	line := d.Line()
-	fmt.Fprintf(w, "%s %s: %s\n  %s, line %d\n", d.Severity, d.Code, Clean(d.Message), Clean(d.File.Name), line)
-	if d.Where != "" {
-		fmt.Fprintf(w, "  %s\n", Clean(d.Where))
-	}
-	show(w, Place{d.File, d.Span})
-	if d.From != nil && (d.From.File != d.File || d.From.File.Line(d.From.Span.Start) != line) {
-		fmt.Fprintf(w, "  Used here: %s, line %d\n", Clean(d.From.File.Name), d.From.File.Line(d.From.Span.Start))
-		show(w, *d.From)
-	}
-	if d.Why != "" {
-		fmt.Fprintf(w, "  %s\n", Clean(d.Why))
-	}
-	if d.Help != "" {
-		fmt.Fprintf(w, "  Try: %s\n", Clean(d.Help))
-	}
-	if d.Why != "" || d.Help != "" {
-		fmt.Fprintln(w)
-	}
-}
-
-// show prints a line of the text with a mark under a part of it.
-func show(w io.Writer, d Place) {
-	line := d.File.Line(d.Span.Start)
-	text := Clean(d.File.LineText(line))
-	trimmed := strings.TrimLeft(text, " ")
-	before := d.File.Column(d.Span.Start) - (len(text) - len(trimmed))
-	before = max(before, 0)
-	var marks int
-	if d.File.Line(max(d.Span.Start, d.Span.End-1)) == line {
-		marks = max(1, utf8.RuneCountInString(d.File.Text[d.Span.Start:d.Span.End]))
-	} else {
-		marks = max(1, utf8.RuneCountInString(strings.TrimRight(trimmed, " "))-before)
-	}
-	fmt.Fprintf(w, "\n    %s\n    %s%s\n\n", trimmed, strings.Repeat(" ", before), strings.Repeat("^", marks))
 }
 
 // Clean makes text safe to print. Messages often quote a piece, which may come from someone

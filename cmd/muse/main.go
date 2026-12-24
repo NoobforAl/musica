@@ -17,6 +17,7 @@ import (
 	"muselang/internal/format"
 	"muselang/internal/ir"
 	"muselang/internal/lsp"
+	"muselang/internal/project"
 	"muselang/internal/source"
 	"muselang/internal/studio"
 	"muselang/internal/syntax"
@@ -29,7 +30,8 @@ const usage = `Muse: a language for composing music.
 
 Usage:
   muse init [folder]    Start a new piece: writes song.muse
-  muse check [files]    Look for mistakes
+  muse check [files]    Look for mistakes.
+                        --json writes each one on a line for other programs
   muse fmt [files]      Tidy the layout of the files
   muse view [file]      Show a piece by measure or by part
   muse lint [files]     Warn about music that people cannot play.
@@ -56,6 +58,9 @@ Usage:
   muse help             Show this message
 
 Without files, check, lint and fmt use every .muse file in this folder.
+
+With every command:
+  --color never         Messages without colours. always keeps them, also in a file
 
 For view, and for fmt to write the file that way:
   --by part             Each player's music in one place
@@ -100,8 +105,40 @@ composition Song {
 // maxShown is how many messages are printed for one file.
 const maxShown = 20
 
+// style is how messages look. main chooses it.
+var style diag.Style
+
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	args, color := withoutColor(os.Args[1:])
+	switch color {
+	case "", "auto":
+		style.Color = os.Getenv("NO_COLOR") == "" && os.Getenv("TERM") != "dumb" && showsColors(os.Stderr) && showsColors(os.Stdout)
+	case "always", "never":
+		style.Color = color == "always"
+	default:
+		fmt.Fprintln(os.Stderr, "Write --color always or --color never.")
+		os.Exit(2)
+	}
+	os.Exit(run(args, os.Stdout, os.Stderr))
+}
+
+// withoutColor takes --color out of the words of a command. It works with all of them.
+func withoutColor(args []string) (rest []string, color string) {
+	for i := 0; i < len(args); i++ {
+		name, value, joined := strings.Cut(args[i], "=")
+		if name != "--color" {
+			rest = append(rest, args[i])
+			continue
+		}
+		if color = value; !joined && i+1 < len(args) {
+			i++
+			color = args[i]
+		}
+		if color == "" {
+			color = "missing"
+		}
+	}
+	return rest, color
 }
 
 // run executes the command and returns the process exit code: 1 for mistakes in the music,
@@ -119,7 +156,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "init":
 		return initialize(rest, stdout, stderr)
 	case "check":
-		return each(rest, stdout, stderr, check)
+		machine := slices.Contains(rest, "--json")
+		rest = slices.DeleteFunc(slices.Clone(rest), func(s string) bool { return s == "--json" })
+		return each(rest, stdout, stderr, func(name string, stdout, stderr io.Writer) bool { return check(name, machine, stdout, stderr) })
 	case "lint":
 		return lintFiles(rest, stdout, stderr)
 	case "explain":
@@ -290,15 +329,39 @@ func printAll(w io.Writer, diags *diag.List) {
 			fmt.Fprintf(w, "… and %d more.\n\n", len(all)-i)
 			break
 		}
-		diag.Print(w, d)
+		style.Print(w, d)
 	}
 }
 
-func check(name string, stdout, stderr io.Writer) bool {
-	music, ok := compile(name, stderr)
-	if _, fine := settings(name, stderr); !ok || !fine {
+// check looks for mistakes in a piece and in the muse.toml that belongs to it.
+func check(name string, machine bool, stdout, stderr io.Writer) bool {
+	text, ok := read(name, stderr)
+	if !ok {
 		return false
 	}
+	c := studio.Compile(name, text, studio.Loader(name, nil))
+	all := &diag.List{}
+	for _, d := range c.Diags.Sorted() {
+		all.Add(d)
+	}
+	_, err := project.Find(filepath.Dir(name))
+	var bad *project.Mistake
+	if errors.As(err, &bad) {
+		all.Add(bad.Diagnostic)
+	} else if err != nil {
+		fmt.Fprintln(stderr, diag.Clean(err.Error()))
+		return false
+	}
+	if machine {
+		forMachines(stdout, all)
+		return all.Errors() == 0
+	}
+	printAll(stderr, all)
+	if all.Errors() > 0 {
+		fmt.Fprintf(stderr, "%s: %s\n", name, counted(all))
+		return false
+	}
+	music := c.Music
 	fmt.Fprintf(stdout, "%s: no mistakes\n", name)
 	for _, p := range music.Pieces {
 		played, _ := p.Timeline.Play()
@@ -315,6 +378,23 @@ func check(name string, stdout, stderr io.Writer) bool {
 		}
 	}
 	return true
+}
+
+// counted is such as 1 error, 2 warnings.
+func counted(l *diag.List) string {
+	var n [3]int
+	for _, d := range l.Sorted() {
+		n[d.Severity]++
+	}
+	var parts []string
+	for i, k := range n {
+		if k == 1 {
+			parts = append(parts, "1 "+diag.Severity(i).String())
+		} else if k > 1 {
+			parts = append(parts, fmt.Sprintf("%d %ss", k, diag.Severity(i)))
+		}
+	}
+	return strings.Join(parts, ", ")
 }
 
 func tidy(name string, stdout, stderr io.Writer) bool {

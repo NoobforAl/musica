@@ -60,8 +60,8 @@ func (p *parser) skipLines() {
 	}
 }
 
-func (p *parser) fail(at source.Span, code, message, help string) {
-	p.diags.Add(diag.Diagnostic{Code: code, File: p.src, Span: at, Message: message, Help: help})
+func (p *parser) fail(at source.Span, code, message, help string) *diag.Diagnostic {
+	return p.diags.Add(diag.Diagnostic{Code: code, File: p.src, Span: at, Message: message, Help: help})
 }
 
 // lineEnds reports whether the line or block ends here.
@@ -129,7 +129,7 @@ func (p *parser) checkBraces() bool {
 			name, end = "Measure "+p.toks[start+1].Text, w.Span.To(p.toks[start+1].Span)
 		}
 	}
-	p.fail(end, "E101", name+" is never closed.", "Add } at the end.")
+	p.fail(end, "E101", name+" is never closed.", "Add } at the end.").Mark("opened here")
 	return false
 }
 

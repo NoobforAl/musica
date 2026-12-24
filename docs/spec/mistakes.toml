@@ -1,5 +1,7 @@
 # Wrong on purpose. Each case is a mistake a musician could make.
 # code and line are what Muse must report; message and help are the proposed words.
+# right is the corrected text. It is missing where Muse corrects the mistake by itself.
+# muse explain shows these examples.
 # The codes are explained in docs/spec/messages.md.
 
 # ---- Reading the text ----
@@ -25,6 +27,12 @@ composition Song {
     measure 1 { C4 D4 E4 F4 }
 } }
 '''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 }
+}
+'''
 
 [[case]]
 code = "E103"
@@ -38,6 +46,13 @@ composition Song {
     }
 }
 '''
+right = '''
+composition Song {
+    part Soprano {
+        D5 "Di-es" half  A4 half
+    }
+}
+'''
 
 [[case]]
 code = "E104"
@@ -48,6 +63,13 @@ source = '''
 composition Song {
     instrument Piano
     measure 1 { C4 D4 E4 F4 | G4 whole }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 }
+    measure 2 { G4 whole }
 }
 '''
 
@@ -86,6 +108,12 @@ composition Song {
     measure 1 { H4 whole }
 }
 '''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { B4 whole }
+}
+'''
 
 [[case]]
 code = "E107"
@@ -108,6 +136,12 @@ source = '''
 composition Song {
     instrument Piano
     measure 1 { C12 whole }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C6 whole }
 }
 '''
 
@@ -135,6 +169,13 @@ composition Song {
     measure 1 { vi.D5 whole }
 }
 '''
+right = '''
+use Violin as vi
+use Viola as va
+composition Song {
+    measure 1 { vi.D5 whole }
+}
+'''
 
 [[case]]
 code = "E203"
@@ -145,6 +186,12 @@ source = '''
 use Violin as q
 composition Song {
     measure 1 { q.D5 whole }
+}
+'''
+right = '''
+use Violin as vi
+composition Song {
+    measure 1 { vi.D5 whole }
 }
 '''
 
@@ -184,6 +231,13 @@ composition Song {
     measure 1 { te.Arpeggio(C4) }
 }
 '''
+right = '''
+use "patterns/basic" as te
+composition Song {
+    instrument Piano
+    measure 1 { te.Arpeggio(C4) }
+}
+'''
 
 [[case]]
 code = "E206"
@@ -191,6 +245,15 @@ line = 3
 message = "There is no pattern called Arpegio."
 help = "Write pattern Arpegio { }, or check the spelling."
 source = '''
+composition Song {
+    instrument Piano
+    measure 1 { Arpegio(C4) }
+}
+'''
+right = '''
+pattern Arpegio(root) {
+    root  root + 4  root + 7  root + 4  each quarter
+}
 composition Song {
     instrument Piano
     measure 1 { Arpegio(C4) }
@@ -212,6 +275,15 @@ composition Song {
     measure 1 { Endless }
 }
 '''
+right = '''
+pattern Endless {
+    C4 quarter
+}
+composition Song {
+    instrument Piano
+    measure 1 { repeat 4 { Endless } }
+}
+'''
 
 [[case]]
 code = "E252"
@@ -225,6 +297,15 @@ pattern Arpeggio(root) {
 composition Song {
     instrument Piano
     measure 1 { Arpeggio }
+}
+'''
+right = '''
+pattern Arpeggio(root) {
+    root  root + 4  root + 7  root + 4  each quarter
+}
+composition Song {
+    instrument Piano
+    measure 1 { Arpeggio(C4) }
 }
 '''
 
@@ -242,6 +323,15 @@ composition Song {
     measure 1 { Motif }
 }
 '''
+right = '''
+pattern Motif {
+    C4 D4 E4 F4 each quarter
+}
+composition Song {
+    instrument Piano
+    measure 1 { Motif }
+}
+'''
 
 # ---- Measures and lengths ----
 [[case]]
@@ -253,6 +343,12 @@ source = '''
 composition Song {
     instrument Piano
     measure 1 { C4 half  D4 half  E4 quarter }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 half  D4 quarter  E4 quarter }
 }
 '''
 
@@ -279,6 +375,12 @@ composition Song {
     measure 1 { C4 D4 E4 }
 }
 '''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 }
+}
+'''
 
 [[case]]
 code = "E304"
@@ -289,6 +391,12 @@ source = '''
 composition Song {
     instrument Piano
     measure 1 { C4 whole  D4 }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 half  D4 }
 }
 '''
 
@@ -302,6 +410,13 @@ composition Song {
     instrument Piano
     measure 2 { C4 whole }
     measure 1 { D4 whole }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole }
+    measure 2 { D4 whole }
 }
 '''
 
@@ -330,6 +445,13 @@ composition Song {
     }
 }
 '''
+right = '''
+composition Song {
+    part Violin {
+        C5 D5 E5 F5 each quarter
+    }
+}
+'''
 
 [[case]]
 code = "E308"
@@ -340,6 +462,12 @@ source = '''
 composition Song {
     instrument Piano
     C4 D4 E4 F4
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 }
 }
 '''
 
@@ -354,6 +482,12 @@ composition Song {
     measure 1 { each quarter  C4 D4 E4 F4 }
 }
 '''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 each quarter }
+}
+'''
 
 [[case]]
 code = "E310"
@@ -364,6 +498,12 @@ source = '''
 composition Song {
     instrument Piano
     measure 1 { C4 half tie  D4 half }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 half tie  C4 half }
 }
 '''
 
@@ -382,6 +522,15 @@ composition Song {
     }
 }
 '''
+right = '''
+use Piano as pf
+composition Song {
+    measure 1 {
+        pf.C4 half
+        then pf.E4 half
+    }
+}
+'''
 
 [[case]]
 code = "E402"
@@ -393,6 +542,16 @@ use Violin as vi
 use Cello as vc
 composition Song {
     measure 1 { vi.D5 half  vc.D3 half }
+}
+'''
+right = '''
+use Violin as vi
+use Cello as vc
+composition Song {
+    measure 1 {
+        vi. D5 whole
+        vc. D3 whole
+    }
 }
 '''
 
@@ -407,6 +566,12 @@ composition Song {
     measure 1 { then pf.C4 whole }
 }
 '''
+right = '''
+use Piano as pf
+composition Song {
+    measure 1 { pf.C4 whole }
+}
+'''
 
 [[case]]
 code = "E404"
@@ -415,6 +580,12 @@ message = "Who plays this?"
 help = "Add instrument Piano to the composition, or start the line with a short name."
 source = '''
 composition Song {
+    measure 1 { C4 D4 E4 F4 }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
     measure 1 { C4 D4 E4 F4 }
 }
 '''
@@ -428,6 +599,15 @@ source = '''
 use Violin as vi
 composition Song {
     part vi { tempo 120
+        measure 1 { D5 whole }
+    }
+}
+'''
+right = '''
+use Violin as vi
+composition Song {
+    tempo 120
+    part vi {
         measure 1 { D5 whole }
     }
 }
@@ -447,6 +627,15 @@ composition Song {
     }
 }
 '''
+right = '''
+use Violin as vi
+composition Song {
+    measure 1 {
+        ff
+        vi.D5 whole
+    }
+}
+'''
 
 [[case]]
 code = "E407"
@@ -456,6 +645,13 @@ help = "Check the measure number."
 source = '''
 use Violin as vi
 composition Song {
+    measure 2 { vi. same as measure 1 }
+}
+'''
+right = '''
+use Violin as vi
+composition Song {
+    measure 1 { vi.D5 whole }
     measure 2 { vi. same as measure 1 }
 }
 '''
@@ -475,6 +671,16 @@ composition Song {
     measure 2 { E4 whole }
 }
 '''
+right = '''
+pattern Long {
+    C4 whole  D4 whole
+}
+composition Song {
+    instrument Piano
+    measure 1 { Long }
+    measure 3 { E4 whole }
+}
+'''
 
 # ---- Words ----
 [[case]]
@@ -488,6 +694,15 @@ composition Song {
     measure 1 {
         so. D5 A4
         sings "Di-es i"
+    }
+}
+'''
+right = '''
+use Soprano as so
+composition Song {
+    measure 1 {
+        so. D5 A4 B4 G4
+        sings "Di-es i-rae"
     }
 }
 '''
@@ -519,6 +734,15 @@ composition Song {
     }
 }
 '''
+right = '''
+use Soprano as soprano
+composition Song {
+    measure 1 {
+        soprano. D5 A4
+        sings "Di-es"
+    }
+}
+'''
 
 [[case]]
 code = "E503"
@@ -531,6 +755,15 @@ composition Song {
     measure 1 {
         so. D5
         sings "Di-"
+    }
+}
+'''
+right = '''
+use Soprano as so
+composition Song {
+    measure 1 {
+        so. D5
+        sings "Di"
     }
 }
 '''
@@ -547,6 +780,12 @@ composition Song {
     measure 1 { pluck D 6 3 2 1 }
 }
 '''
+right = '''
+composition Song {
+    instrument Guitar
+    measure 1 { pluck D 4 3 2 1 }
+}
+'''
 
 [[case]]
 code = "E602"
@@ -557,6 +796,12 @@ source = '''
 composition Song {
     instrument Guitar
     measure 1 { pluck G#m9 6 4 3 2 }
+}
+'''
+right = '''
+composition Song {
+    instrument Guitar
+    measure 1 { pluck G 6 4 3 2 }
 }
 '''
 
@@ -570,6 +815,12 @@ source = '''
 composition Song {
     instrument Piano
     repeat 0 { measure { C4 whole } }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    repeat 2 { measure { C4 whole } }
 }
 '''
 
@@ -588,6 +839,16 @@ composition Song {
     }
 }
 '''
+right = '''
+composition Song {
+    instrument Piano
+    repeat 2 {
+        measure { C4 whole }
+        ending 1 { measure { D4 whole } }
+        ending 2 { measure { E4 whole } }
+    }
+}
+'''
 
 [[case]]
 code = "E703"
@@ -597,6 +858,13 @@ help = "The second number is 1, 2, 4, 8, 16 or 32."
 source = '''
 composition Song {
     meter 4/3
+    instrument Piano
+    measure 1 { C4 whole }
+}
+'''
+right = '''
+composition Song {
+    meter 4/4
     instrument Piano
     measure 1 { C4 whole }
 }
@@ -614,6 +882,13 @@ composition Song {
     measure 1 { C4 whole }
 }
 '''
+right = '''
+composition Song {
+    tempo 90
+    instrument Piano
+    measure 1 { C4 whole }
+}
+'''
 
 [[case]]
 code = "E705"
@@ -625,6 +900,14 @@ composition Song {
     order Verse, Bridge
     instrument Piano
     section Verse { measure 1 { C4 whole } }
+}
+'''
+right = '''
+composition Song {
+    order Verse, Bridge
+    instrument Piano
+    section Verse { measure 1 { C4 whole } }
+    section Bridge { measure 2 { D4 whole } }
 }
 '''
 
@@ -640,6 +923,13 @@ composition Song {
     tempo
 }
 '''
+right = '''
+composition Song {
+    instrument Piano
+    measure { }
+    tempo 90
+}
+'''
 
 [[case]]
 code = "E110"
@@ -651,6 +941,15 @@ composition Song {
     instrument Piano
     measure 1 {
         tempo 90
+        C4 whole
+    }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    tempo 90
+    measure 1 {
         C4 whole
     }
 }
@@ -681,6 +980,16 @@ composition Song {
     players StringTrio
 }
 '''
+right = '''
+use Violin as vi
+use Cello as vc
+composition Song {
+    measure 1 {
+        vi. D5 whole
+        vc. D3 whole
+    }
+}
+'''
 
 [[case]]
 code = "E254"
@@ -696,6 +1005,15 @@ composition Song {
     measure 1 { Arpeggio(quarter) }
 }
 '''
+right = '''
+pattern Arpeggio(root) {
+    root  root + 4  root + 7  root + 4  each quarter
+}
+composition Song {
+    instrument Piano
+    measure 1 { Arpeggio(C4) }
+}
+'''
 
 [[case]]
 code = "E255"
@@ -705,6 +1023,15 @@ help = "Write perfectFifth, P5 or a number of semitones."
 source = '''
 pattern Fifth(root) {
     root half  root + perfectSixth half
+}
+composition Song {
+    instrument Piano
+    measure 1 { Fifth(C4) }
+}
+'''
+right = '''
+pattern Fifth(root) {
+    root half  root + perfectFifth half
 }
 composition Song {
     instrument Piano
@@ -723,6 +1050,15 @@ pattern Motif {
     vi.C4 quarter
 }
 '''
+right = '''
+use Violin as vi
+pattern Motif {
+    C4 quarter
+}
+composition Song {
+    measure 1 { vi. Motif  rest half. }
+}
+'''
 
 [[case]]
 code = "E311"
@@ -733,6 +1069,12 @@ source = '''
 composition Song {
     instrument Piano
     measure 1 { quarter C4 }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 quarter  rest half. }
 }
 '''
 
@@ -748,6 +1090,13 @@ composition Song {
     at measure 5 f
 }
 '''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole }
+    at measure 1 f
+}
+'''
 
 [[case]]
 code = "E313"
@@ -758,6 +1107,12 @@ source = '''
 composition Song {
     instrument Piano
     measure 1 { { C4 quarter D4 E4 } half  C4 half }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { { C4 D4 E4 } half  C4 half }
 }
 '''
 
@@ -775,6 +1130,15 @@ composition Song {
     measure 1 { vi.E5 whole }
 }
 '''
+right = '''
+use Violin as vi
+composition Song {
+    part vi {
+        measure 1 { D5 whole }
+    }
+    measure 2 { vi.E5 whole }
+}
+'''
 
 [[case]]
 code = "E603"
@@ -785,6 +1149,12 @@ source = '''
 composition Song {
     instrument Piano
     measure 1 { pluck D 4 3 2 1 }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { D4 A4 D5 F#5 }
 }
 '''
 
@@ -798,6 +1168,14 @@ composition Song {
     instrument Piano
     measure 1 { C4 whole }
     pickup quarter
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    pickup quarter
+    measure 0 { G4 quarter }
+    measure 1 { C5 whole }
 }
 '''
 
@@ -816,6 +1194,18 @@ composition Song {
     measure 2 { D4 whole }
 }
 '''
+right = '''
+composition Song {
+    instrument Piano
+    order Verse
+    section Verse {
+        measure 1 { C4 whole }
+    }
+    section Chorus {
+        measure 2 { D4 whole }
+    }
+}
+'''
 
 [[case]]
 code = "E802"
@@ -828,6 +1218,12 @@ composition Song {
     measure 200000 { C4 whole }
 }
 '''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+'''
 
 [[case]]
 code = "E209"
@@ -836,6 +1232,9 @@ message = "Muse only uses files in the folder of this piece, or in folders insid
 help = 'Copy the file there, then write its name: use "patterns/basic"'
 source = '''
 use "../shared/basic" as te
+'''
+right = '''
+use "shared/basic" as te
 '''
 
 # ---- Pieces together ----
@@ -851,6 +1250,15 @@ composition Duet {
 }
 main {
     play Duet on Flute
+}
+'''
+right = '''
+use Violin as vi
+composition Duet {
+    measure 1 { vi.C5 whole }
+}
+main {
+    play Duet
 }
 '''
 
@@ -895,6 +1303,20 @@ main {
     play Two { after One }
 }
 '''
+right = '''
+composition One {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+composition Two {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+main {
+    play One
+    play Two { after One }
+}
+'''
 
 [[case]]
 code = "E213"
@@ -904,6 +1326,11 @@ help = "The place is counted from the file you are writing."
 source = '''
 main {
     play "rain.wav"
+}
+'''
+right = '''
+main {
+    play "sounds/rain.wav"
 }
 '''
 
@@ -924,6 +1351,17 @@ main {
     }
 }
 '''
+right = '''
+composition One {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+main {
+    play One {
+        volume 50%
+    }
+}
+'''
 
 [[case]]
 code = "E708"
@@ -939,6 +1377,15 @@ main {
     play One { for 1 seconds }
 }
 '''
+right = '''
+composition One {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+main {
+    play One { for 1 seconds cut }
+}
+'''
 
 [[case]]
 code = "E215"
@@ -948,6 +1395,15 @@ help = 'Write the lowest note first: range G3 to A7'
 source = '''
 instrument X {
     range A7 to G3
+}
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
+right = '''
+instrument X {
+    range G3 to A7
 }
 composition A {
     instrument X
@@ -994,6 +1450,14 @@ composition A {
     measure 1 { C4 whole }
 }
 '''
+right = '''
+instrument X like Violin { }
+instrument Two like X { }
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
 
 [[case]]
 code = "E217"
@@ -1002,6 +1466,13 @@ message = 'Muse does not know what the layer Magic sounds like.'
 help = 'Name an instrument, such as layer Violin { }, or write tone bowed inside it.'
 source = '''
 instrument X { layer Magic { volume 50% } }
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
+right = '''
+instrument X { layer Violin { volume 50% } }
 composition A {
     instrument X
     measure 1 { C4 whole }
@@ -1037,6 +1508,16 @@ composition A {
     measure 1 { C4 whole }
 }
 '''
+right = '''
+instrument X {
+    layer Piano { loudness ppp to mf }
+    layer Harp { loudness f to fff }
+}
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
 
 [[case]]
 code = "E219"
@@ -1045,6 +1526,13 @@ message = 'Muse cannot read piano.wav as an instrument.'
 help = 'Use an SFZ, SF2 or SF3 file, such as sound "guitar.sfz"'
 source = '''
 instrument X { sound "piano.wav" }
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
+right = '''
+instrument X { sound "piano.sfz" }
 composition A {
     instrument X
     measure 1 { C4 whole }

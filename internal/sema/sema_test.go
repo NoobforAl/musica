@@ -1,6 +1,7 @@
 package sema
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,16 +42,18 @@ func show(l *diag.List) string {
 func TestMistakes(t *testing.T) {
 	var file struct {
 		Case []struct {
-			Code, Message, Help, Source string
-			Line                        int
+			Code, Message, Help, Source, Right string
+			Line                               int
 		}
 	}
-	if _, err := toml.DecodeFile(root+"testdata/syntax/invalid.toml", &file); err != nil {
+	if _, err := toml.DecodeFile(root+"docs/spec/mistakes.toml", &file); err != nil {
 		t.Fatal(err)
 	}
 	if len(file.Case) < 70 {
 		t.Fatalf("only %d cases", len(file.Case))
 	}
+	var printed strings.Builder
+	defer func() { same(t, "messages.txt", printed.String()) }()
 	for _, c := range file.Case {
 		t.Run(c.Code, func(t *testing.T) {
 			_, l := compile("test.muse", c.Source)
@@ -60,6 +63,17 @@ func TestMistakes(t *testing.T) {
 			}
 			if d := ds[0]; d.Code != c.Code || d.Line() != c.Line || d.Message != c.Message || d.Help != c.Help {
 				t.Errorf("got  %s line %d: %s\n     %s\nwant %s line %d: %s\n     %s", d.Code, d.Line(), d.Message, d.Help, c.Code, c.Line, c.Message, c.Help)
+			}
+			fmt.Fprintf(&printed, "%s\n", show(l))
+			if x := ds[0].Fix; x != nil && x.Best && c.Right != "" {
+				t.Error("Muse corrects this by itself, so it needs no corrected text")
+			}
+			switch c.Code {
+			case "E205", "E209", "E213", "E219":
+				return // the corrected text needs another file
+			}
+			if _, l := compile("test.muse", c.Right); c.Right != "" && len(l.Sorted()) > 0 {
+				t.Errorf("the corrected text is wrong too:\n%s\n%s", c.Right, show(l))
 			}
 		})
 	}

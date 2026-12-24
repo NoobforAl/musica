@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -11,13 +12,17 @@ import (
 	"muselang/internal/diag"
 	"muselang/internal/lint"
 	"muselang/internal/project"
+	"muselang/internal/source"
 	"muselang/internal/studio"
 )
 
 // settings reads the muse.toml that belongs to a piece.
 func settings(song string, stderr io.Writer) (*project.Project, bool) {
 	p, err := project.Find(filepath.Dir(song))
-	if err != nil {
+	var bad *project.Mistake
+	if errors.As(err, &bad) {
+		style.Print(stderr, bad.Diagnostic)
+	} else if err != nil {
 		fmt.Fprintln(stderr, diag.Clean(err.Error()))
 	}
 	return p, err == nil
@@ -52,6 +57,30 @@ func lintFiles(args []string, stdout, stderr io.Writer) int {
 	})
 }
 
+// forMachines writes each message on a line. Places are counted in bytes, lines from 1.
+func forMachines(w io.Writer, list *diag.List) {
+	out := json.NewEncoder(w)
+	place := func(f *source.File, at source.Span) map[string]any {
+		return map[string]any{"file": f.Name, "line": f.Line(at.Start), "start": at.Start, "end": at.End}
+	}
+	for _, d := range list.Sorted() {
+		x := place(d.File, d.Span)
+		x["code"], x["severity"], x["message"], x["help"] = d.Code, d.Severity.String(), d.Message, d.Help
+		x["where"], x["why"], x["label"] = d.Where, d.Why, d.Label
+		also := []any{}
+		for _, p := range d.Also {
+			y := place(p.File, p.Span)
+			y["label"] = p.Label
+			also = append(also, y)
+		}
+		x["also"] = also
+		if d.Fix != nil {
+			x["fix"] = map[string]any{"title": d.Fix.Title, "start": d.Fix.Span.Start, "end": d.Fix.Span.End, "text": d.Fix.Text}
+		}
+		_ = out.Encode(x)
+	}
+}
+
 // lintFile warns about music that people cannot play.
 func lintFile(name, profile string, machine bool, stdout, stderr io.Writer) bool {
 	set, ok := settings(name, stderr)
@@ -68,13 +97,7 @@ func lintFile(name, profile string, machine bool, stdout, stderr io.Writer) bool
 	diags := &diag.List{}
 	studio.Lint(music, set, diags)
 	if machine {
-		out := json.NewEncoder(stdout)
-		for _, d := range diags.Sorted() {
-			_ = out.Encode(map[string]any{
-				"file": d.File.Name, "line": d.File.Line(d.Span.Start), "start": d.Span.Start, "end": d.Span.End, "code": d.Code,
-				"severity": d.Severity.String(), "message": d.Message, "where": d.Where, "why": d.Why, "help": d.Help,
-			})
-		}
+		forMachines(stdout, diags)
 		return diags.Errors() == 0
 	}
 	printAll(stdout, diags)
@@ -99,7 +122,13 @@ func explain(args []string, stdout, stderr io.Writer) int {
 		for _, r := range lint.Rules {
 			fmt.Fprintf(stdout, "  %s  %s\n", r.Code, r.Title)
 		}
-		fmt.Fprint(stdout, "\nTo learn more, run: muse explain P201. It also knows the codes of mistakes, such as E301.\n")
+		fmt.Fprint(stdout, "\nMistakes that stop the music, such as:\n\n")
+		for _, m := range docs.Codes() {
+			if strings.HasPrefix(m[0], "E") {
+				fmt.Fprintf(stdout, "  %s  %s\n", m[0], m[1])
+			}
+		}
+		fmt.Fprint(stdout, "\nTo learn more, run: muse explain P201, or muse explain E301\n")
 		return 0
 	}
 	code := strings.ToUpper(args[0])
@@ -115,6 +144,30 @@ func explain(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "Muse has no message with the code %q.\n", args[0])
 		return 2
 	}
-	fmt.Fprintf(stdout, "%s, for example: %s\nTry: %s\n", code, text, help)
+	example, ok := docs.Example(code)
+	if !ok {
+		fmt.Fprintf(stdout, "%s, for example: %s\nTry: %s\n", code, text, help)
+		return 0
+	}
+	right := example.Right
+	fmt.Fprintf(stdout, "%s, for example:\n\n", code)
+	brief := style
+	brief.Brief = true
+	for _, d := range studio.Compile("song.muse", example.Source, studio.Loader("song.muse", nil)).Diags.Sorted() {
+		if d.Code != code {
+			continue
+		}
+		brief.Print(stdout, d)
+		if x := d.Fix; x != nil && right == "" {
+			right = example.Source[:x.Span.Start] + x.Text + example.Source[x.Span.End:]
+		}
+		break
+	}
+	if right != "" {
+		fmt.Fprintf(stdout, "Corrected:\n\n")
+		for line := range strings.Lines(right) {
+			fmt.Fprintf(stdout, "    %s", line)
+		}
+	}
 	return 0
 }

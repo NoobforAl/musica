@@ -70,16 +70,16 @@ type pattern struct {
 	done  map[string]ir.Node // finished bodies, so equal uses share one
 }
 
-func (c *compiler) report(sev diag.Severity, f *source.File, at source.Span, code, message, help string) {
+func (c *compiler) report(sev diag.Severity, f *source.File, at source.Span, code, message, help string) *diag.Diagnostic {
 	d := diag.Diagnostic{Severity: sev, Code: code, File: f, Span: at, Message: message, Help: help}
 	if len(c.calls) > 0 {
 		d.From = &c.calls[0]
 	}
-	c.diags.Add(d)
+	return c.diags.Add(d)
 }
 
-func (s *scope) fail(c *compiler, at source.Span, code, message, help string) {
-	c.report(diag.Error, s.file, at, code, message, help)
+func (s *scope) fail(c *compiler, at source.Span, code, message, help string) *diag.Diagnostic {
+	return c.report(diag.Error, s.file, at, code, message, help)
 }
 
 // shortNames are usual short names, for suggestions.
@@ -108,7 +108,7 @@ func (c *compiler) scope(f *syntax.File) *scope {
 			s.ensembles[d.Name.Text] = d
 		case *syntax.Pattern:
 			if old := s.patterns[d.Name.Text]; old != nil {
-				s.fail(c, d.Name.Span, "E202", fmt.Sprintf("%q is already a pattern, from line %d.", d.Name.Text, s.file.Line(old.Span.Start)), "Choose another name.")
+				s.fail(c, d.Name.Span, "E202", fmt.Sprintf("%q is already a pattern, from line %d.", d.Name.Text, s.file.Line(old.Span.Start)), "Choose another name.").Mark("the second").See(s.file, old.Name.Span, "the first")
 				continue
 			}
 			s.patterns[d.Name.Text] = &pattern{Pattern: d, scope: s, done: map[string]ir.Node{}}
@@ -127,7 +127,7 @@ func (c *compiler) scope(f *syntax.File) *scope {
 			}
 		case *syntax.Instrument:
 			if s.blocks[d.Name.Text] != d {
-				s.fail(c, d.Name.Span, "E202", fmt.Sprintf("There are two instruments called %s.", d.Name.Text), "Give one of them another name.")
+				s.fail(c, d.Name.Span, "E202", fmt.Sprintf("There are two instruments called %s.", d.Name.Text), "Give one of them another name.").Mark("the second").See(s.file, s.blocks[d.Name.Text].Name.Span, "the first")
 				continue
 			}
 			c.make(s, d)
@@ -160,8 +160,8 @@ func (c *compiler) make(s *scope, d *syntax.Instrument) *instrument.Instrument {
 		}
 	}
 	folder := path.Dir(strings.ReplaceAll(s.file.Name, "\\", "/"))
-	s.made[name] = instrument.Define(d, base, folder, find, func(at source.Span, code, message, help string) {
-		s.fail(c, at, code, message, help)
+	s.made[name] = instrument.Define(d, base, folder, find, func(at source.Span, code, message, help string) *diag.Diagnostic {
+		return s.fail(c, at, code, message, help)
 	})
 	return s.made[name]
 }
@@ -216,7 +216,7 @@ func (c *compiler) use(s *scope, u *syntax.Use) {
 				break
 			}
 		}
-		s.fail(c, name.Span, "E202", fmt.Sprintf("%q already means %s, from line %d.", name.Text, old.What.Text, s.file.Line(old.Span.Start)), help)
+		s.fail(c, name.Span, "E202", fmt.Sprintf("%q already means %s, from line %d.", name.Text, old.What.Text, s.file.Line(old.Span.Start)), help).Mark("used again").See(s.file, old.Span, "the first")
 		return
 	}
 	s.uses[name.Text] = u
@@ -295,7 +295,7 @@ func (c *compiler) music(f *syntax.File, s *scope) *ir.Music {
 	for _, d := range f.Decls {
 		if x, ok := d.(*syntax.Composition); ok {
 			if old := comps[x.Name.Text]; old != nil {
-				s.fail(c, x.Name.Span, "E202", fmt.Sprintf("%q is already a composition, from line %d.", x.Name.Text, s.file.Line(old.Span.Start)), "Choose another name.")
+				s.fail(c, x.Name.Span, "E202", fmt.Sprintf("%q is already a composition, from line %d.", x.Name.Text, s.file.Line(old.Span.Start)), "Choose another name.").Mark("the second").See(s.file, old.Name.Span, "the first")
 			}
 			comps[x.Name.Text] = x
 		}
@@ -307,7 +307,7 @@ func (c *compiler) music(f *syntax.File, s *scope) *ir.Music {
 			continue
 		}
 		if main != nil {
-			s.fail(c, x.Span, "E202", fmt.Sprintf("There is already a main, on line %d.", s.file.Line(main.Span.Start)), "Put everything in one main { }.")
+			s.fail(c, x.Span, "E202", fmt.Sprintf("There is already a main, on line %d.", s.file.Line(main.Span.Start)), "Put everything in one main { }.").Mark("the second").See(s.file, main.Span, "the first")
 			continue
 		}
 		main, on = x, chosen(x, comps)

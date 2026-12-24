@@ -539,7 +539,13 @@ func (s *server) mistakes(f *file) []diagnostic {
 	if f.saved {
 		set, err := project.Find(filepath.Dir(f.name))
 		if err != nil {
-			out = append(out, diagnostic{Severity: 1, Source: "muse", Message: diag.Clean(err.Error())})
+			x := diagnostic{Severity: 1, Source: "muse", Message: diag.Clean(err.Error())}
+			var bad *project.Mistake
+			if errors.As(err, &bad) {
+				x.Code = bad.Code
+				x.Related = []related{{s.location(bad.File, bad.Span), diag.Clean(bad.Message)}}
+			}
+			out = append(out, x)
 		} else if c.Fine() && s.playability {
 			studio.Lint(c.Music, set, all)
 		}
@@ -567,10 +573,16 @@ func (s *server) diagnostic(c *studio.Checked, d diag.Diagnostic) diagnostic {
 	if d.File == here {
 		x.Range = rangeOf(here, d.Span)
 		if d.Help != "" {
-			x.Data = &fixData{d.Help}
+			x.Data = &fixData{Help: d.Help}
+			if f := d.Fix; f != nil {
+				x.Data.Fix = &fix{f.Title, f.Span.Start - d.Span.Start, here.Text[f.Span.Start:f.Span.End], f.Text, f.Best}
+			}
+		}
+		for _, also := range d.Also {
+			x.Related = append(x.Related, related{s.location(also.File, also.Span), diag.Clean(also.Label)})
 		}
 		if d.From != nil && d.From.File == here && here.Line(d.From.Span.Start) != here.Line(d.Span.Start) {
-			x.Related = []related{{s.location(here, d.From.Span), "Used here"}}
+			x.Related = append(x.Related, related{s.location(here, d.From.Span), "Used here"})
 		}
 	} else {
 		// The mistake is in a file that this one uses. Show it where that file is used.

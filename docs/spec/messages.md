@@ -2,25 +2,35 @@
 
 What Muse says when something is wrong. **Version 0.1, draft:** the wording is a proposal, and the [musician test](../phase1/README.md) checks whether people understand it.
 
-Every message below has an example in [invalid.toml](../../testdata/syntax/invalid.toml). The compiler must give the same code on the same line.
+Every message below has an example in [mistakes.toml](mistakes.toml), wrong and corrected. The compiler must give the same code on the same line.
 
 ## How a message looks
 
 ```text
-error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
-  song.muse, line 3
-
-    measure 1 { C4 half  D4 half  E4 quarter }
-                                  ^^^^^^^^^^
-
-  Try: Remove 1 beat, or move the last note to measure 2.
+error[E301]: Measure 2 has 5 beats for the flute, but 4/4 has 4.
+ --> song.muse:6:53
+  |
+4 |     meter 4/4
+  |     --------- 4 beats in a measure
+5 |     measure 1 { C4 D4 E4 F4 }
+6 |     measure 2 { G4 quarter  A4 quarter  B4 quarter  C5 half }
+  |                                                     ^^^^^^^ 1 beat too many
+  |
+help: Remove 1 beat.
+  |
+6 |     measure 2 { G4 quarter  A4 quarter  B4 quarter  C5 quarter }
+  |                                                        +++++++
+  |
+  = more: muse explain E301
 ```
 
 1. **Say what is wrong in the user's own words:** measures, beats, the piano. Never "token", "parse" or "expression".
-2. **Show the place,** with the line and a mark under it.
-3. **Suggest one thing to try.** If a word is misspelled, offer the closest one.
+2. **Show the place,** with the line and `^` under it. Another place that has to do with it gets `-`, such as where the meter is written.
+3. **Suggest one thing to try.** If a word is misspelled, offer the closest one. If one change takes the mistake away, show the line as it would be, with `+` under what is new. Muse never changes the file; the editor does it with one click.
 4. **One mistake, one message.** After a mistake in a measure, Muse checks the other measures normally.
-5. Codes never change meaning, so people can search for them. `muse explain E301` tells more.
+5. Codes never change meaning, so people can search for them. `muse explain E301` shows a wrong and a corrected example.
+6. **Colours only help.** They appear in a terminal, not in a file or with `NO_COLOR`. `--color always` or `never` decides otherwise.
+7. For other programs, `muse check --json` writes each message on one line.
 
 ## Letters
 
@@ -143,6 +153,7 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | E708 | One is longer than 1 second, so it does not fit once. | Write for 1 second cut, or allow more time. |
 | E801 | The lengths here are too complicated to calculate exactly. | Use smaller repeats, or fewer different tuplets in one line. |
 | E802 | This composition has too many measures. | Muse allows 100000. Check the numbers and repeats. |
+| E901 | A setting in `muse.toml` is wrong. | See the line that is marked. |
 
 E801 has no example file: it needs a very unusual line, such as twelve different unfinished tuplet sizes.
 

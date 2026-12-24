@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"muselang/internal/diag"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
 	"muselang/internal/theory"
@@ -17,7 +18,7 @@ import (
 const maxLayers = 16
 
 // Fail reports a mistake in an instrument block.
-type Fail func(at source.Span, code, message, help string)
+type Fail func(at source.Span, code, message, help string) *diag.Diagnostic
 
 // loudWords are the loudness words from soft to loud.
 var loudWords = strings.Fields("ppp pp p mp mf f ff fff")

@@ -73,14 +73,20 @@ measure 1 { C4 half  E4 half  G4 quarter }
 `muse play` or `muse check` tells you where it is and what to try:
 
 ```text
-error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
-  song.muse, line 6
-
-    measure 1 { C4 half  E4 half  G4 quarter }
-                                  ^^^^^^^^^^
-
-  Try: Remove 1 beat, or move the last note to measure 2.
+error[E301]: Measure 1 has 5 beats for the piano, but 4/4 has 4.
+ --> song.muse:6:35
+  |
+4 |     meter 4/4
+  |     --------- 4 beats in a measure
+5 |
+6 |     measure 1 { C4 half  E4 half  G4 quarter }
+  |                                   ^^^^^^^^^^ 1 beat too many
+  |
+help: Remove 1 beat, or move the last note to measure 2.
+  = more: muse explain E301
 ```
+
+`song.muse:6:35` is line 6, at the 35th sign. `^` marks what is wrong, and `-` marks what else has to do with it. If Muse can show the corrected line, it does.
 
 To read more, write `muse explain E301`.
 

@@ -13,6 +13,7 @@ import (
 
 	"muselang/internal/lint"
 	"muselang/internal/lint/playability"
+	"muselang/internal/source"
 	"muselang/internal/syntax"
 )
 
@@ -85,7 +86,12 @@ func inside(folder string) (string, error) {
 
 func read(name, text string) (*Project, error) {
 	p := &Project{File: name}
-	data, err := toml.Decode(text, p)
+	f := source.New(name, text)
+	data, err := toml.Decode(f.Text, p)
+	var bad toml.ParseError
+	if errors.As(err, &bad) {
+		return nil, damaged(f, bad)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
@@ -96,28 +102,28 @@ func read(name, text string) (*Project, error) {
 		if n := syntax.Closest(key[len(key)-1], known); n != "" {
 			help = "Did you mean " + n + "?"
 		}
-		return nil, fmt.Errorf("%s: Muse does not know %q. %s", name, key.String(), help)
+		return nil, wrong(f, key, false, fmt.Sprintf("Muse does not know %q.", key.String()), help)
 	}
 	for code, s := range p.Lint.Severity {
 		if !lint.Known(code) {
-			return nil, fmt.Errorf("%s: there is no rule %s. To see all: muse explain", name, code)
+			return nil, wrong(f, toml.Key{"lint", "severity", code}, false, "There is no rule "+code+".", "To see all rules, run: muse explain")
 		}
 		if !slices.Contains([]string{"error", "warning", "off"}, s) {
-			return nil, fmt.Errorf("%s: %s can be \"error\", \"warning\" or \"off\", not %q", name, code, s)
+			return nil, wrong(f, toml.Key{"lint", "severity", code}, true, fmt.Sprintf("%s cannot be %q.", code, s), `Write "error", "warning" or "off".`)
 		}
 	}
 	if x := p.Lint.Profile; x != "" {
 		if _, ok := playability.Profiles[x]; !ok {
-			return nil, fmt.Errorf("%s: the profile can be beginner, intermediate, advanced or professional, not %q", name, x)
+			return nil, wrong(f, toml.Key{"lint", "profile"}, true, fmt.Sprintf("There is no profile %q.", x), "The profile can be beginner, intermediate, advanced or professional.")
 		}
 	}
 	for _, x := range p.Lint.Rules {
 		if !slices.Contains(lint.Sets, x) {
-			return nil, fmt.Errorf("%s: the rules can be %s, not %q", name, strings.Join(lint.Sets, ", "), x)
+			return nil, wrong(f, toml.Key{"lint", "rules"}, true, fmt.Sprintf("There are no rules called %q.", x), "The rules can be: "+strings.Join(lint.Sets, ", ")+".")
 		}
 	}
 	if x := p.Lint.Limits; x.Piano < 0 || x.Piano > 24 || x.Frets < 0 || x.Frets > 12 || x.Breath < 0 || x.Breath > 120 {
-		return nil, fmt.Errorf("%s: in [lint.limits], piano is 1 to 24 semitones, frets is 1 to 12, and breath is 1 to 120 seconds", name)
+		return nil, wrong(f, toml.Key{"lint", "limits"}, false, "A limit here is not possible.", "piano is 1 to 24 semitones, frets is 1 to 12, and breath is 1 to 120 seconds.")
 	}
 	return p, nil
 }

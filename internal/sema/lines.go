@@ -22,8 +22,9 @@ import (
 // unit is one item of a line. Its length may not be known until the whole measure is read.
 type unit struct {
 	length *timing.Rat
-	call   string // the pattern, if it is one
-	zero   bool   // a loudness word: it takes no time
+	call   string      // the pattern, if it is one
+	zero   bool        // a loudness word: it takes no time
+	word   source.Span // the length, if it is written beside the note
 	at     source.Span
 	text   string // as written, for messages
 	build  func(timing.Rat) ir.Node
@@ -50,8 +51,8 @@ type place struct {
 	octave int
 }
 
-func (pl *place) fail(at source.Span, code, message, help string) {
-	pl.s.fail(pl.b.compiler, at, code, message, help)
+func (pl *place) fail(at source.Span, code, message, help string) *diag.Diagnostic {
+	return pl.s.fail(pl.b.compiler, at, code, message, help)
 }
 
 // ---- One measure ----
@@ -65,6 +66,7 @@ func (b *builder) measureLines(m *syntax.Measure, i int, only *ir.Player) {
 		p      *ir.Player
 		voices []voice
 		same   *ir.Cell
+		at     source.Span
 	}
 	b.enter(i)
 	var entries []*entry
@@ -126,7 +128,7 @@ func (b *builder) measureLines(m *syntax.Measure, i int, only *ir.Player) {
 			b.entry(Entry{Player: who, Measure: i, InMeasure: true, Stmt: s})
 			e := find(p)
 			if e == nil {
-				e = &entry{p: p}
+				e = &entry{p: p, at: s.Span}
 				entries = append(entries, e)
 			}
 			if !ok {
@@ -143,7 +145,7 @@ func (b *builder) measureLines(m *syntax.Measure, i int, only *ir.Player) {
 					continue
 				}
 				if len(e.voices) > 0 {
-					b.twoLines(p, name, s.Span)
+					b.twoLines(p, name, s.Span, e.at)
 					continue
 				}
 				e.same = cell
@@ -153,7 +155,7 @@ func (b *builder) measureLines(m *syntax.Measure, i int, only *ir.Player) {
 			switch {
 			case s.Join == "" && (len(e.voices) > 0 || e.same != nil):
 				if len(e.voices) == 0 || !e.voices[len(e.voices)-1].bad {
-					b.twoLines(p, name, s.Span)
+					b.twoLines(p, name, s.Span, e.at)
 				}
 				// How the lines belong together is not known, so their lengths are not checked.
 				e.voices = append(e.voices, voice{bad: true})
@@ -204,8 +206,8 @@ func (b *builder) measureLines(m *syntax.Measure, i int, only *ir.Player) {
 	}
 }
 
-func (b *builder) twoLines(p *ir.Player, where string, at source.Span) {
-	b.fail(at, "E401", fmt.Sprintf("%s has two lines in %s.", upper(b.called(p)), where), `Write "then" if this comes after the line above, or "also" if both sound together.`)
+func (b *builder) twoLines(p *ir.Player, where string, at, first source.Span) {
+	b.fail(at, "E401", fmt.Sprintf("%s has two lines in %s.", upper(b.called(p)), where), `Write "then" if this comes after the line above, or "also" if both sound together.`).Mark("the second line").See(b.s.file, first, "the first line")
 }
 
 // sameAs finds the cell to copy.
@@ -296,9 +298,9 @@ func (b *builder) put(c *ir.Cell, at source.Span, long string) bool {
 				what = "the music"
 			}
 			b.fail(at, "E408", fmt.Sprintf("%s is still playing %s from measure %d.", upper(b.called(p)), what, b.number(first.Measure)),
-				fmt.Sprintf("%s lasts %d measures. Start this in measure %d.", upper(what), first.Covers, b.number(first.Measure+first.Covers)))
+				fmt.Sprintf("%s lasts %d measures. Start this in measure %d.", upper(what), first.Covers, b.number(first.Measure+first.Covers))).See(b.s.file, b.where[old], "the other notes")
 		} else {
-			b.fail(at, "E409", fmt.Sprintf("%s already has notes in measure %d.", upper(b.called(p)), b.number(c.Measure)), "Write each measure of a player only once.")
+			b.fail(at, "E409", fmt.Sprintf("%s already has notes in measure %d.", upper(b.called(p)), b.number(c.Measure)), "Write each measure of a player only once.").Mark("again").See(b.s.file, b.where[old], "the first time")
 		}
 		return false
 	}
@@ -317,6 +319,7 @@ func (b *builder) put(c *ir.Cell, at source.Span, long string) bool {
 		}
 	}
 	b.p.Cells = append(b.p.Cells, c)
+	b.where[c] = at
 	for _, v := range c.Voices {
 		ir.Walk(v, timing.Rat{}, timing.Rat{}, v.Length(), func(e ir.Event) bool {
 			if e.Word != "" {
@@ -348,12 +351,12 @@ func (b *builder) fill(v *voice, p *ir.Player, i int) (int, bool) {
 			return timing.Rat{}, false
 		}
 		return b.p.Timeline.Measures[i+k].Length, true
-	}, func(at source.Span, code, message, help string) {
-		b.fail(at, code, message, help)
+	}, func(at source.Span, code, message, help string) *diag.Diagnostic {
+		return b.sayMeter(b.fail(at, code, message, help), i)
 	}, m.Number, b.called(p))
 }
 
-func fill(units []unit, room timing.Rat, meter timing.Meter, more func(int) (timing.Rat, bool), fail func(source.Span, string, string, string), number int, who string) (int, bool) {
+func fill(units []unit, room timing.Rat, meter timing.Meter, more func(int) (timing.Rat, bool), fail instrument.Fail, number int, who string) (int, bool) {
 	var fixed timing.Rat
 	var shares []int
 	calls := true
@@ -396,7 +399,12 @@ func fill(units []unit, room timing.Rat, meter timing.Meter, more func(int) (tim
 		if last := units[len(units)-1]; last.length != nil && last.length.Cmp(extra) == 0 && number >= 0 {
 			help = fmt.Sprintf("Remove %s, or move the last note to measure %d.", beats(extra, meter), number+1)
 		}
-		fail(units[over].at, "E301", fmt.Sprintf("%s has %s for %s, but %s has %s.", where, beats(fixed, meter), who, meter, plainBeats(room, meter)), help)
+		d := fail(units[over].at, "E301", fmt.Sprintf("%s has %s for %s, but %s has %s.", where, beats(fixed, meter), who, meter, plainBeats(room, meter)), help).Mark(beats(extra, meter) + " too many")
+		if last := units[over]; over == len(units)-1 && last.word.End > 0 {
+			if name := lengthName(last.length.Sub(extra)); name != "" {
+				d.Correct("Shorten it to "+name, last.word, name)
+			}
+		}
 		return 0, false
 	}
 	if len(shares) == 0 {
@@ -404,8 +412,10 @@ func fill(units []unit, room timing.Rat, meter timing.Meter, more func(int) (tim
 			return 1, true
 		}
 		left := room.Sub(fixed)
-		fail(units[len(units)-1].at, "E302", fmt.Sprintf("%s has %s for %s, but %s has %s.", where, beats(fixed, meter), who, meter, plainBeats(room, meter)),
-			"Add "+beats(left, meter)+suggestRest(left)+".")
+		at := units[len(units)-1].at
+		d := fail(at, "E302", fmt.Sprintf("%s has %s for %s, but %s has %s.", where, beats(fixed, meter), who, meter, plainBeats(room, meter)),
+			"Add "+beats(left, meter)+suggestRest(left)+".").Mark(beats(left, meter) + " missing after this")
+		addRest(d, at.End, left)
 		return 0, false
 	}
 	first := units[shares[0]]
@@ -414,7 +424,7 @@ func fill(units []unit, room timing.Rat, meter timing.Meter, more func(int) (tim
 		if shares[0] > 0 && number >= 0 {
 			help = fmt.Sprintf("Shorten %s, or move %s to measure %d.", units[shares[0]-1].text, first.text, number+1)
 		}
-		fail(first.at, "E304", fmt.Sprintf("%s has no length, and %s is already full.", upper(first.text), lowerFirst(where)), help)
+		fail(first.at, "E304", fmt.Sprintf("%s has no length, and %s is already full.", upper(first.text), lowerFirst(where)), help).Mark("no room for this")
 		return 0, false
 	}
 	left := room.Sub(fixed)
@@ -433,7 +443,7 @@ func fill(units []unit, room timing.Rat, meter timing.Meter, more func(int) (tim
 			what = fmt.Sprintf("%s cannot fill %s with one length.", upper(first.text), beats(left, meter))
 			help = "Write two notes with a tie, or add a rest."
 		}
-		fail(first.at.To(units[shares[len(shares)-1]].at), "E303", what, help)
+		fail(first.at.To(units[shares[len(shares)-1]].at), "E303", what, help).Mark("these have no length")
 		return 0, false
 	}
 	for _, k := range shares {
@@ -653,6 +663,7 @@ func (pl *place) unit(it *syntax.Item) (unit, bool) {
 		}
 		u.length = &r
 		u.at = at.To(it.Length.Span)
+		u.word = it.Length.Span
 	}
 	origin := pl.origin(it.Span)
 	origin.Span = u.at
@@ -1210,7 +1221,9 @@ func (p *pattern) onlyNotes() bool {
 func (pl *place) body(p *pattern) ir.Node {
 	var nodes []ir.Node
 	ok := true
-	fail := func(at source.Span, code, message, help string) { pl.fail(at, code, message, help) }
+	fail := func(at source.Span, code, message, help string) *diag.Diagnostic {
+		return pl.fail(at, code, message, help)
+	}
 	for _, s := range p.Body {
 		switch s := s.(type) {
 		case *syntax.Line:
@@ -1641,6 +1654,41 @@ func lengthName(r timing.Rat) string {
 		return names[r.Den()/2] + "."
 	}
 	return ""
+}
+
+// addRest offers a rest at the end of a line that is too short.
+func addRest(d *diag.Diagnostic, after int, left timing.Rat) {
+	name := lengthName(left)
+	if name == "" {
+		return
+	}
+	depth := 0
+	for _, t := range syntax.Lex(d.File, &diag.List{}) {
+		switch {
+		case t.Span.End <= after:
+			continue
+		case t.Is("{"):
+			depth++
+		case t.Is("}"):
+			depth--
+		}
+		if t.Kind == syntax.EOF || depth < 0 || t.Kind == syntax.NewLine && depth == 0 {
+			break
+		}
+		after = t.Span.End
+	}
+	d.Correct("Add rest "+name, source.Span{Start: after, End: after}, "  rest "+name)
+}
+
+// sayMeter shows where the meter of a measure is written.
+func (b *builder) sayMeter(d *diag.Diagnostic, i int) *diag.Diagnostic {
+	if i < len(b.meters) {
+		m := b.p.Timeline.Measures[i]
+		if m.Length.Cmp(m.Meter.Length()) == 0 {
+			d.See(b.s.file, b.meters[i], beats(m.Length, m.Meter)+" in a measure")
+		}
+	}
+	return d
 }
 
 func suggestRest(r timing.Rat) string {

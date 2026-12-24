@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"muselang/internal/ir"
+	"muselang/internal/source"
 	"muselang/internal/syntax"
 	"muselang/internal/timing"
 )
@@ -101,14 +102,14 @@ func soundOf(word string, v []syntax.Token, to *ir.Sound) (ok bool) {
 
 // setup reads how a player sounds.
 func (b *builder) setup(u *syntax.Use) (out ir.Sound) {
-	seen := map[string]bool{}
+	seen := map[string]source.Span{}
 	for _, x := range u.Setup.Sound {
 		word := x.Name.Text
-		if seen[word] {
-			b.fail(x.Name.Span, "E214", word+" is written twice.", "Keep one of them.")
+		if old := seen[word]; old.End > 0 {
+			b.fail(x.Name.Span, "E214", word+" is written twice.", "Keep one of them.").Mark("the second").See(b.s.file, old, "the first")
 			continue
 		}
-		seen[word] = true
+		seen[word] = x.Name.Span
 		if !soundOf(word, x.Values, &out) {
 			b.fail(x.Name.Span, "E109", word+" needs "+examples[word][0]+".", "Write "+examples[word][1])
 		}

@@ -29,8 +29,8 @@ type mainReader struct {
 	spans map[*ir.Play]source.Span
 }
 
-func (r *mainReader) fail(at source.Span, code, message, help string) {
-	r.s.fail(r.compiler, at, code, message, help)
+func (r *mainReader) fail(at source.Span, code, message, help string) *diag.Diagnostic {
+	return r.s.fail(r.compiler, at, code, message, help)
 }
 
 // chosen finds the instruments that main gives to pieces that do not name their own.
@@ -353,7 +353,7 @@ var examples = map[string][2]string{
 }
 
 func (r *mainReader) options(x *syntax.Play, p *ir.Play) {
-	seen := map[string]bool{}
+	seen := map[string]source.Span{}
 	for _, o := range x.Options {
 		word := o.Name.Text
 		id := word
@@ -362,14 +362,14 @@ func (r *mainReader) options(x *syntax.Play, p *ir.Play) {
 		}
 		other := map[string]string{"start": "after", "after": "start", "repeat": "for", "for": "repeat"}[word]
 		switch {
-		case seen[id]:
-			r.fail(o.Name.Span, "E214", id+" is written twice.", "Keep one of them.")
+		case seen[id].End > 0:
+			r.fail(o.Name.Span, "E214", id+" is written twice.", "Keep one of them.").Mark("the second").See(r.s.file, seen[id], "the first")
 			continue
-		case seen[other]:
-			r.fail(o.Name.Span, "E214", fmt.Sprintf("%s and %s cannot be used together.", other, word), "Keep one of them.")
+		case seen[other].End > 0:
+			r.fail(o.Name.Span, "E214", fmt.Sprintf("%s and %s cannot be used together.", other, word), "Keep one of them.").See(r.s.file, seen[other], "the other one")
 			continue
 		}
-		seen[id] = true
+		seen[id] = o.Name.Span
 		if p.Clip != "" && (p.Measures > 0 || word == "own") {
 			r.fail(o.Name.Span, "E109", "A sound file has no measures and no tempo.", "Write a time, such as for 30 seconds")
 			p.Measures = 0
@@ -454,6 +454,6 @@ func newBuilder(c *compiler, s *scope, name string) *builder {
 	four := timing.Meter{Beats: 4, Unit: 4}
 	return &builder{
 		compiler: c, s: s, p: &ir.Piece{Name: name, Players: []*ir.Player{}, Cells: []*ir.Cell{}}, meter: four, newMeter: four,
-		laterMeter: map[int]timing.Meter{}, laterKey: map[int]theory.Key{}, members: map[string]*syntax.Use{}, taken: map[string]map[int]*ir.Cell{}, last: map[string]theory.Pitch{},
+		laterMeter: map[int]timing.Meter{}, laterKey: map[int]theory.Key{}, laterMeterAt: map[int]source.Span{}, where: map[*ir.Cell]source.Span{}, members: map[string]*syntax.Use{}, taken: map[string]map[int]*ir.Cell{}, last: map[string]theory.Pitch{},
 	}
 }
