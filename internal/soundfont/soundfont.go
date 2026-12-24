@@ -16,13 +16,18 @@ import (
 )
 
 const (
-	maxTable   = 64 << 20 // bytes of one table
-	maxSample  = 1 << 30  // bytes of one recording
+	maxTable   = 4 << 20 // bytes of one table; places in tables are 16-bit numbers, so more is never used
+	maxSample  = 1 << 30 // bytes of one recording
 	maxRegions = 20000
+	maxSteps   = 2_000_000 // settings read for one instrument; damaged tables can name the same ones again and again
+	maxOverlap = 4         // all recordings together, compared with the file: honest ones hardly share sound
 	drumBank   = 128
 )
 
-var errBroken = errors.New("the SoundFont file is damaged")
+var (
+	errBroken = errors.New("the SoundFont file is damaged")
+	errLarge  = errors.New("the instrument has too many parts")
+)
 
 // Font is an open SF2 or SF3 file.
 type Font struct {
@@ -122,6 +127,15 @@ func Read(file io.ReaderAt, size int64) (*Font, error) {
 	if len(f.presets) < 2 || len(f.insts) < 2 || len(f.samples) < 2 {
 		return nil, errBroken
 	}
+	var total int64
+	for i := range f.samples {
+		if _, length, ok := f.extent(i); ok {
+			total += length
+		}
+	}
+	if total > maxOverlap*f.size {
+		return nil, errBroken // unpacked, it could fill the disk
+	}
 	return f, nil
 }
 
@@ -211,8 +225,9 @@ type zone struct {
 }
 
 // zones reads the parts of an instrument or a preset. link is the setting that names what a
-// part plays; a first part without it holds settings for all others.
-func zones(bags []uint16, gens []gen, from, to, link int) (out []zone, err error) {
+// part plays; a first part without it holds settings for all others. steps is how much may
+// still be read.
+func zones(bags []uint16, gens []gen, from, to, link int, steps *int) (out []zone, err error) {
 	if from < 0 || to < from || to >= len(bags) {
 		return nil, errBroken
 	}
@@ -222,6 +237,9 @@ func zones(bags []uint16, gens []gen, from, to, link int) (out []zone, err error
 		first, last := int(bags[b]), int(bags[b+1])
 		if last < first || last > len(gens) {
 			return nil, errBroken
+		}
+		if *steps -= 1 + last - first; *steps < 0 {
+			return nil, errLarge
 		}
 		for _, g := range gens[first:last] {
 			switch {
@@ -250,7 +268,8 @@ func (f *Font) Write(which int, folder string) (string, error) {
 	if which < 0 || which+1 >= len(f.presets) {
 		return "", errBroken
 	}
-	parts, err := zones(f.pbag, f.pgen, f.presets[which].bag, f.presets[which+1].bag, instrument)
+	steps := maxSteps
+	parts, err := zones(f.pbag, f.pgen, f.presets[which].bag, f.presets[which+1].bag, instrument, &steps)
 	if err != nil {
 		return "", err
 	}
@@ -262,7 +281,7 @@ func (f *Font) Write(which int, folder string) (string, error) {
 		if i+1 >= len(f.insts) {
 			return "", errBroken
 		}
-		inner, err := zones(f.ibag, f.igen, int(f.insts[i]), int(f.insts[i+1]), sampleID)
+		inner, err := zones(f.ibag, f.igen, int(f.insts[i]), int(f.insts[i+1]), sampleID, &steps)
 		if err != nil {
 			return "", err
 		}
@@ -287,7 +306,7 @@ func (f *Font) Write(which int, folder string) (string, error) {
 				written[id] = file
 			}
 			if count++; count > maxRegions {
-				return "", errors.New("the instrument has too many parts")
+				return "", errLarge
 			}
 			f.region(&out, file, f.samples[id], z, p)
 		}
@@ -362,17 +381,26 @@ func (f *Font) region(out *strings.Builder, file string, s sample, z, p zone) {
 
 func (s sample) compressed() bool { return s.kind&0x10 != 0 }
 
+// extent is the place of a recording in the file, in bytes, if it can be used.
+func (f *Font) extent(id int) (from, length int64, ok bool) {
+	s := f.samples[id]
+	from, length = s.start*2, (s.end-s.start)*2
+	if s.compressed() {
+		from, length = s.start, s.end-s.start
+	}
+	return from, length, length > 0 && from+length <= f.size && length <= maxSample && s.rate >= 400 && s.rate <= 192000
+}
+
 // save writes one recording: a WAV file, or for SF3 the Ogg file that is inside.
 func (f *Font) save(id int, folder string) (string, error) {
 	s := f.samples[id]
-	from, length := s.start*2, (s.end-s.start)*2
+	from, length, ok := f.extent(id)
+	if !ok {
+		return "", errBroken
+	}
 	file := fmt.Sprintf("%d.wav", id)
 	if s.compressed() {
-		from, length = s.start, s.end-s.start
 		file = fmt.Sprintf("%d.ogg", id)
-	}
-	if s.end <= s.start || from+length > f.size || length > maxSample || s.rate < 400 || s.rate > 192000 {
-		return "", errBroken
 	}
 	place := filepath.Join(folder, file)
 	if _, err := os.Stat(place); err == nil {

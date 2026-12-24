@@ -3,6 +3,7 @@ package soundfont
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -88,6 +89,44 @@ func TestFont(t *testing.T) {
 	}
 	if b, err := os.ReadFile(filepath.Join(folder, "0.wav")); err != nil || len(b) != 844 || string(b[:4]) != "RIFF" {
 		t.Error("wrong recording", len(b), err)
+	}
+}
+
+// A small file must not fill the disk or keep Muse busy for hours.
+func TestHostile(t *testing.T) {
+	head := func(bag int) []byte { return append(append(named("x"), words(0, 0, bag)...), make([]byte, 12)...) }
+	shdr := append(append(named("s"), long(0, 1000, 0, 0, 22050)...), 60, 0, 0, 0, 1, 0)
+	font := func(insts, bags, samples int) []byte {
+		inst, ibag, igen := []byte{}, []byte{}, []byte{}
+		for i := range insts {
+			inst = append(append(inst, named("i")...), words(i%2*bags)...)
+		}
+		for i := range bags + 1 {
+			ibag = append(ibag, words(i*2, 0)...)
+			igen = append(igen, words(keys, 0x0001, sampleID, 0)...) // from key 1 to key 0: never heard
+		}
+		pbag, pgen := []byte{}, []byte{}
+		for i := range 1001 {
+			pbag, pgen = append(pbag, words(i, 0)...), append(pgen, words(instrument, 0)...)
+		}
+		return chunk("RIFF", []byte("sfbk"),
+			chunk("LIST", []byte("sdta"), chunk("smpl", make([]byte, 2000))),
+			chunk("LIST", []byte("pdta"),
+				chunk("phdr", head(0), head(1000)), chunk("pbag", pbag), chunk("pgen", pgen),
+				chunk("inst", inst), chunk("ibag", ibag), chunk("igen", igen),
+				chunk("shdr", bytes.Repeat(shdr, samples))))
+	}
+	data := font(2, 1, 100)
+	if _, err := Read(bytes.NewReader(data), int64(len(data))); !errors.Is(err, errBroken) {
+		t.Error("100 recordings of the same place were accepted:", err)
+	}
+	data = font(2, 20000, 2)
+	f, err := Read(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.Write(0, t.TempDir()); !errors.Is(err, errLarge) {
+		t.Error("20 million parts were read:", err)
 	}
 }
 
