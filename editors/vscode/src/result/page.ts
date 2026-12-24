@@ -9,6 +9,9 @@ const icons = {
 		'<path class="solid" d="M4.5 2.8v10.4a.5.5 0 0 0 .77.42l8-5.2a.5.5 0 0 0 0-.84l-8-5.2a.5.5 0 0 0-.77.42Z"/>'
 	),
 	stop: icon('<rect class="solid" x="3.5" y="3.5" width="9" height="9" rx="1.5"/>'),
+	sound: icon(
+		'<path class="solid" d="M2.5 6v4H5l3.5 3V3L5 6Z"/><g class="on"><path d="M10.5 6a2.8 2.8 0 0 1 0 4M12.3 4.2a5.4 5.4 0 0 1 0 7.6"/></g><path class="off" d="m10.8 6.2 3.6 3.6M14.4 6.2l-3.6 3.6"/>'
+	),
 	code: icon('<path d="m5.5 4.5-3.5 3.5 3.5 3.5M10.5 4.5l3.5 3.5-3.5 3.5"/>'),
 	both: icon('<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M8 3v10"/>'),
 	paper: icon(
@@ -51,6 +54,10 @@ export function page({ style, script, source, nonce }: PageOptions): string {
 <header>
 <div class="bar">
 <button id="play" class="plain" title="Play (F5)" aria-label="Play">${icons.play}${icons.stop}</button>
+<span class="volume">
+<button id="mute" class="plain" title="Sound off" aria-label="Sound off" aria-pressed="false">${icons.sound}</button>
+<input id="volume" type="range" min="0" max="100" step="5" value="100" aria-label="How loud you hear the music">
+</span>
 <span id="now" role="timer" hidden></span>
 <span class="group" role="group" aria-label="What to show">
 ${layout('code', icons.code, 'Code', 'Only the code')}

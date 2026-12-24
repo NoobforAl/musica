@@ -11,6 +11,8 @@ export const scoreRequest = 'muse/score';
 /** Plays an open file. The answer comes when the music starts. */
 export const playRequest = 'muse/play';
 export const stopRequest = 'muse/stop';
+/** How loud the music is heard, from 0 to 1. Files stay as they are. */
+export const volumeNote = 'muse/volume';
 /** Downloads the recordings that a file uses. */
 export const getSoundsRequest = 'muse/getSounds';
 /** The server says where the music is. */

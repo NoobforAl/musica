@@ -600,7 +600,10 @@ func TestPlaying(t *testing.T) {
 	}
 	spot := e.spotOf(song, "dr. ki^ck")
 	spot["fromCursor"] = true
+	e.c.notify("muse/volume", object{"volume": 0.25}) // before there is any music
 	e.ask("muse/play", spot, &started)
+	e.c.notify("muse/volume", object{"volume": -7}) // while it plays, and too low
+	e.c.notify("muse/volume", object{"volume": "loud"})
 	if started.Title != "Song" || started.Length != 16 || !strings.Contains(started.Missing.Instruments, "Violin") {
 		t.Errorf("%+v", started)
 	}

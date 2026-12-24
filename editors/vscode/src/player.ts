@@ -153,7 +153,11 @@ export class Player implements vscode.Disposable {
 		void vscode.commands.executeCommand('setContext', 'muse.playing', true);
 		const title = p.title || path.posix.basename(this.#document?.uri.path ?? '');
 		const place = `measure ${p.measure}  ${clock(p.seconds)} / ${clock(p.length ?? 0)}`;
-		this.#bar.text = `$(debug-stop) ${title}: ${place}`;
+		let sound = '';
+		if (this.#server.volume === 0) {
+			sound = '  $(mute)';
+		}
+		this.#bar.text = `$(debug-stop) ${title}: ${place}${sound}`;
 		this.#bar.show();
 		this.#mark(p.notes ?? []);
 	}

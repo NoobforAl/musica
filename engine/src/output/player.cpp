@@ -12,6 +12,8 @@
 #include <thread>
 #include <vector>
 
+#include "output/volume.h"
+
 #if defined(__clang__) && __clang_major__ >= 20
 #define MUSE_REALTIME [[clang::nonblocking]]
 #pragma clang diagnostic error "-Wfunction-effects"
@@ -34,6 +36,8 @@ constexpr auto kReport = std::chrono::milliseconds(100);
 // One thread prepares sound and puts it into a ring. The audio device takes it out in a
 // callback, which must never wait: it only copies, and uses no locks and no new memory.
 struct Player::State {
+    explicit State(float loud) : volume(loud) {}
+
     std::unique_ptr<schedule::Renderer> renderer;
     std::function<void(const Status&)> report;
 
@@ -44,6 +48,7 @@ struct Player::State {
     std::atomic<std::int64_t> taken = 0;   // changed by the device
     std::atomic<std::int64_t> dropouts = 0;
     std::atomic<bool> paused = false;
+    Volume volume;
     std::atomic<bool> finished = false; // everything has been written
 
     std::mutex mutex; // protects jump, never used by the device
@@ -75,6 +80,7 @@ struct Player::State {
             out[2 * i] = ring[place];
             out[(2 * i) + 1] = ring[place + 1];
         }
+        volume.apply(out, ready);
         if (ready < count && !last) dropouts.fetch_add(count - ready, std::memory_order_relaxed);
         taken.store(from + ready, std::memory_order_release);
     }
@@ -143,8 +149,9 @@ struct Player::State {
 
 int Player::rate() { return kRate; }
 
-Player::Player(std::unique_ptr<schedule::Renderer> renderer, bool speakers, std::function<void(const Status&)> report)
-    : state_(std::make_unique<State>()) {
+Player::Player(std::unique_ptr<schedule::Renderer> renderer, bool speakers, float volume,
+               std::function<void(const Status&)> report)
+    : state_(std::make_unique<State>(volume)) {
     auto& s = *state_;
     s.origin = renderer->position();
     s.renderer = std::move(renderer);
@@ -185,6 +192,7 @@ Player::~Player() {
 
 void Player::pause() { state_->paused = true; }
 void Player::resume() { state_->paused = false; }
+void Player::volume(float value) { state_->volume.set(value); }
 void Player::seek(plan::Flicks time) {
     const std::scoped_lock lock(state_->mutex);
     state_->jump = time;

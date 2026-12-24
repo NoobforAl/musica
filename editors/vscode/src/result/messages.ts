@@ -37,6 +37,7 @@ export type ToPage =
 	| { type: 'sounding'; places: number[]; measure: number }
 	/** What is heard now, or nothing. */
 	| { type: 'playing'; now?: { measure: number; seconds: number; length: number } }
+	| ({ type: 'volume' } & Volume)
 	| { type: 'layout'; layout: Layout }
 	| { type: 'view'; view: View }
 	/** New music is being drawn. */
@@ -48,6 +49,13 @@ export type ToPage =
  * time. */
 export type View = 'hand' | 'score' | 'blocks';
 
+/** How loud the music is heard. It changes nothing in the music or in saved files. */
+export interface Volume {
+	/** From 0 to 100. */
+	percent: number;
+	muted: boolean;
+}
+
 /** What is on the screen: only the text, only the music, or both side by side. */
 export type Layout = 'code' | 'both' | 'paper';
 
@@ -58,6 +66,7 @@ export type FromPage =
 	| { type: 'export' }
 	| { type: 'play' }
 	| { type: 'stop' }
+	| ({ type: 'volume' } & Volume)
 	/** Try again to show the music. */
 	| { type: 'again' }
 	| { type: 'open'; file: string; line: number }

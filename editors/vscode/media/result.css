@@ -178,6 +178,36 @@ button.main:hover {
 	color: var(--vscode-debugIcon-stopForeground, var(--error));
 }
 
+.volume {
+	display: inline-flex;
+	align-items: center;
+}
+
+.volume input {
+	width: 72px;
+	height: 26px;
+	margin: 0 4px 0 2px;
+	accent-color: var(--vscode-button-background);
+	cursor: pointer;
+}
+
+.volume input:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder);
+}
+
+.icon .off,
+.silent #mute .on {
+	display: none;
+}
+
+.silent #mute .off {
+	display: inline;
+}
+
+.silent .volume input {
+	opacity: 0.5;
+}
+
 #now {
 	color: var(--quiet);
 	font-variant-numeric: tabular-nums;
@@ -440,22 +470,34 @@ button.main:hover {
 
 /* ---- Narrow panels ---- */
 
-@container (max-width: 640px) {
+@container (max-width: 760px) {
 	.group [data-layout] span,
 	#export span {
 		display: none;
 	}
 }
 
-@container (max-width: 440px) {
+@container (max-width: 640px) {
 	#size,
 	#now {
+		display: none;
+	}
+}
+
+@container (max-width: 500px) {
+	.volume input {
 		display: none;
 	}
 
 	.bar {
 		gap: 5px;
 		padding: 5px 6px;
+	}
+}
+
+@container (max-width: 380px) {
+	.zoom {
+		display: none;
 	}
 }
 

@@ -243,6 +243,9 @@ func (e *Engine) Pause() { e.send(map[string]any{"type": "pause"}) }
 // Resume goes on after Pause.
 func (e *Engine) Resume() { e.send(map[string]any{"type": "resume"}) }
 
+// Volume says how loud the music is heard, from 0 to 1, now and later. It changes no files.
+func (e *Engine) Volume(v float64) { e.send(map[string]any{"type": "volume", "volume": v}) }
+
 // Seek goes to another place in the piece.
 func (e *Engine) Seek(to timing.Flicks) { e.send(map[string]any{"type": "seek", "to": to}) }
 

@@ -62,6 +62,8 @@ public:
         } else if (type == "stop") {
             player_.reset();
             say({{"type", "stopped"}});
+        } else if (type == "volume") {
+            volume(message);
         } else if (type == "pause" || type == "resume" || type == "seek") {
             // The piece may have just ended, so these are never a mistake.
             if (!player_) return true;
@@ -119,11 +121,19 @@ private:
              {"players", players}});
     }
 
+    // It stays for the pieces that are played later.
+    void volume(const json& message) {
+        const float value = message.at("volume");
+        if (!(value >= 0 && value <= 1)) throw std::runtime_error("the volume must be from 0 to 1");
+        volume_ = value;
+        if (player_) player_->volume(value);
+    }
+
     void play(const json& message) {
         player_.reset();
         auto renderer = std::make_unique<schedule::Renderer>(plan(), output::Player::rate());
         renderer->seek(time(message, "from"));
-        player_ = std::make_unique<output::Player>(std::move(renderer), message.value("speakers", true),
+        player_ = std::make_unique<output::Player>(std::move(renderer), message.value("speakers", true), volume_,
                                                    [this](const output::Player::Status& status) {
                                                        say({{"type", status.ended ? "ended" : "position"},
                                                             {"at", status.position},
@@ -138,6 +148,7 @@ private:
     std::mutex mutex_;
     bool greeted_ = false;
     std::optional<plan::Plan> plan_;
+    float volume_ = 1;
     std::unique_ptr<output::Player> player_; // last, so that it stops before the rest goes
 };
 

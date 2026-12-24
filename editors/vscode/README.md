@@ -3,6 +3,7 @@
 For writing `.muse` files. Muse is a text language for composing music.
 
 - **Play:** press the play button at the top right, or F5. The notes that sound are marked in the text. Ctrl+F5 plays from the cursor, Shift+F5 stops.
+- **Volume:** the slider beside the play button makes the sound softer or louder while you listen, and the speaker turns it off. It does not change the music or saved files.
 - **Help under the mouse:** hold the mouse over a word to see what it means, with an example. It works for keywords, instruments, patterns, files and notes.
 - **Mistakes** show as soon as you open a file and while you type: underlined, with the message at the end of the line. The status bar says how many there are; click there to go to the next one. Press Ctrl+. on one to see how to correct it.
 - **Suggestions** appear while you type, or press Ctrl+Space.

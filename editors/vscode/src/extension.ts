@@ -36,6 +36,13 @@ class Muse implements vscode.Disposable, Compiler {
 				void this.player.stop();
 			}
 		});
+		const hear = () => {
+			const { percent, muted } = this.panel.volume;
+			// Ears hear 50% of the wave as only a little softer, so the slider moves in a curve.
+			this.server.volume = Number(!muted) * (percent / 100) ** 2;
+		};
+		hear();
+		this.panel.onVolume(hear);
 		this.#status.name = 'Muse';
 		this.server.onDidChange(() => this.#showStatus());
 		this.server.onPlayback((p) => this.panel.follow(p));

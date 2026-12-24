@@ -7,7 +7,7 @@ import { plain } from '../plain.ts';
 import type { Playback, ScoreResult } from '../protocol.ts';
 import { bytesBefore, placeOf } from './bytes.ts';
 import { draw } from './draw.ts';
-import type { FromPage, Layout, Problem, ToPage, View } from './messages.ts';
+import type { FromPage, Layout, Problem, ToPage, View, Volume } from './messages.ts';
 import type { Music } from './music.ts';
 import { page } from './page.ts';
 import { marks, mover, notesOf, split } from './problems.ts';
@@ -49,6 +49,10 @@ export class ResultPanel implements vscode.Disposable {
 	readonly #pressed = new vscode.EventEmitter<'export' | 'play' | 'stop'>();
 	/** Someone pressed a button in the panel whose work is done elsewhere. */
 	readonly onPress = this.#pressed.event;
+	readonly #loudness = new vscode.EventEmitter<Volume>();
+	/** The user made the music that is heard louder or softer. */
+	readonly onVolume = this.#loudness.event;
+	#volume: Volume;
 	/** What the page shows, sent again when the page is loaded again. */
 	#shown: ToPage[] = [];
 
@@ -56,6 +60,7 @@ export class ResultPanel implements vscode.Disposable {
 		this.#extension = extension;
 		this.#remember = remember;
 		this.#view = remember.get<View>('view', 'hand');
+		this.#volume = { percent: remember.get('volume', 100), muted: false };
 		this.#compiler = compiler;
 		this.#listeners = [
 			vscode.workspace.onDidChangeTextDocument((e) => {
@@ -99,6 +104,18 @@ export class ResultPanel implements vscode.Disposable {
 
 	get view(): View {
 		return this.#view;
+	}
+
+	get volume(): Volume {
+		return this.#volume;
+	}
+
+	/** The page has moved its slider already, so it is not told again: that could be late. */
+	#setVolume({ percent, muted }: Volume): void {
+		this.#volume = { percent, muted };
+		void this.#remember.update('volume', percent);
+		this.#keep({ type: 'volume', percent, muted });
+		this.#loudness.fire(this.#volume);
 	}
 
 	get layout(): Layout {
@@ -404,6 +421,7 @@ export class ResultPanel implements vscode.Disposable {
 		clearTimeout(this.#timer);
 		this.#panel?.dispose();
 		this.#pressed.dispose();
+		this.#loudness.dispose();
 		for (const l of this.#listeners) {
 			l.dispose();
 		}
@@ -453,11 +471,17 @@ export class ResultPanel implements vscode.Disposable {
 
 	/** Forgets what the page said about older music. */
 	#forget(): void {
-		this.#shown = this.#shown.filter((m) => ['view', 'layout', 'busy', 'playing'].includes(m.type));
+		this.#shown = this.#shown.filter((m) =>
+			['view', 'layout', 'busy', 'playing', 'volume'].includes(m.type)
+		);
+	}
+
+	#keep(message: ToPage): void {
+		this.#shown = [...this.#shown.filter((m) => m.type !== message.type), message];
 	}
 
 	#send(message: ToPage): void {
-		this.#shown = [...this.#shown.filter((m) => m.type !== message.type), message];
+		this.#keep(message);
 		void this.#panel?.webview.postMessage(message);
 	}
 
@@ -473,6 +497,7 @@ export class ResultPanel implements vscode.Disposable {
 		const icon = vscode.Uri.joinPath(this.#extension, 'images', 'file.svg');
 		panel.iconPath = { light: icon, dark: icon };
 		this.#send({ type: 'view', view: this.#view });
+		this.#send({ type: 'volume', ...this.#volume });
 		panel.onDidDispose(() => {
 			this.#panel = undefined;
 			this.#ready = false;
@@ -507,6 +532,9 @@ export class ResultPanel implements vscode.Disposable {
 				case 'play':
 				case 'stop':
 					this.#pressed.fire(message.type);
+					break;
+				case 'volume':
+					this.#setVolume(message);
 					break;
 				case 'again':
 					void this.refresh();

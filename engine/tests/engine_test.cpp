@@ -201,7 +201,7 @@ TEST_CASE("playing, pausing and jumping without dropouts", "[player]") {
         return last;
     };
     const auto wait = [](int ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); };
-    muse::output::Player player(std::make_unique<Renderer>(plan, kRate), false, [&](const auto& status) {
+    muse::output::Player player(std::make_unique<Renderer>(plan, kRate), false, 1, [&](const auto& status) {
         const std::scoped_lock lock(mutex);
         last = status;
     });

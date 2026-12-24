@@ -257,6 +257,27 @@ function showPlaying(now?: { measure: number; seconds: number; length: number })
 	}
 }
 
+/** How loud the music is heard. */
+const slider = element('volume') as HTMLInputElement;
+let muted = false;
+
+function showVolume(): void {
+	const off = muted || slider.value === '0';
+	document.body.classList.toggle('silent', off);
+	slider.title = `Volume: ${slider.value}%. It does not change the music or saved files`;
+	const button = element('mute');
+	button.setAttribute('aria-pressed', String(off));
+	button.title = 'Sound off';
+	if (off) {
+		button.title = 'Sound on';
+	}
+}
+
+function changeVolume(): void {
+	showVolume();
+	send({ type: 'volume', percent: Number(slider.value), muted });
+}
+
 function showLayout(layout: Layout): void {
 	for (const button of document.querySelectorAll<HTMLElement>('[data-layout]')) {
 		button.setAttribute('aria-pressed', String(button.dataset.layout === layout));
@@ -318,6 +339,11 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 		case 'playing':
 			showPlaying(data.now);
 			break;
+		case 'volume':
+			slider.value = String(data.percent);
+			muted = data.muted;
+			showVolume();
+			break;
 		case 'busy':
 			document.body.classList.toggle('busy', data.busy);
 			break;
@@ -364,6 +390,19 @@ element('play').addEventListener('click', () => {
 	} else {
 		send({ type: 'play' });
 	}
+});
+slider.addEventListener('input', () => {
+	muted = false;
+	changeVolume();
+});
+element('mute').addEventListener('click', () => {
+	if (slider.value === '0') {
+		slider.value = '50'; // else the button would seem to do nothing
+		muted = false;
+	} else {
+		muted = !muted;
+	}
+	changeVolume();
 });
 element('size').addEventListener('click', () => zoomBy(1 / zoom));
 window.addEventListener(

@@ -18,6 +18,7 @@ import (
 // playing is the music that is heard now. There is one at a time.
 type playing struct {
 	engine *engine.Engine
+	volume float64 // for the ears only, from 0 to 1
 	uri    string
 	turn   int           // counts requests, so that late answers of older ones are ignored
 	gone   chan struct{} // closed when the server ends
@@ -79,13 +80,14 @@ func (s *server) play(f *file, m *message) error {
 	if f.saved {
 		folder = folderOf(f.name)
 	}
+	volume := s.player.volume
 	marks := newMarks(s, music, c.Music.Sources)
 	go func() {
 		missing, err := studio.Sounds(music, folder)
 		var e *engine.Engine
 		if err == nil {
 			studio.SetRoom(music, "")
-			e, err = begin(music, from, !s.Silent)
+			e, err = begin(music, from, volume, !s.Silent)
 		}
 		s.do(func() {
 			if err != nil {
@@ -98,6 +100,9 @@ func (s *server) play(f *file, m *message) error {
 				return
 			}
 			s.player.engine, s.player.uri = e, uri
+			if s.player.volume != volume { // changed while the sounds were loading
+				e.Volume(s.player.volume)
+			}
 			answer := object{"title": music.Title, "length": music.Length.Seconds(), "version": version, "warnings": append([]string{}, music.Warnings...)}
 			if len(missing.Files) > 0 {
 				answer["missing"] = object{"instruments": missing.Instruments(), "size": studio.Megabytes(missing.Size)}
@@ -113,7 +118,7 @@ func folderOf(name string) string {
 	return name[:max(strings.LastIndex(name, "/"), 0)]
 }
 
-func begin(p *plan.Plan, from timing.Flicks, speakers bool) (*engine.Engine, error) {
+func begin(p *plan.Plan, from timing.Flicks, volume float64, speakers bool) (*engine.Engine, error) {
 	path, err := engine.Find()
 	if err != nil {
 		return nil, err
@@ -122,6 +127,7 @@ func begin(p *plan.Plan, from timing.Flicks, speakers bool) (*engine.Engine, err
 	if err != nil {
 		return nil, err
 	}
+	e.Volume(volume)
 	if err = e.Load(p); err == nil {
 		err = e.Play(from, speakers)
 	}
@@ -130,6 +136,14 @@ func begin(p *plan.Plan, from timing.Flicks, speakers bool) (*engine.Engine, err
 		return nil, err
 	}
 	return e, nil
+}
+
+// setVolume changes how loud the music is heard, now and later.
+func (s *server) setVolume(v float64) {
+	s.player.volume = min(max(v, 0), 1)
+	if e := s.player.engine; e != nil {
+		e.Volume(s.player.volume)
+	}
 }
 
 // stopMusic ends the music, also when it is still loading.

@@ -247,6 +247,8 @@ exports.run = async () => {
 				() => muse.player.now?.notes?.length > 0 && muse.player.now
 			);
 			assert.equal(now.title, 'Nocturne');
+			assert.equal(shown('volume').percent, muse.panel.volume.percent);
+			assert.equal(muse.server.volume, (muse.panel.volume.percent / 100) ** 2);
 			muse.panel.setView('score');
 			const heard = await until('the sounding notes', () => {
 				const s = shown('sounding');

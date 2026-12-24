@@ -10,6 +10,7 @@
 | `{"type":"load","plan":{…}}` | Gives a [plan](plan.md) |
 | `{"type":"play","from":0,"speakers":true}` | Plays from a time. Without speakers, everything runs but nothing is heard |
 | `{"type":"pause"}`, `{"type":"resume"}`, `{"type":"seek","to":0}`, `{"type":"stop"}` | Control playback |
+| `{"type":"volume","volume":0.5}` | How loud the music is heard, from 0 to 1, now and for later pieces. Files are not changed |
 | `{"type":"render","file":"…","from":0,"rate":48000,"tags":{"title":"…"}}` | Writes a sound file. The ending chooses the format. Without `file`, the music is only measured |
 | …`"loudness":-14` | In `render`: plays the piece several times until it is this loud, in LUFS (−50 to −5) |
 | …`"players":{"Violin I":"…"}` | In `render`: also a WAV file for these players, by the name of the track. Together they are the whole piece |

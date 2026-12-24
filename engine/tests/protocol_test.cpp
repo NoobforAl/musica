@@ -1,10 +1,12 @@
 // The conversation with the muse command, including one that goes wrong.
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
+#include <cmath>
 #include <nlohmann/json.hpp>
 #include <sstream>
 #include <vector>
 
+#include "output/volume.h"
 #include "protocol/session.h"
 
 namespace {
@@ -38,6 +40,28 @@ TEST_CASE("a good conversation", "[protocol]") {
     CHECK(got.answers[0]["plan"] == 2);
     CHECK(got.answers[1]["type"] == "loaded");
     CHECK(got.answers.back()["type"] == "stopped");
+}
+
+TEST_CASE("the volume can change before and while the music plays", "[protocol]") {
+    const auto got = talk(kHello + "{\"type\":\"volume\",\"volume\":0.2}\n" + kLoad +
+                          "{\"type\":\"play\",\"speakers\":false}\n{\"type\":\"volume\",\"volume\":0}\n"
+                          "{\"type\":\"volume\",\"volume\":1.5}\n{\"type\":\"stop\"}\n");
+    CHECK(got.code == 0);
+    int errors = 0;
+    for (const auto& answer : got.answers) errors += answer["type"] == "error" ? 1 : 0;
+    CHECK(errors == 1); // only for 1.5
+    CHECK(got.answers.back()["type"] == "stopped");
+}
+
+TEST_CASE("the volume changes without a click", "[protocol]") {
+    muse::output::Volume volume(1);
+    std::vector<float> sound(9600, 0.5F);
+    volume.apply(sound.data(), 100);
+    CHECK(sound[199] == 0.5F);
+    volume.set(0.25F);
+    volume.apply(sound.data() + 200, 4700);
+    CHECK(std::abs(sound.back() - 0.125F) < 1e-6F);
+    for (size_t i = 2; i < sound.size(); ++i) CHECK(std::abs(sound[i] - sound[i - 2]) < 0.001F);
 }
 
 TEST_CASE("the end of the input ends the engine", "[protocol]") {

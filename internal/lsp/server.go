@@ -78,7 +78,7 @@ func Serve(in io.Reader, out io.Writer, o Options) error {
 	}
 	s := &server{
 		conn: &conn{in: bufio.NewReaderSize(in, 1<<16), out: out}, Options: o, log: log.New(o.Log, "", 0),
-		files: map[string]*file{}, playability: true, later: make(chan func()), stops: map[string]func(){}, turns: map[string]int{},
+		files: map[string]*file{}, playability: true, player: playing{volume: 1}, later: make(chan func()), stops: map[string]func(){}, turns: map[string]int{},
 	}
 	s.player.gone = make(chan struct{})
 	defer s.close()
@@ -240,6 +240,13 @@ func (s *server) notification(m *message, p params) {
 		if json.Unmarshal(m.Params, &c) == nil {
 			s.set(c.Settings.Muse)
 			s.changed(nil)
+		}
+	case "muse/volume":
+		var v struct {
+			Volume *float64 `json:"volume"`
+		}
+		if json.Unmarshal(m.Params, &v) == nil && v.Volume != nil {
+			s.setVolume(*v.Volume)
 		}
 	case "$/cancelRequest":
 		if stop := s.stops[string(encode(p.ID))]; stop != nil {

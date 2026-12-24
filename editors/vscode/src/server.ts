@@ -24,12 +24,14 @@ import {
 	scoreRequest,
 	soundReadyRequest,
 	stopRequest,
+	volumeNote,
 } from './protocol.ts';
 import type { Music } from './result/music.ts';
 
 export class Server implements vscode.Disposable {
 	#client: LanguageClient | undefined;
 	readonly #log: vscode.LogOutputChannel;
+	#volume = 1;
 	readonly #changed = new vscode.EventEmitter<void>();
 	/** Fires when the server starts or stops. */
 	readonly onDidChange = this.#changed.event;
@@ -67,7 +69,10 @@ export class Server implements vscode.Disposable {
 			}
 		);
 		this.#client = client;
-		client.onDidChangeState(() => this.#changed.fire());
+		client.onDidChangeState(() => {
+			this.#tellVolume(); // also after a crash
+			this.#changed.fire();
+		});
 		client.onNotification(playbackNote, (p: Playback) => this.#playback.fire(p));
 		client.onNotification(downloadNote, (d: Download) => this.#download.fire(d));
 		await client.start();
@@ -118,6 +123,22 @@ export class Server implements vscode.Disposable {
 			fromCursor,
 		};
 		return this.#ask(playRequest, document, rest);
+	}
+
+	/** From 0 to 1, for the ears only. */
+	get volume(): number {
+		return this.#volume;
+	}
+
+	set volume(value: number) {
+		this.#volume = value;
+		this.#tellVolume();
+	}
+
+	#tellVolume(): void {
+		if (this.running) {
+			void this.#client?.sendNotification(volumeNote, { volume: this.#volume });
+		}
 	}
 
 	async stopMusic(): Promise<void> {
