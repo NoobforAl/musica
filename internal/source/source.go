@@ -55,3 +55,16 @@ func (f *File) Column(offset int) int {
 func Hidden(r rune) bool {
 	return unicode.IsControl(r) && r != '\n' && r != '\t' && r != '\r'
 }
+
+// FirstHidden finds the first place that is hidden or damaged, or -1. A carriage return
+// belongs only to the end of a line: elsewhere it would let one text print over another.
+func FirstHidden(text string) int {
+	for i := 0; i < len(text); {
+		r, size := utf8.DecodeRuneInString(text[i:])
+		if Hidden(r) || r == utf8.RuneError && size == 1 || r == '\r' && !strings.HasPrefix(text[i+1:], "\n") {
+			return i
+		}
+		i += size
+	}
+	return -1
+}

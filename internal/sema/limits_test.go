@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"muselang/internal/diag"
 	"muselang/internal/source"
@@ -111,6 +112,9 @@ func TestHiddenSigns(t *testing.T) {
 		"composition \"A\x1b[2J\" {\n    instrument Piano\n    measure 1 { C4 whole }\n}\n",
 		"composition A {\n    instrument Piano\n    measure 1 { C4 whole } // \u009b2J\n}\n",
 		"composition A {\n    measure 1 { C4 \x07 whole }\n}\n",
+		"composition \"A\x9b2J\" {\n    instrument Piano\n    measure 1 { C4 whole }\n}\n",
+		"composition \"A\rB\" {\n    instrument Piano\n    measure 1 { C4 whole }\n}\n",
+		"composition A {\n    instrument Piano\n    measure 1 { C4 whole \x9b }\n}\n",
 	} {
 		_, diags := compile("a.muse", text)
 		if diags.Errors() != 1 {
@@ -120,8 +124,16 @@ func TestHiddenSigns(t *testing.T) {
 		for _, d := range diags.Sorted() {
 			diag.Print(&out, d)
 		}
-		if strings.ContainsAny(out.String(), "\x1b\x07\u009b") {
+		if strings.ContainsAny(out.String(), "\x1b\x07\u009b\r") || !utf8.ValidString(out.String()) {
 			t.Errorf("printed: %q", out.String())
 		}
+	}
+}
+
+// Windows line ends and Persian text, with its invisible joiner signs, are fine.
+func TestOrdinarySigns(t *testing.T) {
+	_, diags := compile("a.muse", "composition \"می\u200cخوانم\" {\r\n    instrument Piano\r\n    measure 1 { C4 whole }\r\n}\r\n")
+	if diags.Errors() > 0 {
+		t.Error(diags.Sorted())
 	}
 }
