@@ -143,7 +143,7 @@ Messages between processes are not time-critical, because the engine receives th
 | Language server | `tliron/glsp` (Apache-2.0) | Last push June 2025. Compare with a small in-house JSON-RPC layer |
 | MIDI files | `gomidi/midi` (MIT) | Or a small writer of our own |
 | Package storage | OCI registries through `oras-go` (Apache-2.0) | Built for non-container artefacts, content-addressed |
-| Signing | `sigstore-go` (Apache-2.0) | Phase 9 |
+| Signing | `sigstore-go` (Apache-2.0) | Not used: [why](05-instruments-packages.md#packages) |
 
 ## Sources
 

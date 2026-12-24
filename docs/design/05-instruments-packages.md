@@ -42,67 +42,27 @@ Muse defines a standard vocabulary: `staccato`, `tenuto`, `accent`, `legato`, `p
 
 An unsupported articulation falls back to the plain sound with a warning. It still appears in the score.
 
-## Package types
+## Packages
 
-| Type | Contents |
-|---|---|
-| `instruments` | Instrument definitions, ensembles |
-| `sounds` | Sample references and SFZ files |
-| `patterns` | Reusable musical material |
-| `template` | Starter projects |
+**Built** on 2026-12-24, in `internal/packages`. The [guide](../packages.md) tells how to use and make one. The design became much smaller than the first plan:
 
-**Packages contain data only.** No install scripts, native code or plugins. This removes the largest supply-chain risk outright.
+| Question | First plan | Built | Why |
+|---|---|---|---|
+| Where are packages? | A shared cache | `packages/owner/name` beside the piece | `use` and the sound files keep their rule that nothing outside the folder is read. No internet is needed, and a copied folder is complete |
+| What is a package? | Small metadata, and sounds as separate downloads | One zip file or folder | Anyone can make and host one. The big sounds of Muse itself are already fetched one by one |
+| Which version? | Minimal version selection | The one that you add | Packages cannot use other packages, so there is nothing to solve |
+| What proves the contents? | Signatures | A SHA-256 sum in `muse.lock` | It proves that nothing changed since the first time. Who made it is the word of the address |
 
-## Naming, versions and resolution
+Rules for safety, because packages come from strangers:
 
-- Names are `owner/name`. `muse/` is reserved for official packages.
-- Semantic versioning. For sound packages, a change that alters the sound of existing music is a **major** version.
-- **[Decision]** Minimal version selection: choose the lowest version that satisfies every requirement. It is simple, needs no solver and does not change results when something new is published. The cost is that upgrades are explicit.
-- `muse.lock` records the exact version and SHA-256 of each package and asset.
+- Only music, sounds and texts are copied. Programs are left out, and nothing in a package is ever run.
+- A name that leads out of the folder, a link, a device name of Windows, or two names that differ only in capital letters makes the whole package invalid.
+- Sizes and the number of files are limited before and while unpacking.
+- Only `https://` addresses, also after a redirect, and none with a password.
+- `muse.lock` can also come from a stranger, so it is checked in the same way. It never names a folder of a computer.
+- Everything is unpacked beside its place, checked, and then moved. A stop in the middle leaves the old package.
+- Muse never deletes or replaces files that a person changed.
 
-## Large assets
+The sum counts the names and contents of the files, not the zip file. So a folder and its zip have the same sum.
 
-VSCO 2 CE is about 2.3 GB and VCSL about 4 GB, so metadata and audio are separate.
-
-```mermaid
-flowchart LR
-  M["Package metadata<br/>small, always fetched"] --> A["Asset manifest<br/>hash, size, licence"]
-  A --> B1["Blob: violin"]
-  A --> B2["Blob: cello"]
-  A --> B3["Blob: timpani"]
-```
-
-- `check`, `lint` and `score` never download audio.
-- `play` and `render` fetch only the instruments in use, after showing the size.
-- Blobs are stored by hash in one shared user cache, so projects share them.
-- `muse package fetch` prepares a project for offline work.
-
-## Registry
-
-| Stage | Design |
-|---|---|
-| Phase 5 | Local folders only |
-| Phase 9a | A public Git index of metadata; blobs in any OCI registry or on HTTPS |
-| Phase 9b | Hosted search, publishing accounts and signatures, if usage justifies it |
-
-Starting with a static index avoids running a service before there are users.
-
-## Package manifest
-
-```toml
-[package]
-name = "example/chamber-strings"
-version = "1.0.0"
-type = "sounds"
-license = "MIT"               # definitions
-description = "Small string section"
-
-[[asset]]
-file = "violin.tar.zst"
-sha256 = "…"
-size = 214000000
-license = "CC0-1.0"           # audio, may differ from the definitions
-source = "https://…"
-```
-
-Licences are required for definitions **and** for each asset. Publishing without one is rejected. `muse package licenses` lists every licence used by a project so that composers can check before releasing music.
+**Not built:** a public list of packages, so that `muse package add anna/oud` works without an address. It needs a public home and the final name of the project. Then it can be one file with names, versions, addresses and sums.

@@ -1,6 +1,6 @@
 # Open Checks
 
-Phases 1 to 8 are built. This page keeps what is still to be checked, and what was measured. The old plans are in the git history.
+Phases 1 to 9 are built. This page keeps what is still to be checked, and what was measured. The old plans are in the git history.
 
 ## Still to check
 
@@ -15,6 +15,7 @@ Needs musicians or other people:
 - [ ] Musicians agree with the ranges behind the P101 warnings.
 - [ ] Two players or teachers for each family (guitar, piano, strings, winds, voice, drums) agree with the warnings P204 to P207, and with the [profiles](design/06-linter-playability.md#player-profiles).
 - [ ] Guitarists agree with the chord shapes that `pluck` finds, and find `pluck Em half` natural.
+- [ ] Someone outside the team makes and shares a package, using only the [guide](packages.md).
 - [ ] Someone listens to each recorded instrument.
 - [ ] A musician reads the sheet music test pages.
 - [ ] Players of a string quartet, and a choir, can read a page from `muse score`, printed and handwritten.
@@ -28,6 +29,7 @@ Needs a Mac, or the CI files running once:
 Needs a decision first:
 
 - [ ] The extension is published in the VS Code Marketplace and Open VSX. The final name must be known, because the ID of an extension cannot change.
+- [ ] A public list of packages, so that `muse package add anna/oud` works without an address. It needs a public home and the final name.
 
 Needs other programs or computers:
 
@@ -56,6 +58,11 @@ Needs other programs or computers:
 - The number of players, and the time to change an instrument. Muse does not know yet which person plays what.
 - Harp pedals, mallets, organ pedals, and wide leaps for winds.
 - The speed of winds, voices and drums was not compared with real music.
+
+## Left for later in packages
+
+- An interrupted download starts again from the beginning.
+- Packages are commands only. The editor uses what is there, but has no menu to get one.
 
 ## Known limits of the sound
 

@@ -20,7 +20,7 @@ The MVP is the result of **phases 1 to 4**. It answers one question: *will a mus
 - User-defined and layered instruments, SF2 (phase 5).
 - Fingering-based playability and theory rules (phase 6).
 - Language server (phase 8).
-- Remote packages and registry (phase 9).
+- Packages from other people (phase 9).
 - Effects, automation, plugins and live mode (phase 10).
 - A GUI, audio recording, machine-learned generation, physical modelling and native code generation: not planned.
 
@@ -85,7 +85,7 @@ Checked on 2026-12-24:
 | Threat | Response |
 |---|---|
 | Malicious package | Data only, no scripts or code |
-| Tampered download | SHA-256 in the lockfile; signatures in phase 9 |
+| Tampered download | SHA-256 in `muse.lock` |
 | Archive writing outside its folder | Reject absolute paths, `..` and links |
 | Source that expands without limit | No recursion; event limit |
 | Malformed samples or SFZ attacking C++ parsers | Fuzz the loaders; separate engine process with reduced privileges where the system allows |

@@ -2,7 +2,7 @@
 
 Muse is a text language for composing music. One source file can be played, exported, printed as sheet music, and checked for whether people can actually perform it.
 
-**Status:** phases 1 to 5 and 8 are built: Muse checks music, plays it, warns about what nobody can play, saves it as sound or MIDI, and helps in VS Code. To try it, see the [tutorial](tutorial.md). Some [checks](open-checks.md) are still open, above all the [musician test](phase1/README.md). Research date: December 2026.
+**Status:** phases 1 to 9 are built: Muse checks music, plays it, warns about what nobody can play, saves it as sound, MIDI or sheet music, and helps in VS Code. To try it, see the [tutorial](tutorial.md). Some [checks](open-checks.md) are still open, above all the [musician test](phase1/README.md). Research date: December 2026.
 
 ## Summary
 
@@ -42,7 +42,7 @@ composition Hello {
 | 6. Playability (built) | [Fingering and theory analysis](design/06-linter-playability.md), chords by name | Very High | 4 |
 | 7. Notation (built) | [Sheet music, printed or handwritten, MusicXML, import](design/11-musicxml.md) | High | 3 |
 | 8. Editor (built) | [Language server](spec/editor.md), [VS Code extension](../editors/vscode/README.md) | Medium | 2 |
-| [9. Packages](phase9-plan.md) | Sharing instruments and sounds | High | 2–3 |
+| 9. Packages (built) | [Sharing instruments and sounds](packages.md) | High | 2–3 |
 | [10. Production](phase10-plan.md) | Mixing, expression, plugins, live, singing | Very High | 5+ |
 
 **Also in work:** the [sound quality plan](sound-quality-plan.md). It is not a phase of its own.

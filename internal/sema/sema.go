@@ -260,7 +260,11 @@ func (c *compiler) useFile(s *scope, u *syntax.Use) {
 			text, err = c.load(name)
 		}
 		if err != nil {
-			s.fail(c, u.What.Span, "E205", fmt.Sprintf("There is no file \"%s.muse\".", u.What.Text), "The place is counted from the file you are writing.")
+			help := "The place is counted from the file you are writing."
+			if strings.HasPrefix(u.What.Text, "packages/") {
+				help = "If it belongs to a package, get it with: muse package fetch"
+			}
+			s.fail(c, u.What.Span, "E205", fmt.Sprintf("There is no file \"%s.muse\".", u.What.Text), help)
 			return
 		}
 		c.loading[name] = true

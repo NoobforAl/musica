@@ -10,6 +10,7 @@ import (
 
 	"muselang/internal/diag"
 	"muselang/internal/ir"
+	"muselang/internal/packages"
 	"muselang/internal/perform"
 	"muselang/internal/plan"
 	"muselang/internal/source"
@@ -198,6 +199,8 @@ func (s *server) canRename(f *file, p position) (any, error) {
 		return nil, refuse("This is the name of a file. Rename the file itself.")
 	case m.symbol.file == "":
 		return nil, refuse("%s comes with Muse, so it keeps its name.", m.name)
+	case packages.Inside(m.symbol.file):
+		return nil, refuse("%s belongs to a package, so it keeps its name.", m.name)
 	case m.kind == aPlayer && n.isInstrument(m):
 		return nil, refuse("To give %s a short name, write: use %s as %s", m.name, m.name, strings.ToLower(m.name[:min(2, len(m.name))]))
 	}

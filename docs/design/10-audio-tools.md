@@ -100,7 +100,7 @@ Store and distribute samples as **FLAC**: lossless and smaller than WAV.
 ### Default choice
 
 - VSCO 2 CE for orchestral strings, woodwinds, brass, harp and timpani.
-- Salamander for piano, credited in `muse package licenses` and the documentation.
+- Salamander for piano, credited in `muse sounds credits` and the documentation.
 - FreePats for guitar and bass guitar (CC0). VSCO 2 and VCSL contain neither.
 - Virtuosity Drums (CC0) for the drum kit, MTG SoloSax (CC BY 4.0) for saxophones, jSteelDrum (public domain), and VCSL (CC0) for recorders, keyboards, mallets and other percussion.
 - The full mapping is in the [instrument list](../spec/instruments.md).

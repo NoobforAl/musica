@@ -345,6 +345,26 @@ func TestNames(t *testing.T) {
 	}
 }
 
+// Files of a package stay as they are, or Muse would say that someone changed them.
+func TestRenameInPackage(t *testing.T) {
+	folder, e, _, _ := folderWithPiece(t)
+	inside := filepath.Join(folder, "packages", "anna", "oud")
+	if err := os.MkdirAll(inside, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, text := range map[string]string{"package.toml": "", "oud.muse": "pattern Run() { D3 }\n"} {
+		if err := os.WriteFile(filepath.Join(inside, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	song := e.open(filepath.Join(folder, "new.muse"), "use \"packages/anna/oud/oud\"\ncomposition Song {\n    instrument Violin\n    measure 1 { oud.Run() }\n}\n")
+	spot := e.spotOf(song, "oud.Ru^n()")
+	spot["newName"] = "Walk"
+	if p := e.try("textDocument/rename", spot, nil); p == nil || !strings.Contains(p.Message, "belongs to a package") {
+		t.Error(p)
+	}
+}
+
 func TestHover(t *testing.T) {
 	_, e, song, _ := folderWithPiece(t)
 	for _, c := range []struct{ at, want string }{

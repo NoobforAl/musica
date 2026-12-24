@@ -46,6 +46,7 @@ Usage:
                         Save the sheet music for MuseScore, Dorico and others
   muse instruments      List the instruments, or tell more: muse instruments Violin
   muse sounds           List the recorded instruments and get them
+  muse package          Get instruments and sounds from other people, or share yours
   muse lsp              Help an editor while you write. Editors start this
   muse version          Print the version
   muse help             Show this message
@@ -142,6 +143,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return listInstruments(rest, stdout, stderr)
 	case "sounds":
 		return soundsCommand(rest, stdout, stderr)
+	case "package":
+		return packageCommand(rest, stdout, stderr)
 	case "lsp":
 		if len(rest) > 0 && rest[0] != "--stdio" {
 			fmt.Fprintln(stderr, "muse lsp takes no words. Editors start it.")

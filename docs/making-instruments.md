@@ -91,7 +91,7 @@ instrument MyGuitar like Guitar {
 - SF2 and SF3 files work too. They hold many instruments, so choose one with its General MIDI number, such as `midi 41` for a violin.
 - `sound` is for normal notes. `technique` gives a mark its own file: `staccato`, `pizzicato`, `tremolo`, `muted`, `legato` or `tenuto`.
 - The sound file and all its recordings must be in the folder of the piece, or in a folder inside it. Muse tells you if one is missing.
-- Check the licence of the sounds before you share them.
+- Check the licence of the sounds before you share them. To share an instrument, make a [package](packages.md).
 
 ## All the words
 

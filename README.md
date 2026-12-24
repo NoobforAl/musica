@@ -3,7 +3,7 @@
 A text language for composing music. Early development: it plays music, checks it, draws sheet music, and saves it as sound, MIDI or MusicXML.
 "Muse" is a working title and will change.
 
-New here? Start with the [tutorial](docs/tutorial.md) and the [examples](examples/README.md), or [make an instrument](docs/making-instruments.md). See [docs/README.md](docs/README.md) for the design and roadmap.
+New here? Start with the [tutorial](docs/tutorial.md) and the [examples](examples/README.md), or [make an instrument](docs/making-instruments.md), or [share one](docs/packages.md). See [docs/README.md](docs/README.md) for the design and roadmap.
 
 ## Build
 

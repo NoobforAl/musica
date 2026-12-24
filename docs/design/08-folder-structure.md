@@ -11,7 +11,7 @@ MuseLang/
 ├── go.mod
 ├── docs/
 │   ├── README.md                 start here
-│   ├── phase9-plan.md, phase10-plan.md  only phases that are not finished
+│   ├── phase10-plan.md      only phases that are not finished
 │   ├── open-checks.md            what is left from finished phases
 │   ├── design/                   these documents
 │   └── spec/                     language specification (phase 1)
@@ -40,8 +40,8 @@ MuseLang/
 │   ├── musicxml/                 reads and writes the XML itself
 │   ├── engrave/                  draws sheet music with Verovio, printed or handwritten
 │   ├── importer/                 MusicXML and MIDI to Muse source
-│   ├── project/                  muse.toml, muse.lock
-│   ├── pkgmgr/                   fetching, cache, registry
+│   ├── project/                  muse.toml
+│   ├── packages/                 packages of other people, muse.lock
 │   ├── sounds/                   recorded instruments: list and downloads
 │   ├── studio/                   what the command line and the editor both do: compile, lint, sounds
 │   └── lsp/                      language server
@@ -129,8 +129,9 @@ A single `.muse` file works alone, with no project. `muse init` creates:
 
 ```text
 evening/
-├── muse.toml              project settings and dependencies
-├── muse.lock              exact versions (generated, commit it)
+├── muse.toml              project settings
+├── muse.lock              exact packages (generated, keep it)
+├── packages/              packages of other people (muse package fetch gets them again)
 ├── evening.muse           the music
 ├── patterns/               optional reusable material
 ├── instruments/           optional custom instruments
