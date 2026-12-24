@@ -217,7 +217,12 @@ setting      = "instrument" ( name | human )
              | "volume" percent [ "to" percent ] | PREFIX move
              | "by" string ;
 move         = "volume" percent [ "to" percent ] | pan [ "to" side ] ;
-at           = "at" "measure" integer [ "to" integer ] ( setting | dynamic ) ;
+at           = "at" "measure" integer [ "to" integer ] ( setting | dynamic | PREFIX soundmove ) ;
+soundmove    = ( "bass" | "middle" | "treble" ) knob [ "to" knob ]
+             | ( "even" | "room" ) percent [ "to" percent ]
+             | name [ "sharp" | "ratio" | "attack" | "release" | "gain" | "feedback" ] amount [ "to" amount ] ;   (* the name or the kind of an effect *)
+knob         = ( "up" | "down" ) percent ;
+amount       = hertz | decibels | percent | span | number ;
 wide         = [ PREFIX ] dynamic ;
 order        = "order" title { "," title } ;
 part         = "part" ( name | human ) "{" { NL | music | item | sings } "}" ;
@@ -281,7 +286,8 @@ wave         = "wave" ( "sine" | "triangle" | "saw" | "square" | "noise" ) [ per
                { "octave" [ "-" ] integer | "detune" cents } ;
 span         = number ( "ms" | "seconds" ) ;
 effects      = "effects" "{" { NL | effect } "}" ;
-effect       = ( "lowpass" | "highpass" ) hertz [ "sharp" percent ]
+effect       = effectkind [ "as" name ] ;
+effectkind   = ( "lowpass" | "highpass" ) hertz [ "sharp" percent ]
              | "boost" hertz decibels
              | "compressor" decibels { "ratio" number | ( "attack" | "release" ) span | "gain" decibels }
              | ( "distortion" | "chorus" ) percent

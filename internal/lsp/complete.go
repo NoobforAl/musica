@@ -232,6 +232,8 @@ func (s *server) complete(f *file, p position) any {
 		if len(x.line) == 0 {
 			l.words("1", []string{"play", "tempo", "meter", "room", "fade", "effects"})
 		}
+	case len(x.line) > 0 && x.line[0].Is("at") && slices.ContainsFunc(x.line, func(t syntax.Token) bool { return t.Kind == syntax.Prefix }):
+		n.offerChanges(l, x)
 	default:
 		n.music(l, x, block, at)
 	}
@@ -265,6 +267,44 @@ func offerEffects(l *list, x spot) {
 		}
 	}
 	l.wordsIn("effects", "2", syntax.Words("effect"))
+}
+
+// offerChanges offers what can change after at measure 5 vi.
+func (n *names) offerChanges(l *list, x spot) {
+	who := slices.IndexFunc(x.line, func(t syntax.Token) bool { return t.Kind == syntax.Prefix })
+	var effects []syntax.Property
+	for _, d := range n.tree.Decls {
+		u, ok := d.(*syntax.Use)
+		if !ok || u.File || x.line[who].Text != u.As.Text && (u.As.Text != "" || x.line[who].Text != u.What.Text) {
+			continue
+		}
+		for _, p := range u.Setup.Sound {
+			effects = append(effects, p.Block...)
+		}
+	}
+	if x.before(1).Kind == syntax.Number {
+		l.wordsIn("effects", "1", sound.Units)
+		return
+	}
+	if len(x.line) > who+1 {
+		word := x.line[who+1].Text
+		for _, e := range effects {
+			if e.Name.Text == word || len(e.Values) > 1 && e.Values[len(e.Values)-2].Is("as") && e.Values[len(e.Values)-1].Text == word {
+				l.wordsIn("effects", "2", sound.Options(e.Name.Text))
+				break
+			}
+		}
+		l.words("1", []string{"to"})
+		return
+	}
+	for _, e := range effects {
+		if i := len(e.Values) - 2; i >= 0 && e.Values[i].Is("as") {
+			l.add("1", kindValue, e.Values[i+1].Text, e.Name.Text, "")
+		} else {
+			l.wordsIn("effects", "1", []string{e.Name.Text})
+		}
+	}
+	l.wordsIn("use", "2", []string{"volume", "pan", "room", "bass", "middle", "treble", "even"})
 }
 
 // offerSynth offers what can stand in synth { }.

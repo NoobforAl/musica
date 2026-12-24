@@ -343,6 +343,8 @@ test('every compiler word has a colour, and only in its place', async () => {
 		[effect, 'use X {\neffects {\n'],
 		[effectValue, 'play X {\neffects {\n'],
 		[effect, 'main {\neffects {\n'],
+		[effect, 'at measure 5 to 8 pad. '],
+		[effectValue, 'at measure 5 pad. sweep '],
 	]) {
 		for (const word of words) {
 			assert.notEqual(await colourOf(word, block), plain, `${word} has no colour in ${block}`);

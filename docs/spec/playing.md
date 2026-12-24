@@ -93,6 +93,12 @@ If `main` has no room, each piece keeps its own.
 
 These stand after `use Violin as vi`, or in `play` for a whole piece. In `play` they are added to those of each player.
 
+**Effects** stand in `effects { }`, after `use Violin as vi`, in `play` for a whole piece, or in `main` for everything. They work in the order in which they are written, on the whole player: a compressor hears all layers and techniques together. After them come bass, middle and treble, `even`, fades, the volume, the side and the room. The limiter is always last.
+
+- `delay eighth` follows the tempo. When the tempo changes slowly, the echo changes at the start of each measure.
+- The music ends when the last echo is gone, but at most a minute after the last note.
+- A piece without effects sounds exactly as if there were none in Muse.
+
 **While the music plays,** `volume` and `pan` can change:
 
 | Written in a composition | Meaning |
@@ -104,6 +110,8 @@ These stand after `use Violin as vi`, or in `play` for a whole piece. In `play` 
 | `at measure 5 to 8 vi. volume 40% to 90%` | Slowly, over these measures. Then it stays at 90% |
 
 - A new volume of a player replaces the one from `use`. A volume for everyone is multiplied with it.
+- After `at measure` it is the same for everything else: `at measure 5 to 8 vi. lowpass 300 Hz to 4000 Hz`, `vi. delay feedback 60%`, `vi. bass down 30%`, `vi. room 200%`. The player needs the effect in `use` already. Frequencies move by the same number of octaves in the same time, which sounds even. Only the time of a `delay` stays.
+- If a player has two effects of a kind, a name tells them apart: `lowpass 300 Hz as sweep`, then `vi. sweep 4000 Hz`.
 - A repeat plays the changes again, as they stand in the measures.
 - `volume` is the hand of the sound engineer. For how strongly people play there are `p`, `f`, `cresc` and `dim`: a soft trumpet sounds different, not only less loud.
 - `fade in 3 seconds` and `fade out 5 seconds` in a composition or in `main` are for everything in it.

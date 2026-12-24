@@ -492,7 +492,11 @@ func (p *parser) properties(owner string, known map[string]bool, layers bool) (o
 			out = append(out, p.ownBlock(t))
 			return
 		}
-		for !p.lineEnds() && (p.tok().Kind != Word || !known[p.tok().Text] || len(x.Values) <= 0) {
+		for !p.lineEnds() {
+			named := owner == "effects" && len(x.Values) > 0 && x.Values[len(x.Values)-1].Is("as")
+			if p.tok().Kind == Word && known[p.tok().Text] && len(x.Values) > 0 && !named {
+				break
+			}
 			if p.tok().Is("{") {
 				p.fail(p.tok().Span, "E110", "This { does not belong here.", "Remove it.")
 				p.skipLine()
@@ -807,6 +811,15 @@ func (p *parser) at() Stmt {
 		if a.Do = p.setting(); a.Do == nil || a.Do.(*Setting) == nil {
 			return nil
 		}
+	} else if n := p.peek(1); w.Kind == Prefix && n.Kind == Word && !loudWords[n.Text] {
+		// pad. lowpass 300 Hz to 4000 Hz. Package sema knows the effects of the player.
+		p.i += 2
+		s := &Setting{Span: w.Span.To(n.Span), Player: Name{w.Text, w.Span}, Word: n.Text, At: n.Span}
+		for !p.lineEnds() {
+			s.Values = append(s.Values, p.next())
+			s.Span = w.Span.To(s.Values[len(s.Values)-1].Span)
+		}
+		a.Do = s
 	} else if a.Do = p.loud(); a.Do == nil {
 		p.missing(t, "a setting or a loudness", "at measure 9 tempo 120")
 		return nil

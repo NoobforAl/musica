@@ -90,6 +90,11 @@ private:
         std::optional<size_t> bus = {}; // in tracks_, where its sound goes in place of the group
         std::unique_ptr<Sum> sum = {};  // of a bus
         effects::Chain effects = {};
+        std::array<Curve, 5> changes = {}; // of bass, middle, treble, even and echo
+        bool changing = false;             // the first four of them
+        std::array<float, 4> still = {};   // the same without changes
+        float echoAt(std::int64_t at) const { return changes[4].empty() ? echo : value(changes[4], at); }
+        bool echoes() const { return space && (echo > 0 || !changes[4].empty()); }
     };
     struct Space {
         plan::Room size;
@@ -111,6 +116,7 @@ private:
     void addClips(Track& track);
     void addEffects(const plan::Plan& plan);
     void pass(Track& track);
+    void shape(Track& track);
     void finish(Block& out);
     void play(Track& track);
     bool mix(Block& out);

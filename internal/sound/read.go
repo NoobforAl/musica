@@ -49,6 +49,15 @@ var examples = map[string]string{
 	"distortion": "distortion 30%",
 	"chorus":     "chorus 30%",
 	"delay":      "delay eighth 35% feedback 40%",
+
+	// at a measure
+	"lowpass change":    "lowpass 300 Hz to 4000 Hz",
+	"highpass change":   "highpass 80 Hz to 1000 Hz",
+	"boost change":      "boost 0 dB to 6 dB",
+	"compressor change": "compressor -10 dB to -20 dB",
+	"distortion change": "distortion 0% to 40%",
+	"chorus change":     "chorus 0% to 50%",
+	"delay change":      "delay 0% to 40%",
 }
 
 // reader reads the values of one word from left to right. After the first mistake it stops.
@@ -57,10 +66,13 @@ type reader struct {
 	rest []syntax.Token
 	fail Fail
 	bad  bool
+	kind string // the word whose example is shown
 	what string // the word that the number belongs to, if it is not the first one
 }
 
-func read(p syntax.Property, fail Fail) *reader { return &reader{p: p, rest: p.Values, fail: fail} }
+func read(p syntax.Property, fail Fail) *reader {
+	return &reader{p: p, rest: p.Values, fail: fail, kind: p.Name.Text}
+}
 
 func (r *reader) wrong(at source.Span, message, help string) {
 	if !r.bad {
@@ -70,7 +82,7 @@ func (r *reader) wrong(at source.Span, message, help string) {
 }
 
 func (r *reader) needs(what string) {
-	r.wrong(r.p.Name.Span, r.word()+" needs "+what+".", "Write "+examples[r.p.Name.Text])
+	r.wrong(r.p.Name.Span, r.word()+" needs "+what+".", "Write "+examples[r.kind])
 }
 
 func (r *reader) word() string {
@@ -95,7 +107,7 @@ func (r *reader) option(allowed ...string) string {
 	}
 	help := "Remove it."
 	if len(allowed) > 0 {
-		help = "Write " + examples[r.p.Name.Text]
+		help = "Write " + examples[r.kind]
 	}
 	words := map[string]bool{}
 	for _, w := range allowed {

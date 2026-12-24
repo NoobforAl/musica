@@ -927,7 +927,7 @@ func (w *writer) moved(s syntax.Stmt, at, start, end int) string {
 		if x.Word == "tempo" || x.Word == "meter" || x.Word == "key" {
 			return fmt.Sprintf("at measure %d %s", w.number(at), text)
 		}
-		if x.Word == "volume" || x.Word == "pan" {
+		if x.Word == "volume" || x.Word == "pan" || x.At.End > 0 {
 			if at >= len(w.p.Piece.Timeline.Measures) {
 				w.fail(x.Where(), "this stands after the last measure, so it changes nothing. Remove it first")
 			}

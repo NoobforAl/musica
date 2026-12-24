@@ -67,32 +67,33 @@ func RoomFor(p *Plan) string {
 
 // Track is one player.
 type Track struct {
-	Name       string            `json:"name"`
-	Instrument string            `json:"instrument"`
-	Synth      string            `json:"synth"`            // tone of the built-in synth
-	Design     *sound.Synth      `json:"design,omitempty"` // a synth that someone described, used in place of Synth
-	SFZ        string            `json:"sfz,omitempty"`    // recorded sound, used in place of the synth
-	SFZGain    float64           `json:"sfzGain,omitempty"`
-	Gain       float64           `json:"gain"`            // 1 leaves the sound as it is
-	Pan        float64           `json:"pan"`             // -1 is left, 1 is right
-	Fades      [][]Point         `json:"fades,omitempty"` // they are multiplied
-	Pans       []Point           `json:"pans,omitempty"`  // added to Pan
-	Bass       float64           `json:"bass,omitempty"`  // these three in decibels, more or less
-	Middle     float64           `json:"middle,omitempty"`
-	Treble     float64           `json:"treble,omitempty"`
-	Even       float64           `json:"even,omitempty"`    // 1 brings loud and soft closest together
-	Echo       float64           `json:"echo"`              // how much goes into the room; 1 is as usual
-	Room       *Room             `json:"room,omitempty"`    // in place of the room of the others
-	Clip       string            `json:"clip,omitempty"`    // a sound file on this computer, in place of an instrument
-	Effects    []Effect          `json:"effects,omitempty"` // before the fades, Gain and Pan
-	Loud       float64           `json:"loud,omitempty"`    // what its sound is multiplied with later, for effects that depend on it
-	Bus        int               `json:"bus,omitempty"`     // where its sound goes, counted from 1; 0 is the whole
-	File       string            `json:"-"`                 // the same file as the piece names it
-	RoomName   string            `json:"-"`                 // of its own room, or empty
-	Own        string            `json:"-"`                 // an SFZ file that the piece brings itself
-	Techniques map[string]string `json:"-"`                 // more of them, by style
-	Program    int               `json:"-"`
-	Drums      bool              `json:"-"`
+	Name       string             `json:"name"`
+	Instrument string             `json:"instrument"`
+	Synth      string             `json:"synth"`            // tone of the built-in synth
+	Design     *sound.Synth       `json:"design,omitempty"` // a synth that someone described, used in place of Synth
+	SFZ        string             `json:"sfz,omitempty"`    // recorded sound, used in place of the synth
+	SFZGain    float64            `json:"sfzGain,omitempty"`
+	Gain       float64            `json:"gain"`            // 1 leaves the sound as it is
+	Pan        float64            `json:"pan"`             // -1 is left, 1 is right
+	Fades      [][]Point          `json:"fades,omitempty"` // they are multiplied
+	Pans       []Point            `json:"pans,omitempty"`  // added to Pan
+	Bass       float64            `json:"bass,omitempty"`  // these three in decibels, more or less
+	Middle     float64            `json:"middle,omitempty"`
+	Treble     float64            `json:"treble,omitempty"`
+	Even       float64            `json:"even,omitempty"`    // 1 brings loud and soft closest together
+	Echo       float64            `json:"echo"`              // how much goes into the room; 1 is as usual
+	Room       *Room              `json:"room,omitempty"`    // in place of the room of the others
+	Clip       string             `json:"clip,omitempty"`    // a sound file on this computer, in place of an instrument
+	Effects    []Effect           `json:"effects,omitempty"` // before the fades, Gain and Pan
+	Changes    map[string][]Point `json:"changes,omitempty"` // of bass, middle, treble, even and echo, in place of them
+	Loud       float64            `json:"loud,omitempty"`    // what its sound is multiplied with later, for effects that depend on it
+	Bus        int                `json:"bus,omitempty"`     // where its sound goes, counted from 1; 0 is the whole
+	File       string             `json:"-"`                 // the same file as the piece names it
+	RoomName   string             `json:"-"`                 // of its own room, or empty
+	Own        string             `json:"-"`                 // an SFZ file that the piece brings itself
+	Techniques map[string]string  `json:"-"`                 // more of them, by style
+	Program    int                `json:"-"`
+	Drums      bool               `json:"-"`
 }
 
 // Effect changes a sound. The values are named in docs/spec/plan.md.

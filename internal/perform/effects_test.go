@@ -2,6 +2,7 @@ package perform
 
 import (
 	"encoding/json"
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -99,5 +100,62 @@ func TestDelayThatIsTooLong(t *testing.T) {
 	m := musicOf(t, "use Flute as fl { effects { delay whole } }\ncomposition Song {\n    tempo 40\n    measure 1 { fl. C5 whole }\n}\n")
 	if _, err := Piece(m.Pieces[0]); err == nil || !strings.Contains(err.Error(), "longer than 4 seconds") {
 		t.Error(err)
+	}
+}
+
+func TestChangesOfSound(t *testing.T) {
+	const text = `use Violin as vi {
+    bass up 50%
+    effects { lowpass 250 Hz sharp 20% as sweep  lowpass 8000 Hz  delay eighth 40%  boost 1000 Hz 3 dB }
+}
+composition Song {
+    tempo 120
+    at measure 2 to 3 vi. sweep 250 Hz to 4000 Hz
+    at measure 2 vi. delay feedback 30%
+    at measure 3 to 3 vi. boost -6 dB
+    at measure 1 to 2 vi. bass up 50% to down 50%
+    at measure 3 vi. room 200%
+    measure 1 { vi. A4 whole }
+    measure 2 { vi. A4 whole }
+    measure 3 { vi. A4 whole }
+    measure 4 { vi. A4 whole }
+}
+main { play Song { bass up 25%  room 50% } }
+`
+	m := musicOf(t, text)
+	alone, err := Piece(m.Pieces[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	const s = timing.PerSecond
+	show := func(points []plan.Point) string {
+		out := ""
+		for _, p := range points {
+			out += fmt.Sprintf(" %.2f:%.4g", float64(p.At)/float64(s), p.Value)
+		}
+		return strings.TrimSpace(out)
+	}
+	b := alone.Buses[0]
+	for _, c := range []struct{ got, want string }{
+		{show(b.Effects[0].Changes["hertz"]), "0.00:250 2.00:250 4.00:1000 4.00:1000 6.00:4000 8.00:4000"}, // two octaves in each measure
+		{show(b.Effects[2].Changes["feedback"]), "0.00:0 2.00:0 2.02:0.3 8.00:0.3"},
+		{show(b.Effects[3].Changes["decibels"]), "0.00:3 4.00:3 4.02:-6 6.00:-6 6.02:3 8.00:3"},
+		{show(b.Changes["bass"]), "0.00:6 2.00:0 2.00:0 4.00:-6 8.00:-6"},
+		{show(b.Changes["echo"]), "0.00:1 4.00:1 4.02:2 8.00:2"},
+		{fmt.Sprint(len(b.Effects[1].Changes)), "0"},
+	} {
+		if c.got != c.want {
+			t.Errorf("got  %s\nwant %s", c.got, c.want)
+		}
+	}
+	all, err := Main(m.Main, "x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := show(all.Buses[0].Changes["bass"]); got != "0.00:9 2.00:3 2.00:3 4.00:-3 8.00:-3" {
+		t.Error(got)
+	}
+	if got := show(all.Buses[0].Changes["echo"]); got != "0.00:0.5 4.00:0.5 4.02:1 8.00:1" {
+		t.Error(got)
 	}
 }

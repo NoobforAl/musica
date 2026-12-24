@@ -259,3 +259,57 @@ TEST_CASE("the music waits for the last echo", "[effects]") {
     while (renderer.block(block.data())) again.insert(again.end(), block.begin(), block.end());
     CHECK(again == out);
 }
+
+TEST_CASE("many rooms cannot multiply the memory of delays without end", "[effects]") {
+    Plan plan;
+    plan.length = kPerSecond;
+    plan.buses.push_back({"Piece"});
+    for (int i = 0; i < 200; ++i) {
+        muse::plan::Track track{"A", "organ"};
+        track.room = {1.0F + (float(i) / 100), 0.2F}; // each in another room
+        track.bus = 0;
+        plan.tracks.push_back(track);
+    }
+    const auto delay = effect(Kind::delay, {{Value::seconds, 4}, {Value::amount, 0.5F}});
+    plan.buses[0].effects.assign(16, delay);
+    CHECK_THROWS(Renderer(plan, 48000));
+    plan.buses[0].effects.assign(2, effect(Kind::delay, {{Value::seconds, 0.1F}, {Value::amount, 0.5F}}));
+    CHECK_NOTHROW(Renderer(plan, 48000));
+}
+
+TEST_CASE("tone, evenness and room can change while a player plays", "[effects]") {
+    auto plan = pad();
+    plan.room = {};
+    plan.tracks.pop_back();
+    plan.notes = {{0, kPerSecond * 2, 0, 45, 90}};
+    const auto usual = all(plan);
+    const auto left = [](const std::vector<float>& x) {
+        std::vector<float> out;
+        for (size_t i = 0; i < x.size(); i += 2) out.push_back(x[i]);
+        return out;
+    };
+    auto same = plan;
+    same.tracks[0].changes[0] = {{0, 0}};
+    CHECK(apart(usual, all(same)) < 1e-4); // a knob at 0 changes nothing
+    same.tracks[0].changes[0] = {{kPerSecond / 2, 0}, {kPerSecond, -12}};
+    const auto out = left(all(same));
+    const double before = level(out, 0.2, 0.45, 48000) - level(left(usual), 0.2, 0.45, 48000);
+    const double after = level(out, 1.3, 1.9, 48000) - level(left(usual), 1.3, 1.9, 48000);
+    CHECK_THAT(before, WithinAbs(0, 0.05));
+    // Once it is there, it sounds like a knob that always stood there.
+    auto still = plan;
+    still.tracks[0].bass = -12;
+    const double wanted = level(left(all(still)), 1.3, 1.9, 48000) - level(left(usual), 1.3, 1.9, 48000);
+    CHECK(wanted < -3);
+    CHECK_THAT(after, WithinAbs(wanted, 0.05));
+    CHECK(jump(out) < jump(left(usual)) * 1.1);
+    // The room comes in only in the second half.
+    plan.room = {1.0F, 0.3F};
+    plan.tracks[0].echo = 0;
+    plan.tracks[0].changes[4] = {{kPerSecond, 0}, {kPerSecond + 1000, 2}};
+    const auto late = left(all(plan)), dry = left(usual);
+    double first = 0, second = 0;
+    for (size_t i = 0; i < 90000; ++i) (i < 47000 ? first : second) = std::max(i < 47000 ? first : second, double(std::abs(late[i] - dry[i])));
+    CHECK(first < 1e-6);
+    CHECK(second > 0.005);
+}

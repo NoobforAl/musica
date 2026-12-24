@@ -29,6 +29,9 @@ public:
     Chain& operator=(Chain&&) noexcept;
     ~Chain();
 
+    // Seconds of sound that each lane has to remember.
+    static double memory(const std::vector<plan::Effect>& effects);
+
     // at is the place of the first sample in the piece.
     void run(const std::vector<Lane>& lanes, int frames, std::int64_t at);
     void silence();

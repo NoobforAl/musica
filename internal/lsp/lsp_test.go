@@ -441,6 +441,8 @@ func TestCompletion(t *testing.T) {
 		{"use Violin as vi { effects { compressor -18 dB ", "ratio attack lowpass", "feedback"},
 		{"use Violin as vi { effects { delay ", "eighth quarter", "lowpass"},
 		{"main {\n effects { lowpass 200 ", "Hz dB", "ratio"},
+		{"use Violin as vi { effects { lowpass 300 Hz as sweep  delay eighth 30% } }\ncomposition S {\nat measure 1 vi. ", "sweep delay bass", "chorus lowpass"},
+		{"use Violin as vi { effects { delay eighth 30% } }\ncomposition S {\nat measure 1 vi. delay ", "feedback", "ratio"},
 		{"// use ", "", "Violin"},
 	} {
 		text := pieceText + c.before

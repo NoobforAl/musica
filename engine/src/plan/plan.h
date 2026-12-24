@@ -60,6 +60,8 @@ struct Track {
     std::string clip;                      // a sound file to play in place of an instrument
     std::optional<voices::Design> design;  // a synth in place of the built-in one
     std::vector<Effect> effects;           // before fades, gain and pan
+    // Of bass, middle, treble, even and echo, in place of them. Each by time.
+    std::array<std::vector<Point>, 5> changes;
     float loud = 1;                        // what its sound is multiplied with later, as effects see it
     std::optional<size_t> bus;             // where its sound goes, in place of the whole
 };

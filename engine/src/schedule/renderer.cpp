@@ -17,6 +17,7 @@ static_assert(effects::Limiter::kLate == kBlock);
 constexpr float kSilent = 0.0001F; // -80 dB
 constexpr std::ptrdiff_t kSamples = std::ptrdiff_t(kBlock) * 2;
 constexpr double kLongestTail = 10;     // seconds that the last notes may ring
+constexpr double kMostMemory = 600;     // seconds that all delays remember, at 48 kHz
 constexpr double kLongestRing = 60;     // the same with echoes
 constexpr double kClipSeconds = 1200;   // of all different sound files in one piece
 constexpr double kSoftEnd = 0.005;      // seconds; a clip that is cut off would click
@@ -200,8 +201,12 @@ void Renderer::play(Track& track) {
     } else {
         addClips(track);
     }
-    track.tone.run(left_.data(), right_.data(), kBlock);
-    track.even.run(left_.data(), right_.data(), kBlock);
+    if (track.changing) {
+        shape(track);
+    } else {
+        track.tone.run(left_.data(), right_.data(), kBlock);
+        track.even.run(left_.data(), right_.data(), kBlock);
+    }
     std::vector<effects::Lane> lanes = {{left_.data(), right_.data()}};
     if (track.sum)
         for (size_t i = 1; i < track.sum->parts.size(); ++i)
@@ -231,7 +236,13 @@ Renderer::Sum::Part& Renderer::Sum::of(std::optional<size_t> space) {
 
 // Connects the buses, and gives every track its effects. A bus comes after what goes into it.
 void Renderer::addEffects(const plan::Plan& plan) {
-    double pause = 0, ring = 0;
+    double pause = 0, ring = 0, memory = 0;
+    // A sound that goes into several rooms is remembered once for each.
+    const auto remember = [&](const std::vector<plan::Effect>& effects, size_t lanes) {
+        memory += effects::Chain::memory(effects) * double(lanes) * rate_ / 48000;
+        if (memory > kMostMemory) throw std::runtime_error("the delays of this piece need too much memory. Use fewer, or shorter ones");
+        return lanes;
+    };
     for (size_t i = 0; i < tracks_.size(); ++i) {
         auto& track = tracks_[i];
         const auto& from = i < plan.tracks.size() ? plan.tracks[i] : plan.buses[i - plan.tracks.size()];
@@ -240,17 +251,22 @@ void Renderer::addEffects(const plan::Plan& plan) {
             track.bus = plan.tracks.size() + *from.bus;
             auto& sum = *tracks_[*track.bus].sum;
             sum.of({});
-            if (track.space && track.echo > 0) sum.of(track.space);
+            if (track.echoes()) sum.of(track.space);
             if (track.sum)
                 for (const auto& part : track.sum->parts) sum.of(part.space);
         }
+        for (size_t k = 0; k < track.changes.size(); ++k) {
+            for (const auto& point : from.changes[k]) track.changes[k].push_back({plan::frame(point.at, rate_), point.value});
+            if (k < 4 && !from.changes[k].empty()) track.changing = true;
+        }
+        track.still = {from.bass, from.middle, from.treble, from.even};
         const float loud = from.loud * (from.sfz.empty() ? 1 : from.sfzGain);
-        track.effects = effects::Chain(from.effects, loud, rate_, track.sum ? track.sum->parts.size() : 1);
+        track.effects = effects::Chain(from.effects, loud, rate_, remember(from.effects, track.sum ? track.sum->parts.size() : 1));
         pause += track.effects.pause();
         ring = std::max(ring, track.effects.ring());
     }
     // If players are wanted apart, each is a part of the whole, which comes first.
-    effects_ = effects::Chain(plan.effects, 1, rate_, apart_ ? groups_.size() + 1 : 1);
+    effects_ = effects::Chain(plan.effects, 1, rate_, remember(plan.effects, apart_ ? groups_.size() + 1 : 1));
     pause_ = std::min(0.1 + pause + effects_.pause(), kLongestRing);
     tail_ = std::min(kLongestTail + (2 * ring) + effects_.ring(), kLongestRing);
 }
@@ -260,24 +276,38 @@ void Renderer::pass(Track& track) {
     const auto from = sides(track, ahead_), to = track.pans.empty() ? from : sides(track, ahead_ + kBlock);
     auto& group = groups_[track.group];
     const float gain = track.bus ? 1 : gain_ * lift_;
-    const auto give = [&](const float* left, const float* right, std::optional<size_t> space, float amount) {
+    const auto give = [&](const float* left, const float* right, std::optional<size_t> space, float first, float last) {
         auto* sum = track.bus ? &tracks_[*track.bus].sum->of(space) : nullptr;
         float* out = space ? group.spaces[*space].in.data() : group.now.data();
         for (size_t i = 0; i < size_t(kBlock); ++i) {
-            const float part = float(i) / kBlock;
+            const float part = float(i) / kBlock, amount = first + ((last - first) * part);
             const float l = left[i] * (from[0] + ((to[0] - from[0]) * part)) * gain * amount;
             const float r = right[i] * (from[1] + ((to[1] - from[1]) * part)) * gain * amount;
             (sum ? sum->left[i] : out[2 * i]) += l;
             (sum ? sum->right[i] : out[(2 * i) + 1]) += r;
         }
     };
-    give(left_.data(), right_.data(), {}, 1);
-    if (track.space && track.echo > 0) give(left_.data(), right_.data(), track.space, track.echo);
+    give(left_.data(), right_.data(), {}, 1, 1);
+    if (track.echoes()) give(left_.data(), right_.data(), track.space, track.echoAt(ahead_), track.echoAt(ahead_ + kBlock));
     if (!track.sum) return;
     for (auto& part : track.sum->parts) {
-        if (part.space) give(part.left.data(), part.right.data(), part.space, 1);
+        if (part.space) give(part.left.data(), part.right.data(), part.space, 1, 1);
         part.left.fill(0);
         part.right.fill(0);
+    }
+}
+
+// Bass, middle, treble and even, while they change.
+void Renderer::shape(Track& track) {
+    constexpr int kStep = 16; // samples
+    for (int i = 0; i < kBlock; i += kStep) {
+        std::array<float, 4> now = track.still;
+        for (size_t k = 0; k < now.size(); ++k)
+            if (!track.changes[k].empty()) now[k] = value(track.changes[k], ahead_ + i);
+        track.tone.set(now[0], now[1], now[2], rate_);
+        track.even.set(now[3]);
+        track.tone.run(left_.data() + i, right_.data() + i, kStep);
+        track.even.run(left_.data() + i, right_.data() + i, kStep);
     }
 }
 
@@ -335,8 +365,9 @@ bool Renderer::mix(Block& out) {
             group.now[2 * i] += left;
             group.now[(2 * i) + 1] += right;
             if (!send) continue;
-            send[2 * i] += left * track.echo;
-            send[(2 * i) + 1] += right * track.echo;
+            const float echo = track.changes[4].empty() ? track.echo : track.echoAt(ahead_ + std::int64_t(i));
+            send[2 * i] += left * echo;
+            send[(2 * i) + 1] += right * echo;
         }
     }
     for (auto& group : groups_) {

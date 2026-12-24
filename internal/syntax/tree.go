@@ -103,6 +103,7 @@ type (
 		Span   source.Span
 		Player Name // for volume and pan; empty for everyone
 		Word   string
+		At     source.Span // of the word, if it belongs to the sound of a player
 		Values []Token
 	}
 	// Loud is a loudness word alone on a line.

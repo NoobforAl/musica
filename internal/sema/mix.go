@@ -207,6 +207,73 @@ func (b *builder) change(s *syntax.Setting, from, to int, only bool) {
 	b.changes = append(b.changes, x)
 }
 
+// changeSound reads what becomes of an effect, or of bass, middle, treble, even or room, such
+// as pad. lowpass 300 Hz to 4000 Hz.
+func (b *builder) changeSound(s *syntax.Setting, from, to int, only bool) {
+	p := b.resolve(s.Player)
+	if p == nil {
+		return
+	}
+	x := changeAt{ir.Change{Player: p.ID, Word: s.Word}, from, to}
+	ok := false
+	switch s.Word {
+	case "bass", "middle", "treble", "even", "room":
+		parts := [][]syntax.Token{s.Values}
+		if i := slices.IndexFunc(s.Values, func(t syntax.Token) bool { return t.Is("to") }); i >= 0 {
+			parts = [][]syntax.Token{s.Values[:i], s.Values[i+1:]}
+		}
+		values := []*float64{&x.From, &x.To}
+		for i, part := range parts {
+			var is ir.Sound
+			if ok = soundOf(s.Word, part, &is) && is.Room == ""; !ok {
+				break
+			}
+			*values[i] = map[string]float64{"bass": is.Bass, "middle": is.Middle, "treble": is.Treble, "even": is.Even}[s.Word]
+			if is.Echo != nil {
+				*values[i] = *is.Echo
+			}
+		}
+		if len(parts) == 1 {
+			x.To = x.From
+		}
+		if !ok {
+			example := map[string]string{"even": "even 0% to 40%", "room": "room 50% to 200%"}[s.Word]
+			if example == "" {
+				example = s.Word + " down 30% to up 20%"
+			}
+			b.fail(s.At, "E109", s.Word+" needs a percentage.", "Write "+example)
+			return
+		}
+	default:
+		i := sound.Find(p.Effects, s.Word)
+		if i == -2 {
+			b.fail(s.At, "E222", fmt.Sprintf("%s has more than one %s.", p.ID, s.Word), fmt.Sprintf("Give one a name: %s … as sweep. Then write %s. sweep", s.Word, p.ID))
+			return
+		}
+		if i < 0 {
+			known := map[string]bool{"bass": true, "middle": true, "treble": true, "even": true, "room": true, "volume": true, "pan": true}
+			for _, e := range p.Effects {
+				known[e.Kind], known[e.Name] = true, true
+			}
+			delete(known, "")
+			help := "Write it where the player is made: use " + p.Instrument + " as " + p.ID + " { effects { lowpass 300 Hz } }"
+			if c := syntax.Closest(s.Word, known); c != "" {
+				help = "Did you mean " + c + "?"
+			}
+			b.fail(s.At, "E222", fmt.Sprintf("%s has no effect called %s.", p.ID, s.Word), help)
+			return
+		}
+		var value string
+		value, x.From, x.To, ok = sound.ReadChange(syntax.Property{Name: syntax.Name{Text: s.Word, Span: s.At}, Values: s.Values}, p.Effects[i].Kind, sound.Fail(b.fail))
+		if !ok {
+			return
+		}
+		x.Word = ir.EffectWord(i, value)
+	}
+	x.Only = only && x.From == x.To
+	b.changes = append(b.changes, x)
+}
+
 // placeChanges gives the changes their positions, when all measures are known.
 func (b *builder) placeChanges(start func(int) timing.Rat) {
 	for _, x := range b.changes {

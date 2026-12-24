@@ -81,6 +81,7 @@ help: Remove 1 beat.
 | E219 | Muse cannot read piano.sf2 as an instrument. | Use an SFZ file, such as sound "guitar.sfz" |
 | E220 | "me/scales" is a file of yours and also a package. | Give your file another name, or write use "packages/me/scales/scales" for the package. |
 | E221 | lowpass cannot be 5 Hz. | Write a value from 20 Hz to 20000 Hz. |
+| E222 | pad has no effect called lowpass. | Write it where the player is made: use Piano as pad { effects { lowpass 300 Hz } } |
 
 ## Patterns
 

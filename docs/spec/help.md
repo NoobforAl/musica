@@ -314,6 +314,19 @@ measure 2 { C4 whole }
 at measure 2 tempo 120
 ```
 
+## sweep in effects
+
+A name for an effect, if a player has two of a kind. Any name works. With it, or with the kind of the effect, a value can change during the piece.
+
+```muse
+use Violin as violin2 { effects { lowpass 300 Hz as sweep  lowpass 9 kHz } }
+composition Sweep {
+    at measure 1 to 2 violin2. sweep 300 Hz to 4000 Hz
+    measure 1 { violin2. A4 whole }
+    measure 2 { violin2. A4 whole }
+}
+```
+
 ## allow
 
 Accepts a warning in the next measure. Write why.

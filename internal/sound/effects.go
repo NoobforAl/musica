@@ -3,6 +3,7 @@ package sound
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"muselang/internal/syntax"
 	"muselang/internal/timing"
@@ -14,6 +15,7 @@ const maxEffects = 16
 // Effect changes a sound: a filter, a compressor, an echo.
 type Effect struct {
 	Kind   string             `json:"kind"`
+	Name   string             `json:"name,omitempty"`  // to tell two of a kind apart
 	Values map[string]float64 `json:"values"`          // by the names of the plan; times are in seconds
 	Length timing.Rat         `json:"length,omitzero"` // of a delay that is a note, in place of its seconds
 }
@@ -70,6 +72,13 @@ func ReadEffects(block syntax.Property, fail Fail) (out []Effect) {
 		fail(block.Name.Span, "E221", fmt.Sprintf("There are %d effects here, but Muse uses %d at most.", len(block.Block), maxEffects), "Remove some of them.")
 		return nil
 	}
+	seen := map[string]bool{}
+	for i, e := range out {
+		if e.Name != "" && seen[e.Name] {
+			fail(block.Block[i].Name.Span, "E221", "There are two effects called "+e.Name+".", "Choose another name for one of them.")
+		}
+		seen[e.Name] = true
+	}
 	return out
 }
 
@@ -94,6 +103,10 @@ func readEffect(p syntax.Property, fail Fail) (Effect, bool) {
 	seen := map[string]bool{}
 	for r.more() {
 		at := r.rest[0].Span
+		if r.rest[0].Is("as") {
+			r.name(&e)
+			continue
+		}
 		word := r.option(Options(e.Kind)...)
 		if seen[word] {
 			r.wrong(at, word+" is here twice.", "Remove one of them.")
@@ -106,6 +119,80 @@ func readEffect(p syntax.Property, fail Fail) (Effect, bool) {
 		}
 	}
 	return e, !r.bad
+}
+
+// name reads as sweep.
+func (r *reader) name(e *Effect) {
+	if len(r.rest) < 2 || r.rest[1].Kind != syntax.Word {
+		r.wrong(r.rest[0].Span, "A name is missing here.", "Write one after as, such as lowpass 300 Hz as sweep")
+		return
+	}
+	t := r.rest[1]
+	_, taken := effects[t.Text]
+	if taken || syntax.Taken(t.Text) != "" || slices.Contains(syntax.Words("setup"), t.Text) {
+		r.wrong(t.Span, fmt.Sprintf("%q cannot be the name of an effect, because it is a Muse word.", t.Text), "Choose another, such as sweep.")
+		return
+	}
+	e.Name, r.rest = t.Text, r.rest[2:]
+}
+
+// Find looks for the effect that a word means: its name, or its kind if there is only one of
+// that kind. It returns -1 if there is none, and -2 if there are several.
+func Find(list []Effect, word string) int {
+	found := -1
+	for i, e := range list {
+		switch {
+		case e.Name == word:
+			return i
+		case e.Kind == word && found != -1:
+			found = -2
+		case e.Kind == word:
+			found = i
+		}
+	}
+	return found
+}
+
+// ReadChange reads what an effect changes to, such as 300 Hz to 4000 Hz, or feedback 20%.
+// value is the name of the number that changes.
+func ReadChange(p syntax.Property, kind string, fail Fail) (value string, from, to float64, ok bool) {
+	r := read(p, fail)
+	r.kind = kind + " change"
+	var word string
+	if r.more() && r.rest[0].Kind == syntax.Word && !syntax.IsLength(r.rest[0].Text) {
+		if word = r.option(Options(kind)...); word == "" {
+			return "", 0, 0, false
+		}
+		r.what = word
+	}
+	for _, v := range effects[kind] {
+		if v.word != word || word == "" && !r.fits(v.unit) && kind == "boost" {
+			continue
+		}
+		if v.name == "seconds" {
+			if r.more() && r.rest[0].Kind != syntax.Percent {
+				r.wrong(p.Name.Span, "The time of a delay always stays the same.", "Change how loud it is: "+examples[r.kind])
+			}
+			continue
+		}
+		from = r.amount(v.unit, v.low, v.high) * v.scale
+		if to = from; r.more() && r.option("to") != "" {
+			to = r.amount(v.unit, v.low, v.high) * v.scale
+		}
+		r.end()
+		return v.name, from, to, !r.bad
+	}
+	r.needs("a value")
+	return "", 0, 0, false
+}
+
+// fits reports whether the next number has this unit.
+func (r *reader) fits(u unit) bool {
+	at := 0
+	if len(r.rest) > 0 && (r.rest[0].Is("-") || r.rest[0].Is("+")) {
+		at = 1
+	}
+	return len(r.rest) > at+1 && u.words[strings.ToLower(r.rest[at+1].Text)] != 0
 }
 
 // length reads the length of a note, such as eighth.

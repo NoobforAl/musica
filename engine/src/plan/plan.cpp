@@ -5,6 +5,7 @@
 #include <map>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
+#include <tuple>
 
 namespace muse::plan {
 
@@ -141,6 +142,12 @@ Track readTrack(const nlohmann::json& item, const nlohmann::json& json) {
     }
     if (item.contains("pans")) track.pans = readPoints(item["pans"], -2, 2);
     if (item.contains("effects")) track.effects = readEffects(item["effects"]);
+    static constexpr std::array<std::tuple<const char*, float, float>, 5> kChanging = {
+        {{"bass", -kMostTone, kMostTone}, {"middle", -kMostTone, kMostTone}, {"treble", -kMostTone, kMostTone}, {"even", 0, 1}, {"echo", 0, 10}}};
+    if (item.contains("changes"))
+        for (size_t i = 0; i < kChanging.size(); ++i)
+            if (const auto& [name, low, high] = kChanging[i]; item["changes"].contains(name))
+                track.changes[i] = readPoints(item["changes"][name], low, high);
     track.loud = number(item, "loud", 1, 0, 100);
     const int bus = item.value("bus", 0); // counted from 1
     need(bus >= 0, "bus");

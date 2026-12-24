@@ -214,6 +214,7 @@ Units: `Hz` and `kHz`, `ms` and `seconds`, `cents`, and `%`.
 | `compressor` | Turns loud moments down. `ratio`, `attack`, `release` and `gain` are optional | `compressor -18 dB ratio 4 attack 10 ms release 120 ms` |
 | `distortion` | A rough sound | `distortion 30%` |
 | `chorus` | Like several players | `chorus 30%` |
+| `as` | A name, if a player has two of a kind | `lowpass 300 Hz as sweep` |
 | `delay` | Echoes, up to 4 seconds apart. `feedback` below 100% | `delay eighth 35% feedback 40%` |
 
 ## Accepting a warning (phase 4)

@@ -673,6 +673,10 @@ func (b *builder) at(s *syntax.At) {
 		}
 		b.loud = append(b.loud, loud{x.Word, who, from, to + 1, timing.Rat{}, narrow})
 	case *syntax.Setting:
+		if x.At.End > 0 {
+			b.changeSound(x, from, to+1, s.Ranged)
+			break
+		}
 		if x.Word == "volume" || x.Word == "pan" {
 			b.change(x, from, to+1, s.Ranged)
 			break

@@ -35,6 +35,25 @@ func mixMore(t *plan.Track, s ir.Sound) {
 	if s.Echo != nil {
 		t.Echo *= *s.Echo
 	}
+	for word, points := range t.Changes {
+		for i := range points {
+			v := &points[i].Value
+			switch word {
+			case "bass":
+				*v += knob * s.Bass
+			case "middle":
+				*v += knob * s.Middle
+			case "treble":
+				*v += knob * s.Treble
+			case "even":
+				*v = 1 - (1-*v)*(1-s.Even)
+			case "echo":
+				if s.Echo != nil {
+					*v *= *s.Echo
+				}
+			}
+		}
+	}
 	inherit(t, s.Room)
 }
 
@@ -179,12 +198,44 @@ func startsOf(played []ir.Played) (out []ir.Rat) {
 	return out
 }
 
-// addEffects gives the players their effects.
-func addEffects(strips []strip, played []ir.Played, when func(ir.Rat) timing.Flicks) error {
+// addEffects gives the players their effects, and everything about their sound that changes
+// during the piece.
+func addEffects(p *ir.Piece, strips []strip, played []ir.Played, when func(ir.Rat) timing.Flicks) error {
 	for _, s := range strips {
 		var err error
 		if s.track.Effects, err = effects(s.player.Effects, startsOf(played), when); err != nil {
 			return fmt.Errorf("%s: %w", s.track.Name, err)
+		}
+		for i, e := range s.track.Effects {
+			for name, usual := range e.Values {
+				if points := changes(p, ir.EffectWord(i, name), s.player.ID, usual, played, when); points != nil {
+					if e.Changes == nil {
+						e.Changes = map[string][]plan.Point{}
+						s.track.Effects[i].Changes = e.Changes
+					}
+					e.Changes[name] = points
+				}
+			}
+		}
+		t := s.track
+		for _, x := range []struct {
+			word, name string
+			usual, by  float64
+		}{
+			{"bass", "bass", t.Bass, knob}, {"middle", "middle", t.Middle, knob}, {"treble", "treble", t.Treble, knob},
+			{"even", "even", t.Even, 1}, {"room", "echo", t.Echo, 1},
+		} {
+			points := changes(p, x.word, s.player.ID, x.usual/x.by, played, when)
+			if points == nil {
+				continue
+			}
+			for i := range points {
+				points[i].Value *= x.by
+			}
+			if t.Changes == nil {
+				t.Changes = map[string][]plan.Point{}
+			}
+			t.Changes[x.name] = points
 		}
 	}
 	return nil

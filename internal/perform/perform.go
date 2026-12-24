@@ -51,7 +51,7 @@ func Piece(p *ir.Piece) (*plan.Plan, error) {
 	out.RoomName = p.Room
 	strips := made.strips(out)
 	mixPiece(p, strips, played, tempo.Time)
-	if err := addEffects(strips, played, tempo.Time); err != nil {
+	if err := addEffects(p, strips, played, tempo.Time); err != nil {
 		return nil, err
 	}
 	for _, s := range strips {

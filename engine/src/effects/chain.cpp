@@ -333,6 +333,13 @@ Chain::Chain(const std::vector<plan::Effect>& effects, float loud, int rate, siz
         ring_ += longest * (1 + (again > 0 ? std::ceil(-3 / std::log10(again)) : 0)); // 60 dB
     }
 }
+double Chain::memory(const std::vector<plan::Effect>& effects) {
+    double out = 0;
+    for (const auto& effect : effects)
+        if (effect.kind == Kind::delay) out += most(effect, Value::seconds);
+    return out;
+}
+
 Chain::Chain() = default;
 Chain::Chain(Chain&&) noexcept = default;
 Chain& Chain::operator=(Chain&&) noexcept = default;

@@ -88,7 +88,13 @@ func describe(p *ir.Piece) []string {
 	}
 	for _, t := range plan.Tracks {
 		if slices.Contains(players, t.Name) {
+			t.Bus = 0 // only a place in a list
 			sound = append(sound, show(t), t.RoomName)
+		}
+	}
+	for _, t := range plan.Buses {
+		if slices.Contains(players, t.Name) {
+			sound = append(sound, "bus "+show(t), t.RoomName)
 		}
 	}
 	slices.Sort(sound)

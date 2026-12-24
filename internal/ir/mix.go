@@ -1,6 +1,12 @@
 package ir
 
-import "muselang/internal/sound"
+import (
+	"fmt"
+	"math"
+	"strings"
+
+	"muselang/internal/sound"
+)
 
 // Rooms are the names that room can have.
 var Rooms = []string{"none", "small", "hall", "church"}
@@ -40,12 +46,17 @@ func (p *Piece) Designed() bool {
 // Change is a volume or a pan from a place on.
 type Change struct {
 	Player string  `json:"player,omitempty"` // empty for everyone
-	Word   string  `json:"word"`             // volume or pan
+	Word   string  `json:"word"`             // volume, pan, bass, middle, treble, even, room, or as EffectWord says
 	From   float64 `json:"from"`             // volume from 0 to 1, pan from -1 to 1
 	To     float64 `json:"to"`               // it changes evenly over Length, and stays there
 	At     Rat     `json:"at"`
 	Length Rat     `json:"length,omitzero"`
 	Only   bool    `json:"only,omitempty"` // afterwards everything is as before
+}
+
+// EffectWord names a value of an effect of a player, such as effect 1 hertz.
+func EffectWord(effect int, value string) string {
+	return fmt.Sprintf("effect %d %s", effect+1, value)
 }
 
 // covers reports whether a change is what is heard at a place.
@@ -60,7 +71,11 @@ func (c *Change) value(at Rat) float64 {
 		return c.To
 	}
 	part := past.Div(c.Length)
-	return c.From + (c.To-c.From)*float64(part.Num())/float64(part.Den())
+	along := float64(part.Num()) / float64(part.Den())
+	if strings.HasSuffix(c.Word, " hertz") {
+		return c.From * math.Pow(c.To/c.From, along) // the same number of octaves in the same time
+	}
+	return c.From + (c.To-c.From)*along
 }
 
 // Mixed is the volume or pan of a player, or of everyone, at the start and at the end of a

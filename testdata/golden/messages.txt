@@ -1044,3 +1044,77 @@ help: Write boost 2000 Hz 4 dB
   = more: muse explain E221
 
 
+error[E222]: vc has no effect called lowpas.
+ --> test.muse:4:22
+  |
+4 |     at measure 1 vc. lowpas 2 kHz
+  |                      ^^^^^^
+  |
+help: Did you mean lowpass?
+  |
+4 |     at measure 1 vc. lowpass 2 kHz
+  |                      +++++++
+  |
+  = more: muse explain E222
+
+
+error[E222]: vc has no effect called chorus.
+ --> test.muse:4:22
+  |
+4 |     at measure 1 vc. chorus 20%
+  |                      ^^^^^^
+  |
+help: Write it where the player is made: use Cello as vc { effects { lowpass 300 Hz } }
+  = more: muse explain E222
+
+
+error[E222]: vc has more than one lowpass.
+ --> test.muse:4:22
+  |
+4 |     at measure 1 vc. lowpass 2 kHz
+  |                      ^^^^^^^
+  |
+help: Give one a name: lowpass … as sweep. Then write vc. sweep
+  = more: muse explain E222
+
+
+error[E221]: The time of a delay always stays the same.
+ --> test.muse:4:22
+  |
+4 |     at measure 1 vc. delay 200 ms
+  |                      ^^^^^
+  |
+help: Change how loud it is: delay 0% to 40%
+  = more: muse explain E221
+
+
+error[E221]: lowpass cannot be 90000 Hz.
+ --> test.muse:4:40
+  |
+4 |     at measure 1 vc. lowpass 300 Hz to 90 kHz
+  |                                        ^^^^^^
+  |
+help: Write a value from 20 Hz to 20000 Hz.
+  = more: muse explain E221
+
+
+error[E109]: bass needs a percentage.
+ --> test.muse:4:22
+  |
+4 |     at measure 1 vc. bass 30%
+  |                      ^^^^
+  |
+help: Write bass down 30% to up 20%
+  = more: muse explain E109
+
+
+error[E221]: "chorus" cannot be the name of an effect, because it is a Muse word.
+ --> test.muse:1:47
+  |
+1 | use Cello as vc { effects { lowpass 300 Hz as chorus } }
+  |                                               ^^^^^^
+  |
+help: Choose another, such as sweep.
+  = more: muse explain E221
+
+

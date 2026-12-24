@@ -3,6 +3,9 @@
 	"scopeName": "source.muse",
 	"patterns": [
 		{
+			"include": "#change"
+		},
+		{
 			"include": "#use"
 		},
 		{
@@ -437,6 +440,34 @@
 				{
 					"name": "keyword.other.muse",
 					"match": "(?:lowpass|highpass|boost|compressor|distortion|chorus|delay|sharp|ratio|attack|release|gain|feedback)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"include": "#unit"
+				},
+				{
+					"include": "#tokens"
+				}
+			]
+		},
+		"change": {
+			"comment": "at measure 5 to 8 pad. lowpass 300 Hz to 4000 Hz",
+			"begin": "at(?=\\s+measure(?![\\p{L}\\p{Nd}\\p{M}_#])[^{]*?\\p{L}[\\p{L}\\p{Nd}\\p{M}_#]*\\.(?!\\.))",
+			"beginCaptures": {
+				"0": {
+					"name": "keyword.other.muse"
+				}
+			},
+			"end": "(?=[{}])|$",
+			"patterns": [
+				{
+					"include": "#comment"
+				},
+				{
+					"include": "#prefix"
+				},
+				{
+					"name": "keyword.other.muse",
+					"match": "(?:lowpass|highpass|boost|compressor|distortion|chorus|delay|sharp|ratio|attack|release|gain|feedback|room|bass|middle|treble|even)(?![\\p{L}\\p{Nd}\\p{M}_#])"
 				},
 				{
 					"include": "#unit"

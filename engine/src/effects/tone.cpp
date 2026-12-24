@@ -46,6 +46,13 @@ Tone::Tone(float bass, float middle, float treble, int rate)
                Filter(knob(Kind::high, kTreble, treble, rate))},
       used_{bass != 0, middle != 0, treble != 0} {}
 
+void Tone::set(float bass, float middle, float treble, int rate) {
+    filters_[0].set(knob(Kind::low, kBass, bass, rate));
+    filters_[1].set(knob(Kind::peak, kMiddle, middle, rate));
+    filters_[2].set(knob(Kind::high, kTreble, treble, rate));
+    used_ = {true, true, true};
+}
+
 void Tone::run(float* left, float* right, int frames) {
     for (size_t k = 0; k < filters_.size(); ++k) {
         if (!used_[k]) continue;

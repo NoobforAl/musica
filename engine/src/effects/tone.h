@@ -22,6 +22,7 @@ public:
         return out;
     }
     void silence() { state_ = {}; }
+    void set(const Shape& shape) { shape_ = shape; }
 
 private:
     Shape shape_;
@@ -32,6 +33,7 @@ private:
 class Tone {
 public:
     Tone(float bass, float middle, float treble, int rate);
+    void set(float bass, float middle, float treble, int rate); // while it plays
     void run(float* left, float* right, int frames);
     void silence();
 
@@ -45,6 +47,7 @@ class Even {
 public:
     // gain is what the player is multiplied with later, before any volume.
     Even(float amount, float gain, int rate);
+    void set(float amount) { amount_ = amount; }
     void run(float* left, float* right, int frames);
     void silence();
 

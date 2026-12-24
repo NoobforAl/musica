@@ -80,7 +80,7 @@ func Main(m *ir.Main, title string) (*plan.Plan, error) {
 		}
 		strips := made.strips(out)
 		mixPiece(p.Piece, strips, p.Played, p.Time)
-		if err := addEffects(strips, p.Played, p.Time); err != nil {
+		if err := addEffects(p.Piece, strips, p.Played, p.Time); err != nil {
 			return nil, err
 		}
 		around := slices.Concat(fade(p.Start, p.End, p.FadeIn, p.FadeOut), all)

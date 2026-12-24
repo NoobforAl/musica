@@ -1826,3 +1826,101 @@ composition Song {
     measure 1 { C4 whole }
 }
 '''
+
+[[case]]
+code = "E222"
+line = 4
+message = 'vc has no effect called lowpas.'
+help = 'Did you mean lowpass?'
+source = '''
+use Cello as vc { effects { lowpass 300 Hz } }
+
+composition Song {
+    at measure 1 vc. lowpas 2 kHz
+    measure 1 { vc. C3 whole }
+}
+'''
+
+[[case]]
+code = "E222"
+line = 4
+message = 'vc has no effect called chorus.'
+help = 'Write it where the player is made: use Cello as vc { effects { lowpass 300 Hz } }'
+source = '''
+use Cello as vc { effects { lowpass 300 Hz } }
+
+composition Song {
+    at measure 1 vc. chorus 20%
+    measure 1 { vc. C3 whole }
+}
+'''
+
+[[case]]
+code = "E222"
+line = 4
+message = 'vc has more than one lowpass.'
+help = 'Give one a name: lowpass … as sweep. Then write vc. sweep'
+source = '''
+use Cello as vc { effects { lowpass 300 Hz  lowpass 5 kHz } }
+
+composition Song {
+    at measure 1 vc. lowpass 2 kHz
+    measure 1 { vc. C3 whole }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 4
+message = 'The time of a delay always stays the same.'
+help = 'Change how loud it is: delay 0% to 40%'
+source = '''
+use Cello as vc { effects { delay eighth 30% } }
+
+composition Song {
+    at measure 1 vc. delay 200 ms
+    measure 1 { vc. C3 whole }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 4
+message = 'lowpass cannot be 90000 Hz.'
+help = 'Write a value from 20 Hz to 20000 Hz.'
+source = '''
+use Cello as vc { effects { lowpass 300 Hz } }
+
+composition Song {
+    at measure 1 vc. lowpass 300 Hz to 90 kHz
+    measure 1 { vc. C3 whole }
+}
+'''
+
+[[case]]
+code = "E109"
+line = 4
+message = 'bass needs a percentage.'
+help = 'Write bass down 30% to up 20%'
+source = '''
+use Cello as vc { effects { chorus 20% } }
+
+composition Song {
+    at measure 1 vc. bass 30%
+    measure 1 { vc. C3 whole }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 1
+message = '"chorus" cannot be the name of an effect, because it is a Muse word.'
+help = 'Choose another, such as sweep.'
+source = '''
+use Cello as vc { effects { lowpass 300 Hz as chorus } }
+
+composition Song {
+    at measure 1 vc. volume 50%
+    measure 1 { vc. C3 whole }
+}
+'''
