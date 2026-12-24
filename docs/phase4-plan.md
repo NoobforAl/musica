@@ -51,7 +51,7 @@ Multiple files in one project. No remote packages.
 
 ## Recommended libraries
 
-A maintained Go TOML parser. Nothing else new.
+`BurntSushi/toml`, already set up; see [packages](dependencies.md). Nothing else new.
 
 ## Deliverables
 

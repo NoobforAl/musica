@@ -49,7 +49,7 @@ Do task 3 before the engine. MIDI makes the performer testable in any existing p
 
 ## Recommended libraries
 
-miniaudio, sfizz (pinned commit), CMake, and `gomidi/midi` or a small writer of our own. See [audio tools](design/10-audio-tools.md).
+miniaudio, sfizz (pinned commit), nlohmann/json, doctest and `gomidi/midi`. All are set up and tested; see [packages](dependencies.md).
 
 ## Deliverables
 

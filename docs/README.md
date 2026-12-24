@@ -88,6 +88,7 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 | [Keywords](spec/keywords.md) | Every word and symbol, with examples |
 | [Instruments](spec/instruments.md) | Planned instruments, ranges and sound sources |
 | [Grammar](spec/grammar.md) | Diagrams, common patterns and formal rules |
+| [Packages](dependencies.md) | Every Go and C++ package, its licence and why it is used |
 | [Examples](../examples/README.md) | 10 pieces to read, including Mozart's Dies irae, and deliberate mistakes |
 
 ## Before phase 1

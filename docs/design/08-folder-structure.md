@@ -52,7 +52,7 @@ MuseLang/
 │   │   ├── mix/                  tracks and master
 │   │   └── output/               device and file
 │   ├── tests/
-│   └── third_party/              pinned dependencies and their licences
+│   └── cmake/                    pinned third-party libraries
 │
 ├── schema/
 │   └── plan.fbs                  the only contract between Go and C++

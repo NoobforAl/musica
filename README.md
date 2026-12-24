@@ -7,13 +7,13 @@ See [docs/README.md](docs/README.md) for the design and roadmap.
 
 ## Build
 
-Needs Go 1.27+. The audio engine also needs CMake 3.24+ and a C++20 compiler.
+Needs Go 1.27+. The audio engine also needs CMake 3.28+, Ninja and a C++20 compiler. Every package used is listed in [docs/dependencies.md](docs/dependencies.md).
 
 ```sh
 go test ./...
 go run ./cmd/muse version
 
-cmake -S engine -B engine/build
+cmake -S engine -B engine/build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build engine/build
 ```
 
