@@ -85,6 +85,25 @@ func TestReadSFZLinks(t *testing.T) {
 	}
 }
 
+// The sampler drops spaces at both ends of a name.
+func TestReadSFZSpaces(t *testing.T) {
+	for _, folder := range []string{" ", " .."} {
+		root, place := own(t, nil)
+		if err := os.MkdirAll(filepath.Join(place, folder), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(place, folder, "x.wav"), nil, 0o644); err != nil {
+			t.Skip("this computer makes no such folders")
+		}
+		if err := os.WriteFile(filepath.Join(place, "x.sfz"), []byte("<control> default_path=./"+folder+"/\n<region> sample=x.wav"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := ReadSFZ(root, "x.sfz"); err == nil {
+			t.Errorf("folder %q was accepted:\n%s", folder, got)
+		}
+	}
+}
+
 // Whatever is accepted names only recordings inside, in a form the sampler reads the same way.
 func FuzzReadSFZ(f *testing.F) {
 	f.Add("<region> sample=a.wav")
@@ -99,7 +118,7 @@ func FuzzReadSFZ(f *testing.F) {
 		for line := range strings.Lines(out) {
 			name, value, ok := strings.Cut(strings.TrimSuffix(line, "\n"), "=")
 			if ok && name == "sample" && value != "a.wav" && !strings.HasPrefix(value, "*") ||
-				ok && name != "sample" && strings.ContainsAny(value, `/\:`) || strings.ContainsAny(line, "$\r") || strings.Contains(line, "//") || strings.Contains(line, "/*") {
+				ok && name != "sample" && strings.ContainsAny(value, `/\:`) || value != strings.TrimSpace(value) || strings.ContainsAny(line, "$\r") || strings.Contains(line, "//") || strings.Contains(line, "/*") {
 				t.Errorf("%q gives %q", text, line)
 			}
 		}

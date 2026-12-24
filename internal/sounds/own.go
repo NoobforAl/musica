@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -268,6 +269,10 @@ func (r *reader) opcode(name, value string) error {
 		return fmt.Errorf("this part makes no sense: %s=%s", name, value)
 	}
 	// Nothing may be left that the sampler reads in another way.
+	// It drops spaces at both ends, so " /x" would become "/x".
+	if value != strings.TrimSpace(value) || strings.ContainsFunc(value, unicode.IsControl) {
+		return fmt.Errorf("this name has spaces or signs that cannot be used: %q", value)
+	}
 	if !utf8.ValidString(value) || strings.ContainsAny(value, "$<>\x00") || strings.Contains(value, "/*") || strings.Contains(value, "#define") || strings.Contains(value, "#include") {
 		return fmt.Errorf("this part makes no sense: %s=%s", name, value)
 	}
