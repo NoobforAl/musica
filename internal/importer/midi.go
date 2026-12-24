@@ -56,10 +56,11 @@ type played struct {
 var errMIDI = errors.New("this MIDI file is damaged")
 
 const (
-	maxNotes = 500_000
-	maxTicks = 1 << 44
-	maxBars  = 20_000 // about ten hours
-	finer    = 8      // makes a thirtysecond a whole number of ticks in every file
+	maxNotes  = 500_000
+	maxTicks  = 1 << 44
+	maxBars   = 20_000 // about ten hours
+	maxVoices = 4      // of one player
+	finer     = 8      // makes a thirtysecond a whole number of ticks in every file
 )
 
 // MIDI reads a MIDI file. It holds when keys go down and up, but no note lengths, voices or
@@ -86,8 +87,12 @@ func MIDI(data []byte, grid string) (out *Result, err error) {
 			parts++
 		}
 	}
-	if parts > maxParts || parts*len(s.measures) > maxRests/4 {
-		return nil, errors.New("this file has too many parts and measures")
+	if parts > maxParts {
+		return nil, errMany
+	}
+	// Before the notes are cut at every measure.
+	if err := s.fits(func(int) int { return parts * maxVoices }); err != nil {
+		return nil, err
 	}
 	for _, t := range m.tracks {
 		if len(t.keys) > 0 {
@@ -482,7 +487,7 @@ func (m *played) part(s *song, t *track, bars []int64, straight int64) *part {
 	p.music = make([][]*voice, len(s.measures))
 	var ends []step // of each voice, and its last key
 	var lasts []int
-	most, hands := 4, 1
+	most, hands := maxVoices, 1
 	if i := instrument.Built[p.instrument]; i != nil && i.Kind == instrument.Wind {
 		most = 2
 	} else if i != nil && (i.Kind == instrument.Keyboard || i.Kind == instrument.Fixed) {

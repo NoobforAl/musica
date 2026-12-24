@@ -1,7 +1,9 @@
 package importer
 
 import (
+	"bytes"
 	"encoding/binary"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -47,7 +49,28 @@ func TestSmallFilesStaySmall(t *testing.T) {
 		}, true},
 		"many tracks":      {func() (*Result, error) { return MIDI(midi(5000, []byte{96}), "") }, false},
 		"many long tracks": {func() (*Result, error) { return MIDI(midi(150, []byte{0xFF, 0xFF, 0xFF, 0x7F}), "") }, false},
-		"few tracks":       {func() (*Result, error) { return MIDI(midi(3, []byte{96}), "") }, true},
+		"long held note in long measures": {func() (*Result, error) {
+			b := midi(1, []byte{0xFF, 0xFF, 0xFF, 0x7F})
+			b[21] += 8 // the length of the track
+			return MIDI(bytes.Replace(b, []byte{0, 0x90}, []byte{0, 0xFF, 0x58, 4, 255, 0, 24, 8, 0, 0x90}, 1), "")
+		}, false},
+		"held above silent voices": {func() (*Result, error) {
+			var b strings.Builder
+			b.WriteString("<measure>")
+			for i := range 3000 {
+				tie := ""
+				if i == 2999 {
+					tie = `<tie type="start"/>`
+				}
+				fmt.Fprintf(&b, `%s<backup><duration>1</duration></backup>`, note(fmt.Sprintf("%s<voice>%d</voice>", tie, i+1)))
+			}
+			b.WriteString("</measure>")
+			for range 3000 {
+				b.WriteString("<measure>" + note(`<tie type="stop"/><tie type="start"/><voice>3000</voice>`) + "</measure>")
+			}
+			return MusicXML(score(b.String()))
+		}, false},
+		"few tracks": {func() (*Result, error) { return MIDI(midi(3, []byte{96}), "") }, true},
 	} {
 		if _, err := x.read(); (err == nil) != x.ok {
 			t.Errorf("%s: %v", name, err)

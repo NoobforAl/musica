@@ -12,6 +12,7 @@ import (
 
 // writer writes a song as Muse source, measure by measure.
 type writer struct {
+	made  int // notes and rests so far
 	s     *song
 	b     strings.Builder
 	meter timing.Meter
@@ -291,6 +292,9 @@ func (w *writer) tempo(i int) string {
 // places puts the voices of a player in order. A tie continues in the same line of the next
 // measure, so such a voice keeps its place. Silent voices are only written to hold a place.
 func (w *writer) places(p *part, voices []*voice, m *measure) (out []*voice) {
+	if w.made > maxRests {
+		return nil
+	}
 	open := w.open[p.id]
 	w.open[p.id] = map[string]int{}
 	var free []*voice
@@ -320,6 +324,10 @@ func (w *writer) places(p *part, voices []*voice, m *measure) (out []*voice) {
 			out[k] = v
 		}
 		v.items = fill(v.items, m.length)
+		// One held note can keep a high place, with silent voices below it, in every measure.
+		if w.made += len(v.items) + 1; w.made > maxRests {
+			return nil
+		}
 		if n := len(v.items); n > 0 && v.items[n-1].tie {
 			w.open[p.id][v.name] = k
 		}

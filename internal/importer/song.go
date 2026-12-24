@@ -116,12 +116,25 @@ func finish(s *song) (*Result, error) {
 	if len(s.measures) == 0 || len(s.parts) == 0 {
 		return nil, fmt.Errorf("there is no music in this file")
 	}
-	if err := s.fits(); err != nil {
+	err := s.fits(func(i int) int {
+		n := len(s.parts)
+		for _, p := range s.parts {
+			if i < len(p.music) {
+				n += len(p.music[i])
+			}
+		}
+		return n
+	})
+	if err != nil {
 		return nil, err
 	}
 	w := writer{s: s}
+	written := w.write()
+	if w.made > maxRests {
+		return nil, errMany
+	}
 	diags := &diag.List{}
-	tree := syntax.Parse(source.New("imported.muse", w.write()), diags)
+	tree := syntax.Parse(source.New("imported.muse", written), diags)
 	text := format.File(tree)
 	sema.Compile(syntax.Parse(source.New("imported.muse", text), diags), nil, diags)
 	out := &Result{Text: text, Notes: s.report()}
@@ -144,22 +157,18 @@ const (
 	maxRests  = 4_000_000
 )
 
-// fits reports a piece that would need too much memory to write.
-func (s *song) fits() error {
+var errMany = errors.New("this file has too many parts and measures")
+
+// fits reports a piece that would need too much memory. voices is how many there can be in a
+// measure.
+func (s *song) fits(voices func(i int) int) error {
 	total := int64(0)
 	for i, m := range s.measures {
 		if timing.R(maxWholes, 1).Less(m.length) {
 			return fmt.Errorf("measure %d is too long", i+1)
 		}
-		voices := int64(0)
-		for _, p := range s.parts {
-			if i < len(p.music) {
-				voices += int64(len(p.music[i]))
-			}
-			voices++
-		}
-		if total += voices * (m.length.Times(4).Floor() + 1); total > maxRests {
-			return errors.New("this file has too many parts and measures")
+		if total += int64(voices(i)) * (m.length.Times(4).Floor() + 1); total > maxRests {
+			return errMany
 		}
 	}
 	return nil
