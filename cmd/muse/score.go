@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 
+	"muselang/internal/diag"
 	"muselang/internal/engrave"
 	"muselang/internal/export/musicxml"
 	"muselang/internal/ir"
@@ -94,7 +95,7 @@ func exportMusicXML(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintln(stdout, "Wrote", name)
 	for _, n := range notes {
-		fmt.Fprintln(stdout, n)
+		fmt.Fprintln(stdout, diag.Clean(n))
 	}
 	return 0
 }
@@ -145,7 +146,7 @@ func score(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "Open it in a browser. To print it or save it as PDF, press Ctrl+P there.")
 	}
 	for _, n := range s.Notes {
-		fmt.Fprintln(stdout, n)
+		fmt.Fprintln(stdout, diag.Clean(n))
 	}
 	return 0
 }

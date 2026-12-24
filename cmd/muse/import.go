@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"muselang/internal/diag"
 	"muselang/internal/importer"
 )
 
@@ -69,7 +70,7 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 
 	data, err := readLimited(in)
 	if err != nil {
-		fmt.Fprintln(stderr, "Muse cannot read", in+":", err)
+		fmt.Fprintln(stderr, "Muse cannot read", in+":", diag.Clean(err.Error()))
 		return 1
 	}
 	read := importer.MusicXML
@@ -78,7 +79,7 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 	}
 	r, err := read(data)
 	if err != nil {
-		fmt.Fprintln(stderr, "Muse cannot read", in+":", err)
+		fmt.Fprintln(stderr, "Muse cannot read", in+":", diag.Clean(err.Error()))
 		return 1
 	}
 	if err := replace(out, func(part string) error { return os.WriteFile(part, []byte(r.Text), 0o600) }); err != nil {
@@ -87,7 +88,7 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintln(stdout, "Wrote", out)
 	for _, n := range r.Notes {
-		fmt.Fprintln(stdout, "-", n)
+		fmt.Fprintln(stdout, "-", diag.Clean(n))
 	}
 	return 0
 }

@@ -80,6 +80,15 @@ func MIDI(data []byte, grid string) (out *Result, err error) {
 	s := &song{title: m.title}
 	bars := m.bars(s)
 	straight := int64(1) << i // steps in a quarter
+	parts := 0
+	for _, t := range m.tracks {
+		if len(t.keys) > 0 {
+			parts++
+		}
+	}
+	if parts > maxParts || parts*len(s.measures) > maxRests/4 {
+		return nil, errors.New("this file has too many parts and measures")
+	}
 	for _, t := range m.tracks {
 		if len(t.keys) > 0 {
 			s.parts = append(s.parts, m.part(s, t, bars, straight))

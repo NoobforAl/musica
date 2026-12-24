@@ -2,6 +2,7 @@
 package importer
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -115,6 +116,9 @@ func finish(s *song) (*Result, error) {
 	if len(s.measures) == 0 || len(s.parts) == 0 {
 		return nil, fmt.Errorf("there is no music in this file")
 	}
+	if err := s.fits(); err != nil {
+		return nil, err
+	}
 	w := writer{s: s}
 	diags := &diag.List{}
 	tree := syntax.Parse(source.New("imported.muse", w.write()), diags)
@@ -133,13 +137,41 @@ func finish(s *song) (*Result, error) {
 	return out, nil
 }
 
+// A few bytes can ask for a very long measure or for many empty ones, and each is filled with
+// rests. The largest scores need about a tenth of maxRests.
+const (
+	maxWholes = 64 // in one measure
+	maxRests  = 4_000_000
+)
+
+// fits reports a piece that would need too much memory to write.
+func (s *song) fits() error {
+	total := int64(0)
+	for i, m := range s.measures {
+		if timing.R(maxWholes, 1).Less(m.length) {
+			return fmt.Errorf("measure %d is too long", i+1)
+		}
+		voices := int64(0)
+		for _, p := range s.parts {
+			if i < len(p.music) {
+				voices += int64(len(p.music[i]))
+			}
+			voices++
+		}
+		if total += voices * (m.length.Times(4).Floor() + 1); total > maxRests {
+			return errors.New("this file has too many parts and measures")
+		}
+	}
+	return nil
+}
+
 // quote writes text that is safe between quotes on one line.
 func quote(text string) string {
 	text = strings.Map(func(r rune) rune {
 		switch {
 		case r == '"':
 			return '”'
-		case r < ' ' || r == 0x7f || r == 0x2028 || r == 0x2029:
+		case r < ' ' || source.Hidden(r) || r == 0x2028 || r == 0x2029:
 			return ' '
 		}
 		return r

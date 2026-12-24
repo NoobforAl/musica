@@ -642,7 +642,12 @@ func (p *partReader) keys(i int, x *xml.Node, at rat) {
 		return
 	}
 	// The key is printed for the player, so it moves like the notes.
-	f := x.Int("fifths", 0) + 7*p.moves.half - 12*p.moves.steps
+	f := x.Int("fifths", 0)
+	if f < -60 || f > 60 {
+		p.s.tell("Muse does not have this kind of key.", i+1)
+		return
+	}
+	f += 7*p.moves.half - 12*p.moves.steps
 	for f > 7 {
 		f -= 12
 	}
