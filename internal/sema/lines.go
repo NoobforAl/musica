@@ -460,7 +460,11 @@ func (b *builder) line(l *syntax.Line, only *ir.Player) (*ir.Player, []unit, boo
 			return nil, nil, false
 		}
 		if b.deflt == "" {
-			b.fail(l.Span, "E404", "Who plays this?", "Add instrument Piano to the composition, or start the line with a short name.")
+			help := "Add instrument Piano to the composition, or start the line with a short name."
+			if l.Join != "" {
+				help = "Write the short name of the player after " + l.Join + ", such as " + l.Join + " pf. C3 half"
+			}
+			b.fail(l.Span, "E404", "Who plays this?", help)
 			return nil, nil, false
 		}
 		who = b.p.Player(b.deflt)
@@ -1373,30 +1377,35 @@ func (c *compiler) checkPattern(p *pattern) {
 		p.open = true
 		defer func() { p.open = false }()
 		pl := &place{b: b, s: p.scope, inst: instrument.Built["Piano"], octave: 4}
-		if usesDrums(p.Body) {
-			pl.inst = instrument.Built["DrumKit"]
+		if kit := drumsOf(p.Body); kit != nil {
+			pl.inst = kit
 		}
 		pl.body(p)
 	})
 }
 
-func usesDrums(body []syntax.Stmt) bool {
-	drums := map[string]bool{}
-	for _, d := range instrument.Built["DrumKit"].Drums {
-		drums[d] = true
-	}
-	for _, s := range body {
-		if l, ok := s.(*syntax.Line); ok {
-			for _, it := range l.Items {
-				for _, p := range it.Pitches {
-					if drums[p.Name.Text] {
-						return true
+// drumsOf finds the instrument that a pattern with names of drums is for: the one that has
+// most of them.
+func drumsOf(body []syntax.Stmt) (kit *instrument.Instrument) {
+	most := 0
+	for _, name := range []string{"DrumKit", "OrchestralPercussion", "LatinPercussion", "HandDrums"} {
+		inst, found := instrument.Built[name], 0
+		for _, s := range body {
+			if l, ok := s.(*syntax.Line); ok {
+				for _, it := range l.Items {
+					for _, p := range it.Pitches {
+						if slices.Contains(inst.Drums, p.Name.Text) {
+							found++
+						}
 					}
 				}
 			}
 		}
+		if found > most {
+			kit, most = inst, found
+		}
 	}
-	return false
+	return kit
 }
 
 // ---- Words ----

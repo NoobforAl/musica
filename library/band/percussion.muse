@@ -17,11 +17,13 @@ instrument SteelDrum {
 instrument LatinPercussion {
     clef percussion
     kind drums
+    names conga tumba bongohigh bongolow claves guiro cowbell cabasa shaker agogohigh agogolow
     tone drums  midi 1
 }
 
 instrument HandDrums {
     clef percussion
     kind drums
+    names cajon cajonslap darbuka darbukarim framedrum
     tone drums  midi 1
 }

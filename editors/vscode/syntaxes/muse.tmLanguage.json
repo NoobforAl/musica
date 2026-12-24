@@ -447,6 +447,10 @@
 					"match": "(?:rest)(?![\\p{L}\\p{Nd}\\p{M}_#])"
 				},
 				{
+					"name": "variable.other.constant.muse constant.other.muse",
+					"match": "(?:sleighbells|darbukarim|tambourine|agogohigh|bongohigh|cajonslap|framedrum|suspended|woodblock|agogolow|bassdrum|bongolow|triangle|cowbell|cymbals|darbuka|openhat|cabasa|claves|shaker|cajon|conga|crash|guiro|hihat|snare|tumba|gong|kick|ride|tom1|tom2|tom3|whip|rim)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
 					"name": "constant.character.escape.loudness.muse",
 					"match": "(?:ppp|pp|p|mp|mf|fff|ff|f|cresc|dim)(?![\\p{L}\\p{Nd}\\p{M}_#])"
 				},

@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
@@ -65,13 +64,15 @@ func TestGet(t *testing.T) {
 		}}},
 	}
 	folder := t.TempDir()
-	get := func() error { return c.Get(context.Background(), folder, "X", func(int64) {}) }
+	get := func() error {
+		return c.Get(context.Background(), folder, "X", c.Instruments["X"].Files, func(int64) {})
+	}
 
 	files["/a/two.wav"] = "sec0nd" // same length, wrong content
 	if err := get(); err == nil || !strings.Contains(err.Error(), "not the file that was expected") {
 		t.Fatal(err)
 	}
-	if _, ok := c.SFZ(folder, "X"); ok {
+	if len(c.Missing(folder, "X")) == 0 {
 		t.Error("ready with a wrong file")
 	}
 	files["/a/two.wav"] = "second and much more"
@@ -82,9 +83,8 @@ func TestGet(t *testing.T) {
 	if err := get(); err != nil {
 		t.Fatal(err)
 	}
-	path, ok := c.SFZ(folder, "X")
-	if text, _ := os.ReadFile(path); !ok || string(text) != "own" {
-		t.Errorf("%v %q", ok, text)
+	if missing := c.Missing(folder, "X"); len(missing) > 0 {
+		t.Error("still missing:", missing)
 	}
 	before := asked.Load()
 	if err := get(); err != nil || asked.Load() != before {
@@ -96,27 +96,7 @@ func TestGet(t *testing.T) {
 
 	stopped, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := c.Get(stopped, t.TempDir(), "X", func(int64) {}); err == nil {
+	if err := c.Get(stopped, t.TempDir(), "X", c.Instruments["X"].Files, func(int64) {}); err == nil {
 		t.Error("went on after a stop")
-	}
-}
-
-// After an update of Muse, its own small files are renewed without a download.
-func TestOwnFilesAreRenewed(t *testing.T) {
-	folder := t.TempDir()
-	c := &Catalog{Instruments: map[string]Instrument{"X": {Source: "s", SFZ: "x.sfz",
-		Files: []File{{Path: "x.sfz", Size: 3, SHA256: sum("new"), Text: "new"}}}}}
-	place := filepath.Join(folder, "s", "x.sfz")
-	if err := os.MkdirAll(filepath.Dir(place), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(place, []byte("old"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if _, ok := c.SFZ(folder, "X"); !ok {
-		t.Fatal("not ready")
-	}
-	if text, err := os.ReadFile(place); err != nil || string(text) != "new" {
-		t.Errorf("%q %v", text, err)
 	}
 }

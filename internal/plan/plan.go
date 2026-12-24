@@ -23,6 +23,7 @@ type Plan struct {
 	Tempos   []timing.Step     `json:"-"`
 	End      timing.Rat        `json:"-"`
 	Credits  []string          `json:"-"`
+	Warnings []string          `json:"-"` // about the sounds, for the user
 	Free     []string          `json:"-"` // pieces with a tempo of their own, which the measures do not follow
 }
 

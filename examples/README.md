@@ -17,6 +17,7 @@ Pieces to read, play and change. To hear one, run `muse play examples/01-first-s
 | [11 Bach invention](11-bach-invention.muse) | **Hard:** the whole Invention No. 1, two hands on one piano |
 | [12 Evening](12-evening.muse) | `main` with `for`, `after`, `own tempo` and fades |
 | [13 String quartet](13-string-quartet.muse) | An ensemble of Muse, with held, plucked, short, trembling and smooth notes |
+| [14 Blues band](14-blues-band.muse) | Saxophone, piano, bass guitar and drums, with patterns |
 
 The notes of the Requiem come from the [Mutopia Project](https://www.mutopiaproject.org) edition; its `credits` give the details. Winds and brass are left out.
 

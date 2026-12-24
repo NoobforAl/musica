@@ -14,7 +14,7 @@ The colours of VS Code's dark theme. Other themes use their own.
 |---|---|---|
 | Purple | A block, followed by `{ }` | `composition`, `part`, `measure` |
 | Blue | A setting, or a word that joins things | `tempo`, `meter`, `each`, `then` |
-| Bright blue | A note or a rest | `C4`, `F#5`, `rest` |
+| Bright blue | A note, a drum or a rest | `C4`, `F#5`, `snare`, `rest` |
 | Teal | How long | `half`, `quarter.`, `q` |
 | Gold | How loud | `p`, `mf`, `cresc` |
 | Yellow | How to play it, or a name you gave | `staccato`, `trill` |

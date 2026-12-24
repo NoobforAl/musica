@@ -213,8 +213,8 @@ func soundFile(t syntax.Token, folder string, fail Fail) (string, bool) {
 		fail(t.Span, "E209", "Muse only uses files in the folder of this piece, or in folders inside it.", "Copy the sound there, then write its name: sound \"sounds/guitar.sfz\"")
 		return "", false
 	}
-	if !strings.EqualFold(path.Ext(name), ".sfz") {
-		fail(t.Span, "E219", "Muse cannot read "+t.Text+" as an instrument.", "Use an SFZ file, such as sound \"guitar.sfz\"")
+	if ext := strings.ToLower(path.Ext(name)); ext != ".sfz" && ext != ".sf2" && ext != ".sf3" {
+		fail(t.Span, "E219", "Muse cannot read "+t.Text+" as an instrument.", "Use an SFZ, SF2 or SF3 file, such as sound \"guitar.sfz\"")
 		return "", false
 	}
 	return path.Join(folder, name), true

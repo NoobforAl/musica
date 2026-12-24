@@ -10,7 +10,7 @@ Which C++ libraries and sound libraries Muse can use. Licences and activity were
 | Read and write MP3, AAC, Opus, Ogg, FLAC; change sample rate | **FFmpeg**, LGPL shared build | LGPL-3.0 | 3 |
 | Write WAV | **miniaudio** | Same | 3 |
 | Play SFZ instruments | **sfizz** | BSD-2-Clause | 3 |
-| Play SF2/SF3 | **FluidSynth** | LGPL-2.1 | 5 |
+| Play SF2/SF3 | Our own reader (`internal/soundfont`) turns them into SFZ for **sfizz** | | 5 |
 | Reverb | **FFTConvolver** (convolution) or **DaisySP** (algorithmic) | MIT / MIT | 10 |
 | Filters, EQ, compressor, delay | **DaisySP** or **cycfi/q** | MIT / MIT | 10 |
 | Loudness measurement | **libebur128** | MIT | 10 |
@@ -102,7 +102,7 @@ Store and distribute samples as **FLAC**: lossless and smaller than WAV.
 - VSCO 2 CE for orchestral strings, woodwinds, brass, harp and timpani.
 - Salamander for piano, credited in `muse package licenses` and the documentation.
 - FreePats for guitar and bass guitar (CC0). VSCO 2 and VCSL contain neither.
-- Virtuosity Drums (CC0) for drum kit, and MTG SoloSax (CC BY 4.0) for saxophones, in phase 5.
+- Virtuosity Drums (CC0) for the drum kit, MTG SoloSax (CC BY 4.0) for saxophones, jSteelDrum (public domain), and VCSL (CC0) for recorders, keyboards, mallets and other percussion.
 - The full mapping is in the [instrument list](../spec/instruments.md).
 - Test synth when nothing has been downloaded.
 

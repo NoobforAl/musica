@@ -62,9 +62,9 @@ type File struct {
 	Packed int64  `json:"packed,omitempty"`
 }
 
-// Size is how many bytes must be downloaded for all files.
-func (i Instrument) Size() (total int64) {
-	for _, f := range i.Files {
+// Size is how many bytes must be downloaded for files.
+func Size(files []File) (total int64) {
+	for _, f := range files {
 		total += f.download()
 	}
 	return total
@@ -113,52 +113,27 @@ func (i Instrument) place(folder, path string) string {
 	return filepath.Join(folder, i.Source, filepath.FromSlash(path))
 }
 
-// SFZ returns the instrument's sound file if everything it needs is there.
-func (c *Catalog) SFZ(folder, name string) (string, bool) {
-	i, ok := c.Instruments[name]
-	if !ok {
-		return "", false
-	}
-	missing := i.missing(folder)
-	for _, f := range missing {
-		if f.Text == "" {
-			return "", false
-		}
-	}
-	// Muse brings these itself. After an update of Muse, they may be new.
-	for _, f := range missing {
-		if fetch(context.Background(), "", f, i.place(folder, f.Path)) != nil {
-			return "", false
-		}
-	}
-	return i.place(folder, i.SFZ), true
+// Missing lists the recordings of an instrument that must still be downloaded.
+func (c *Catalog) Missing(folder, name string) []File {
+	i := c.Instruments[name]
+	return i.missing(folder, i.Files)
 }
 
-func (i Instrument) missing(folder string) (out []File) {
-	for _, f := range i.Files {
-		place := i.place(folder, f.Path)
-		info, err := os.Stat(place)
-		same := err == nil && info.Size() == f.Size
-		if same && f.Text != "" { // a small change may keep the size
-			text, err := os.ReadFile(place)
-			same = err == nil && string(text) == f.Text
+func (i Instrument) missing(folder string, files []File) (out []File) {
+	for _, f := range files {
+		if f.Text != "" { // Muse brings these itself, and gives them to the engine
+			continue
 		}
-		if !same {
+		if info, err := os.Stat(i.place(folder, f.Path)); err != nil || info.Size() != f.Size {
 			out = append(out, f)
 		}
 	}
 	return out
 }
 
-// Missing is how many bytes must still be downloaded for an instrument.
-func (c *Catalog) Missing(folder, name string) int64 {
-	i := c.Instruments[name]
-	return Instrument{Files: i.missing(folder)}.Size()
-}
-
-// Get downloads what is missing for an instrument. After an interruption, the next call goes
+// Get downloads files of an instrument. After an interruption, the next call goes
 // on where this one stopped. done is called with the size of each finished file.
-func (c *Catalog) Get(ctx context.Context, folder, name string, done func(int64)) error {
+func (c *Catalog) Get(ctx context.Context, folder, name string, files []File, done func(int64)) error {
 	i, ok := c.Instruments[name]
 	if !ok {
 		return fmt.Errorf("there is no recorded sound for %s", name)
@@ -171,7 +146,7 @@ func (c *Catalog) Get(ctx context.Context, folder, name string, done func(int64)
 		first error
 	)
 	places := make(chan struct{}, 6) // files at the same time
-	for _, f := range i.missing(folder) {
+	for _, f := range i.missing(folder, files) {
 		places <- struct{}{}
 		if ctx.Err() != nil {
 			break
@@ -200,39 +175,36 @@ func fetch(ctx context.Context, base string, f File, to string) (err error) {
 	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
 		return err
 	}
-	var in io.Reader = strings.NewReader(f.Text)
-	if f.Text == "" {
-		ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
-		defer cancel()
-		path := f.Path
-		if f.Zip != "" {
-			path = f.Zip
-		}
-		parts := strings.Split(path, "/")
-		for k := range parts {
-			parts[k] = url.PathEscape(parts[k])
-		}
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+strings.Join(parts, "/"), nil)
-		if err != nil {
-			return err
-		}
-		expected := http.StatusOK
-		if f.Zip != "" {
-			req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", f.At, f.At+f.Packed-1))
-			expected = http.StatusPartialContent
-		}
-		resp, err := http.DefaultClient.Do(req)
-		if err != nil {
-			return fmt.Errorf("the download failed: %w", err)
-		}
-		defer func() { _ = resp.Body.Close() }()
-		if resp.StatusCode != expected {
-			return fmt.Errorf("the download of %s failed: %s", f.Path, resp.Status)
-		}
-		in = resp.Body
-		if f.Zip != "" {
-			in = flate.NewReader(io.LimitReader(resp.Body, f.Packed))
-		}
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+	defer cancel()
+	path := f.Path
+	if f.Zip != "" {
+		path = f.Zip
+	}
+	parts := strings.Split(path, "/")
+	for k := range parts {
+		parts[k] = url.PathEscape(parts[k])
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+strings.Join(parts, "/"), nil)
+	if err != nil {
+		return err
+	}
+	expected := http.StatusOK
+	if f.Zip != "" {
+		req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", f.At, f.At+f.Packed-1))
+		expected = http.StatusPartialContent
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("the download failed: %w", err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != expected {
+		return fmt.Errorf("the download of %s failed: %s", f.Path, resp.Status)
+	}
+	var in io.Reader = resp.Body
+	if f.Zip != "" {
+		in = flate.NewReader(io.LimitReader(resp.Body, f.Packed))
 	}
 	part, err := os.CreateTemp(filepath.Dir(to), "part-*")
 	if err != nil {

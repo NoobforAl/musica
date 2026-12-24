@@ -68,14 +68,22 @@ func (i *Instrument) Parts() []*Instrument {
 	return i.Layers
 }
 
-// drumKeys are the General MIDI keys of the drums.
+// drumKeys are the General MIDI keys of the drums. Drums that General MIDI does not have get
+// the key of the nearest one. Within one instrument, each drum needs its own key.
 var drumKeys = map[string]int{
 	"kick": 36, "snare": 38, "rim": 37, "tom1": 48, "tom2": 45, "tom3": 41,
 	"hihat": 42, "openhat": 46, "ride": 51, "crash": 49,
+
+	"bassdrum": 35, "cymbals": 57, "suspended": 49, "gong": 52, "triangle": 81, "tambourine": 54,
+	"sleighbells": 83, "whip": 39, "woodblock": 76,
+
+	"conga": 63, "tumba": 64, "bongohigh": 60, "bongolow": 61, "claves": 75, "guiro": 73,
+	"cowbell": 56, "cabasa": 69, "shaker": 70, "agogohigh": 67, "agogolow": 68,
+
+	"cajon": 36, "cajonslap": 38, "darbuka": 64, "darbukarim": 62, "framedrum": 41,
 }
 
-// DrumKey is the MIDI key of a drum. Other percussion has no agreed keys yet and sounds
-// like a side stick.
+// DrumKey is the MIDI key of a drum.
 func DrumKey(drum string) int {
 	if k, ok := drumKeys[drum]; ok {
 		return k

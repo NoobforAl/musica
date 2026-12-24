@@ -80,6 +80,9 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | `muse view` and `muse fmt --by` compare the music of both versions, sound included, and refuse if anything differs | Changing the layout must never change a piece |
 | 2026-12-24 | What stands below parts comes after them | A `key` or `tempo` there used to count from the start of the parts |
 | 2026-12-24 | `muse lint` only warns about what is certain, or nearly so; fingering waits for phase 6 | A false warning costs more trust than a missing one |
+| 2026-12-24 | SF2 and SF3 files are read in Go and played by sfizz; FluidSynth is not used | No LGPL library to ship, and Go checks the tables of files from strangers. Modulators and LFOs of a font are left out |
+| 2026-12-24 | `muse sounds get song.muse` downloads only the ways of playing and the loudness that a piece uses, for every key | 409 MB instead of 1,085 MB for the Requiem, and changing a note needs no new download |
+| 2026-12-24 | The package manifest waits for phase 9 | Nothing reads it before; folders can already be shared by copying them |
 
 ## Decisions the project owner must make
 

@@ -294,6 +294,11 @@ const distances = [
 	...read(root, 'internal', 'theory', 'pitch.go').matchAll(/"(?<distance>\w+)":\s*"[mMP]\d"/g),
 ].map((m) => m.groups.distance);
 
+const drumsGo = read(root, 'internal', 'instrument', 'instrument.go').match(
+	/drumKeys = [^}]*\}/
+)[0];
+const drums = [...drumsGo.matchAll(/"(?<drum>\w+)":/g)].map((m) => m.groups.drum);
+
 // Words the compiler accepts only in one place, so words.go does not list them.
 const placeWords =
 	'left right center in out cut seconds ms measures like based woman man high middle low ' +
@@ -326,10 +331,18 @@ test('every compiler word has a colour, and only in its place', async () => {
 	}
 });
 
+test('every drum has the colour of a note', async () => {
+	assert.ok(drums.length > 30, 'instrument.go has a new layout; update this test');
+	for (const drum of drums) {
+		assert.equal(await colourOf(drum), await colourOf('rest'), drum);
+	}
+});
+
 test('the grammar has no words that the compiler does not know', () => {
 	const known = new Set([
 		...Object.values(compilerWords).flat(),
 		...distances,
+		...drums.map((d) => d.replace(/\d/, '')),
 		...placeWords.split(' '),
 	]);
 	// Notes, chord names and short distances are forms, not words.
@@ -359,7 +372,7 @@ const examples = fs
 for (const file of examples) {
 	test(`example ${file.replaceAll('\\', '/')}: only names are left without a colour`, async () => {
 		const source = read(root, 'examples', file);
-		const names = new Set(['kick', 'snare']);
+		const names = new Set();
 		for (const m of source.matchAll(/\bas\s+(?<name>\w+)/g)) {
 			names.add(m.groups.name);
 		}

@@ -1,6 +1,6 @@
 # Open Checks
 
-Phases 1 to 4 are built. This page keeps what is still to be checked, and what was measured. The old plans are in the git history.
+Phases 1 to 5 are built. This page keeps what is still to be checked, and what was measured. The old plans are in the git history.
 
 ## Still to check
 
@@ -8,7 +8,8 @@ Needs musicians or other people:
 
 - [ ] The [musician test](phase1/README.md) of the language passes. Until then, the language can still change.
 - [ ] Musicians agree with the messages for mistakes.
-- [ ] At least 5 musicians write a piece of 16 measures for two players, using only the [tutorial](tutorial.md). This decides whether phase 5 starts.
+- [ ] At least 5 musicians write a piece of 16 measures for two players, using only the [tutorial](tutorial.md).
+- [ ] Someone who is not a programmer makes an instrument of two layers with the [guide](making-instruments.md).
 - [ ] Musicians agree with the ranges behind the P101 warnings.
 - [ ] Someone listens to each recorded instrument.
 - [ ] A musician reads the sheet music test pages.
@@ -29,6 +30,8 @@ Needs other programs or computers:
 - Notes longer than the recording end early.
 - Singers sing vowels only, and always as a choir.
 - Starting in the middle leaves out notes that began before.
+- SF2 and SF3: vibrato and filter movements of the font are not played.
+- These instruments have no recordings yet: English horn, bass clarinet, contrabassoon, bass trombone, euphonium, electric guitar, ukulele, mandolin, banjo, celesta and accordion.
 - The bass guitar has recordings for one octave only.
 - The Linux package needs Ubuntu 24.04 or newer, because it is built there.
 - The programs are not signed, so Windows and macOS show a warning.
@@ -47,6 +50,9 @@ Made on 2026-12-24 on one Windows PC, and in Linux containers on the same PC.
 | Recorded instruments: every note in Muse's range | All 17 sound. Medium loudness is −28 to −31 dB for all |
 | Recorded instruments: delay before a note is heard | Middle 0 to 14 ms, worst 44 ms |
 | Requiem passage, 9 recorded players, 28 seconds | Rendered in 1.9 seconds |
+| The 16 tuned instruments added in phase 5: every note, at three strengths | All sound. Most notes are within 5 dB of the middle, the worst 8 dB |
+| Memory for the Requiem, before and after leaving out unused recordings | 651 and 515 MB, with exactly the same sound |
+| Damaged SF2 files | 2,300,000 tries without a crash |
 | Loading a plan | 10,000 notes in 0.03 s, 1,000,000 in 2.4 s, so JSON stays |
 | Checks for memory mistakes and thread mistakes | None in 30 tests |
 | Audio callback asks for memory or waits | Impossible: Clang refuses to compile it |

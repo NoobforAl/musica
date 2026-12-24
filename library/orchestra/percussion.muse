@@ -45,5 +45,6 @@ instrument TubularBells {
 instrument OrchestralPercussion {
     clef percussion
     kind drums
+    names snare bassdrum cymbals suspended gong triangle tambourine sleighbells whip woodblock
     tone drums  midi 49
 }

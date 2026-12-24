@@ -258,7 +258,9 @@ func (r *reader) opcode(name, value string) error {
 		if !local(file) {
 			return fmt.Errorf("%q is not in the folder of the piece", r.before+value)
 		}
-		if info, err := r.root.Stat(filepath.FromSlash(file)); err != nil || !info.Mode().IsRegular() {
+		if r.root == nil {
+			// Muse's own text. The files are checked against the catalogue.
+		} else if info, err := r.root.Stat(filepath.FromSlash(file)); err != nil || !info.Mode().IsRegular() {
 			return fmt.Errorf("the recording %s is missing, or it is not in the folder of the piece", file)
 		}
 		value = file

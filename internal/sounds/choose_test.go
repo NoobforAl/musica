@@ -26,16 +26,19 @@ func TestVowel(t *testing.T) {
 	}
 }
 
-// ready makes a catalog whose sound files are all there.
+// ready makes a catalog whose recordings are all there.
 func ready(t *testing.T, all map[string]Instrument) (*Catalog, string) {
 	folder := t.TempDir()
 	for name, i := range all {
 		i.Source, i.SFZ, i.Gain = "s", name+".sfz", 2
-		i.Files = []File{{Path: i.SFZ, Size: 1}}
+		i.Files = []File{{Path: "x.wav", Size: 1}, {Path: i.SFZ, Text: "<region> sample=x.wav"}}
+		for _, sfz := range i.Styles {
+			i.Files = append(i.Files, File{Path: sfz, Text: "<region> sample=x.wav"})
+		}
 		if err := os.MkdirAll(filepath.Join(folder, "s"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(i.place(folder, i.SFZ), []byte("x"), 0o644); err != nil {
+		if err := os.WriteFile(i.place(folder, "x.wav"), []byte("x"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		all[name] = i
@@ -49,7 +52,7 @@ func TestUse(t *testing.T) {
 		"Piano":  {},
 		"Alto":   {Styles: map[string]string{"eh": "eh.sfz", "ee": "ee.sfz"}},
 	})
-	c.Instruments["Cello"] = Instrument{Source: "s", SFZ: "gone.sfz", Files: []File{{Path: "gone.sfz", Size: 5}}}
+	c.Instruments["Cello"] = Instrument{Source: "s", SFZ: "gone.sfz", Files: []File{{Path: "gone.wav", Size: 5}, {Path: "gone.sfz", Text: "<region> sample=gone.wav"}}}
 	const second = timing.Flicks(timing.PerSecond)
 	p := &plan.Plan{
 		Tracks: []plan.Track{{Name: "v", Instrument: "Violin", Pan: -0.5}, {Name: "p", Instrument: "Piano"}, {Name: "a", Instrument: "Alto"}, {Name: "c", Instrument: "Cello"}, {Name: "h", Instrument: "Harp"}},
@@ -66,10 +69,11 @@ func TestUse(t *testing.T) {
 			{Track: 2, Start: 6 * second, Length: second, Text: "Di-"},
 			{Track: 2, Start: 7 * second, Length: second / 10}, // the same syllable goes on
 			{Track: 2, Start: 8 * second, Length: second, Text: "a"},
+			{Track: 3, Start: 9 * second, Length: second},
 		},
 	}
 	missing := c.Use(p, folder)
-	if len(missing) != 1 || missing[0] != "Cello" {
+	if len(missing) != 1 || len(missing["Cello"]) != 1 {
 		t.Error("missing:", missing)
 	}
 	var got []string
@@ -79,7 +83,7 @@ func TestUse(t *testing.T) {
 	}
 	want := []string{
 		"v Violin.sfz", "v pluck.sfz", "v short.sfz", "v Violin.sfz", "v tremolo.sfz", "v tremolo.sfz",
-		"p Piano.sfz", "p Piano.sfz", "a ee.sfz", "a ee.sfz", "a Alto.sfz",
+		"p Piano.sfz", "p Piano.sfz", "a ee.sfz", "a ee.sfz", "a Alto.sfz", "c .",
 	}
 	if len(got) != len(want) {
 		t.Fatal(got)
@@ -147,15 +151,14 @@ func TestGetFromZip(t *testing.T) {
 	c := &Catalog{Sources: map[string]Source{"s": {Files: server.URL + "/"}}, Instruments: map[string]Instrument{"X": {Source: "s", SFZ: "a.wav", Files: []File{f}}}}
 	folder := t.TempDir()
 	var got int64
-	if err := c.Get(context.Background(), folder, "X", func(n int64) { got += n }); err != nil || got != f.Packed {
+	if err := c.Get(context.Background(), folder, "X", []File{f}, func(n int64) { got += n }); err != nil || got != f.Packed {
 		t.Fatal(err, got)
 	}
-	path, _ := c.SFZ(folder, "X")
-	if text, _ := os.ReadFile(path); string(text) != "a singer" {
+	if text, _ := os.ReadFile(filepath.Join(folder, "s", "a.wav")); string(text) != "a singer" {
 		t.Errorf("%q", text)
 	}
 	ranges = false // a server that sends everything
-	if err := c.Get(context.Background(), t.TempDir(), "X", func(int64) {}); err == nil {
+	if err := c.Get(context.Background(), t.TempDir(), "X", []File{f}, func(int64) {}); err == nil {
 		t.Error("took the wrong part")
 	}
 }

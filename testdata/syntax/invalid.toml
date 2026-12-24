@@ -972,7 +972,7 @@ composition A {
 code = "E215"
 line = 1
 message = 'Muse does not understand names kick bucket.'
-help = 'The drums that Muse knows are: crash, hihat, kick, openhat, ride, rim, snare, tom1, tom2, tom3.'
+help = 'The drums that Muse knows are: agogohigh, agogolow, bassdrum, bongohigh, bongolow, cabasa, cajon, cajonslap, claves, conga, cowbell, crash, cymbals, darbuka, darbukarim, framedrum, gong, guiro, hihat, kick, openhat, ride, rim, shaker, sleighbells, snare, suspended, tambourine, tom1, tom2, tom3, triangle, tumba, whip, woodblock.'
 source = '''
 instrument X { names kick bucket }
 composition A {
@@ -1041,10 +1041,10 @@ composition A {
 [[case]]
 code = "E219"
 line = 1
-message = 'Muse cannot read piano.sf2 as an instrument.'
-help = 'Use an SFZ file, such as sound "guitar.sfz"'
+message = 'Muse cannot read piano.wav as an instrument.'
+help = 'Use an SFZ, SF2 or SF3 file, such as sound "guitar.sfz"'
 source = '''
-instrument X { sound "piano.sf2" }
+instrument X { sound "piano.wav" }
 composition A {
     instrument X
     measure 1 { C4 whole }
@@ -1106,5 +1106,20 @@ instrument X {
 composition A {
     instrument X
     measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E404"
+line = 5
+message = "Who plays this?"
+help = "Write the short name of the player after also, such as also pf. C3 half"
+source = '''
+use DrumKit as dr
+composition Song {
+    measure 1 {
+        dr. hihat x4 each quarter
+        also kick whole
+    }
 }
 '''

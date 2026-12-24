@@ -17,6 +17,7 @@ Remote packages with a static public index first. A hosted service only if usage
 
 ## Features
 
+- Package layout and manifest (`package.toml`, with a licence and a sum for each file), moved here from phase 5. Until then, a folder with a `.muse` file and its sounds can be copied into a piece: `use "folder/file"`.
 - `muse package add`, `remove`, `update`, `fetch`, `list`, `licenses`, `publish`.
 - `muse.lock` with exact versions and SHA-256.
 - Sounds downloaded separately, per instrument, with the size shown first.

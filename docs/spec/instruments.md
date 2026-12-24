@@ -106,10 +106,10 @@ These use `limbs`, with two or four mallets.
 
 | Name | Package | Contents | Sound |
 |---|---|---|---|
-| `DrumKit` | `muse/band` | Kick, snare, toms, hi-hat, ride, crash | Virtuosity Drums |
-| `OrchestralPercussion` | `muse/orchestra` | Snare, bass drum, clash and suspended cymbals, gong, triangle, tambourine, sleigh bells, whip | VCSL |
-| `LatinPercussion` | `muse/band` | Congas, bongos, claves, guiro, cowbell, cabasa, shaker, agogo | VCSL |
-| `HandDrums` | `muse/world` | Cajon, darbuka, frame drum | VCSL |
+| `DrumKit` | `muse/band` | See below | Virtuosity Drums |
+| `OrchestralPercussion` | `muse/orchestra` | `snare` `bassdrum` `cymbals` `suspended` (a hanging cymbal) `gong` `triangle` `tambourine` `sleighbells` `whip` `woodblock` | VCSL |
+| `LatinPercussion` | `muse/band` | `conga` `tumba` (a low conga) `bongohigh` `bongolow` `claves` `guiro` `cowbell` `cabasa` `shaker` `agogohigh` `agogolow` | VCSL |
+| `HandDrums` | `muse/world` | `cajon` `cajonslap` `darbuka` `darbukarim` `framedrum` | VCSL |
 
 Untuned instruments use the **names of the drums** in place of pitches. The instrument definition lists the names.
 

@@ -2,9 +2,9 @@
 
 Run it only to add or change an instrument:
 
-    python -I tools/sound_catalog.py <folder for downloads>
+    python -I tools/sound_catalog.py <folder for downloads> [instruments to renew, or all]
 
-It needs numpy, and downloads every file once (about 2 GB) to record its size and
+It needs numpy and the program ffmpeg, and downloads every file once (about 3 GB) to record its size and
 SHA-256 sum. The orchestra gets new SFZ files: the original ones leave some notes silent,
 and some notes are 20 dB louder or 0.2 s later than others.
 Read docs/design/10-audio-tools.md first for the rules about licences.
@@ -13,7 +13,9 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
+import threading
 import time
 import wave
 import zipfile
@@ -39,6 +41,22 @@ SOURCES = {
     "bass": ("freepats/electric-bass-YR", "8dcb7ea9116f417273ef8c030d15e7b3aa654301", {
         "name": "Finger Bass YR", "author": "Andrea Biasior, for the FreePats project",
         "licence": "CC0 1.0", "page": "https://github.com/freepats/electric-bass-YR"}),
+    "vcsl": ("sgossner/VCSL", "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e", {
+        "name": "Versilian Community Sample Library", "author": "Versilian Studios and contributors",
+        "licence": "CC0 1.0", "page": "https://github.com/sgossner/VCSL",
+        "changes": "new SFZ files with even loudness, tuning and timing, and every note of the range"}),
+    "sax": ("sfzinstruments/MTG.SoloSax", "b494d256549b3d088fdec176ce82867f8a1f58b2", {
+        "name": "MTG Solo Saxophones", "author": "Music Technology Group, Universitat Pompeu Fabra; SFZ version by kinwie",
+        "licence": "CC BY 4.0", "page": "https://github.com/sfzinstruments/MTG.SoloSax",
+        "changes": "new SFZ files with even loudness, tuning and timing, and no breath or key noises"}),
+    "drums": ("sfzinstruments/virtuosity_drums", "9f04cf9a734527edfbb0a4eee1f674e45bbf71bc", {
+        "name": "Virtuosity Drums", "author": "Versilian Studios, Karoryfer Samples and Austin McMahon",
+        "licence": "CC0 1.0", "page": "https://github.com/sfzinstruments/virtuosity_drums",
+        "changes": "one microphone for each drum, fewer loudness layers, and a new SFZ file"}),
+    "steel": ("sfzinstruments/jlearman.SteelDrum", "dc15a36ad69a43b0d240fcbd0cc78fbc61b2b47e", {
+        "name": "jSteelDrum", "author": "Jeff Learman",
+        "licence": "The Unlicense (public domain)", "page": "https://github.com/sfzinstruments/jlearman.SteelDrum",
+        "changes": "a new SFZ file with even loudness, tuning and timing"}),
     # No commit: the recordings are in the zip files of a release.
     "choir": ("thepok/epic-choir", "", {
         "name": "epic-choir, made from VocalSet", "author": "thepok, and Wilkins, Seetharaman, Wahl and Pardo (2018)",
@@ -69,6 +87,26 @@ INSTRUMENTS = {
     "Alto": ("choir", "A", 2.8),
     "Tenor": ("choir", "T", 2.8),
     "Bass": ("choir", "B", 2.8),
+    "Piccolo": ("vsco", "PiccoloSus.sfz", 2),
+    "UprightPiano": ("vsco", "UprightPiano.sfz", 2),
+    "SopranoRecorder": ("vcsl", "", 2),
+    "AltoRecorder": ("vcsl", "", 2),
+    "SopranoSax": ("sax", "sop", 2),
+    "AltoSax": ("sax", "alt", 2),
+    "TenorSax": ("sax", "ten", 2),
+    "BaritoneSax": ("sax", "bar", 2),
+    "Harpsichord": ("vcsl", "", 2),
+    "ElectricPiano": ("vcsl", "", 2),
+    "Marimba": ("vcsl", "", 2),
+    "Vibraphone": ("vcsl", "", 2),
+    "Xylophone": ("vcsl", "", 2),
+    "Glockenspiel": ("vcsl", "", 2),
+    "TubularBells": ("vcsl", "", 2),
+    "SteelDrum": ("steel", "jSteelDrum.sfz", 2),
+    "DrumKit": ("drums", "", 2),
+    "OrchestralPercussion": ("vcsl", "", 2),
+    "LatinPercussion": ("vcsl", "", 2),
+    "HandDrums": ("vcsl", "", 2),
     "Piano": ("salamander", "", 1.3),
     "Guitar": ("guitar", "SpanishClassicalGuitar-20190618.sfz", 0.75),
     "BassGuitar": ("bass", "FingerBassYR 20190930.sfz", 0.66),
@@ -81,6 +119,7 @@ STYLES = {
     "Viola": {"short": "ViolaEnsSpic.sfz", "pluck": "ViolaEnsPizz.sfz", "tremolo": "ViolaEnsTrem.sfz"},
     "Cello": {"short": "CelloEnsSpic.sfz", "pluck": "CelloEnsPizz.sfz", "tremolo": "CelloEnsTrem.sfz"},
     "Contrabass": {"short": "ContrabassSpic.sfz", "pluck": "ContrabassPizz.sfz", "tremolo": "ContrabassTrem.sfz"},
+    "Piccolo": {"short": "PiccoloStac.sfz"},
     "Flute": {"short": "FluteStac.sfz"},
     "Oboe": {"short": "OboeStac.sfz"},
     "Clarinet": {"short": "ClarinetStac.sfz"},
@@ -91,6 +130,72 @@ STYLES = {
     "Tuba": {"short": "TubaStac.sfz"},
     "Timpani": {"tremolo": "TimpaniRolls.sfz"},
 }
+# Recordings that are found by their names: the pattern of the path, with the note, its loudness
+# and its turn, then the loudness words from soft to loud, and the release in seconds.
+# These libraries count octaves from another number: their C3 is the middle C, our C4.
+NAMED = {
+    "SopranoRecorder": {
+        "": (r".*/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_(?P<note>[A-G]#?\d)_rr1_Main.wav", "", 0.4),
+        "short": (r".*/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_(?P<note>[A-G]#?\d)_rr1_Main.wav", "", 0.4)},
+    "AltoRecorder": {
+        "": (r".*/Baroque Alto Recorder/SusVib/AltRecorder_SusVib_(?P<note>[A-G]#?\d)_rr1_Main.wav", "", 0.4),
+        "short": (r".*/Baroque Alto Recorder/Staccato/AltRecorder_Stac_(?P<note>[A-G]#?\d)_rr1_Main.wav", "", 0.4)},
+    "Harpsichord": {"": (r".*/Harpsichord, Flemish/Sustains/Low/HarpsiRH_Low_Far_(?P<note>[A-G]#?\d)_rr1.wav", "", 0.2)},
+    "ElectricPiano": {"": (r".*/FM Piano/FMPiano_(?P<note>[A-G]#?\d)_vl(?P<loud>\d).wav", "1 2 3", 0.3)},
+    "Marimba": {"": (r".*/Marimba/Marimba_hit_Outrigger_(?P<note>[A-G]#?\d)_(?P<loud>\w+)_01.wav", "soft med loud", 1.5)},
+    "Vibraphone": {"": (r".*/Vibraphone/Soft Mallets/Vibes_soft_(?P<note>[A-G]#?\d)_v(?P<loud>\d)_rr\d_Main.wav", "1 2", 1)},
+    "Xylophone": {"": (r".*/Xylophone/Medium Mallets/Xylo_Medium_(?P<note>[A-G]#?\d)_(?P<loud>\w+)_01_far.wav", "pp ff", 1)},
+    "Glockenspiel": {"": (r".*/Struck Idiophones/Glockenspiel/glock_(?P<loud>\w+)_(?P<note>[A-G]#?\d)_\d+.wav", "soft medium loud", 3)},
+    "TubularBells": {"": (r".*/Tubular Bells 1/chimes_(?P<note>[A-G]#?\d)_(?P<loud>\w+)_rr\d.wav", "pp|p f|ff|fff", 4)},
+}
+HIT = r"Idiophones/Struck Idiophones/"
+SKIN = r"Membranophones/Struck Membranophones/"
+# The key of each drum (see drumKeys in internal/instrument), its recordings, and how much
+# louder it is than the others in dB. In a pattern, "loud" is how hard it was struck.
+DRUMS = {
+    "DrumKit": {
+        36: (r"Samples/kickmic/kick/kickmic_kick_snon_vl(?P<loud>\d+)_rr(?P<turn>\d).flac", 2),
+        38: (r"Samples/mid/snare/mid_snare_center_vl(?P<loud>\d+).flac", 0),
+        37: (r"Samples/mid/snare/mid_snare_crossstick_vl(?P<loud>\d+).flac", -5),
+        48: (r"Samples/mid/htom/mid_htom_center_vl(?P<loud>\d+).flac", 0),
+        45: (r"Samples/mid/htom/mid_htom_offcenter_vl(?P<loud>\d+).flac", 0, -350),  # there are two toms only
+        41: (r"Samples/mid/ltom/mid_ltom_center_vl(?P<loud>\d+).flac", 0),
+        42: (r"Samples/mid/hh/mid_hh_closed_vl(?P<loud>\d+)_rr(?P<turn>\d).flac", -9),
+        46: (r"Samples/mid/hh/mid_hh_open_vl(?P<loud>\d+)_rr(?P<turn>\d).flac", -8),
+        51: (r"Samples/oh/ride/oh_ride_ride_vl(?P<loud>\d+)_rr(?P<turn>\d).flac", -8),
+        49: (r"Samples/oh/crash/oh_crash_crash_vl(?P<loud>\d+)_rr(?P<turn>\d).flac", -3)},
+    "OrchestralPercussion": {
+        38: (SKIN + r"Snare Drum, Modern 1/Snare2_HitSN_v(?P<loud>\d)_rr(?P<turn>\d)_Mid.wav", 0),
+        35: (SKIN + r"Bass Drum 1/BDrumNew_hit_v(?P<loud>\d)_rr(?P<turn>\d)_Sum.wav", 2),
+        57: (HIT + r"Clash Cymbals 1/cymbal_crash1_(?P<loud>pp|mp|mf|ff)(?P<turn>\d).wav", 0),
+        49: (HIT + r"Suspended Cymbal 1/susCymb1_hit_(?P<loud>pp|mp|f|fff)1.wav", -3),
+        52: (HIT + r"Gong 1/gong_(?P<loud>p|mf|f|fff).wav", 0),
+        81: (HIT + r"Triangles/Triangle1_Hit_v(?P<loud>\d)_rr(?P<turn>\d)_Mid.wav", -9),
+        54: (HIT + r"Tambourine 1/Tamb1_Hit_v(?P<loud>\d)_rr1_Mid.wav", -5),
+        83: (HIT + r"Sleigh Bells/Sleighbells_Hit_rr(?P<turn>\d)_Mid.wav", -8),
+        39: (HIT + r"Slapstick/slapstick_rr(?P<turn>\d).wav", -2),
+        76: (HIT + r"Woodblock/wood_click_(?P<loud>pp|mp|f|ff)(_rr(?P<turn>\d))?.wav", -5)},
+    "LatinPercussion": {
+        63: (SKIN + r"Conga/Conga_HitN_v(?P<loud>\d)_rr(?P<turn>\d)_Sum.wav", 0),
+        64: (SKIN + r"Conga/Tumba_HitN_v(?P<loud>\d)_rr(?P<turn>\d)_Sum.wav", 0),
+        60: (SKIN + r"Bongos/BongoH_Hit1_v(?P<loud>\d)_rr(?P<turn>\d)_Mid.wav", -2),
+        61: (SKIN + r"Bongos/BongoL_Hit1_v(?P<loud>\d)_rr(?P<turn>\d)_Mid.wav", -2),
+        75: (HIT + r"Claves/Claves1_Hit_v(?P<loud>\d)_rr1_Mid.wav", -6),
+        73: (HIT + r"Guiro/Guiro_Med_rr1_Mid.wav", -8),
+        56: (HIT + r"Cowbells/Cowbell1_Normal_v(?P<loud>\d)_rr1_Mid.wav", -5),
+        69: (HIT + r"Cabasa/Cabasa1_Rub_v(?P<loud>\d)_rr(?P<turn>\d)_Mid.wav", -9),
+        70: (HIT + r"Shaker, Large/LShaker_Shake1D_rr(?P<turn>\d)_Mid.wav", -9),
+        67: (HIT + r"Agogo Bells/Agogo_High_v(?P<loud>\d)_rr1_Mid.wav", -7),
+        68: (HIT + r"Agogo Bells/Agogo_Low_v(?P<loud>\d)_rr1_Mid.wav", -7)},
+    "HandDrums": {
+        36: (HIT + r"Cajon/Cajon_hit1_(?P<loud>mp|f|fff)_rr(?P<turn>\d).wav", 1),
+        38: (HIT + r"Cajon/Cajon_hit3_(?P<loud>pp|mp|f|fff)_rr(?P<turn>\d).wav", -2),
+        64: (SKIN + r"Darbuka/Darbuka_1_hit_vl(?P<loud>\d)_rr(?P<turn>\d).wav", 0),
+        62: (SKIN + r"Darbuka/Darbuka_3_hit_vl(?P<loud>\d)_rr(?P<turn>\d).wav", -4),
+        41: (SKIN + r"Frame Drum/HDrumL_Hit_v(?P<loud>\d)_rr(?P<turn>\d)_Sum.wav", 0)},
+}
+LOUDNESS = "ppp pp p mp mf f ff fff".split()
+
 # Soft notes use another recording: the quiet stops of the organ.
 SOFT = {"OrganLoud.sfz": "OrganQuiet.sfz"}
 VOWELS = ["ah", "eh", "ee", "oh", "oo"]
@@ -98,6 +203,7 @@ VOWELS = ["ah", "eh", "ee", "oh", "oo"]
 LAYERS = [(3, 1, 36), (6, 37, 58), (9, 59, 80), (12, 81, 104), (15, 105, 127)]  # layer, softest, loudest
 
 folder = sys.argv[1]
+listing = threading.Lock()
 
 
 def home(source):
@@ -143,10 +249,12 @@ def names(source):
     """All file names of a source, by lower case: some SFZ files use other capitals."""
     repo, commit, _ = SOURCES[source]
     place = os.path.join(folder, source + ".json")
-    if not os.path.exists(place):
-        address = f"https://api.github.com/repos/{repo}/git/trees/{commit}?recursive=1"
-        with open(place, "wb") as f:
-            f.write(urllib.request.urlopen(address, timeout=60).read())
+    with listing:  # several instruments ask at the same time
+        if not os.path.exists(place):
+            address = f"https://api.github.com/repos/{repo}/git/trees/{commit}?recursive=1"
+            data = urllib.request.urlopen(address, timeout=60).read()
+            with open(place, "wb") as f:
+                f.write(data)
     with open(place, encoding="utf8") as f:
         return {x["path"].lower(): x["path"] for x in json.load(f)["tree"] if x["type"] == "blob"}
 
@@ -170,7 +278,13 @@ def piano():
 def load(source, path):
     """Both sides of a recording mixed, and its sample rate."""
     get(source, path)
-    with wave.open(os.path.join(folder, source, *path.split("/"))) as f:
+    place = os.path.join(folder, source, *path.split("/"))
+    if path.endswith(".flac"):
+        plain = place[:-5] + ".wav"
+        if not os.path.exists(plain):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", place, "-c:a", "pcm_s24le", plain], check=True, stdin=subprocess.DEVNULL)
+        place = plain
+    with wave.open(place) as f:
         width, sides, rate = f.getsampwidth(), f.getnchannels(), f.getframerate()
         raw = np.frombuffer(f.readframes(f.getnframes()), np.uint8).reshape(-1, sides, width)
     whole = np.zeros(raw.shape[:2], np.int32)
@@ -185,7 +299,14 @@ def rms(sound, window):
     return np.sqrt(np.maximum(total[window:] - total[:-window], 0) / window)
 
 
-OVERTONES = {"Timpani": 1}  # the other tones of a drum are not multiples of its note
+# The other tones of drums and bars are not multiples of their note. In a bell, not even the
+# note itself is there: people hear it from the others. Those bells keep their own tuning.
+OVERTONES = {"Timpani": 1, "Marimba": 1, "Vibraphone": 1, "Xylophone": 1, "Glockenspiel": 1, "SteelDrum": 1, "TubularBells": 0}
+
+
+# Octaves from the note in the name of a recording to the one that is heard: the piccolo is
+# named as written.
+OCTAVE = {"Piccolo": 1, "ElectricPiano": -1}
 
 
 # How far a tone must have grown, next to its full loudness, where Muse begins to play it.
@@ -195,7 +316,8 @@ GROWN = {"Soprano": 0.6, "Alto": 0.6, "Tenor": 0.6, "Bass": 0.6,
 
 
 # Struck and plucked strings die away by themselves. The pipes of an organ stop at once.
-RING = {"Harp": 12, "Timpani": 12, "Organ": 0.3, "pluck": 2}
+RING = {"Harp": 12, "Timpani": 12, "Organ": 0.3, "pluck": 2, "SteelDrum": 2,
+        "Marimba": 12, "Vibraphone": 12, "Xylophone": 12, "Glockenspiel": 12, "TubularBells": 12}
 
 
 def measure(source, path, key, overtones, short, grown):
@@ -214,7 +336,7 @@ def measure(source, path, key, overtones, short, grown):
     for h in range(1, overtones + 1):
         power = strength[np.round(hertz * h * 2 ** (around / 1200) * size / rate).astype(int)] ** 2
         cents.append((power * around).sum() / power.sum())
-    return skip, 20 * np.log10(level), round(float(np.median(cents)))
+    return skip, 20 * np.log10(level), round(float(np.median(cents))) if cents else 0
 
 
 LEVEL = -20  # dB of the loudest notes
@@ -259,6 +381,7 @@ def even(name, source, regions, release, short=False, ring=0.5):
 
     ring is the longest time in seconds that a note may sound after its end. More would cover
     the next notes."""
+    regions = [(path, key + 12 * OCTAVE.get(name, 0), *rest) for path, key, *rest in regions]
     with ThreadPoolExecutor(6) as pool:
         grown = GROWN.get(name, 0.2 if short else 0.1)
         found = dict(zip([r[0] for r in regions], pool.map(
@@ -293,6 +416,73 @@ def even(name, source, regions, release, short=False, ring=0.5):
     return "\n".join(out) + "\n"
 
 
+def named(name, source, style):
+    """Recordings found by their names, like regions_of."""
+    pattern, words, release = NAMED[name][style]
+    words, out = [w.split("|") for w in words.split()], []
+    for path in sorted(names(source).values()):
+        if found := re.fullmatch(pattern, path):
+            parts = found.groupdict()
+            letter, octave = parts["note"][:-1], int(parts["note"][-1])
+            key = 12 * (octave + 2) + "C C#D D#E F F#G G#A A#B ".index(letter.ljust(2)) // 2
+            layer = [parts["loud"] in w for w in words].index(True) if words else 0
+            of = len(words) or 1
+            out.append((path, key, 127 * layer // of + 1, 127 * (layer + 1) // of, 1))
+    return out, release
+
+
+def saxophone(kind):
+    """Each saxophone has a soft and a loud recording of every note."""
+    out = []
+    for word, soft, loud in ("p", 1, 80), ("f", 81, 127):
+        text = get("sax", f"MTG Solo Saxophones/Data/{kind}_{word}_rr1.txt").decode("latin1")
+        for key, path in re.findall(r"\bkey=(\d+) sample=(\S+)\.\$EXT", text):
+            out.append((f"MTG Solo Saxophones/Samples/{path}.flac", int(key), soft, loud, 1))
+    return out, 0.4
+
+
+def steel(sfz):
+    out = []
+    for group in get("steel", sfz).decode("latin1").split("<group>")[1:]:
+        soft, loud = (int((re.search(rf"\b{word}=(\d+)", group) or [0, usual])[1]) for word, usual in (("lovel", 1), ("hivel", 127)))
+        for path, key in re.findall(r"sample=(\S*?_(\d{3})_\S+\.flac)", group):
+            if int(key) not in {k for _, k, s, _, _ in out if s == soft}:
+                out.append((f"flac/{path}", int(key), soft, loud, 1))
+    return out, 3
+
+
+def drums(name, source):
+    """A new SFZ file for drums: one key for each drum, equally loud but for the wanted
+    difference, and with several recordings in turn, so that a roll does not sound like a machine."""
+    about = SOURCES[source][2]
+    out = [f"// {name}: {about['name']}, {about['licence']}, {about['page']}", "// SFZ file made for Muse.",
+           "<global> loop_mode=one_shot ampeg_attack=0"]
+    everything = sorted(set(names(source).values()))
+    for key, (pattern, louder, *tune) in DRUMS[name].items():
+        layers = {}
+        for path in everything:
+            if found := re.fullmatch(pattern, path):
+                loud = found.groupdict().get("loud") or "1"
+                layers.setdefault(LOUDNESS.index(loud) if loud in LOUDNESS else int(loud), []).append(path)
+        layers = [layers[k] for k in sorted(layers)]
+        if len(layers) > 9:  # many single strokes: 4 layers of 3 recordings that are nearly alike
+            layers = [[p for x in part for p in x][-3:] for part in np.array_split(np.array(layers, object), 4)]
+        if not layers:
+            raise ValueError(f"{name} has no recording for {key}")
+        for n, paths in enumerate(layers):
+            low, high = 127 * n // len(layers) + 1, 127 * (n + 1) // len(layers)
+            for turn, path in enumerate(paths, 1):
+                sound, rate = load(source, path)
+                level = rms(sound[: 2 * rate], int(0.05 * rate)).max()
+                begins = np.argmax(rms(sound, int(0.002 * rate)) > level * 0.2)
+                order = f" seq_length={len(paths)} seq_position={turn}" if len(paths) > 1 else ""
+                # Closing the hi-hat ends its open sound.
+                choke = {42: " group=1", 46: " group=2 off_by=1 off_mode=normal ampeg_release=0.05"}.get(key, "") if name == "DrumKit" else ""
+                out.append(f"<region> sample={path} lokey={key} hikey={key} pitch_keycenter={key} lovel={low} hivel={high}{order}{choke} "
+                           f"offset={max(0, int(begins - 0.001 * rate))} volume={LEVEL + 4 + louder - 20 * np.log10(level):.1f} tune={tune[0] if tune else 0}")
+    return "\n".join(out) + "\n"
+
+
 def stretched(text):
     """Lets the lowest and highest recordings of an SFZ file play what is beyond them."""
     text = re.sub(r"\bkey=(\d+)", r"lokey=\1 hikey=\1 pitch_keycenter=\1", text.replace("\r", ""))
@@ -311,6 +501,14 @@ def texts(name, source, sfz):
         for style, other in STYLES.get(name, {}).items():
             out[style] = even(name, source, *regions_of(other), style != "tremolo", RING.get(style, 0.5))
         return out
+    if name in NAMED:
+        return {style: even(name, source, *named(name, source, style), style == "short", RING.get(name, 0.5)) for style in NAMED[name]}
+    if name in DRUMS:
+        return {"": drums(name, source)}
+    if source == "sax":
+        return {"": even(name, source, *saxophone(sfz))}
+    if source == "steel":
+        return {"": even(name, source, *steel(sfz), ring=RING[name])}
     if source == "choir":
         out = {vowel: even(name, source, *choir(sfz, vowel)) for vowel in VOWELS}
         return {"": out.pop("ah")} | out
@@ -355,13 +553,16 @@ def packed(z, path):
         "zip": os.path.basename(z.filename), "at": info.header_offset + 30 + int(name) + int(extra), "packed": info.compress_size}
 
 
+target = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "internal", "sounds", "catalog.json")
+with open(target, encoding="utf8") as f:
+    before = json.load(f)["instruments"]
+wanted = sys.argv[2:] or list(INSTRUMENTS)
 with ThreadPoolExecutor(4) as several:
-    made = list(several.map(lambda x: instrument(x[0], *x[1]), INSTRUMENTS.items()))
+    made = list(several.map(lambda x: instrument(x[0], *x[1]) if x[0] in wanted else before[x[0]], INSTRUMENTS.items()))
 catalog = {
     "sources": {key: about | {"files": home(key)} for key, (_, _, about) in SOURCES.items()},
     "instruments": dict(zip(INSTRUMENTS, made, strict=True)),
 }
-target = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "internal", "sounds", "catalog.json")
 with open(target, "w", encoding="utf8", newline="\n") as f:
     # One line for each file keeps changes easy to read.
     text = json.dumps(catalog, indent=1, ensure_ascii=False)

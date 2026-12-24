@@ -59,7 +59,7 @@ Players sit in a room with a soft echo. One to four players get a small room, an
 
 ## Recorded sounds
 
-`muse sounds` lists the recorded instruments. Muse uses them when they have been downloaded, and simple built-in sounds otherwise. `--simple` always uses the built-in ones.
+`muse sounds` lists the recorded instruments. Muse uses them when they have been downloaded, and simple built-in sounds otherwise. `muse sounds get song.muse` downloads only what that piece needs. `--simple` always uses the built-in ones.
 
 - Each instrument has a held sound. Some have more ways to play:
 
@@ -73,6 +73,6 @@ Players sit in a room with a soft echo. One to four players get a small room, an
 - Notes that sound for less than 0.18 seconds use the `staccato` recordings too, unless they are `legato` or `tenuto`. The held recordings are too slow for them.
 - `Violins`, `Viola` and `Cello` are recordings of several players. `Violin` and `Contrabass` are one player.
 - `MezzoSoprano` uses the alto recordings, and `Baritone` the bass ones.
-- Music made with the recorded singers or the piano must name who recorded them (CC BY). `muse sounds credits` shows the text.
+- Music made with the recorded singers, saxophones or the piano must name who recorded them (CC BY). `muse sounds credits` shows the text.
 - A note longer than its recording ends early.
 - The bass guitar has recordings for one octave only, so its high notes sound less natural.

@@ -37,8 +37,8 @@ composition Hello {
 | 1. Validation (built) | Tested ideas, frozen specification | Medium | 1 |
 | 2. Compiler core (built) | Checks and formats music | High | 3 |
 | 3. First sound (built) | Plays, renders, exports MIDI | High | 3 |
-| [4. Reuse and MVP](phase4-plan.md) (built) | **v0.1:** patterns, `main`, first warnings | High | 3 |
-| [5. Instruments](phase5-plan.md) (started) | User-defined instruments | High | 2–3 |
+| 4. Reuse and MVP (built) | **v0.1:** patterns, `main`, first warnings | High | 3 |
+| 5. Instruments (built) | User-defined instruments, 43 recorded ones, SF2 and SFZ files | High | 2–3 |
 | [6. Playability](phase6-plan.md) | Fingering and theory analysis | Very High | 4 |
 | [7. Notation](phase7-plan.md) | Sheet music, MusicXML, import | High | 3 |
 | [8. Editor](phase8-plan.md) | Language server, [VS Code extension](phase8-vscode-plan.md) | Medium | 2 |

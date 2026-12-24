@@ -101,7 +101,6 @@ Checked on 2026-12-24:
 | sfizz | BSD-2-Clause, with several bundled dependencies | Include all notices |
 | FFmpeg | LGPL-3.0 build | Separate, replaceable files; notices; offer the source. [Rules](../dependencies.md#ffmpeg-rules) |
 | FlatBuffers | Apache-2.0 | Include notice |
-| FluidSynth | LGPL-2.1 | Dynamic linking, replaceable library, notices |
 | Verovio | LGPL-3.0 | Keep as a separate program |
 | CLAP, VST3 | MIT | Notices; Steinberg's trademark rules still apply to the VST name and logo |
 | JUCE, ASIO SDK | AGPLv3 / GPLv3 or commercial | Not used |

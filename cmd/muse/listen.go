@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math"
 	"os"
 	"os/signal"
@@ -180,8 +181,13 @@ func (r *request) ownSounds(p *plan.Plan) error {
 	folder := filepath.Dir(r.song)
 	texts := map[string]string{}
 	names := map[string]string{} // in texts, by file
-	find := func(file string) (string, error) {
-		if name := names[file]; name != "" {
+	find := func(file string, t *plan.Track) (string, error) {
+		font := !strings.EqualFold(filepath.Ext(file), ".sfz")
+		as := file
+		if font { // one file has many instruments
+			as = fmt.Sprint(file, " ", t.Program, t.Drums)
+		}
+		if name := names[as]; name != "" {
 			return name, nil
 		}
 		// The engine never opens this name. It counts the recordings from its folder.
@@ -198,20 +204,25 @@ func (r *request) ownSounds(p *plan.Plan) error {
 			return "", err
 		}
 		defer func() { _ = root.Close() }()
-		texts[name], err = sounds.ReadSFZ(root, inside)
-		names[file] = name
+		var text string
+		if font {
+			name, text, err = sounds.ReadFont(root, inside, t.Program, t.Drums)
+		} else {
+			text, err = sounds.ReadSFZ(root, inside)
+		}
+		texts[name], names[as] = text, name
 		return name, err
 	}
 	for i := range p.Tracks {
 		t := &p.Tracks[i]
 		var err error
 		if t.Own != "" {
-			if t.Own, err = find(t.Own); err != nil {
+			if t.Own, err = find(t.Own, t); err != nil {
 				return err
 			}
 		}
 		for style, file := range t.Techniques {
-			if t.Techniques[style], err = find(file); err != nil {
+			if t.Techniques[style], err = find(file, t); err != nil {
 				return err
 			}
 		}
@@ -230,17 +241,27 @@ func (r *request) useSounds(p *plan.Plan, stdout io.Writer) {
 	if err != nil {
 		return
 	}
-	names := catalog.Use(p, folder)
-	if len(names) == 0 {
+	missing := catalog.Use(p, folder)
+	for _, w := range p.Warnings {
+		fmt.Fprintln(stdout, "Warning:", w)
+	}
+	if len(missing) == 0 {
 		return
 	}
 	var size int64
-	for _, name := range names {
-		size += catalog.Missing(folder, name)
+	for _, files := range missing {
+		size += sounds.Size(files)
 	}
-	sort.Strings(names)
 	fmt.Fprintf(stdout, "Simple built-in sounds are used for: %s.\nTo hear recorded ones (%s), run: muse sounds get %s\n",
-		strings.Join(names, ", "), megabytes(size), strings.Join(names, " "))
+		strings.Join(slices.Sorted(maps.Keys(missing)), ", "), megabytes(size), quoted(r.song))
+}
+
+// quoted puts a file name in quotes if a command line would read it as two.
+func quoted(name string) string {
+	if strings.Contains(name, " ") {
+		return `"` + name + `"`
+	}
+	return name
 }
 
 func megabytes(size int64) string {
@@ -511,14 +532,14 @@ func soundsCommand(args []string, stdout, stderr io.Writer) int {
 	case len(args) == 0:
 		fmt.Fprintf(stdout, "Recorded instruments, kept in %s:\n\n", folder)
 		for _, name := range catalog.Names() {
-			state := megabytes(catalog.Missing(folder, name)) + " to download"
-			if _, ok := catalog.SFZ(folder, name); ok {
-				state = "ready"
+			state := "ready"
+			if missing := catalog.Missing(folder, name); len(missing) > 0 {
+				state = megabytes(sounds.Size(missing)) + " to download"
 			}
 			s := catalog.Sources[catalog.Instruments[name].Source]
-			fmt.Fprintf(stdout, "  %-12s %-20s %s, %s\n", name, state, s.Name, s.Licence)
+			fmt.Fprintf(stdout, "  %-20s  %-18s  %s, %s\n", name, state, s.Name, s.Licence)
 		}
-		fmt.Fprint(stdout, "\nTo download, run: muse sounds get Violin Cello, or: muse sounds get song.muse\nWho recorded them: muse sounds credits\n")
+		fmt.Fprint(stdout, "\nTo download what a piece needs, run: muse sounds get song.muse\nTo download whole instruments: muse sounds get Violin Cello\nWho recorded them: muse sounds credits\n")
 		return 0
 	case args[0] == "credits" && len(args) == 1:
 		for _, name := range catalog.Names() {
@@ -537,15 +558,18 @@ func soundsCommand(args []string, stdout, stderr io.Writer) int {
 }
 
 func getSounds(catalog *sounds.Catalog, folder string, args []string, stdout, stderr io.Writer) int {
-	var names []string
-	add := func(name string) {
-		if !slices.Contains(names, name) {
-			names = append(names, name)
+	wanted := map[string]map[string]sounds.File{} // by instrument and path
+	add := func(name string, files []sounds.File) {
+		if wanted[name] == nil {
+			wanted[name] = map[string]sounds.File{}
+		}
+		for _, f := range files {
+			wanted[name][f.Path] = f
 		}
 	}
 	for _, a := range args {
 		if _, ok := catalog.Instruments[a]; ok {
-			add(a)
+			add(a, catalog.Missing(folder, a))
 			continue
 		}
 		if !strings.HasSuffix(a, ".muse") {
@@ -556,30 +580,34 @@ func getSounds(catalog *sounds.Catalog, folder string, args []string, stdout, st
 		if !ok {
 			return 1
 		}
-		for _, p := range music.Pieces {
-			for _, x := range p.Players {
-				if x.Plays() == nil {
-					continue
+		for _, piece := range music.Pieces {
+			p, err := perform.Piece(piece)
+			if err != nil {
+				fmt.Fprintln(stderr, err)
+				return 1
+			}
+			for _, t := range p.Tracks {
+				if _, ok := catalog.Instruments[t.Instrument]; ok {
+					add(t.Instrument, nil)
 				}
-				for _, sound := range x.Plays().Parts() {
-					if _, ok := catalog.Instruments[sound.Recorded]; ok {
-						add(sound.Recorded)
-					}
-				}
+			}
+			for name, files := range catalog.Use(p, folder) {
+				add(name, files)
 			}
 		}
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	for _, name := range names {
-		total := catalog.Missing(folder, name)
+	for _, name := range slices.Sorted(maps.Keys(wanted)) {
+		files := slices.Collect(maps.Values(wanted[name]))
+		total := sounds.Size(files)
 		if total == 0 {
 			fmt.Fprintf(stdout, "%s: ready\n", name)
 			continue
 		}
 		fmt.Fprintf(stdout, "%s: downloading %s", name, megabytes(total))
 		got, screen, shown := int64(0), isTerminal(stdout), time.Time{}
-		err := catalog.Get(ctx, folder, name, func(size int64) {
+		err := catalog.Get(ctx, folder, name, files, func(size int64) {
 			got += size
 			if screen && time.Since(shown) > 200*time.Millisecond {
 				fmt.Fprintf(stdout, "\r%s: downloading %s, %d%% ", name, megabytes(total), 100*got/total)

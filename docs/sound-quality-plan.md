@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | Started on 2026-12-24. Tasks 3 and 7 are done |
+| **Status** | Started on 2026-12-24. Tasks 3, 7 and 8 are done |
 | **Next step** | Task 1: listen to the instruments |
-| **Touches** | [Phase 5](phase5-plan.md) (playing styles, sources) and [phase 10](phase10-plan.md) (reverb) |
+| **Touches** | Instruments, and [phase 10](phase10-plan.md) (reverb) |
 
 ## Objective
 
@@ -49,7 +49,7 @@ Counted on 2026-12-24 in the VSCO 2 CE commit that `internal/sounds/catalog.json
 | 5 | Optional large piano with all 16 layers. Compare it with Accurate Salamander | Sound package | 1 |
 | 6 | Find a solo viola and a solo cello, CC0 or CC BY | Research | 1 |
 | 7 | **Done:** a simple room is in. Better reverb and one per track stay in phase 10 | `engine` | 1 |
-| 8 | Let users load their own SFZ libraries | Phase 5 instruments | Phase 5 |
+| 8 | **Done.** Users can load their own SFZ, SF2 and SF3 files | `internal/sounds` | |
 
 Task 1 may change the order of the others.
 
@@ -58,7 +58,7 @@ Task 1 may change the order of the others.
 | Library | Decision |
 |---|---|
 | VSCO 2 CE, Salamander | Already used |
-| VCSL (CC0) | For new instruments in phase 5 |
+| VCSL (CC0) | Used for recorders, keyboards, mallets and percussion |
 | Accurate Salamander | Compare by listening. Check its licence first; reported as CC BY |
 | MuseScore General, FluidR3 | Only a fallback for missing instruments; some versions still need a licence check |
 | GeneralUser GS, Sonatina | Do not bundle. See [audio tools](design/10-audio-tools.md) |

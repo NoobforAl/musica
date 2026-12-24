@@ -106,7 +106,6 @@ Only `vscode-languageclient`, with the packages it brings, is part of the releas
 | FlatBuffers | JSON comes first. Added only if measurements show JSON is too slow | 3 or later |
 | go-muse/musicxml | Must pass the W3C test files first | 7 |
 | Verovio | Runs as a separate program (LGPL) | 7 |
-| FluidSynth | LGPL, so it must stay a replaceable library | 5 |
 | Effects, plugins, live MIDI | See [audio tools](design/10-audio-tools.md) | 10 |
 
 ## Check them yourself

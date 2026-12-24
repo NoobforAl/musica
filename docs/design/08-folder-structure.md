@@ -11,7 +11,7 @@ MuseLang/
 ├── go.mod
 ├── docs/
 │   ├── README.md                 start here
-│   ├── phase4-plan.md … phase10-plan.md
+│   ├── phase6-plan.md … phase10-plan.md  only phases that are not finished
 │   ├── open-checks.md            what is left from finished phases
 │   ├── design/                   these documents
 │   └── spec/                     language specification (phase 1)

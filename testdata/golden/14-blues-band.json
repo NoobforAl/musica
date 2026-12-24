@@ -1,0 +1,3032 @@
+{
+ "pieces": [
+  {
+   "name": "Late Train",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 3,
+      "start": "2",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 4,
+      "start": "3",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 5,
+      "start": "4",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 6,
+      "start": "5",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 7,
+      "start": "6",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 8,
+      "start": "7",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "92",
+      "to": "92",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "C major"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 8
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "sax",
+     "instrument": "TenorSax",
+     "pan": "left 15"
+    },
+    {
+     "id": "pf",
+     "instrument": "Piano",
+     "volume": "70",
+     "pan": "right 25"
+    },
+    {
+     "id": "bass",
+     "instrument": "BassGuitar"
+    },
+    {
+     "id": "dr",
+     "instrument": "DrumKit"
+    }
+   ],
+   "cells": [
+    {
+     "player": "sax",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "rest",
+         "length": "1/8"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Eb5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 44
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "pf",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Stabs",
+         "args": [
+          "root=C4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4",
+               "Bb4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 19
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4",
+               "Bb4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 21
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 45
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "bass",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Walk",
+         "args": [
+          "root=C2"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 10
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 11
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 12
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 13
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 46
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "dr",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Cymbals",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "openhat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 27
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 47
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Drums",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 31
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "snare",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 32
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 33
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 33
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "snare",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 34
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 48
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "sax",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 52
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 52
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "pf",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Stabs",
+         "args": [
+          "root=C4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4",
+               "Bb4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 19
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4",
+               "Bb4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 21
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 53
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "bass",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Walk",
+         "args": [
+          "root=C2"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 10
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 11
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 12
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 13
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 54
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "dr",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Cymbals",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "openhat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 27
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 55
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Drums",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 31
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "snare",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 32
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 33
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 33
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "snare",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 34
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 56
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "sax",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "rest",
+         "length": "1/8"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 60
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 60
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 60
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Eb5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 60
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 60
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "pf",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Stabs",
+         "args": [
+          "root=F4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F4",
+               "A4",
+               "Eb5"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 19
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F4",
+               "A4",
+               "Eb5"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 21
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 61
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "bass",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Walk",
+         "args": [
+          "root=F2"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 10
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 11
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C3"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 12
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "D3"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 13
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 62
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "dr",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Cymbals",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "openhat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 27
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 63
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Drums",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 31
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "snare",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 32
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 33
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 33
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "snare",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 34
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 64
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "sax",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "3/4",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "pf",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Stabs",
+         "args": [
+          "root=C4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4",
+               "Bb4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 19
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4",
+               "Bb4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 21
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 69
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "bass",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Walk",
+         "args": [
+          "root=C2"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 10
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 11
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 12
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 13
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 70
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "dr",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Cymbals",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "openhat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 27
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 71
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Drums",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 31
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "snare",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 32
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 33
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 33
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "snare",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 34
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 72
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "sax",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Eb5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 76
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "pf",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Stabs",
+         "args": [
+          "root=G3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G3",
+               "B3",
+               "F4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 19
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G3",
+               "B3",
+               "F4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 21
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 77
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "bass",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Walk",
+         "args": [
+          "root=G2"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 10
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "B2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 11
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "D3"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 12
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 13
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 78
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "dr",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Cymbals",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "openhat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 27
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 79
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Drums",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 31
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "snare",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 32
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 33
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 33
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "snare",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 34
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 80
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "sax",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Eb5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 84
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "pf",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Stabs",
+         "args": [
+          "root=F3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F3",
+               "A3",
+               "Eb4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 19
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F3",
+               "A3",
+               "Eb4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 21
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 85
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "bass",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Walk",
+         "args": [
+          "root=F2"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 10
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 11
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C3"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 12
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "D3"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 13
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 86
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "dr",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Cymbals",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "hihat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 26
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "openhat",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 27
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 87
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Drums",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 31
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "snare",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 32
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 33
+              }
+             },
+             {
+              "kind": "note",
+              "drum": "kick",
+              "length": "1/8",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 33
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "drum": "snare",
+              "length": "1/4",
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 34
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 88
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "sax",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "3/4",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 93
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "pf",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Stabs",
+         "args": [
+          "root=C4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4",
+               "Bb4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 19
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "rest",
+              "length": "1/4"
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4",
+               "Bb4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/14-blues-band.muse",
+               "line": 21
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 94
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "bass",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C2"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 95
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/2"
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "dr",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "drum": "crash",
+         "length": "1/4",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "drum": "tom1",
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "drum": "tom1",
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "drum": "tom2",
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "drum": "tom2",
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "drum": "tom3",
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "drum": "tom3",
+         "length": "1/8",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 96
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "sax",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 100
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7"
+    },
+    {
+     "player": "pf",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C4",
+          "E4",
+          "Bb4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 101
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7"
+    },
+    {
+     "player": "bass",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C2"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 102
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7"
+    },
+    {
+     "player": "dr",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "drum": "crash",
+         "length": "1",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 103
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "drum": "kick",
+         "length": "1",
+         "origin": {
+          "file": "examples/14-blues-band.muse",
+          "line": 104
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7"
+    }
+   ],
+   "loudness": [
+    {
+     "word": "mf",
+     "from": "0",
+     "to": "8",
+     "narrow": 0
+    }
+   ]
+  }
+ ]
+}

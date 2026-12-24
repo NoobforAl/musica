@@ -1,0 +1,106 @@
+// A slow blues for four players. The sounds of the drums have names in place of notes.
+
+use TenorSax   as sax { pan left 15% }
+use Piano      as pf { pan right 25%  volume 70% }
+use BassGuitar as bass
+use DrumKit    as dr
+
+// The bass walks up a chord.
+pattern Walk(root) {
+    root quarter
+    root + majorThird quarter
+    root + perfectFifth quarter
+    root + majorSixth quarter
+}
+
+// Two short chords after the beat.
+pattern Stabs(root) {
+    rest quarter
+    chord root root + majorThird root + minorSeventh quarter staccato
+    rest quarter
+    chord root root + majorThird root + minorSeventh quarter staccato
+}
+
+// Hands and feet: "also" plays the second line together with the first.
+pattern Cymbals {
+    hihat x7 each eighth
+    openhat eighth
+}
+
+pattern Drums {
+    kick quarter
+    snare quarter
+    kick x2 each eighth
+    snare quarter
+}
+
+composition "Late Train" {
+    tempo 92
+    meter 4/4
+    key C major
+    mf
+
+    measure 1 {
+        sax.  rest eighth  G4 Bb4 C5 each eighth  Eb5 quarter  C5 quarter
+        pf.   Stabs(C4)
+        bass. Walk(C2)
+        dr.   Cymbals()
+        also dr. Drums()
+    }
+
+    measure 2 {
+        sax.  Bb4 half  G4 quarter  rest quarter
+        pf.   Stabs(C4)
+        bass. Walk(C2)
+        dr.   Cymbals()
+        also dr. Drums()
+    }
+
+    measure 3 {
+        sax.  rest eighth  A4 C5 D5 each eighth  Eb5 quarter  C5 quarter
+        pf.   Stabs(F4)
+        bass. Walk(F2)
+        dr.   Cymbals()
+        also dr. Drums()
+    }
+
+    measure 4 {
+        sax.  C5 half.  rest quarter
+        pf.   Stabs(C4)
+        bass. Walk(C2)
+        dr.   Cymbals()
+        also dr. Drums()
+    }
+
+    measure 5 {
+        sax.  D5 quarter accent  Eb5 D5 each eighth  B4 quarter  G4 quarter
+        pf.   Stabs(G3)
+        bass. Walk(G2)
+        dr.   Cymbals()
+        also dr. Drums()
+    }
+
+    measure 6 {
+        sax.  C5 quarter accent  Eb5 C5 each eighth  A4 quarter  F4 quarter
+        pf.   Stabs(F3)
+        bass. Walk(F2)
+        dr.   Cymbals()
+        also dr. Drums()
+    }
+
+    // The drums lead to the end.
+    measure 7 {
+        sax.  C5 half.  rest quarter
+        pf.   Stabs(C4)
+        bass. C2 half  rest half
+        dr.   crash quarter  tom1 tom1 tom2 tom2 tom3 tom3 each eighth
+    }
+
+    measure 8 {
+        sax.  C5 whole
+        pf.   chord C4 E4 Bb4 whole
+        bass. C2 whole
+        dr.   crash whole
+        also dr. kick whole
+    }
+}
