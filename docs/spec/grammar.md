@@ -166,6 +166,7 @@ Both forms mean the same, and both can have a short name: `use Soprano as so`.
 | Goal | Write |
 |---|---|
 | Chord | `chord D4 F4 A4 half` |
+| Guitar frets | `guitar.string D3 4 3 2 1 each eighth` |
 | Rest | `rest quarter` |
 | Repeat | `repeat 4 { measure { … } }` or `repeat 4 { D4 eighth }` |
 | Different endings | `repeat 2 { … ending 1 { … } ending 2 { … } }` |
@@ -219,6 +220,7 @@ line         = [ "then" | "also" ] item { item } | sings ;
 sings        = "sings" [ "verse" integer ] string ;
 item         = { PREFIX } ( sound [ length ] { mark } [ TIMES ]
                           | group [ TIMES ] | repeatnotes
+                          | "string" PITCH integer { integer }
                           | "same" [ "as" "measure" integer ]
                           | dynamic | "cresc" | "dim" )
              | "each" length { mark } ;
@@ -293,7 +295,8 @@ name         = CAPNAME | LOWNAME ;
 9. A loudness word alone on a line covers a block (`wide` in the grammar). In a measure it must come before the notes.
 10. A `tie` must lead to the same note, by the same player, straight after it.
 11. A short name cannot look like a length, such as `q`.
-12. A pattern that is longer than a measure must be the only thing its instrument plays there. It continues into the next measures, where that instrument must have nothing written.
+12. After `string`, numbers are frets, not beats. Use `each` with a word for the length, or let the notes share the measure. The string is named by its open note with its octave, because a guitar has two E strings.
+13. A pattern that is longer than a measure must be the only thing its instrument plays there. It continues into the next measures, where that instrument must have nothing written.
 
 ## Open points
 
