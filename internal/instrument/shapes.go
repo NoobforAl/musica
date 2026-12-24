@@ -35,26 +35,32 @@ func Fingers(frets []int) int {
 
 // Shape finds a way to hold a chord on a fretted instrument: a fret for each string, or -1.
 // open are the keys of the open strings. chord are the notes of the chord as semitones above
-// the lowest C, with the root first. It is nil if there is none.
-func Shape(open []int, frets int, chord []int) []int {
+// the lowest C, with the root first. It is nil if there is none. steps is how long it may search: a guitar needs
+// some thousands, but an instrument with very many strings would never end.
+func Shape(open []int, frets int, chord []int, steps *int) []int {
 	const highest, wide = 12, 4
 	var best []int
 	least := math.MaxInt
 	root := chord[0] % 12
 	rising := slices.IsSorted(open) // on a ukulele the first string is not the lowest
 	at := make([]int, len(open))
-	var try func(s, first int)
-	try = func(s, first int) {
+	// ended says that a string after the played ones is silent. A hand cannot strum past it,
+	// so all later ones are silent too.
+	var try func(s, first int, begun, ended bool)
+	try = func(s, first int, begun, ended bool) {
+		if *steps--; *steps < 0 || Fingers(at[:s]) > 4 {
+			return
+		}
 		if s < len(open) {
 			for f := range min(frets, highest) + 1 {
-				if f > 0 && (f < first || f >= first+wide) || !slices.ContainsFunc(chord, func(c int) bool { return (open[s]+f-c)%12 == 0 }) {
+				if ended || f > 0 && (f < first || f >= first+wide) || !slices.ContainsFunc(chord, func(c int) bool { return (open[s]+f-c)%12 == 0 }) {
 					continue
 				}
 				at[s] = f
-				try(s+1, first)
+				try(s+1, first, true, false)
 			}
 			at[s] = -1
-			try(s+1, first)
+			try(s+1, first, begun, begun)
 			return
 		}
 		from, to, found := -1, -1, map[int]bool{}
@@ -67,8 +73,8 @@ func Shape(open []int, frets int, chord []int) []int {
 				found[(open[i]+f)%12] = true
 			}
 		}
-		if from < 0 || slices.Contains(at[from:to+1], -1) || len(found) < len(chord) || Fingers(at) > 4 {
-			return // a hand cannot strum past a silent string in the middle
+		if len(found) < len(chord) {
+			return
 		}
 		cost := 3*(from+len(at)-1-to) + 3*Fingers(at)
 		if rising && (open[from]+at[from])%12 != root {
@@ -83,7 +89,7 @@ func Shape(open []int, frets int, chord []int) []int {
 		}
 	}
 	for first := 1; first <= min(frets, highest); first++ {
-		try(0, first)
+		try(0, first, false, false)
 	}
 	return best
 }

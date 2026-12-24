@@ -946,6 +946,23 @@ func columnBytes(f *source.File, at int) int {
 
 // ---- Guitar chords ----
 
+// shape looks up how to hold a chord. All chords of a file share one limit.
+func (c *compiler) shape(open []int, frets int, chord []int) []int {
+	const most = 10_000_000
+	name := fmt.Sprint(open, frets, chord)
+	if s, ok := c.shapes[name]; ok {
+		return s
+	}
+	left := most - c.looked
+	s := instrument.Shape(open, frets, chord, &left)
+	c.looked = most - left
+	if c.shapes == nil {
+		c.shapes = map[string][]int{}
+	}
+	c.shapes[name] = s
+	return s
+}
+
 // pluck finds the notes of a chord by its name: one for each string in the order written, or
 // all of them together.
 func (pl *place) pluck(it *syntax.Item) ([]ir.Note, bool) {
@@ -982,7 +999,7 @@ func (pl *place) pluck(it *syntax.Item) ([]ir.Note, bool) {
 				shape = append(shape, int(f-'0'))
 			}
 		}
-	} else if shape = instrument.Shape(open, pl.inst.Frets, keys); shape == nil {
+	} else if shape = pl.b.shape(open, pl.inst.Frets, keys); shape == nil {
 		pl.fail(it.Name.Span, "E602", "Muse finds no way to hold the chord "+chord+" on this instrument.", chordHelp(chord))
 		return nil, false
 	}

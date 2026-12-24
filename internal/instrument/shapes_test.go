@@ -19,12 +19,16 @@ func TestShape(t *testing.T) {
 				for _, s := range steps {
 					chord = append(chord, root+s)
 				}
-				shape := Shape(open, 15, chord)
+				left := 200_000
+				shape := Shape(open, 15, chord, &left)
 				if shape == nil {
 					if name != "bass" && name != "mandolin" {
 						t.Errorf("%s: no shape for %d%s", name, root, kind)
 					}
 					continue
+				}
+				if left < 100_000 {
+					t.Errorf("%s: the search took %d steps", name, 200_000-left)
 				}
 				low, high, notes := 99, 0, map[int]bool{}
 				for s, f := range shape {
@@ -43,7 +47,8 @@ func TestShape(t *testing.T) {
 	}
 	// The search finds the shapes that every guitarist learns first.
 	for want, chord := range map[string][]int{"022000": {4, 7, 11}, "022100": {4, 8, 11}, "x02210": {9, 0, 4}, "x32010": {0, 4, 7}, "xx0232": {2, 6, 9}} {
-		got := strings.ReplaceAll(strings.Trim(strings.ReplaceAll(fmt.Sprint(Shape(tunings["guitar"], 19, chord)), " ", ""), "[]"), "-1", "x")
+		steps := 10_000
+		got := strings.ReplaceAll(strings.Trim(strings.ReplaceAll(fmt.Sprint(Shape(tunings["guitar"], 19, chord, &steps)), " ", ""), "[]"), "-1", "x")
 		if got != want {
 			t.Errorf("%v: %s, not %s", chord, got, want)
 		}

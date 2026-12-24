@@ -142,6 +142,7 @@ func Piece(p *ir.Piece, o Options) []*Finding {
 }
 
 type checker struct {
+	steps   int // of the search for strings
 	p       *ir.Piece
 	player  *ir.Player
 	events  []ir.Event // its notes, in the order of time
@@ -332,6 +333,9 @@ func (c *checker) reaches(t tone, s int) bool {
 	return t.key >= open.MIDI() && (c.inst.Frets == 0 || t.key <= open.MIDI()+c.inst.Frets)
 }
 
+// maxSteps ends the search for one player. After it, everything counts as playable.
+const maxSteps = 20_000_000
+
 func (c *checker) fits(tones []tone) bool {
 	if len(tones) > len(c.inst.Open) {
 		return false
@@ -339,6 +343,9 @@ func (c *checker) fits(tones []tone) bool {
 	used := make([]bool, len(c.inst.Open))
 	var try func(int) bool
 	try = func(i int) bool {
+		if c.steps++; c.steps > maxSteps {
+			return true
+		}
 		if i == len(tones) {
 			return true
 		}

@@ -10,6 +10,20 @@ import (
 type Neck struct {
 	Open  []int // the keys of the open strings, in the order they are strung
 	Frets int   // 0 for a violin
+	steps *int  // how many the search may still take; nil has no limit
+}
+
+// maxSteps is for one player in one piece. When it is used up, everything counts as playable:
+// an instrument with twenty strings and huge chords could otherwise take years.
+const maxSteps = 20_000_000
+
+// out uses a step, and reports whether there are none left.
+func (n Neck) out() bool {
+	if n.steps == nil {
+		return false
+	}
+	*n.steps--
+	return *n.steps < 0
 }
 
 // reach is how many frets the hand covers when the first finger is at one. They get narrower
@@ -42,6 +56,9 @@ func (n Neck) shape(m Moment, first, wide, fingers int) bool {
 	}
 	var try func(i int) bool
 	try = func(i int) bool {
+		if n.out() {
+			return true
+		}
 		if i == len(m.Notes) {
 			return n.holds(at, fingers, m.Pizz)
 		}
@@ -85,6 +102,8 @@ func (n Neck) pressed(m Moment) bool { return !n.shape(m, 1, 0, 0) }
 // string are left out: another rule finds them.
 func Strings(n Neck, moments []Moment, l Limits) (out []Problem) {
 	const fingers = 4
+	steps := maxSteps
+	n.steps = &steps
 	last := n.last()
 	at := make([]float64, last+1) // when the hand was last busy with its first finger here
 	reset := func(to float64) {
@@ -160,6 +179,9 @@ func (n Neck) stretch(m Moment) (Problem, bool) {
 	for wide := 1; wide <= n.last(); wide++ {
 		for p := 1; p <= n.last(); p++ {
 			if n.shape(m, p, wide, len(n.Open)) {
+				if n.out() {
+					return Problem{}, false
+				}
 				if wide <= 4 {
 					return Problem{Kind: Fingers}, true
 				}

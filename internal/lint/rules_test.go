@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/BurntSushi/toml"
 
@@ -155,5 +156,24 @@ func TestMoreRules(t *testing.T) {
 		if s := strings.Join(got, " "); s != c.want {
 			t.Errorf("%s\ngot %q, want %q", c.body, s, c.want)
 		}
+	}
+}
+
+// An instrument can have any number of strings. That must not take forever.
+func TestManyStrings(t *testing.T) {
+	keys := ""
+	for i := range 24 {
+		keys += fmt.Sprintf(" %s%d", []string{"C", "D", "E", "F", "G", "A"}[i%6], 2+i/12)
+	}
+	text := "instrument Wall like Guitar { strings" + keys + " }\ncomposition X {\n    instrument Wall\n"
+	for i, chord := range []string{"C", "Dm7", "F#maj7", "Bbdim"} {
+		text += fmt.Sprintf("    measure %d { pluck %s half  chord C2 C#2 D2 D#2 E2 F2 F#2 G2 G#2 A2 A#2 B2 C3 C#3 D3 D#3 E3 half }\n", i+1, chord)
+	}
+	start := time.Now()
+	Piece(compile(t, "x.muse", text+"}\n").Pieces[0], Options{})
+	if d := time.Since(start); d > 20*time.Second {
+		t.Errorf("took %v", d)
+	} else {
+		t.Log(d)
 	}
 }

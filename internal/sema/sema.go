@@ -39,6 +39,8 @@ func (c *compiler) compile(f *syntax.File) *ir.Music {
 const maxFiles = 200
 
 type compiler struct {
+	shapes  map[string][]int                // chords that were looked up, by strings and name
+	looked  int                             // steps of that search
 	places  map[*syntax.Composition]*Places // nil if nobody asked for them
 	sources map[string]*source.File
 	calls   []diag.Place // the uses of patterns that are being worked out
