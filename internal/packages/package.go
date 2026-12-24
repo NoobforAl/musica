@@ -239,7 +239,7 @@ func contents(files []file) (*Contents, error) {
 	seen := map[string]bool{}
 	var total int64
 	for _, f := range files {
-		if !slices.Contains(allowed, strings.ToLower(path.Ext(f.name))) && !strings.HasPrefix(path.Base(f.name), "LICENSE") {
+		if ext := strings.ToLower(path.Ext(f.name)); !slices.Contains(allowed, ext) && (ext != "" || !strings.HasPrefix(path.Base(f.name), "LICENSE")) {
 			c.Left = append(c.Left, f.name)
 			continue
 		}
@@ -344,6 +344,16 @@ func checkName(name string) error {
 		return errors.New("names that begin with muse/ are kept for Muse itself")
 	}
 	return nil
+}
+
+// Plain takes away signs that could control a terminal. Messages can hold words of strangers.
+func Plain(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r != '\n' && unprintable(r) {
+			return '?'
+		}
+		return r
+	}, s)
 }
 
 // copyTo writes the files into a folder and returns the sum of the whole package. Without a

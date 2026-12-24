@@ -223,7 +223,7 @@ func (p *Piece) Download(ctx context.Context, address string, size func(int64)) 
 	defer func() { _ = resp.Body.Close() }()
 	switch {
 	case resp.StatusCode != http.StatusOK:
-		return nil, nil, fmt.Errorf("the download failed: %s", resp.Status)
+		return nil, nil, fmt.Errorf("the download failed: %d %s", resp.StatusCode, http.StatusText(resp.StatusCode))
 	case strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html"):
 		return nil, nil, errors.New("this address shows a web page. Copy the address of the zip file itself")
 	case resp.ContentLength > maxZip:

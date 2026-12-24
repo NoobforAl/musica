@@ -200,7 +200,7 @@ func fetch(ctx context.Context, base string, f File, to string) (err error) {
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != expected {
-		return fmt.Errorf("the download of %s failed: %s", f.Path, resp.Status)
+		return fmt.Errorf("the download of %s failed: %d %s", f.Path, resp.StatusCode, http.StatusText(resp.StatusCode))
 	}
 	var in io.Reader = resp.Body
 	if f.Zip != "" {

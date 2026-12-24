@@ -48,7 +48,7 @@ func packageCommand(args []string, stdout, stderr io.Writer) int {
 		err = inPiece(word, args, stdout)
 	}
 	if err != nil {
-		fmt.Fprintln(stderr, "muse:", err)
+		fmt.Fprintln(stderr, "muse:", packages.Plain(err.Error()))
 		return 1
 	}
 	return 0
@@ -263,7 +263,7 @@ func pack(folder string, stdout io.Writer) (err error) {
 	}
 	printCredits(stdout, c.About)
 	for _, left := range c.Left {
-		fmt.Fprintln(stdout, "Left out:", filepath.FromSlash(left))
+		fmt.Fprintln(stdout, "Left out:", packages.Plain(filepath.FromSlash(left)))
 	}
 	fmt.Fprintf(stdout, "Wrote %s, %s. Put it on a web site, and others can get it with: muse package add, and its address\n", name, studio.Megabytes(info.Size()))
 	return nil

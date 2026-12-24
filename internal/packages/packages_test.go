@@ -185,12 +185,12 @@ func TestAbout(t *testing.T) {
 func TestInstall(t *testing.T) {
 	// As GitHub packs it, with things that do not belong in a package.
 	data := zipped(t, entry{name: "oud-main/", mode: fs.ModeDir}, entry{name: "oud-main/package.toml", text: about}, entry{name: "oud-main/oud.muse", text: "one"},
-		entry{name: "oud-main/.github/x.yml"}, entry{name: "oud-main/setup.exe", text: "bad"}, entry{name: "oud-main/sounds/a.wav", text: "wave"})
+		entry{name: "oud-main/.github/x.yml"}, entry{name: "oud-main/setup.exe", text: "bad"}, entry{name: "oud-main/LICENSE.exe", text: "bad"}, entry{name: "oud-main/LICENSE.txt.lnk", text: "bad"}, entry{name: "oud-main/sounds/a.wav", text: "wave"})
 	c, err := read(data)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Left) != 1 || c.Left[0] != "setup.exe" || fmt.Sprint(c.Music()) != "[oud]" {
+	if fmt.Sprint(c.Left) != "[setup.exe LICENSE.exe LICENSE.txt.lnk]" || fmt.Sprint(c.Music()) != "[oud]" {
 		t.Error(c.Left, c.Music())
 	}
 	folder := t.TempDir()
@@ -347,5 +347,11 @@ func TestBadLocks(t *testing.T) {
 			p.Close()
 			t.Errorf("%s: no error", name)
 		}
+	}
+}
+
+func TestPlain(t *testing.T) {
+	if got := Plain("a\x1b[2J\nb\u202e é"); got != "a?[2J\nb? é" {
+		t.Errorf("%q", got)
 	}
 }
