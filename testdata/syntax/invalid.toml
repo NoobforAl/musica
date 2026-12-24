@@ -1,0 +1,629 @@
+# Wrong on purpose. Each case is a mistake a musician could make.
+# code and line are what Muse must report; message and help are the proposed words.
+# The codes are explained in docs/spec/messages.md.
+
+# ---- Reading the text ----
+[[case]]
+code = "E101"
+line = 1
+message = "This composition is never closed."
+help = "Add } at the end."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 }
+'''
+
+[[case]]
+code = "E102"
+line = 4
+message = "This } closes nothing."
+help = "Remove it, or check whether a { is missing above."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 }
+} }
+'''
+
+[[case]]
+code = "E103"
+line = 3
+message = "This text has no closing quote."
+help = 'Write "Di-es".'
+source = '''
+composition Song {
+    part Soprano {
+        D5 "Di-es half  A4 half
+    }
+}
+'''
+
+[[case]]
+code = "E104"
+line = 3
+message = "Muse does not use the sign |."
+help = "Give each measure its own { }."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 | G4 whole }
+}
+'''
+
+[[case]]
+code = "E104"
+line = 3
+message = "Muse does not use the sign ;."
+help = "Leave it out. A space or a new line is enough."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 half; D4 half; }
+}
+'''
+
+[[case]]
+code = "E105"
+line = 3
+message = 'Muse does not know the word "mesure".'
+help = "Did you mean measure?"
+source = '''
+composition Song {
+    instrument Piano
+    mesure 1 { C4 D4 E4 F4 }
+}
+'''
+
+[[case]]
+code = "E106"
+line = 3
+message = "There is no note H."
+help = "Notes are A to G. The German H is B, and the German B is Bb."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { H4 whole }
+}
+'''
+
+[[case]]
+code = "E107"
+line = 3
+message = 'Muse does not know the length "quater".'
+help = "Did you mean quarter?"
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 quater  D4 quarter  E4 half }
+}
+'''
+
+[[case]]
+code = "E108"
+line = 3
+message = "C12 is too high to exist."
+help = "The number after a note is the octave, 0 to 9. For a length, leave a space: C4 2."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C12 whole }
+}
+'''
+
+# ---- Names ----
+[[case]]
+code = "E201"
+line = 2
+message = '"vi" is not known.'
+help = "Add this line at the top: use Violin as vi"
+source = '''
+composition Song {
+    measure 1 { vi.D5 whole }
+}
+'''
+
+[[case]]
+code = "E202"
+line = 2
+message = '"vi" already means Violin, from line 1.'
+help = "Choose another short name for Viola, such as va."
+source = '''
+use Violin as vi
+use Viola as vi
+composition Song {
+    measure 1 { vi.D5 whole }
+}
+'''
+
+[[case]]
+code = "E203"
+line = 1
+message = '"q" cannot be a short name, because it means quarter.'
+help = "Choose another, such as vi."
+source = '''
+use Violin as q
+composition Song {
+    measure 1 { q.D5 whole }
+}
+'''
+
+[[case]]
+code = "E203"
+line = 1
+message = '"rest" cannot be a short name, because it is a Muse word.'
+help = "Choose another, such as vi."
+source = '''
+use Violin as rest
+composition Song {
+    measure 1 { rest.D5 whole }
+}
+'''
+
+[[case]]
+code = "E204"
+line = 1
+message = "Muse does not know the instrument Violinn."
+help = "Did you mean Violin?"
+source = '''
+use Violinn as vi
+composition Song {
+    measure 1 { vi.D5 whole }
+}
+'''
+
+[[case]]
+code = "E205"
+line = 1
+message = 'There is no file "patterns/missing.muse".'
+help = "The place is counted from the file you are writing."
+source = '''
+use "patterns/missing" as te
+composition Song {
+    instrument Piano
+    measure 1 { te.Arpeggio(C4) }
+}
+'''
+
+[[case]]
+code = "E206"
+line = 3
+message = "There is no pattern called Arpegio."
+help = "Write pattern Arpegio { }, or check the spelling."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { Arpegio(C4) }
+}
+'''
+
+# ---- Patterns ----
+[[case]]
+code = "E251"
+line = 2
+message = "The pattern Endless uses itself, so it would never end."
+help = "Use repeat 4 { } to play something several times."
+source = '''
+pattern Endless {
+    C4 quarter  Endless
+}
+composition Song {
+    instrument Piano
+    measure 1 { Endless }
+}
+'''
+
+[[case]]
+code = "E252"
+line = 6
+message = "Arpeggio needs 1 note, but was given none."
+help = "Write Arpeggio(C4)."
+source = '''
+pattern Arpeggio(root) {
+    root  root + 4  root + 7  root + 4  each quarter
+}
+composition Song {
+    instrument Piano
+    measure 1 { Arpeggio }
+}
+'''
+
+[[case]]
+code = "E253"
+line = 2
+message = "Notes in a pattern need a length."
+help = "Add one for all of them: each eighth"
+source = '''
+pattern Motif {
+    C4 D4 E4 F4
+}
+composition Song {
+    instrument Piano
+    measure 1 { Motif }
+}
+'''
+
+# ---- Measures and lengths ----
+[[case]]
+code = "E301"
+line = 3
+message = "Measure 1 has 5 beats for the piano, but 4/4 has 4."
+help = "Remove 1 beat, or move the last note to measure 2."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 half  D4 half  E4 quarter }
+}
+'''
+
+[[case]]
+code = "E302"
+line = 3
+message = "Measure 1 has 3 beats for the piano, but 4/4 has 4."
+help = "Add 1 beat, such as rest quarter."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 half  D4 quarter }
+}
+'''
+
+[[case]]
+code = "E303"
+line = 3
+message = "3 notes cannot share 4 beats evenly."
+help = "Add a note, write the lengths, or write { C4 D4 E4 } whole for a triplet."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 }
+}
+'''
+
+[[case]]
+code = "E304"
+line = 3
+message = "D4 has no length, and measure 1 is already full."
+help = "Shorten C4, or move D4 to measure 2."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole  D4 }
+}
+'''
+
+[[case]]
+code = "E305"
+line = 4
+message = "Measure 1 comes after measure 2."
+help = "Put the measures in order."
+source = '''
+composition Song {
+    instrument Piano
+    measure 2 { C4 whole }
+    measure 1 { D4 whole }
+}
+'''
+
+[[case]]
+code = "E306"
+line = 3
+message = "The last measure of this part has 3 beats, but 4/4 has 4."
+help = "Add 1 beat, such as rest quarter."
+source = '''
+composition Song {
+    part Violin {
+        C5 whole  D5 half  E5 quarter
+    }
+}
+'''
+
+[[case]]
+code = "E307"
+line = 3
+message = "Notes outside a measure need a length."
+help = "Write D5 quarter, or put the notes in measure { }."
+source = '''
+composition Song {
+    part Violin {
+        C5 D5 E5 F5
+    }
+}
+'''
+
+[[case]]
+code = "E308"
+line = 3
+message = "These notes are not in a measure."
+help = "Write measure 1 { C4 D4 E4 F4 }."
+source = '''
+composition Song {
+    instrument Piano
+    C4 D4 E4 F4
+}
+'''
+
+[[case]]
+code = "E309"
+line = 3
+message = '"each" has no notes before it.'
+help = "Write the notes first: C4 D4 E4 F4 each quarter"
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { each quarter  C4 D4 E4 F4 }
+}
+'''
+
+[[case]]
+code = "E310"
+line = 3
+message = "This tie leads to a different note."
+help = "A tie joins two notes of the same pitch. For a smooth change, write legato."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 half tie  D4 half }
+}
+'''
+
+# ---- Players and lines ----
+[[case]]
+code = "E401"
+line = 5
+message = "The piano has two lines in measure 1."
+help = 'Write "then" if this comes after the line above, or "also" if both sound together.'
+source = '''
+use Piano as pf
+composition Song {
+    measure 1 {
+        pf.C4 half
+        pf.E4 half
+    }
+}
+'''
+
+[[case]]
+code = "E402"
+line = 4
+message = "This line has two players, vi and vc."
+help = "Give each player their own line."
+source = '''
+use Violin as vi
+use Cello as vc
+composition Song {
+    measure 1 { vi.D5 half  vc.D3 half }
+}
+'''
+
+[[case]]
+code = "E403"
+line = 3
+message = '"then" has nothing before it.'
+help = 'Remove "then".'
+source = '''
+use Piano as pf
+composition Song {
+    measure 1 { then pf.C4 whole }
+}
+'''
+
+[[case]]
+code = "E404"
+line = 2
+message = "Who plays this?"
+help = "Add instrument Piano to the composition, or start the line with a short name."
+source = '''
+composition Song {
+    measure 1 { C4 D4 E4 F4 }
+}
+'''
+
+[[case]]
+code = "E405"
+line = 3
+message = "tempo is for everyone, so it cannot be inside a part."
+help = "Move it out of part vi."
+source = '''
+use Violin as vi
+composition Song {
+    part vi { tempo 120
+        measure 1 { D5 whole }
+    }
+}
+'''
+
+[[case]]
+code = "E406"
+line = 5
+message = "Loudness for the whole measure must come before the notes."
+help = "Move ff to the first line, or write it before a note: vi. ff D5"
+source = '''
+use Violin as vi
+composition Song {
+    measure 1 {
+        vi.D5 whole
+        ff
+    }
+}
+'''
+
+[[case]]
+code = "E407"
+line = 3
+message = "The violin plays nothing in measure 1, so there is nothing to copy."
+help = "Check the measure number."
+source = '''
+use Violin as vi
+composition Song {
+    measure 2 { vi. same as measure 1 }
+}
+'''
+
+[[case]]
+code = "E408"
+line = 7
+message = "The piano is still playing Long from measure 1."
+help = "Long lasts 2 measures. Start this in measure 3."
+source = '''
+pattern Long {
+    C4 whole  D4 whole
+}
+composition Song {
+    instrument Piano
+    measure 1 { Long }
+    measure 2 { E4 whole }
+}
+'''
+
+# ---- Words ----
+[[case]]
+code = "E501"
+line = 5
+message = "There are 3 syllables but only 2 notes."
+help = "Add a note, or remove a syllable."
+source = '''
+use Soprano as so
+composition Song {
+    measure 1 {
+        so. D5 A4
+        sings "Di-es i"
+    }
+}
+'''
+
+[[case]]
+code = "E501"
+line = 5
+message = "There are 4 notes but only 2 syllables."
+help = 'To hold a syllable for one more note, write _: "Di- _ es _"'
+source = '''
+use Soprano as so
+composition Song {
+    measure 1 {
+        so. D5 C5 B4 A4
+        sings "Di-es"
+    }
+}
+'''
+
+[[case]]
+code = "E502"
+line = 3
+message = "These words have no notes above them."
+help = "Write the singer's notes first, then sings."
+source = '''
+composition Song {
+    measure 1 {
+        sings "Di-es"
+    }
+}
+'''
+
+[[case]]
+code = "E503"
+line = 5
+message = 'The word "Di-" is never finished.'
+help = "Write the rest of the word, or remove the hyphen."
+source = '''
+use Soprano as so
+composition Song {
+    measure 1 {
+        so. D5
+        sings "Di-"
+    }
+}
+'''
+
+# ---- Guitar chords ----
+[[case]]
+code = "E601"
+line = 3
+message = "String 6 is not played in a D chord."
+help = "A D chord uses strings 4, 3, 2 and 1."
+source = '''
+composition Song {
+    instrument Guitar
+    measure 1 { pluck D 6 3 2 1 }
+}
+'''
+
+[[case]]
+code = "E602"
+line = 3
+message = "Muse has no guitar shape for the chord G#m7."
+help = "Write the notes instead: chord G#2 B3 D#4 F#4"
+source = '''
+composition Song {
+    instrument Guitar
+    measure 1 { pluck G#m7 6 4 3 2 }
+}
+'''
+
+# ---- Settings and repeats ----
+[[case]]
+code = "E701"
+line = 3
+message = "A repeat needs a number of times, 1 or more."
+help = "Write repeat 2 { }."
+source = '''
+composition Song {
+    instrument Piano
+    repeat 0 { measure { C4 whole } }
+}
+'''
+
+[[case]]
+code = "E702"
+line = 6
+message = "There is no third time: this repeat plays 2 times."
+help = "Write repeat 3, or ending 2."
+source = '''
+composition Song {
+    instrument Piano
+    repeat 2 {
+        measure { C4 whole }
+        ending 1 { measure { D4 whole } }
+        ending 3 { measure { E4 whole } }
+    }
+}
+'''
+
+[[case]]
+code = "E703"
+line = 2
+message = "4/3 is not a meter."
+help = "The second number is 1, 2, 4, 8, 16 or 32."
+source = '''
+composition Song {
+    meter 4/3
+    instrument Piano
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E704"
+line = 2
+message = "The tempo must be more than 0."
+help = "A calm piece is around 70, a lively one around 130."
+source = '''
+composition Song {
+    tempo 0
+    instrument Piano
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E705"
+line = 2
+message = "There is no section called Bridge."
+help = "This composition has: Verse."
+source = '''
+composition Song {
+    order Verse, Bridge
+    instrument Piano
+    section Verse { measure 1 { C4 whole } }
+}
+'''

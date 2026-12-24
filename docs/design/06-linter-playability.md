@@ -56,7 +56,7 @@ A custom profile overrides any value, so a pianist can enter their own span.
 
 **Fretted.** For each chord, list all string and fret assignments and remove those that reuse a string or exceed the stretch or finger count. If none remain **before** applying the stretch limit, the result is `proven`; if none remain after, `likely`. Then find the best route through the piece, treating hand movement as cost, as in Sayegh's shortest-path model. Following Hori and Sagayama, report the **hardest single move**, because one impossible shift matters more than a good average.
 
-**Keyboard.** Split notes between hands, then assign fingers with dynamic programming using Parncutt-style span limits. Explicit staves are treated as a preference, not a rule, because hands may cross.
+**Keyboard.** Split notes between hands, then assign fingers with dynamic programming using Parncutt-style span limits. Explicit staves are treated as a preference, not a rule, because hands may cross. Only notes struck together can be `proven`: held notes may be kept by the pedal, so they are at most `likely`. The [experiment](../phase1/experiments.md#s3-fingering) found this with a piece by Schoenberg.
 
 **Bowed.** Double stops need adjacent strings; three or four notes are treated as a broken chord. Position shifts are costed as for fretted instruments.
 

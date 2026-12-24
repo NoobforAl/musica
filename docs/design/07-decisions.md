@@ -60,6 +60,11 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | nlohmann/json reads the plan in the engine; `gomidi/midi` and `BurntSushi/toml` in Go | JSON comes before FlatBuffers (row 19), so the engine needs a reader. [Packages](../dependencies.md) |
 | 2026-12-24 | FFmpeg reads and writes sound files, as LGPL shared libraries. Replaces miniaudio's readers and the planned libFLAC | Requested by the owner; covers far more formats. [Rules](../dependencies.md#ffmpeg-rules) |
 | 2026-12-24 | Catch2 for C++ tests | Tolerances, many inputs for one test, and speed measurement |
+| 2026-12-24 | Rows 15, 16, 20, 21 and 24 confirmed: exact fractions, flicks, miniaudio, sfizz and Verovio | [Phase 1 experiments](../phase1/experiments.md) |
+| 2026-12-24 | `go-muse/musicxml` reads and writes MusicXML | It passed the W3C test suite |
+| 2026-12-24 | On piano, held notes cannot prove that something is impossible | The pedal can hold them |
+| 2026-12-24 | Proposed: the key signature and earlier sharps never change a note; `F4` is always F natural | Each note can be read alone. It differs from paper, so the musician test checks it |
+| 2026-12-24 | Proposed: a repeat for everyone counts its measures once, a repeat in one part counts them each time | The first matches printed music; the second cannot be printed with repeat signs |
 
 ## Decisions the project owner must make
 

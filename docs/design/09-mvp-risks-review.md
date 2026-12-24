@@ -69,6 +69,15 @@ Messages use musical terms: "bar 5 has 3½ beats but 4/4 needs 4", never "unexpe
 
 **Reference works.** A single melody, a two-part Bach invention, a string quartet movement, and finally a movement of Mozart's Requiem. The compositions are public domain. Modern *editions* and existing encodings may not be, so check each source file.
 
+Checked on 2026-12-24:
+
+| Work | Source | Licence | Use |
+|---|---|---|---|
+| Single melody with words | [OpenScore Lieder](https://github.com/OpenScore/Lieder) | CC0-1.0 | Yes |
+| String quartet movement | [OpenScore String Quartets](https://github.com/OpenScore/StringQuartets) | CC0-1.0 | Yes |
+| Mozart, Requiem | [Mutopia](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=364) | CC0-1.0, see the [note](12-views-and-model.md#the-requiem-example) | Yes |
+| Bach, Invention 1 | Mutopia | Says both CC BY-SA 4.0 and 3.0 | **Do not copy.** Type the notes from the Bach-Gesellschaft score, whose copyright has expired |
+
 **Budgets [Assumption].** On an ordinary laptop: checking a 10,000-note piece under 200 ms; editor feedback under 100 ms; offline rendering of 20 parts faster than real time.
 
 ## Security

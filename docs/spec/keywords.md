@@ -45,7 +45,7 @@ Each of these is followed by `{ }`.
 | `tempo` | Quarter notes per minute, or another length | `tempo 90`, `tempo half = 90` | 2 |
 | `to` | Gradual change over the next measure | `tempo 90 to 120` | 2 |
 | `meter` | Beats in a measure | `meter 3/4` | 2 |
-| `key` | `major` or `minor` | `key D minor` | 2 |
+| `key` | `major` or `minor`, for the printed page. It never changes a note | `key D minor` | 2 |
 | `pickup` | A short first measure | `pickup quarter` | 2 |
 | `by` | Composer | `by "W. A. Mozart"` | 2 |
 | `language` | Language of the words | `language Latin` | 2 |

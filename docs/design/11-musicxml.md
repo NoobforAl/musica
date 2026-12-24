@@ -25,14 +25,14 @@ MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and 
 
 | Tool | Language, licence | Use |
 |---|---|---|
-| **go-muse/musicxml** | Go, MIT | **Evaluate first.** Typed 4.0 model generated from the official XSD, validation, `.mxl` support, standard library only |
+| **go-muse/musicxml** | Go, MIT | **Chosen.** Typed 4.0 model generated from the official XSD, validation, `.mxl` support, standard library only |
 | **Our own writer** | Go | Fallback. Export needs only a modest subset |
 | **webern/mx** 0.7.6 | C++20, MIT | Not suitable: exporting belongs on the Go side |
 | **music21** | Python, BSD | Independent checker in tests |
 | **W3C musicxmlTestSuite** | MIT | 185 files covering pitches to lyrics, plus damaged files found in the wild |
 | **Verovio** | LGPL-3.0 | Draws the score |
 
-**[Fact]** `go-muse/musicxml` describes itself as pre-1.0, developed with substantial AI assistance, and advises evaluation before production use. Adopt it only if it passes the W3C suite in our own tests, and keep it behind `internal/export/musicxml` so it can be replaced. It is unrelated to this project despite its name, and is one more example of the naming problem.
+**[Fact]** `go-muse/musicxml` describes itself as pre-1.0, developed with substantial AI assistance, and advises evaluation before production use. It [passed the W3C suite](../phase1/experiments.md#go-musemusicxml-022) in our test on 2026-12-24, so we use it, but keep it behind `internal/export/musicxml` so it can be replaced. It is unrelated to this project despite its name, and is one more example of the naming problem.
 
 ## How Muse maps to MusicXML
 
@@ -43,6 +43,8 @@ MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and 
 | Bar | `measure` | A pickup uses `implicit="yes"` |
 | View | Always written `score-partwise` | Muse's own view does not matter |
 | `C#4` | `step` C, `alter` 1, `octave` 4 | Spelling is kept |
+| Sharps and flats to print | `accidental` | **Required.** Verovio does not work it out from `alter`; without it, C# is printed as C |
+| Beams | `beam` | Also required. Group within a beat |
 | `quarter.` | `type` quarter, one `dot`, plus `duration` | Both the written and the sounding length are required |
 | Tuplet | `time-modification` and `tuplet` | |
 | `tie` | `tie` (sound) **and** `tied` (drawing) | Omitting one is a common mistake |

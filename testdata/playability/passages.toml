@@ -1,0 +1,273 @@
+# Passages for testing the playability checks. Draft: players have not reviewed them yet.
+#
+# expect = "ok"      people can play it: no warning
+#          "proven"  nobody can play it on this instrument
+#          "likely"  too hard for an advanced player
+# measures: one string for each measure. The tempo is 90 and the meter 4/4 unless stated.
+
+# ---- Guitar (E2 A2 D3 G3 B3 E4, 19 frets), playable ----
+[[passage]]
+name = "E minor chord, open position"
+instrument = "Guitar"
+expect = "ok"
+measures = ["chord E2 B2 E3 G3 B3 E4 whole"]
+
+[[passage]]
+name = "G major chord, open position"
+instrument = "Guitar"
+expect = "ok"
+measures = ["chord G2 B2 D3 G3 B3 G4 whole"]
+
+[[passage]]
+name = "F major barre chord"
+instrument = "Guitar"
+expect = "ok"
+measures = ["chord F2 C3 F3 A3 C4 F4 whole"]
+
+[[passage]]
+name = "B minor barre chord"
+instrument = "Guitar"
+expect = "ok"
+measures = ["chord B2 F#3 B3 D4 F#4 whole"]
+
+[[passage]]
+name = "A minor barre chord at the fifth fret"
+instrument = "Guitar"
+expect = "ok"
+measures = ["chord A2 E3 A3 C4 E4 A4 whole"]
+
+[[passage]]
+name = "Chord changes C, G, A minor, F"
+instrument = "Guitar"
+expect = "ok"
+measures = ["chord C3 E3 G3 C4 E4  chord G2 B2 D3 G3 B3 G4  chord A2 E3 A3 C4 E4  chord F2 C3 F3 A3 C4 F4"]
+
+[[passage]]
+name = "Finger-picking on A and D"
+instrument = "Guitar"
+expect = "ok"
+meter = "6/8"
+measures = ["pluck A 5 3 2 1 2 3", "pluck D 4 3 2 1 2 3"]
+
+[[passage]]
+name = "C major scale in first position"
+instrument = "Guitar"
+expect = "ok"
+measures = ["C3 D3 E3 F3 G3 A3 B3 C4 each eighth", "C4 B3 A3 G3 F3 E3 D3 C3 each eighth"]
+
+[[passage]]
+name = "Melody over an open bass string that keeps sounding"
+instrument = "Guitar"
+expect = "ok"
+measures = ["E4 F#4 G4 B4\nalso E2 whole"]
+
+[[passage]]
+name = "Harmonic interval of a tenth, moving up"
+instrument = "Guitar"
+expect = "ok"
+measures = ["chord C3 E4  chord D3 F4  chord E3 G4  chord F3 A4"]
+
+[[passage]]
+name = "Open strings, all six in turn"
+instrument = "Guitar"
+expect = "ok"
+measures = ["E2 A2 D3 G3 each eighth  B3 E4 each quarter"]
+
+[[passage]]
+name = "High E minor arpeggio up to the twelfth fret"
+instrument = "Guitar"
+expect = "ok"
+measures = ["E3 G3 B3 E4 each eighth  G4 B4 E5 B4 each eighth"]
+
+# ---- Piano, playable ----
+[[passage]]
+name = "C major chord in each hand"
+instrument = "Piano"
+expect = "ok"
+measures = ["chord C3 E3 G3 C4 E4 G4 whole"]
+
+[[passage]]
+name = "Octaves in both hands"
+instrument = "Piano"
+expect = "ok"
+measures = ["chord C2 C3 C5 C6 half  chord G1 G2 G4 G5 half"]
+
+[[passage]]
+name = "Ten notes, five in each hand"
+instrument = "Piano"
+expect = "ok"
+measures = ["chord C2 E2 G2 Bb2 C3 E4 G4 Bb4 D5 E5 whole"]
+
+[[passage]]
+name = "Broken chord accompaniment and melody"
+instrument = "Piano"
+expect = "ok"
+measures = ["C5 half E5 quarter G5 quarter\nalso C4 G4 E4 G4 C4 G4 E4 G4"]
+
+[[passage]]
+name = "Left hand reaching a ninth"
+instrument = "Piano"
+expect = "ok"
+measures = ["chord C3 G3 D4 E5 G5 whole"]
+
+[[passage]]
+name = "Lowest and highest notes, one in each hand"
+instrument = "Piano"
+expect = "ok"
+measures = ["chord A0 C8 whole"]
+
+[[passage]]
+name = "Fast scale in sixteenths"
+instrument = "Piano"
+expect = "ok"
+measures = ["C4 D4 E4 F4 G4 A4 B4 C5 D5 C5 B4 A4 G4 F4 E4 D4 each sixteenth"]
+
+[[passage]]
+name = "Cluster of neighbouring white keys"
+instrument = "Piano"
+expect = "ok"
+measures = ["chord C4 D4 E4 F4 G4 whole"]
+
+# ---- Guitar, impossible ----
+[[passage]]
+name = "E2 and F2 together"
+instrument = "Guitar"
+expect = "proven"
+why = "both need the lowest string"
+measures = ["chord E2 F2 B3 half rest half"]
+
+[[passage]]
+name = "Three low notes on two strings"
+instrument = "Guitar"
+expect = "proven"
+why = "E2, G2 and B2 need strings 6, 6 and 5"
+measures = ["chord E2 G2 B2 whole"]
+
+[[passage]]
+name = "Seven notes together"
+instrument = "Guitar"
+expect = "proven"
+why = "there are six strings"
+measures = ["chord E2 B2 E3 G3 B3 E4 G4 whole"]
+
+[[passage]]
+name = "Below the lowest string"
+instrument = "Guitar"
+expect = "proven"
+why = "D2 is lower than E2"
+measures = ["D2 whole"]
+
+[[passage]]
+name = "Above the last fret"
+instrument = "Guitar"
+expect = "proven"
+why = "D6 is higher than B5"
+measures = ["D6 whole"]
+
+[[passage]]
+name = "Two notes at the very top"
+instrument = "Guitar"
+expect = "proven"
+why = "both are only on the first string"
+measures = ["chord A5 B5 whole"]
+
+[[passage]]
+name = "Low note held while its string is needed"
+instrument = "Guitar"
+expect = "proven"
+why = "E2 must keep sounding, but G2 is on the same string"
+measures = ["B3 B3 B3 G2\nalso E2 whole"]
+
+[[passage]]
+name = "First fret and twelfth fret together"
+instrument = "Guitar"
+expect = "likely"
+why = "the hand would have to stretch across eleven frets"
+measures = ["chord F2 E5 whole"]
+
+[[passage]]
+name = "Bass and three high notes"
+instrument = "Guitar"
+expect = "likely"
+why = "G#2 is at fret 4, the others from fret 12 up"
+measures = ["chord G#2 G4 C5 F5 whole"]
+
+[[passage]]
+name = "Five different frets on five strings"
+instrument = "Guitar"
+expect = "likely"
+why = "it needs five fingers"
+measures = ["chord F2 B2 F3 Bb3 C#4 whole"]
+
+[[passage]]
+name = "Very fast jumps along the neck"
+instrument = "Guitar"
+expect = "likely"
+why = "eighteen frets and back, sixteen times a second"
+tempo = 240
+measures = ["chord F2 C3 F4 sixteenth  chord D5 A5 sixteenth  chord F2 C3 F4 sixteenth  chord D5 A5 sixteenth  rest half."]
+
+[[passage]]
+name = "Close low cluster"
+instrument = "Guitar"
+expect = "proven"
+why = "four notes between E2 and A2 have only two strings"
+measures = ["chord F2 G2 A2 Bb2 whole"]
+
+# ---- Piano, impossible ----
+[[passage]]
+name = "Above the last key"
+instrument = "Piano"
+expect = "proven"
+why = "D8 is higher than C8"
+measures = ["D8 whole"]
+
+[[passage]]
+name = "Below the first key"
+instrument = "Piano"
+expect = "proven"
+why = "G0 is lower than A0"
+measures = ["G0 whole"]
+
+[[passage]]
+name = "Low, middle and high together"
+instrument = "Piano"
+expect = "proven"
+why = "it needs three hands"
+measures = ["chord C1 C4 C7 whole"]
+
+[[passage]]
+name = "Thirteen keys spread out"
+instrument = "Piano"
+expect = "proven"
+why = "two hands have ten fingers"
+measures = ["chord C2 D#2 F#2 A2 C3 D#3 F#3 A3 C4 D#4 F#4 A4 C5 whole"]
+
+[[passage]]
+name = "Bass held under two far hands"
+instrument = "Piano"
+expect = "likely"
+why = "the held C1 needs a hand of its own, unless the pedal holds it"
+measures = ["rest half  chord C4 C7 half\nalso C1 whole"]
+
+[[passage]]
+name = "Two octaves in each hand"
+instrument = "Piano"
+expect = "proven"
+why = "no hand reaches two octaves"
+measures = ["chord C1 C3 C5 C7 whole"]
+
+[[passage]]
+name = "An eleventh in each hand"
+instrument = "Piano"
+expect = "likely"
+why = "wider than the ninth of an advanced player"
+measures = ["chord C2 F3 C5 F6 whole"]
+
+[[passage]]
+name = "One key repeated extremely fast"
+instrument = "Piano"
+expect = "likely"
+why = "about 32 strikes each second"
+tempo = 240
+measures = ["C5 x16 each thirtysecond  rest half"]

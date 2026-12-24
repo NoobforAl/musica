@@ -1,6 +1,6 @@
 # Grammar
 
-How Muse is written. **Draft:** the phase 1 user test may change it. Every word is explained in [keywords](keywords.md), and the [examples](../../examples/README.md) show it in use.
+How Muse is written. **Draft:** the phase 1 user test may change it. Every word is explained in [keywords](keywords.md), exact rules are in [meaning](meaning.md), and the [examples](../../examples/README.md) show it in use.
 
 ## The idea
 
@@ -109,6 +109,7 @@ If several cover a note, the one that started last wins. See the [exact rules](.
 
 - Letters or Do Re Mi, mixed freely: `vi.E5` and `vi.Mi5` are the same note.
 - `#` is sharp and `b` is flat: `F#5`, `Bb3`.
+- **A note is exactly what you write.** In G major, still write `F#4`; `F4` is F natural. `key` only changes the printed page.
 - Without a number, a note uses the octave of the note before it on the line: `D5 F A` is D5 F5 A5. The first note on a line should have a number; without one, Muse uses octave 4, or 3 for low instruments.
 
 ## Singing

@@ -7,6 +7,8 @@
 | **Depends on** | Nothing |
 | **Unlocks** | Everything |
 
+**Status (2026-12-24):** S2 to S5 are done, with [results](phase1/experiments.md). The specification is drafted. The [musician test](phase1/README.md) (S1) is ready and waits for musicians.
+
 ## Objective
 
 Find out whether the riskiest ideas work **before** building on them, then freeze a small language specification.
@@ -61,9 +63,9 @@ Two people independently interpret each specification example. Any disagreement 
 ## Acceptance and exit criteria
 
 - [ ] S1 passes, or the redesigned syntax passes.
-- [ ] S2 to S5 each have a recorded result and decision.
-- [ ] Every example can be derived from the written grammar.
-- [ ] Every invalid snippet has an agreed message.
+- [x] S2 to S5 each have a [recorded result](phase1/experiments.md) and decision. A musician still has to listen (S2) and read the pages (S5).
+- [x] Every example can be derived from the written grammar.
+- [ ] Every invalid snippet has an agreed message. 48 have a [proposed](spec/messages.md) one.
 - [x] Project licence chosen: Apache-2.0.
 
 **Do not start phase 2 until S1 and S4 are settled.** S2, S3 and S5 may overlap with phase 2.

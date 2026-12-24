@@ -2,7 +2,7 @@
 
 Muse is a text language for composing music. One source file can be played, exported, printed as sheet music, and checked for whether people can actually perform it.
 
-**Status:** planning, with a basic repository skeleton. No language features are implemented. Research date: December 2026.
+**Status:** phase 1. The technical [experiments](phase1/experiments.md) passed; the [musician test](phase1/README.md) is ready to run. No language features are implemented. Research date: December 2026.
 
 ## Summary
 
@@ -88,14 +88,14 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 | [Keywords](spec/keywords.md) | Every word and symbol, with examples |
 | [Instruments](spec/instruments.md) | Planned instruments, ranges and sound sources |
 | [Grammar](spec/grammar.md) | Diagrams, common patterns and formal rules |
+| [Meaning](spec/meaning.md) | Exact rules for notes, measures, repeats and time |
+| [Messages](spec/messages.md) | Every mistake, with its message and suggestion |
 | [Packages](dependencies.md) | Every Go and C++ package, its licence and why it is used |
 | [Examples](../examples/README.md) | 10 pieces to read, including Mozart's Dies irae, and deliberate mistakes |
 
-## Before phase 1
+## What the owner needs to do
 
-The project owner needs to:
-
-1. Find 5 to 8 musicians for the first test.
+1. Find 5 to 8 musicians for the [first test](phase1/README.md). Phase 2 waits for it.
 2. Choose a new name before public release and check its trademarks. "Muse" is a working title that overlaps with Muse Group, which owns MuseScore, and with several existing music projects.
 
 ## Where each requested report section is
