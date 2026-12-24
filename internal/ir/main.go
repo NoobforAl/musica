@@ -76,6 +76,9 @@ type Problem struct {
 	Code, Message, Help string
 }
 
+// MaxPlays is the most pieces that main may play.
+const MaxPlays = 256
+
 // longest is the most time that main may take.
 const longest = 12 * 60 * 60 * timing.PerSecond
 
@@ -121,10 +124,11 @@ func (m *Main) Layout() (*Layout, *Problem) {
 
 type layouter struct {
 	Layout
-	m     *Main
-	meter timing.Meter // for measures after the last piece
-	open  map[int]bool // plays being placed, to notice circles
-	until Rat          // where the last piece that gave main its tempo ends
+	m      *Main
+	meter  timing.Meter // for measures after the last piece
+	open   map[int]bool // plays being placed, to notice circles
+	played int          // measures of all pieces so far
+	until  Rat          // where the last piece that gave main its tempo ends
 }
 
 func (l *layouter) end() Rat {
@@ -205,9 +209,11 @@ func (l *layouter) place(i int) *Problem {
 	if problem != nil {
 		return problem
 	}
-	if len(once) > 0 && times > MaxPlayed/len(once) {
+	// The limit is for everything in main together.
+	if len(once) > 0 && times > (MaxPlayed-l.played)/len(once) {
 		return l.tooLong(x)
 	}
+	l.played += times * len(once)
 	for k := range times {
 		for _, m := range once {
 			p.Played = append(p.Played, Played{m.Measure, m.Start.Add(length.Times(int64(k)))})

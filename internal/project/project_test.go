@@ -45,3 +45,23 @@ func TestFind(t *testing.T) {
 		}
 	}
 }
+
+func TestLinksOutAreRefused(t *testing.T) {
+	folder, other := t.TempDir(), filepath.Join(t.TempDir(), "secret")
+	if err := os.WriteFile(other, []byte("[project]\nname = \"x\"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(other, filepath.Join(folder, Name)); err != nil {
+		t.Skip("this system does not allow links")
+	}
+	if p, err := Find(folder); err == nil {
+		t.Errorf("followed the link: %+v", p)
+	}
+	folder = t.TempDir()
+	if err := os.Mkdir(filepath.Join(folder, Name), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Find(folder); err == nil {
+		t.Error("read a folder")
+	}
+}

@@ -38,12 +38,11 @@ func Find(folder string) (*Project, error) {
 		return nil, err
 	}
 	for {
-		name := filepath.Join(folder, Name)
-		text, err := os.ReadFile(name)
+		text, err := inside(folder)
 		if err == nil {
-			return read(name, string(text))
+			return read(filepath.Join(folder, Name), text)
 		}
-		if !errors.Is(err, fs.ErrNotExist) {
+		if !errors.Is(err, fs.ErrNotExist) && !errors.Is(err, fs.ErrPermission) {
 			return nil, err
 		}
 		above := filepath.Dir(folder)
@@ -52,6 +51,28 @@ func Find(folder string) (*Project, error) {
 		}
 		folder = above
 	}
+}
+
+// largest is the most bytes that a muse.toml may have.
+const largest = 1 << 20
+
+// inside reads the muse.toml of one folder. People share projects, so a link that leads out
+// of the folder is refused, and so is anything that is not a file.
+func inside(folder string) (string, error) {
+	root, err := os.OpenRoot(folder)
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = root.Close() }()
+	info, err := root.Stat(Name)
+	if err != nil {
+		return "", err
+	}
+	if !info.Mode().IsRegular() || info.Size() > largest {
+		return "", fmt.Errorf("%s is not a settings file, or is too large", filepath.Join(folder, Name))
+	}
+	text, err := root.ReadFile(Name)
+	return string(text), err
 }
 
 func read(name, text string) (*Project, error) {

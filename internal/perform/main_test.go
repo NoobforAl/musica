@@ -153,6 +153,8 @@ func TestMainMistakes(t *testing.T) {
 		{"play A { start 99999999999 seconds }", "E109", "start needs a measure or a time."},
 		{"play A { start measure 100000 }", "E802", "main plays too long."},
 		{"play A { repeat 100000 }", "E802", "main plays too long."},
+		{strings.Repeat("play A { repeat 20000 }\n", 3), "E802", "main plays too long."},
+		{strings.Repeat("play A\n", 257), "E802", "main plays too many pieces."},
 		{"play A { for 12 parsecs }", "E109", "for needs a time or a number of measures."},
 		{"play Three(C4)", "E404", "Who plays this?"},
 		{"play Three on Piano", "E252", "Three needs 1 note, but was given none."},

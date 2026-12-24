@@ -20,6 +20,7 @@ type mainReader struct {
 	music *ir.Music
 	on    map[string]string // the instrument each piece was compiled with, if main chose it
 	m     *ir.Main
+	made  map[[2]string]*ir.Piece // by name and instrument
 	spans map[*ir.Play]source.Span
 }
 
@@ -51,6 +52,10 @@ func (r *mainReader) read(x *syntax.Main) {
 	before := r.diags.Errors()
 	r.m = &ir.Main{Plays: []*ir.Play{}}
 	r.settings(x)
+	if len(x.Plays) > ir.MaxPlays {
+		r.fail(x.Plays[ir.MaxPlays].Span, "E802", "main plays too many pieces.", fmt.Sprintf("Muse allows %d. Use repeat to play one several times.", ir.MaxPlays))
+		return
+	}
 	for _, p := range x.Plays {
 		r.play(p)
 	}
@@ -186,7 +191,10 @@ func (r *mainReader) piece(x *syntax.Play, p *ir.Play) {
 	if x.On.Text == "" || p.Piece == nil {
 		return
 	}
-	if r.on[c.Name.Text] != x.On.Text {
+	id := [2]string{c.Name.Text, x.On.Text}
+	if made := r.made[id]; made != nil {
+		p.Piece, p.Made = made, made
+	} else if r.on[c.Name.Text] != x.On.Text {
 		// The same piece for another instrument. Its mistakes were reported already, unless
 		// they are about this instrument.
 		mine := r.diags
@@ -200,6 +208,10 @@ func (r *mainReader) piece(x *syntax.Play, p *ir.Play) {
 			}
 		}
 		p.Piece, p.Made = made, made
+		if r.made == nil {
+			r.made = map[[2]string]*ir.Piece{}
+		}
+		r.made[id] = made
 	}
 	if len(p.Piece.CellsOf(x.On.Text)) == 0 && r.diags.Errors() == 0 {
 		r.fail(x.On.Span, "E210", fmt.Sprintf("%s says in each line who plays, so \"on %s\" changes nothing.", x.Target.Text, x.On.Text), "Remove it, or write those lines without a short name.")
