@@ -52,7 +52,7 @@ Measured on one Windows PC. The tests repeat these checks, except the last three
 | miniaudio: real output | Opened the PC's headphones |
 | All together: the [guitar exercise](../examples/10-guitar-fingers.muse) on a recorded guitar, saved as MP3 | All 96 notes found at the right pitch |
 
-Numbers cannot say whether an instrument sounds *beautiful*. That depends on the recordings, and people must listen. Linux and macOS are not tested yet.
+Numbers cannot say whether an instrument sounds *beautiful*. That depends on the recordings, and people must listen. Tested on Windows and Linux; macOS is not tested yet.
 
 ### FFmpeg rules
 
@@ -63,7 +63,7 @@ FFmpeg's licence depends on how it was built. For Muse:
 3. **When releasing Muse:** include its licence, say that Muse uses it, and offer the source code of that exact build.
 4. AAC (`.m4a`) may need a patent licence in some countries for a commercial product **[Background]**. Ask a specialist, or leave AAC out.
 
-FFmpeg opens files from strangers, so Muse lets it read local files only. A playlist cannot make it open an internet address; a test checks this.
+FFmpeg opens files from strangers, so Muse accepts only plain sound files. Playlists are refused, because they can open other files or internet addresses; a test checks this.
 
 This build also contains video features that Muse does not need, which makes it large. Before the first release, make a smaller sound-only build. The download used here is kept by its publisher for about two years, so that must happen before late 2028.
 

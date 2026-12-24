@@ -9,6 +9,8 @@
 
 #include <filesystem>
 #include <fstream>
+#include <iterator>
+#include <string>
 
 using namespace muse::media;
 using Catch::Matchers::ContainsSubstring;
@@ -97,9 +99,49 @@ TEST_CASE("bad files give a clear message", "[ffmpeg]") {
     fs::remove(text);
 }
 
-TEST_CASE("a playlist cannot make Muse open the internet", "[ffmpeg]") {
-    const auto list = temp("list.m3u8");
-    std::ofstream(list) << "#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:1,\nhttp://127.0.0.1:9/a.ts\n#EXT-X-ENDLIST\n";
-    CHECK_THROWS_AS(readAudio(list, 48000), std::runtime_error);
+TEST_CASE("sound that changes its format halfway is read safely", "[ffmpeg]") {
+    // MP3 files can simply be joined, so one file can go from stereo to mono and change its rate.
+    Audio mono{.rate = 44100, .channels = 1, .samples = test::sine(440, 44100, 2), .tags = {}};
+    Audio stereo{.rate = 48000, .channels = 2, .samples = {}, .tags = {}};
+    for (float x : test::sine(440, 48000, 2)) stereo.samples.insert(stereo.samples.end(), {x, x});
+    const auto a = temp("a.mp3"), b = temp("b.mp3"), joined = temp("joined.mp3");
+    const bool stereoFirst = GENERATE(true, false);
+    CAPTURE(stereoFirst);
+    writeAudio(a, stereoFirst ? stereo : mono);
+    writeAudio(b, stereoFirst ? mono : stereo);
+    {
+        std::ofstream to(joined, std::ios::binary);
+        for (const auto& part : {a, b}) {
+            std::ifstream from(part, std::ios::binary);
+            std::string bytes(std::istreambuf_iterator<char>(from), {});
+            REQUIRE(bytes.substr(0, 3) == "ID3"); // the tags, which only belong at the start of a file
+            size_t tags = 0;
+            for (int i = 6; i < 10; ++i) tags = tags * 128 + size_t(bytes[i]);
+            to << bytes.substr(10 + tags);
+        }
+    }
+    const auto back = readAudio(joined, 48000);
+    CHECK_THAT(double(back.frames()) / 48000, WithinAbs(4, 0.15));
+    // Both halves keep their pitch, so the second was not read with the settings of the first.
+    const size_t half = back.samples.size() / back.channels / 2;
+    for (size_t start : {size_t(24000), half + 24000}) {
+        std::vector<float> left;
+        for (size_t i = start; i < start + 48000; ++i) left.push_back(back.samples[i * back.channels]);
+        CHECK_THAT(test::cents(test::pitch(left, 48000), 440), WithinAbs(0, 2));
+    }
+    for (const auto& file : {a, b, joined}) fs::remove(file);
+}
+
+TEST_CASE("a playlist cannot open other files or the internet", "[ffmpeg]") {
+    const auto sound = temp("tone.mp3"), list = temp("list.m3u8");
+    writeAudio(sound, twoNotes());
+    const std::string hls = "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:2,\n";
+    const std::string text = GENERATE_COPY(hls + "http://127.0.0.1:9/a.ts\n#EXT-X-ENDLIST\n",
+                                           hls + "tone.mp3\n#EXT-X-ENDLIST\n",
+                                           std::string("ffconcat version 1.0\nfile tone.mp3\n"));
+    CAPTURE(text);
+    std::ofstream(list) << text;
+    CHECK_THROWS_MATCHES(readAudio(list, 48000), std::runtime_error, MessageMatches(ContainsSubstring("cannot open")));
     fs::remove(list);
+    fs::remove(sound);
 }

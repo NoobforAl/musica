@@ -58,6 +58,7 @@ struct Layout : AVChannelLayout {
     ~Layout() { av_channel_layout_uninit(this); }
     Layout(const Layout&) = delete;
     Layout& operator=(const Layout&) = delete;
+    void copy(const AVChannelLayout& from) { check(av_channel_layout_copy(this, &from), "out of memory"); }
 };
 
 // "file:" keeps names with a colon from being read as an internet address.
@@ -138,8 +139,9 @@ Audio readAudio(const std::filesystem::path& file, int rate) {
     if (rate <= 0) fail("the sample rate must be above zero");
     const std::string name = shown(file);
 
-    // Only local files: a playlist must not make Muse open an internet address.
+    // Only plain sound files. Playlists are left out, because they can open other files or addresses.
     AVDictionary* options = nullptr;
+    av_dict_set(&options, "format_whitelist", "wav,w64,aiff,caf,au,mp3,flac,ogg,aac,mov,matroska,wv,ape,asf", 0);
     av_dict_set(&options, "protocol_whitelist", "file", 0);
     AVFormatContext* rawInput = nullptr;
     const int opened = avformat_open_input(&rawInput, url(file).c_str(), nullptr, &options);
@@ -166,7 +168,10 @@ Audio readAudio(const std::filesystem::path& file, int rate) {
     readTags(stream->metadata, out);
 
     const Layout layout(out.channels);
+    // The format of the sound in a file can change halfway, so remember what swr was made for.
     Resampler swr;
+    Layout from(out.channels);
+    int fromFormat = AV_SAMPLE_FMT_NONE, fromRate = 0;
     Packet packet(av_packet_alloc());
     Frame frame(av_frame_alloc());
     if (!packet || !frame) fail("out of memory");
@@ -176,9 +181,15 @@ Audio readAudio(const std::filesystem::path& file, int rate) {
             const int code = avcodec_receive_frame(codec.get(), frame.get());
             if (code == AVERROR(EAGAIN) || code == AVERROR_EOF) return;
             check(code, "damaged sound in " + name);
-            if (!swr)
+            if (!swr || frame->format != fromFormat || frame->sample_rate != fromRate ||
+                av_channel_layout_compare(&frame->ch_layout, &from) != 0) {
+                if (swr) append(swr.get(), out, nullptr, 0);
                 swr = makeResampler(layout, AV_SAMPLE_FMT_FLT, rate, frame->ch_layout,
                                     AVSampleFormat(frame->format), frame->sample_rate);
+                from.copy(frame->ch_layout);
+                fromFormat = frame->format;
+                fromRate = frame->sample_rate;
+            }
             append(swr.get(), out, frame->extended_data, frame->nb_samples);
             av_frame_unref(frame.get());
         }

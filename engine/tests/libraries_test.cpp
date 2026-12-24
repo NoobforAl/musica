@@ -83,7 +83,7 @@ TEST_CASE("sfizz is in tune and clean", "[sfizz]") {
     const auto wave = note(load("<region> sample=*sine").get(), key);
     CAPTURE(key);
     CHECK_THAT(test::cents(test::pitch(wave, kRate), hertz(key)), WithinAbs(0, 0.5));
-    CHECK(test::noise(wave, hertz(key), kRate) < -60);
+    CHECK(test::noise(wave, hertz(key), kRate) < -90);
 }
 
 TEST_CASE("sfizz keeps a recording clean when it changes its pitch", "[sfizz]") {
