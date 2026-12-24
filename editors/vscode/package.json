@@ -1,0 +1,156 @@
+{
+	"name": "muse-language",
+	"displayName": "Muse",
+	"description": "Colours, help and a picture of the result for Muse, a text language for composing music.",
+	"version": "0.1.0",
+	"publisher": "muselang",
+	"license": "Apache-2.0",
+	"icon": "images/icon.png",
+	"categories": [
+		"Programming Languages",
+		"Snippets"
+	],
+	"keywords": [
+		"music",
+		"composing",
+		"notation"
+	],
+	"engines": {
+		"vscode": "^1.91.0"
+	},
+	"main": "./dist/extension.js",
+	"capabilities": {
+		"untrustedWorkspaces": {
+			"supported": "limited",
+			"description": "In a folder you do not trust, Muse ignores a muse.path set by that folder.",
+			"restrictedConfigurations": [
+				"muse.path"
+			]
+		},
+		"virtualWorkspaces": {
+			"supported": "limited",
+			"description": "Colours and snippets work. Checking and the result need files on this computer."
+		}
+	},
+	"contributes": {
+		"languages": [
+			{
+				"id": "muse",
+				"aliases": [
+					"Muse"
+				],
+				"extensions": [
+					".muse"
+				],
+				"configuration": "./language-configuration.json",
+				"icon": {
+					"light": "./images/file.svg",
+					"dark": "./images/file.svg"
+				}
+			}
+		],
+		"grammars": [
+			{
+				"language": "muse",
+				"scopeName": "source.muse",
+				"path": "./syntaxes/muse.tmLanguage.json"
+			}
+		],
+		"snippets": [
+			{
+				"language": "muse",
+				"path": "./snippets/muse.json"
+			}
+		],
+		"configurationDefaults": {
+			"[muse]": {
+				"editor.insertSpaces": true,
+				"editor.tabSize": 4
+			}
+		},
+		"commands": [
+			{
+				"command": "muse.showResult",
+				"title": "Show Result",
+				"category": "Muse",
+				"icon": "$(open-preview)"
+			},
+			{
+				"command": "muse.saveResult",
+				"title": "Save Result as Image",
+				"category": "Muse",
+				"icon": "$(save-as)"
+			},
+			{
+				"command": "muse.restartServer",
+				"title": "Restart Language Server",
+				"category": "Muse"
+			},
+			{
+				"command": "muse.showLog",
+				"title": "Show Log",
+				"category": "Muse"
+			}
+		],
+		"menus": {
+			"editor/title": [
+				{
+					"command": "muse.showResult",
+					"when": "resourceLangId == muse",
+					"group": "navigation"
+				},
+				{
+					"command": "muse.saveResult",
+					"when": "activeWebviewPanelId == muse.result",
+					"group": "navigation"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "muse.showResult",
+					"when": "editorLangId == muse"
+				},
+				{
+					"command": "muse.saveResult",
+					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
+				}
+			]
+		},
+		"configuration": {
+			"title": "Muse",
+			"properties": {
+				"muse.path": {
+					"type": "string",
+					"default": "",
+					"scope": "machine-overridable",
+					"markdownDescription": "Full path of another copy of the `muse` program. Leave it empty to use the included one."
+				}
+			}
+		}
+	},
+	"scripts": {
+		"build": "node build.mjs",
+		"watch": "node build.mjs --watch",
+		"check": "tsc -p . && tsc -p src/view",
+		"lint": "biome check --error-on-warnings",
+		"fix": "biome check --write",
+		"test": "node --test \"tests/*.test.*\"",
+		"test:editor": "node tests/editor/run.mjs",
+		"package": "node build.mjs --package"
+	},
+	"dependencies": {
+		"vscode-languageclient": "12.0.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@types/node": "20.19.43",
+		"@types/vscode": "1.91.0",
+		"@types/vscode-webview": "1.57.5",
+		"@vscode/test-electron": "4.0.0",
+		"@vscode/vsce": "4.1.1",
+		"esbuild": "0.28.2",
+		"typescript": "7.1.2",
+		"vscode-oniguruma": "2.0.1",
+		"vscode-textmate": "9.4.1"
+	}
+}

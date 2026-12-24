@@ -41,9 +41,11 @@ composition Hello {
 | [5. Instruments](phase5-plan.md) | User-defined instruments | High | 2–3 |
 | [6. Playability](phase6-plan.md) | Fingering and theory analysis | Very High | 4 |
 | [7. Notation](phase7-plan.md) | Sheet music, MusicXML, import | High | 3 |
-| [8. Editor](phase8-plan.md) | Language server, VS Code | Medium | 2 |
+| [8. Editor](phase8-plan.md) | Language server, [VS Code extension](phase8-vscode-plan.md) | Medium | 2 |
 | [9. Packages](phase9-plan.md) | Sharing instruments and sounds | High | 2–3 |
 | [10. Production](phase10-plan.md) | Mixing, expression, plugins, live, singing | Very High | 5+ |
+
+**Check next:** the [sound quality plan](sound-quality-plan.md), proposed on 2026-12-24. It is not a phase of its own.
 
 Effort is relative to phase 1. These are rough judgements, probably wrong by up to a factor of two, and assume the same team throughout. They are not dates.
 

@@ -13,7 +13,7 @@ Make writing Muse comfortable: immediate feedback, suggestions and sound from in
 
 ## Scope
 
-A language server that works in any editor supporting LSP, and one polished extension for VS Code.
+A language server that works in any editor supporting LSP, and one polished extension for VS Code. The extension has its own [plan](phase8-vscode-plan.md).
 
 ## Features
 

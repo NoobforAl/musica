@@ -10,12 +10,15 @@ New here? Start with the [tutorial](docs/tutorial.md) and the [examples](example
 Needs Go 1.27+. The audio engine also needs CMake 3.28+, Ninja and a C++20 compiler. Every package used is listed in [docs/dependencies.md](docs/dependencies.md).
 
 ```sh
-go test ./...
-go run ./cmd/muse version
-
-cmake -S engine -B engine/build/release -G Ninja -DCMAKE_BUILD_TYPE=Release
-ninja -C engine/build/release
+make build   # the muse command, the audio engine and the VS Code extension
+make test    # all tests
+make lint    # check all code, changing nothing
+make fix     # fix and format all code, then report what is left
 ```
+
+Add `-go` or `-cpp` for one language, such as `make test-go`. The VS Code extension needs Node.js 24.5+; use `make build-vscode`, `make test-vscode`, `make lint-vscode` and `make fix-vscode`; its linter, Biome, is installed for you. `make test-vscode-app` also tries it in a real VS Code window. The first C++ build downloads its libraries and takes about 4 minutes.
+
+`lint` and `fix` also need [golangci-lint](https://golangci-lint.run) 2, clang-format and clang-tidy. On Windows, the engine is built with Clang.
 
 ## Layout
 
@@ -24,6 +27,7 @@ ninja -C engine/build/release
 | `cmd/muse` | Command-line tool |
 | `internal` | Compiler, analysis and exporters (Go) |
 | `engine` | Audio engine (C++) |
+| `editors/vscode` | VS Code extension |
 | `schema` | Data format shared by Go and C++ |
 | `examples` | Example music |
 | `testdata` | Test inputs and expected results |

@@ -1,0 +1,44 @@
+body {
+	padding: 0;
+}
+
+header {
+	position: sticky;
+	top: 0;
+	left: 0;
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	padding: 6px 10px;
+	background: var(--vscode-editor-background);
+}
+
+button {
+	min-width: 26px;
+	padding: 3px 8px;
+	border: 1px solid var(--vscode-button-border, transparent);
+	color: var(--vscode-button-secondaryForeground);
+	background: var(--vscode-button-secondaryBackground);
+	cursor: pointer;
+}
+
+#problem {
+	margin: 6px 10px;
+	padding: 8px 10px;
+	border-left: 3px solid var(--vscode-editorError-foreground);
+	white-space: pre-wrap;
+}
+
+#picture.old {
+	opacity: 0.35;
+}
+
+.note {
+	cursor: pointer;
+}
+
+.note:hover rect,
+.note.here rect {
+	stroke: var(--vscode-focusBorder);
+	stroke-width: 2;
+}

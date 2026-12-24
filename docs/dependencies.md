@@ -84,6 +84,21 @@ Abseil, SIMDe, pugixml, WavPack, dr_libs and libaiff are downloaded; the others 
 
 **cephes** (mathematics) has no formal licence. The package includes an email from its author allowing use in BSD-licensed software. sfizz uses it, so a specialist should look at this before a commercial release.
 
+## VS Code extension (`editors/vscode/package.json`)
+
+Only `vscode-languageclient`, with the packages it brings, is part of the released extension. The build writes all their licences to `dist/THIRD-PARTY.txt`. The others are tools.
+
+| Package | Version | Licence | Used for | Phase |
+|---|---|---|---|---|
+| [vscode-languageclient](https://github.com/microsoft/vscode-languageserver-node) | 12.0.0 | MIT | Talking to `muse lsp` | 8 |
+| [typescript](https://github.com/microsoft/TypeScript) | 7.1.2 | Apache-2.0 | Checking the code | 8 |
+| [@biomejs/biome](https://github.com/biomejs/biome) | 2.6.11 | MIT or Apache-2.0 | Linting and formatting the code | 8 |
+| [esbuild](https://github.com/evanw/esbuild) | 0.28.2 | MIT | Joining the code into one file | 8 |
+| [@vscode/test-electron](https://github.com/microsoft/vscode-test) | 4.0.0 | MIT | Tests in a real VS Code | 8 |
+| [@vscode/vsce](https://github.com/microsoft/vscode-vsce) | 4.1.1 | MIT | Making the `.vsix` file | 8 |
+| [vscode-textmate](https://github.com/microsoft/vscode-textmate) | 9.4.1 | MIT | Colour tests | 8 |
+| [vscode-oniguruma](https://github.com/microsoft/vscode-oniguruma) | 2.0.1 | MIT | Colour tests | 8 |
+
 ## Not added yet
 
 | Package | Why it waits | Phase |

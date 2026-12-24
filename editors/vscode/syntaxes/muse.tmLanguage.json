@@ -1,0 +1,500 @@
+{
+	"name": "Muse",
+	"scopeName": "source.muse",
+	"patterns": [
+		{
+			"include": "#use"
+		},
+		{
+			"include": "#ensemble"
+		},
+		{
+			"include": "#play"
+		},
+		{
+			"include": "#make"
+		},
+		{
+			"include": "#title"
+		},
+		{
+			"include": "#tokens"
+		}
+	],
+	"repository": {
+		"use": {
+			"comment": "use Violin as vi { label \"Violin I\" pan left }",
+			"begin": "use(?![\\p{L}\\p{Nd}\\p{M}_#])",
+			"beginCaptures": {
+				"0": {
+					"name": "keyword.other.muse"
+				}
+			},
+			"end": "(?<=\\})|(?=\\})|$",
+			"patterns": [
+				{
+					"include": "#setup"
+				},
+				{
+					"include": "#tokens"
+				}
+			]
+		},
+		"ensemble": {
+			"begin": "(ensemble)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+(\\p{L}[\\p{L}\\p{Nd}\\p{M}_#]*))?",
+			"beginCaptures": {
+				"1": {
+					"name": "keyword.control.muse"
+				},
+				"2": {
+					"name": "entity.name.function.muse"
+				}
+			},
+			"end": "(?<=\\})|(?=\\})|$",
+			"patterns": [
+				{
+					"begin": "\\{",
+					"end": "\\}",
+					"beginCaptures": {
+						"0": {
+							"name": "punctuation.section.block.begin.muse"
+						}
+					},
+					"endCaptures": {
+						"0": {
+							"name": "punctuation.section.block.end.muse"
+						}
+					},
+					"patterns": [
+						{
+							"include": "#setup"
+						},
+						{
+							"include": "#tokens"
+						}
+					]
+				},
+				{
+					"include": "#tokens"
+				}
+			]
+		},
+		"setup": {
+			"begin": "\\{",
+			"end": "\\}",
+			"beginCaptures": {
+				"0": {
+					"name": "punctuation.section.block.begin.muse"
+				}
+			},
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.section.block.end.muse"
+				}
+			},
+			"patterns": [
+				{
+					"include": "#place"
+				},
+				{
+					"include": "#tokens"
+				}
+			]
+		},
+		"place": {
+			"comment": "Volume and side, also used in play and instrument",
+			"patterns": [
+				{
+					"match": "(pan)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+(left|right|center)(?![\\p{L}\\p{Nd}\\p{M}_#]))?",
+					"captures": {
+						"1": {
+							"name": "keyword.other.muse"
+						},
+						"2": {
+							"name": "support.constant.property-value.muse"
+						}
+					}
+				},
+				{
+					"name": "keyword.other.muse",
+					"match": "(?:volume)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				}
+			]
+		},
+		"play": {
+			"comment": "Its option words can be names elsewhere, so they have a colour only here",
+			"begin": "play(?![\\p{L}\\p{Nd}\\p{M}_#])",
+			"beginCaptures": {
+				"0": {
+					"name": "keyword.control.muse"
+				}
+			},
+			"end": "(?<=\\})|(?=\\})|$",
+			"patterns": [
+				{
+					"begin": "\\{",
+					"end": "\\}",
+					"beginCaptures": {
+						"0": {
+							"name": "punctuation.section.block.begin.muse"
+						}
+					},
+					"endCaptures": {
+						"0": {
+							"name": "punctuation.section.block.end.muse"
+						}
+					},
+					"patterns": [
+						{
+							"include": "#comment"
+						},
+						{
+							"include": "#string"
+						},
+						{
+							"include": "#prefix"
+						},
+						{
+							"include": "#place"
+						},
+						{
+							"match": "(fade)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+(in|out)(?![\\p{L}\\p{Nd}\\p{M}_#]))?",
+							"captures": {
+								"1": {
+									"name": "keyword.other.muse"
+								},
+								"2": {
+									"name": "support.constant.property-value.muse"
+								}
+							}
+						},
+						{
+							"name": "keyword.other.muse",
+							"match": "(?:start|after|repeat|for|own|cut)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+						},
+						{
+							"name": "support.type.length.muse",
+							"match": "(?:seconds|ms|measures)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+						},
+						{
+							"include": "#tokens"
+						}
+					]
+				},
+				{
+					"include": "#tokens"
+				}
+			]
+		},
+		"make": {
+			"comment": "instrument and layer. Without { } it is the setting: instrument Piano",
+			"begin": "(instrument|layer)(?![\\p{L}\\p{Nd}\\p{M}_#])",
+			"beginCaptures": {
+				"1": {
+					"name": "keyword.control.muse"
+				}
+			},
+			"end": "(?<=\\})|(?=\\})|$",
+			"patterns": [
+				{
+					"begin": "\\{",
+					"end": "\\}",
+					"beginCaptures": {
+						"0": {
+							"name": "punctuation.section.block.begin.muse"
+						}
+					},
+					"endCaptures": {
+						"0": {
+							"name": "punctuation.section.block.end.muse"
+						}
+					},
+					"patterns": [
+						{
+							"include": "#comment"
+						},
+						{
+							"include": "#string"
+						},
+						{
+							"include": "#prefix"
+						},
+						{
+							"include": "#make"
+						},
+						{
+							"include": "#place"
+						},
+						{
+							"match": "(written)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+(up|down)(?![\\p{L}\\p{Nd}\\p{M}_#]))?(?:\\s+(octave)(?![\\p{L}\\p{Nd}\\p{M}_#]))?",
+							"captures": {
+								"1": {
+									"name": "keyword.other.muse"
+								},
+								"2": {
+									"name": "keyword.other.muse"
+								},
+								"3": {
+									"name": "constant.numeric.distance.muse"
+								}
+							}
+						},
+						{
+							"match": "(kind)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+(fretted|keyboard|bowed|wind|drums|singer)(?![\\p{L}\\p{Nd}\\p{M}_#]))?",
+							"captures": {
+								"1": {
+									"name": "keyword.other.muse"
+								},
+								"2": {
+									"name": "support.constant.property-value.muse"
+								}
+							}
+						},
+						{
+							"match": "(clef)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+(\\p{L}[\\p{L}\\p{Nd}\\p{M}_#]*))?",
+							"captures": {
+								"1": {
+									"name": "keyword.other.muse"
+								},
+								"2": {
+									"name": "support.constant.property-value.muse"
+								}
+							}
+						},
+						{
+							"name": "keyword.other.muse",
+							"match": "(?:range|strings|frets|sound|technique|octave)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+						},
+						{
+							"include": "#tokens"
+						}
+					]
+				},
+				{
+					"name": "keyword.other.muse",
+					"match": "(?:like)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"include": "#tokens"
+				}
+			]
+		},
+		"title": {
+			"match": "(composition|section|pattern)(?![\\p{L}\\p{Nd}\\p{M}_#])\\s+(\\p{L}[\\p{L}\\p{Nd}\\p{M}_#]*)",
+			"captures": {
+				"1": {
+					"name": "keyword.control.muse"
+				},
+				"2": {
+					"name": "entity.name.function.muse"
+				}
+			}
+		},
+		"tokens": {
+			"comment": "Every word is matched whole, so no rule can start in the middle of one",
+			"patterns": [
+				{
+					"include": "#comment"
+				},
+				{
+					"include": "#string"
+				},
+				{
+					"include": "#length"
+				},
+				{
+					"include": "#prefix"
+				},
+				{
+					"include": "#human"
+				},
+				{
+					"include": "#pluck"
+				},
+				{
+					"include": "#allow"
+				},
+				{
+					"include": "#based"
+				},
+				{
+					"include": "#words"
+				},
+				{
+					"include": "#pitch"
+				},
+				{
+					"include": "#number"
+				},
+				{
+					"include": "#call"
+				},
+				{
+					"include": "#name"
+				},
+				{
+					"include": "#sign"
+				}
+			]
+		},
+		"comment": {
+			"name": "comment.line.double-slash.muse",
+			"match": "//.*$"
+		},
+		"string": {
+			"name": "string.quoted.double.muse",
+			"match": "\"[^\"]*(?:\"|$)"
+		},
+		"length": {
+			"comment": "The dot in quarter. makes it longer, but q.D5 is a player named q",
+			"name": "support.type.length.muse",
+			"match": "(?:whole|half|quarter|eighth|sixteenth|thirtysecond|[whqest])(?:\\.{2,}|\\.(?![.\\p{L}\"{])|(?![.\\p{L}\\p{Nd}\\p{M}_#]))"
+		},
+		"prefix": {
+			"match": "(\\p{L}[\\p{L}\\p{Nd}\\p{M}_#]*)(\\.)(?!\\.)",
+			"captures": {
+				"1": {
+					"name": "variable.other.muse"
+				},
+				"2": {
+					"name": "punctuation.accessor.muse"
+				}
+			}
+		},
+		"human": {
+			"begin": "(human)(?![\\p{L}\\p{Nd}\\p{M}_#])\\s*(\\()",
+			"beginCaptures": {
+				"1": {
+					"name": "keyword.other.muse"
+				},
+				"2": {
+					"name": "punctuation.section.parens.begin.muse"
+				}
+			},
+			"end": "(\\))|$",
+			"endCaptures": {
+				"1": {
+					"name": "punctuation.section.parens.end.muse"
+				}
+			},
+			"patterns": [
+				{
+					"name": "support.constant.property-value.muse",
+					"match": "(?:woman|man|high|middle|low)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"include": "#tokens"
+				}
+			]
+		},
+		"pluck": {
+			"match": "(pluck)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+([A-G][#b]?(?:maj7|m7|dim|sus4|m|7)?)(?![\\p{L}\\p{Nd}\\p{M}_#]))?",
+			"captures": {
+				"1": {
+					"name": "keyword.other.muse"
+				},
+				"2": {
+					"name": "variable.other.constant.muse constant.other.muse"
+				}
+			}
+		},
+		"allow": {
+			"match": "(allow)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+([PTA][0-9]{3})(?![\\p{L}\\p{Nd}\\p{M}_#]))?",
+			"captures": {
+				"1": {
+					"name": "keyword.other.muse"
+				},
+				"2": {
+					"name": "constant.numeric.muse"
+				}
+			}
+		},
+		"based": {
+			"match": "(based)\\s+(on)(?![\\p{L}\\p{Nd}\\p{M}_#])",
+			"captures": {
+				"1": {
+					"name": "keyword.other.muse"
+				},
+				"2": {
+					"name": "keyword.other.muse"
+				}
+			}
+		},
+		"words": {
+			"patterns": [
+				{
+					"name": "keyword.control.muse",
+					"match": "(?:composition|section|part|measure|repeat|ending|pattern|main|play|instrument|layer|ensemble|credits)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"name": "keyword.other.muse",
+					"match": "(?:players|tempo|meter|key|pickup|language|by)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"name": "keyword.other.muse",
+					"match": "(?:use|as|at|order|allow|human|to|on|label|up|down|reversed|mirrored|stretched)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"name": "keyword.other.muse",
+					"match": "(?:then|also|sings|verse|each|chord|same|pluck|with)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"name": "keyword.other.muse",
+					"match": "(?:composer|words|completed|arranger|editor|typesetter|publisher|source|address|license|changes|remark)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"name": "variable.other.constant.muse constant.other.muse",
+					"match": "(?:rest)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"name": "constant.character.escape.loudness.muse",
+					"match": "(?:ppp|pp|p|mp|mf|fff|ff|f|cresc|dim)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"name": "support.function.mark.muse",
+					"match": "(?:tie|tremolo|trill|staccato|accent|tenuto|legato|pizzicato|bowed|muted|hold|strum)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"name": "constant.numeric.distance.muse",
+					"match": "(?:minorSecond|majorSecond|minorThird|majorThird|perfectFourth|perfectFifth|minorSixth|majorSixth|minorSeventh|majorSeventh|octave|(?:m|M|P|aug|dim)[1-9][0-9]?)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"name": "support.constant.property-value.muse",
+					"match": "(?:major|minor)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				}
+			]
+		},
+		"pitch": {
+			"name": "variable.other.constant.muse constant.other.muse",
+			"match": "(?:Do|Re|Mi|Fa|Sol|La|Si|[A-G])(?:##|#|bb|b)?[0-9]*(?![\\p{L}\\p{Nd}\\p{M}_#])"
+		},
+		"number": {
+			"name": "constant.numeric.muse",
+			"match": "[0-9]+(?:\\.[0-9]+)?%?|x[0-9]+(?![\\p{L}\\p{Nd}\\p{M}_#])"
+		},
+		"call": {
+			"name": "entity.name.function.muse",
+			"match": "\\p{Lu}[\\p{L}\\p{Nd}\\p{M}_#]*(?=\\()"
+		},
+		"name": {
+			"comment": "Other names have no colour until the language server knows what they are",
+			"match": "\\p{L}[\\p{L}\\p{Nd}\\p{M}_#]*"
+		},
+		"sign": {
+			"patterns": [
+				{
+					"name": "keyword.operator.muse",
+					"match": "[-+=/]"
+				},
+				{
+					"name": "punctuation.separator.muse",
+					"match": ","
+				},
+				{
+					"name": "punctuation.section.muse",
+					"match": "[{}()]"
+				}
+			]
+		}
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"Composition": {
+		"prefix": "composition",
+		"description": "A new piece of music",
+		"body": [
+			"composition ${1:Song} {",
+			"    instrument ${2:Piano}",
+			"    tempo ${3:100}",
+			"    meter ${4:4/4}",
+			"",
+			"    measure 1 { ${0:C4 C4 G4 G4} }",
+			"}"
+		]
+	},
+	"Measure": {
+		"prefix": "measure",
+		"description": "One bar",
+		"body": ["measure ${1:1} { ${0:C4 D4 E4 F4} }"]
+	},
+	"Part": {
+		"prefix": "part",
+		"description": "Everything one instrument or singer plays",
+		"body": ["part ${1:Violin} {", "    measure 1 { ${0:D5 F5 A5 F5} }", "}"]
+	},
+	"Pattern": {
+		"prefix": "pattern",
+		"description": "Music to reuse",
+		"body": ["pattern ${1:Motif}(${2:root}) {", "    ${0:$2 eighth  $2 + perfectFifth eighth}", "}"]
+	}
+}

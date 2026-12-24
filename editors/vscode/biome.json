@@ -1,0 +1,137 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"ignoreUnknown": false,
+		"includes": ["**", "!!**/node_modules", "!!**/dist", "!!**/build", "!!**/*.min.js"]
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab",
+		"indentWidth": 2,
+		"lineEnding": "lf",
+		"lineWidth": 100
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended",
+			"correctness": {
+				"noUnusedVariables": "error",
+				"noUnusedImports": "error",
+				"noUnusedFunctionParameters": "error",
+				"noUnusedPrivateClassMembers": "error"
+			},
+			"suspicious": {
+				"noExplicitAny": "error",
+				"noConsole": "error",
+				"noEvolvingTypes": "error",
+				"noConstantBinaryExpressions": "error",
+				"noDeprecatedImports": "error",
+				"noUnusedExpressions": "error",
+				"noShadow": "error",
+				"noReturnAssign": "error"
+			},
+			"nursery": {
+				"noFloatingPromises": "error",
+				"noMisusedPromises": "error",
+				"useExhaustiveSwitchCases": "error"
+			},
+			"complexity": {
+				"useMathMinMax": "off",
+				"useOptionalChain": "error",
+				"noUselessStringConcat": "error",
+				"noUselessUndefinedInitialization": "error",
+				"noUselessCatch": "error",
+				"noUselessCatchBinding": "error",
+				"noImplicitCoercions": "error",
+				"noUselessUndefined": {
+					"level": "error",
+					"fix": "safe"
+				}
+			},
+			"performance": {
+				"noAccumulatingSpread": "error"
+			},
+			"style": {
+				"noRestrictedImports": {
+					"level": "error",
+					"options": {
+						"patterns": [
+							{
+								"group": ["../../../**"],
+								"message": "Three or more ../ reach outside the extension's own areas. Move the shared code closer."
+							}
+						]
+					}
+				},
+				"noNonNullAssertion": "error",
+				"useBlockStatements": {
+					"level": "error",
+					"fix": "safe"
+				},
+				"noUselessElse": "error",
+				"useCollapsedElseIf": "error",
+				"useCollapsedIf": "error",
+				"noNegationElse": "error",
+				"noTernary": "error",
+				"noNestedTernary": "error",
+				"useNamedCaptureGroup": "error",
+				"useExplicitLengthCheck": "error",
+				"useConst": "error",
+				"noParameterAssign": "error",
+				"useTemplate": "error",
+				"useImportType": "error",
+				"useExportType": "error",
+				"useNodejsImportProtocol": "error",
+				"useForOf": "error",
+				"noYodaExpression": "error",
+				"useDefaultParameterLast": "error",
+				"useShorthandFunctionType": "error",
+				"useAsConstAssertion": "error",
+				"useThrowOnlyError": "error",
+				"useUnifiedTypeSignatures": "error",
+				"useSingleVarDeclarator": "error",
+				"noInferrableTypes": {
+					"level": "error",
+					"fix": "safe"
+				},
+				"noUnusedTemplateLiteral": {
+					"level": "error",
+					"fix": "safe"
+				},
+				"useNumberNamespace": {
+					"level": "error",
+					"fix": "safe"
+				}
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["build.mjs", "tests/**"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noConsole": "off"
+					}
+				}
+			}
+		}
+	],
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "single",
+			"trailingCommas": "es5"
+		}
+	},
+	"markdown": {
+		"formatter": {
+			"enabled": false
+		}
+	}
+}
