@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"muselang/internal/diag"
+	"muselang/internal/sound"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
 	"muselang/internal/theory"
@@ -53,7 +54,9 @@ func Define(d *syntax.Instrument, base *Instrument, folder string, find func(syn
 			if len(of.Layers) > 0 {
 				fail(l.Name.Span, "E217", of.Name+" has layers itself, so it cannot be a layer.", "Write its layers here instead.")
 			}
-		} else if !slices.ContainsFunc(l.Properties, func(p syntax.Property) bool { return p.Name.Text == "sound" || p.Name.Text == "tone" }) {
+		} else if !slices.ContainsFunc(l.Properties, func(p syntax.Property) bool {
+			return p.Name.Text == "sound" || p.Name.Text == "tone" || p.Name.Text == "synth"
+		}) {
 			fail(l.Name.Span, "E217", "Muse does not know what the layer "+l.Name.Text+" sounds like.", "Name an instrument, such as layer Violin { }, or write tone bowed inside it.")
 		}
 		layer.properties(l.Properties, folder, fail)
@@ -158,7 +161,11 @@ func (i *Instrument) property(p syntax.Property, folder string, fail Fail) (help
 		if !one(Tones...) {
 			return "Write one of: " + strings.Join(Tones, ", ") + "."
 		}
-		i.Tone, i.Recorded, i.File, i.Techniques = v[0], "", "", nil
+		i.Tone, i.Synth, i.Recorded, i.File, i.Techniques = v[0], nil, "", "", nil
+	case "synth":
+		if s := sound.ReadSynth(p, sound.Fail(fail)); s != nil {
+			i.Synth, i.Recorded, i.File, i.Techniques = s, "", "", nil
+		}
 	case "midi":
 		n, err := strconv.Atoi(v[0])
 		if err != nil || len(v) != 1 || n < 1 || n > 128 {

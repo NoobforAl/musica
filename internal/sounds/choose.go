@@ -51,6 +51,9 @@ func (c *Catalog) assign(p *plan.Plan, folder string, without map[string][]File)
 		held := p.Tracks[t].Own
 		file := func(style string) string { return from.Styles[style] }
 		if name := p.Tracks[t].Instrument; held == "" && len(from.Styles) == 0 {
+			if p.Tracks[t].Design != nil {
+				continue // it sounds as someone described it
+			}
 			var known bool
 			if from, known = c.Instruments[name]; !known || without[name] != nil {
 				continue

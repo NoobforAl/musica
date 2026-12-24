@@ -27,7 +27,7 @@ Talk talk(const std::string& messages) {
 }
 
 const std::string kHello = "{\"type\":\"hello\",\"protocol\":1}\n";
-const std::string kLoad = R"({"type":"load","plan":{"version":2,"length":7056000,"tracks":[{}],"notes":[]}})"
+const std::string kLoad = R"({"type":"load","plan":{"version":3,"length":7056000,"tracks":[{}],"notes":[]}})"
                           "\n";
 
 } // namespace
@@ -37,7 +37,7 @@ TEST_CASE("a good conversation", "[protocol]") {
         talk(kHello + kLoad + "{\"type\":\"play\",\"speakers\":false}\n{\"type\":\"stop\"}\n{\"type\":\"quit\"}\n");
     CHECK(got.code == 0);
     REQUIRE(got.answers.size() >= 4);
-    CHECK(got.answers[0]["plan"] == 2);
+    CHECK(got.answers[0]["plan"] == 3);
     CHECK(got.answers[1]["type"] == "loaded");
     CHECK(got.answers.back()["type"] == "stopped");
 }

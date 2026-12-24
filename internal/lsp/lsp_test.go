@@ -400,6 +400,19 @@ func TestHover(t *testing.T) {
 	}
 }
 
+// The words of a block that belongs to an instrument mean something only there.
+func TestHoverInSynth(t *testing.T) {
+	e := start(t, t.TempDir())
+	song := e.open("/x/pad.muse", "instrument Pad {\n    octave 1\n    synth { wave saw octave -1  sustain 70% }\n}\n")
+	for at, want := range map[string]string{
+		"su^stain 70%": "How loud a held note stays", "oct^ave -1": "Moves this wave", "oct^ave 1\n": "octave", "sy^nth": "design yourself",
+	} {
+		if got := e.hover(song, at); !strings.Contains(got, want) {
+			t.Errorf("%s: %s", at, got)
+		}
+	}
+}
+
 func TestCompletion(t *testing.T) {
 	_, e, song, _ := folderWithPiece(t)
 	for _, c := range []struct{ before, want, never string }{
@@ -419,6 +432,11 @@ func TestCompletion(t *testing.T) {
 		{"main {\n play Song {\n", "start after volume", "quarter"},
 		{"instrument My like ", "Violin", "range"},
 		{"instrument My {\n", "range layer tone", "quarter"},
+		{"instrument My {\n synth {\n", "wave lowpass attack", "range layer"},
+		{"instrument My {\n synth { wave ", "saw noise", "lowpass"},
+		{"instrument My {\n synth { wave saw ", "octave detune lowpass", "saw"},
+		{"instrument My {\n synth { lowpass 200 ", "Hz ms", "lowpass"},
+		{"instrument My {\n synth { wave saw }\n", "range layer", "wave"},
 		{"// use ", "", "Violin"},
 	} {
 		text := pieceText + c.before

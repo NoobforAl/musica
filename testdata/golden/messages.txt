@@ -946,3 +946,67 @@ help: Write even 40%
   = more: muse explain E109
 
 
+error[E221]: lowpass cannot be 5 Hz.
+ --> test.muse:4:17
+  |
+4 |         lowpass 5 Hz
+  |                 ^^^^
+  |
+help: Write a value from 20 Hz to 20000 Hz.
+  = more: muse explain E221
+
+
+error[E221]: Muse does not know what 20 counts here.
+ --> test.muse:4:16
+  |
+4 |         attack 20
+  |                ^^
+  |
+help: Write the unit after it: 20 ms
+  = more: muse explain E221
+
+
+error[E221]: This synth has no wave, so it is silent.
+ --> test.muse:2:5
+  |
+2 |     synth {
+  |     ^^^^^
+  |
+help: Write a wave in it, such as wave saw 100%
+  = more: muse explain E221
+
+
+error[E221]: "sqare" does not belong to wave.
+ --> test.muse:3:14
+  |
+3 |         wave sqare 40%
+  |              ^^^^^
+  |
+help: Did you mean square?
+  |
+3 |         wave square 40%
+  |              ++++++
+  |
+  = more: muse explain E221
+
+
+error[E221]: vibrato needs cents.
+ --> test.muse:3:9
+  |
+3 |         vibrato 5 Hz
+  |         ^^^^^^^
+  |
+help: Write vibrato 5 Hz 20 cents
+  = more: muse explain E221
+
+
+error[E221]: attack is here twice.
+ --> test.muse:4:9
+  |
+4 |         attack 2 ms
+  |         ^^^^^^
+  |
+help: Remove one of them.
+  = more: muse explain E221
+
+

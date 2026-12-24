@@ -274,7 +274,14 @@ property     = "range" PITCH "to" PITCH | "clef" name | "written" ( "up" | "down
              | "names" name { name } | "tone" name | "midi" integer
              | "sound" string | "technique" mark string
              | "volume" percent | "octave" [ "-" ] integer
-             | "loudness" dynamic "to" dynamic ;
+             | "loudness" dynamic "to" dynamic | synth ;
+synth        = "synth" "{" { NL | wave | "attack" span | "decay" span | "sustain" percent | "release" span
+             | ( "lowpass" | "highpass" ) hertz [ "sharp" percent ] | "vibrato" hertz cents } "}" ;
+wave         = "wave" ( "sine" | "triangle" | "saw" | "square" | "noise" ) [ percent ]
+               { "octave" [ "-" ] integer | "detune" cents } ;
+span         = number ( "ms" | "seconds" ) ;
+hertz        = number ( "Hz" | "kHz" ) ;
+cents        = number "cents" ;
 
 (* Small pieces *)
 value        = PITCH | interval | length | string ;

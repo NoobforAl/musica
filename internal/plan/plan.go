@@ -3,13 +3,14 @@ package plan
 import (
 	"sort"
 
+	"muselang/internal/sound"
 	"muselang/internal/source"
 	"muselang/internal/theory"
 	"muselang/internal/timing"
 )
 
 // Version is the version of the plan format. The engine refuses others.
-const Version = 2
+const Version = 3
 
 // Plan is one piece as timed notes. The engine plays it without knowing any music theory.
 // The format is described in docs/spec/plan.md.
@@ -65,8 +66,9 @@ func RoomFor(p *Plan) string {
 type Track struct {
 	Name       string            `json:"name"`
 	Instrument string            `json:"instrument"`
-	Synth      string            `json:"synth"`         // tone of the built-in synth
-	SFZ        string            `json:"sfz,omitempty"` // recorded sound, used in place of the synth
+	Synth      string            `json:"synth"`            // tone of the built-in synth
+	Design     *sound.Synth      `json:"design,omitempty"` // a synth that someone described, used in place of Synth
+	SFZ        string            `json:"sfz,omitempty"`    // recorded sound, used in place of the synth
 	SFZGain    float64           `json:"sfzGain,omitempty"`
 	Gain       float64           `json:"gain"`            // 1 leaves the sound as it is
 	Pan        float64           `json:"pan"`             // -1 is left, 1 is right

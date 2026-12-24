@@ -321,10 +321,10 @@ const drums = [...drumsGo.matchAll(/"(?<drum>\w+)":/g)].map((m) => m.groups.drum
 // Words the compiler accepts only in one place, so words.go does not list them.
 const placeWords =
 	'left right center in out cut seconds ms measures like based woman man high middle low ' +
-	'fretted keyboard bowed wind drums singer none small hall church natural swing';
+	'fretted keyboard bowed wind drums singer none small hall church natural swing kHz second cent';
 
 test('every compiler word has a colour, and only in its place', async () => {
-	const { option, make, setup, ...anywhere } = compilerWords;
+	const { option, make, setup, synth, synthValue, ...anywhere } = compilerWords;
 	assert.ok(
 		option && make && distances.length === 11,
 		'words.go or pitch.go has a new layout; update this test'
@@ -337,10 +337,13 @@ test('every compiler word has a colour, and only in its place', async () => {
 		[option, 'play X {\n'],
 		[make, 'instrument X {\n'],
 		[setup, 'use X {\n'],
+		[synth, 'instrument X {\nsynth {\n'],
+		[synthValue, 'instrument X {\nsynth {\n'],
 	]) {
 		for (const word of words) {
 			assert.notEqual(await colourOf(word, block), plain, `${word} has no colour in ${block}`);
-			if (!taken.has(word)) {
+			// A triangle is a wave, and also a drum.
+			if (!taken.has(word) && !drums.includes(word)) {
 				assert.equal(
 					await colourOf(word),
 					plain,

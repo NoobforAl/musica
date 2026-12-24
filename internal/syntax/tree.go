@@ -81,6 +81,7 @@ type (
 	Property struct {
 		Name   Name
 		Values []Token
+		Block  []Property // of synth { }
 	}
 )
 

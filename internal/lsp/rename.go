@@ -361,7 +361,7 @@ func (s *server) sameMusic(name string, texts map[string]string, to string) erro
 }
 
 // heard lists every sound of the music, without names.
-func heard(m *ir.Music) (out []sound) {
+func heard(m *ir.Music) (out []oneNote) {
 	add := func(p *plan.Plan, err error) {
 		if err != nil {
 			return
@@ -372,7 +372,7 @@ func heard(m *ir.Music) (out []sound) {
 		}
 		for _, n := range p.Notes {
 			t := p.Tracks[n.Track]
-			out = append(out, sound{int64(n.Start), int64(n.Length), n.Key, n.Velocity, t.Program, mixed[n.Track], n.Text, n.Style})
+			out = append(out, oneNote{int64(n.Start), int64(n.Length), n.Key, n.Velocity, t.Program, mixed[n.Track], n.Text, n.Style})
 		}
 	}
 	for _, p := range m.Pieces {
@@ -381,17 +381,17 @@ func heard(m *ir.Music) (out []sound) {
 	if m.Main != nil {
 		add(perform.Main(m.Main, ""))
 	}
-	slices.SortFunc(out, sound.compare)
+	slices.SortFunc(out, oneNote.compare)
 	return out
 }
 
-type sound struct {
+type oneNote struct {
 	start, length      int64
 	key, velocity, prg int
 	mixed, text, style string
 }
 
-func (a sound) compare(b sound) int {
+func (a oneNote) compare(b oneNote) int {
 	return cmp.Or(cmp.Compare(a.start, b.start), cmp.Compare(a.key, b.key), cmp.Compare(a.length, b.length), cmp.Compare(a.velocity, b.velocity),
 		cmp.Compare(a.prg, b.prg), cmp.Compare(a.mixed, b.mixed), cmp.Compare(a.text, b.text), cmp.Compare(a.style, b.style))
 }

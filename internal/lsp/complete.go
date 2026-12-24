@@ -12,6 +12,7 @@ import (
 	"muselang/internal/instrument"
 	"muselang/internal/ir"
 	"muselang/internal/packages"
+	"muselang/internal/sound"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
 )
@@ -64,7 +65,9 @@ func look(src *source.File, at int) spot {
 			return withOwner(x, owners)
 		case t.Is("{"):
 			word, name := begin()
-			if !slices.Contains(syntax.Words("block"), word) && word != "use" {
+			if last := x.before(1); last.Kind == syntax.Word && syntax.OwnBlock(last.Text) {
+				word, name = last.Text, "" // instrument Pad { synth {
+			} else if !slices.Contains(syntax.Words("block"), word) && word != "use" {
 				word, name = "", "" // a group of notes: { C5 D5 E5 }
 			}
 			x.blocks, owners = append(x.blocks, word), append(owners, name)
@@ -219,6 +222,8 @@ func (s *server) complete(f *file, p position) any {
 			l.words("1", []string{"layer"})
 		}
 		l.wordsIn(block, "1", syntax.Words("make"))
+	case block == "synth":
+		n.offerSynth(l, x)
 	case block == "play":
 		l.wordsIn(block, "1", syntax.Words("option"))
 	case block == "main":
@@ -239,6 +244,29 @@ func helpFor(block string) string {
 		return "make"
 	}
 	return block
+}
+
+// offerSynth offers what can stand in synth { }.
+func (n *names) offerSynth(l *list, x spot) {
+	word := ""
+	for _, t := range x.line {
+		if slices.Contains(syntax.Words("synth"), t.Text) {
+			word = t.Text
+		}
+	}
+	switch {
+	case x.before(1).Is("wave"):
+		l.wordsIn("synth", "1", sound.Shapes)
+		return
+	case x.before(1).Kind == syntax.Number:
+		l.wordsIn("synth", "1", sound.Units)
+		return
+	case word == "wave":
+		l.wordsIn("synth", "1", []string{"octave", "detune"})
+	case word == "lowpass" || word == "highpass":
+		l.wordsIn("synth", "1", []string{"sharp"})
+	}
+	l.wordsIn("synth", "2", syntax.Words("synth"))
 }
 
 var lengths = strings.Fields("whole half quarter eighth sixteenth thirtysecond")

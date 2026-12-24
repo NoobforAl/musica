@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 
@@ -14,6 +15,7 @@ constexpr size_t kMaxTracks = 256;
 constexpr size_t kMaxNotes = 1'000'000;
 constexpr size_t kMaxPoints = 200'000;
 constexpr size_t kMaxFades = 8;
+constexpr size_t kMaxWaves = 8;
 constexpr size_t kMaxClips = 100'000;
 constexpr float kMostTone = 24; // decibels
 
@@ -42,6 +44,40 @@ std::vector<Point> readPoints(const nlohmann::json& json, float low, float high)
     return out;
 }
 
+// Limits of internal/sound.
+voices::Design readDesign(const nlohmann::json& json) {
+    static const std::map<std::string, voices::Shape> kShapes = {{"sine", voices::Shape::sine},
+                                                                 {"triangle", voices::Shape::triangle},
+                                                                 {"saw", voices::Shape::saw},
+                                                                 {"square", voices::Shape::square},
+                                                                 {"noise", voices::Shape::noise}};
+    voices::Design out;
+    const auto& waves = json.at("waves");
+    need(!waves.empty() && waves.size() <= kMaxWaves, "waves");
+    for (const auto& each : waves) {
+        const auto shape = kShapes.find(each.at("shape").get<std::string>());
+        need(shape != kShapes.end(), "shape");
+        const int octave = each.value("octave", 0);
+        need(octave >= -4 && octave <= 4, "octave");
+        out.waves.push_back({shape->second, number(each, "level", 1, 0, 1), octave, number(each, "detune", 0, 0, 100)});
+    }
+    out.attack = number(json, "attack", 0, 0, 10);
+    out.decay = number(json, "decay", 0, 0, 60);
+    out.sustain = number(json, "sustain", 1, 0, 1);
+    out.release = number(json, "release", 0, 0, 10);
+    const auto filter = [&](const char* name) -> std::optional<voices::Design::Filter> {
+        if (!json.contains(name)) return {};
+        return voices::Design::Filter{number(json[name], "hertz", 0, 20, 20000), number(json[name], "sharp", 0, 0, 1)};
+    };
+    out.lowpass = filter("lowpass");
+    out.highpass = filter("highpass");
+    if (json.contains("vibrato")) {
+        out.vibratoHertz = number(json["vibrato"], "hertz", 0, 0.1F, 20);
+        out.vibratoCents = number(json["vibrato"], "cents", 0, 0, 200);
+    }
+    return out;
+}
+
 } // namespace
 
 Plan read(const nlohmann::json& json) {
@@ -59,6 +95,7 @@ Plan read(const nlohmann::json& json) {
             Track track;
             track.name = item.value("name", "");
             track.synth = item.value("synth", "");
+            if (item.contains("design")) track.design = readDesign(item["design"]);
             track.sfz = item.value("sfz", "");
             if (json.contains("texts")) track.sfzText = json["texts"].value(track.sfz, "");
             track.sfzGain = number(item, "sfzGain", 1, 0, 100);

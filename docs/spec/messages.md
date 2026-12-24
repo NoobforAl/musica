@@ -80,6 +80,7 @@ help: Remove 1 beat.
 | E218 | Both would be silent at mf, because no layer plays then. | Let one layer reach further, such as loudness ppp to mf. |
 | E219 | Muse cannot read piano.sf2 as an instrument. | Use an SFZ file, such as sound "guitar.sfz" |
 | E220 | "me/scales" is a file of yours and also a package. | Give your file another name, or write use "packages/me/scales/scales" for the package. |
+| E221 | lowpass cannot be 5 Hz. | Write a value from 20 Hz to 20000 Hz. |
 
 ## Patterns
 

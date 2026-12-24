@@ -293,6 +293,13 @@
 							"include": "#prefix"
 						},
 						{
+							"include": "#synth"
+						},
+						{
+							"name": "keyword.control.muse",
+							"match": "(?:synth)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+						},
+						{
 							"include": "#make"
 						},
 						{
@@ -351,6 +358,47 @@
 					"include": "#tokens"
 				}
 			]
+		},
+		"synth": {
+			"comment": "Its words can be names elsewhere",
+			"begin": "(synth)\\s*(\\{)",
+			"end": "\\}",
+			"beginCaptures": {
+				"1": {
+					"name": "keyword.control.muse"
+				},
+				"2": {
+					"name": "punctuation.section.block.begin.muse"
+				}
+			},
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.section.block.end.muse"
+				}
+			},
+			"patterns": [
+				{
+					"include": "#comment"
+				},
+				{
+					"name": "keyword.other.muse",
+					"match": "(?:wave|attack|decay|sustain|release|lowpass|highpass|vibrato|octave|detune|sharp)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"name": "support.constant.property-value.muse",
+					"match": "(?:sine|triangle|saw|square|noise)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"include": "#unit"
+				},
+				{
+					"include": "#tokens"
+				}
+			]
+		},
+		"unit": {
+			"name": "support.type.length.muse",
+			"match": "(?i:kHz|Hz|ms|seconds?|cents?)(?![\\p{L}\\p{Nd}\\p{M}_#])"
 		},
 		"title": {
 			"match": "(composition|section|pattern)(?![\\p{L}\\p{Nd}\\p{M}_#])\\s+(\\p{L}[\\p{L}\\p{Nd}\\p{M}_#]*)",

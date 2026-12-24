@@ -1,10 +1,10 @@
 # The Performance Plan
 
-What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engine needs no knowledge of music. This is version 2, written as JSON.
+What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engine needs no knowledge of music. This is version 3, written as JSON.
 
 ```json
 {
-  "version": 2,
+  "version": 3,
   "title": "Song",
   "length": 3386880000,
   "gain": 2.5,
@@ -34,6 +34,7 @@ What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engi
 | `clip` | A sound file, used in place of `synth` and `sfz` |
 | `clips` | Optional, beside `notes`: when the tracks with a `clip` sound: `start`, `length` and `track` |
 | `synth` | Built-in sound: `struck` `plucked` `bowed` `blown` `reed` `brass` `organ` `voice` `drums` |
+| `design` | Optional: a synth that someone described, used in place of `synth`. `waves` (1 to 8) with `shape` (`sine` `triangle` `saw` `square` `noise`), `level` (0 to 1, next to the others), `octave` (−4 to 4) and `detune` (0 to 100 cents). `attack`, `decay` and `release` in seconds, `sustain` from 0 to 1. Optional: `lowpass` and `highpass` with `hertz` (20 to 20,000) and `sharp` (0 to 1), and `vibrato` with `hertz` and `cents` |
 | `sfz` | File of a recorded instrument, used in place of `synth` |
 | `texts` | Optional, beside `tracks`: the content of some `sfz` files, by path. The engine then does not read those files. Muse uses it for files that come with a piece, after checking them |
 | `sfzGain` | Makes recordings from different places equally loud |

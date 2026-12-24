@@ -185,8 +185,23 @@ The guide is [making instruments](../making-instruments.md).
 | `midi` | General MIDI number, from 1 | `midi 41` |
 | `sound` | A sound file | `sound "guitar.sfz"` |
 | `technique` | A sound file for a way of playing | `technique muted "palm.sfz"` |
+| `synth` | Your own sound; its words are below | `synth { wave saw }` |
 | `octave` | Move a layer | `octave -1` |
 | `loudness` | When a layer plays | `loudness ppp to mf` |
+
+### Between the braces of `synth`
+
+These words count only there, so they can be names elsewhere. The guide is [sound for experts](../expert-sound.md).
+
+| Word | Meaning | Example |
+|---|---|---|
+| `wave` | `sine`, `triangle`, `saw`, `square` or `noise`, up to 8 together | `wave saw 100% octave -1` |
+| `detune` | Makes a wave wider, 0 to 100 cents | `wave saw detune 8 cents` |
+| `attack`, `decay`, `sustain`, `release` | How a note begins, settles, stays and ends | `attack 20 ms  decay 300 ms  sustain 70%` |
+| `lowpass`, `highpass` | Take away high or low sounds, 20 to 20,000 Hz | `lowpass 1200 Hz sharp 30%` |
+| `vibrato` | Moves the pitch, 0.1 to 20 Hz and up to 200 cents | `vibrato 5 Hz 20 cents` |
+
+Units: `Hz` and `kHz`, `ms` and `seconds`, `cents`, and `%`.
 
 ## Accepting a warning (phase 4)
 

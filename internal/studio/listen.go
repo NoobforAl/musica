@@ -117,7 +117,7 @@ func Needed(music *ir.Music, folder string) (map[string][]sounds.File, error) {
 			return nil, err
 		}
 		for _, t := range p.Tracks {
-			if _, ok := catalog.Instruments[t.Instrument]; ok && found[t.Instrument] == nil {
+			if _, ok := catalog.Instruments[t.Instrument]; ok && t.Design == nil && found[t.Instrument] == nil {
 				found[t.Instrument] = map[string]sounds.File{}
 			}
 		}

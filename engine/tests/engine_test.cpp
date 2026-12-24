@@ -230,7 +230,7 @@ TEST_CASE("playing, pausing and jumping without dropouts", "[player]") {
 
 TEST_CASE("wrong plans are refused", "[plan]") {
     const auto good = nlohmann::json::parse(
-        R"({"version":2,"length":10,"tracks":[{"synth":"struck"}],"notes":[{"start":0,"length":1,"track":0,"key":60,"velocity":1}]})");
+        R"({"version":3,"length":10,"tracks":[{"synth":"struck"}],"notes":[{"start":0,"length":1,"track":0,"key":60,"velocity":1}]})");
     CHECK(muse::plan::read(good).notes.size() == 1);
     const auto patch =
         GENERATE(R"({"version":1})", R"({"version":"2"})", R"({"length":-1})", R"({"length":9e18})", R"({"tracks":[]})",
@@ -243,6 +243,10 @@ TEST_CASE("wrong plans are refused", "[plan]") {
                  R"({"notes":[{"start":0,"length":1,"track":0,"key":128,"velocity":1}]})",
                  R"({"notes":[{"start":0,"length":1,"track":-1,"key":60,"velocity":1}]})",
                  R"({"notes":[{"start":0,"length":1,"track":0,"key":60,"velocity":0}]})", R"({"notes":[{}]})",
+                 R"({"tracks":[{"design":{"waves":[]}}]})", R"({"tracks":[{"design":{"waves":[{"shape":"round"}]}}]})",
+                 R"({"tracks":[{"design":{"waves":[{"shape":"saw","octave":9}]}}]})",
+                 R"({"tracks":[{"design":{"waves":[{"shape":"saw"}],"lowpass":{"hertz":5}}}]})",
+                 R"({"tracks":[{"design":{"waves":[{"shape":"saw"}],"release":11}}]})",
                  R"({"notes":null,"tracks":4})");
     auto bad = good;
     bad.merge_patch(nlohmann::json::parse(patch));
@@ -275,7 +279,7 @@ TEST_CASE("a room adds echoes that die away in time", "[room]") {
 }
 
 TEST_CASE("a sound file can come with the plan", "[plan]") {
-    const auto plan = muse::plan::read(nlohmann::json::parse(R"({"version": 2, "length": 705600000,
+    const auto plan = muse::plan::read(nlohmann::json::parse(R"({"version": 3, "length": 705600000,
         "texts": {"/nowhere/x.sfz": "<region>\nsample=*sine\n"}, "tracks": [{"sfz": "/nowhere/x.sfz"}],
         "notes": [{"start": 0, "length": 705600000, "track": 0, "key": 69, "velocity": 100}]})"));
     CHECK(peak(sound(plan)) > 0.02);

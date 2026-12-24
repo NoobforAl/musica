@@ -6,6 +6,8 @@ package instrument
 import (
 	"maps"
 	"slices"
+
+	"muselang/internal/sound"
 )
 
 // Instrument is what an instrument block says. Only the name is always there.
@@ -32,6 +34,7 @@ type Instrument struct {
 // Sound is how an instrument is heard.
 type Sound struct {
 	Tone       string            `json:"tone,omitempty"`     // of the built-in synth
+	Synth      *sound.Synth      `json:"synth,omitempty"`    // in place of the tone
 	Midi       int               `json:"midi,omitempty"`     // General MIDI program, counted from 1
 	Recorded   string            `json:"recorded,omitempty"` // whose recordings are used, if there are any
 	File       string            `json:"file,omitempty"`     // an SFZ file of its own, used first

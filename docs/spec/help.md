@@ -1,6 +1,6 @@
 # Help for each word
 
-What the editor shows when the mouse is over a word: what it means, and an example. `in play` means: only between the braces of `play`. `in make` means: where an instrument is described, and `in top` means: outside of all braces. A test checks that every example works and that no word is missing. Tables of all words are in [keywords](keywords.md).
+What the editor shows when the mouse is over a word: what it means, and an example. `in play` means: only between the braces of `play`. `in make` means: where an instrument is described, `in synth` means: between the braces of `synth`, and `in top` means: outside of all braces. A test checks that every example works and that no word is missing. Tables of all words are in [keywords](keywords.md).
 
 ## composition
 
@@ -1157,4 +1157,260 @@ The sign at the start of the printed line.
 
 ```muse
 instrument LowFlute like Flute { clef bass }
+```
+
+## synth
+
+A sound that you design yourself, from waves and filters. It needs at least one wave.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        lowpass 1200 Hz
+        attack 20 ms  release 600 ms
+    }
+}
+```
+
+## wave in synth
+
+One wave of the sound: sine, triangle, saw, square or noise. The percentage says how strong it is next to the others.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw 100%
+        wave square 40% octave -1
+    }
+}
+```
+
+## sine in synth
+
+The softest and purest wave, like a whistle.
+
+```muse
+instrument Pad {
+    synth {
+        wave sine
+    }
+}
+```
+
+## triangle in synth
+
+A soft wave, a little brighter than sine, like a simple flute.
+
+```muse
+instrument Pad {
+    synth {
+        wave triangle
+    }
+}
+```
+
+## saw in synth
+
+A bright, full wave. With a lowpass it is good for strings, brass and bass.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        lowpass 1500 Hz
+    }
+}
+```
+
+## square in synth
+
+A hollow wave, like a clarinet or an old computer game.
+
+```muse
+instrument Pad {
+    synth {
+        wave square
+    }
+}
+```
+
+## noise in synth
+
+A wave without a pitch, like wind or breath.
+
+```muse
+instrument Pad {
+    synth {
+        wave sine
+        wave noise 10%
+    }
+}
+```
+
+## octave in synth
+
+Moves this wave up or down by octaves.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        wave sine 60% octave -1
+    }
+}
+```
+
+## detune in synth
+
+Makes a wave wider: it sounds twice, a little lower on the left and a little higher on the right.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw detune 8 cents
+    }
+}
+```
+
+## attack in synth
+
+How long a note takes until it is loudest.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        attack 400 ms
+    }
+}
+```
+
+## decay in synth
+
+How long it takes from the loudest moment to the loudness of sustain.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        decay 300 ms  sustain 40%
+    }
+}
+```
+
+## sustain in synth
+
+How loud a held note stays. With 0% it dies away, like a plucked string.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        decay 2 seconds  sustain 0%
+    }
+}
+```
+
+## release in synth
+
+How long a note takes to die away after its end.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        release 600 ms
+    }
+}
+```
+
+## lowpass in synth
+
+Takes away what is above this frequency, so the sound gets darker.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        lowpass 1200 Hz sharp 30%
+    }
+}
+```
+
+## highpass in synth
+
+Takes away what is below this frequency, so the sound gets thinner.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        highpass 200 Hz
+    }
+}
+```
+
+## sharp in synth
+
+Makes the sound stronger just at the frequency of a filter. At 100% it almost whistles.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        lowpass 800 Hz sharp 60%
+    }
+}
+```
+
+## vibrato in synth
+
+Moves the pitch up and down: how many times in a second, and how far.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        vibrato 5 Hz 20 cents
+    }
+}
+```
+
+## Hz in synth
+
+Hertz: how many times something moves in a second. The note A4 is 440 Hz. For large numbers there is kHz.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        lowpass 1200 Hz
+    }
+}
+```
+
+## ms in synth
+
+Milliseconds. 1000 ms are one second.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw
+        attack 20 ms
+    }
+}
+```
+
+## cents in synth
+
+A very small distance between pitches. 100 cents are one semitone.
+
+```muse
+instrument Pad {
+    synth {
+        wave saw detune 8 cents
+    }
+}
 ```

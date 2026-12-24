@@ -137,7 +137,7 @@ func loudEnough(l *instrument.Instrument, velocity int) bool {
 
 func track(x *ir.Player, inst, sound *instrument.Instrument) plan.Track {
 	t := plan.Track{
-		Name: x.Label, Instrument: sound.Recorded, Synth: sound.Tone, Program: sound.Midi - 1, Drums: sound.Unpitched(), Gain: 1,
+		Name: x.Label, Instrument: sound.Recorded, Synth: sound.Tone, Design: sound.Synth, Program: sound.Midi - 1, Drums: sound.Unpitched(), Gain: 1,
 		Own: sound.File, Techniques: map[string]string{},
 	}
 	if t.Instrument == "" {

@@ -483,6 +483,11 @@ func (p *parser) properties(owner string, known map[string]bool, layers bool) (o
 			return
 		}
 		x := Property{Name: Name{t.Text, t.Span}}
+		if inside := ownBlocks[t.Text]; inside != nil {
+			x.Block, _ = p.properties(t.Text, inside, false)
+			out = append(out, x)
+			return
+		}
 		for !p.lineEnds() && (p.tok().Kind != Word || !known[p.tok().Text] || len(x.Values) <= 0) {
 			if p.tok().Is("{") {
 				p.fail(p.tok().Span, "E110", "This { does not belong here.", "Remove it.")

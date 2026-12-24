@@ -7,9 +7,11 @@
 #include <string>
 #include <vector>
 
+#include "voices/design.h"
+
 namespace muse::plan {
 
-constexpr int kVersion = 2;
+constexpr int kVersion = 3;
 
 // Times are counted in units of 1/705,600,000 second, which fit every usual sample rate exactly.
 using Flicks = std::int64_t;
@@ -44,6 +46,7 @@ struct Track {
     std::vector<std::vector<Point>> fades; // each by time; they are multiplied
     std::vector<Point> pans;               // by time; added to pan
     std::string clip;                      // a sound file to play in place of an instrument
+    std::optional<voices::Design> design;  // a synth in place of the built-in one
 };
 
 // A sound file, or its beginning, at one time.

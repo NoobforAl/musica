@@ -74,6 +74,7 @@ Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
                    {}};
         if (!track.clip.empty()) made.sound = files.stereo(track.clip);
         else if (recorded) made.instrument = voices::makeSampler(track.sfz, track.sfzText, rate);
+        else if (track.design) made.instrument = voices::makeDesigned(*track.design, rate);
         else made.instrument = voices::makeSynth(track.synth, rate);
         for (const auto& fade : track.fades)
             if (!fade.empty()) made.fades.push_back(curve(fade));

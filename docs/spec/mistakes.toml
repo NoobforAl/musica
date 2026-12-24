@@ -1702,3 +1702,85 @@ composition Song {
     measure 1 { C4 whole }
 }
 '''
+
+[[case]]
+code = "E221"
+line = 4
+message = 'lowpass cannot be 5 Hz.'
+help = 'Write a value from 20 Hz to 20000 Hz.'
+source = '''
+instrument Pad {
+    synth {
+        wave saw
+        lowpass 5 Hz
+    }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 4
+message = 'Muse does not know what 20 counts here.'
+help = 'Write the unit after it: 20 ms'
+source = '''
+instrument Pad {
+    synth {
+        wave saw
+        attack 20
+    }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 2
+message = 'This synth has no wave, so it is silent.'
+help = 'Write a wave in it, such as wave saw 100%'
+source = '''
+instrument Pad {
+    synth {
+        attack 20 ms
+    }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 3
+message = '"sqare" does not belong to wave.'
+help = 'Did you mean square?'
+source = '''
+instrument Pad {
+    synth {
+        wave sqare 40%
+    }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 3
+message = 'vibrato needs cents.'
+help = 'Write vibrato 5 Hz 20 cents'
+source = '''
+instrument Pad {
+    synth {
+        vibrato 5 Hz
+        wave sine
+    }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 4
+message = 'attack is here twice.'
+help = 'Remove one of them.'
+source = '''
+instrument Pad {
+    synth {
+        wave sine  attack 1 ms
+        attack 2 ms
+    }
+}
+'''
