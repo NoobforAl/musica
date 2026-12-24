@@ -1,0 +1,14 @@
+# Build output
+/bin/
+build/
+*.exe
+
+# Rendered audio
+*.wav
+*.flac
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

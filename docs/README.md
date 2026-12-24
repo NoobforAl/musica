@@ -1,0 +1,103 @@
+# Muse: Blueprint and Roadmap
+
+Muse is a text language for composing music. One source file can be played, exported, printed as sheet music, and checked for whether people can actually perform it.
+
+**Status:** planning, with a basic repository skeleton. No language features are implemented. Research date: December 2026.
+
+## Summary
+
+- **Go** compiles the language. A small, separate **C++ program** makes the sound. They exchange simple messages, so neither depends on the other's internals.
+- The compiler builds a symbolic **Music IR** for notation and analysis, then a flat **Performance Plan** for audio and MIDI.
+- Musical time uses exact fractions, so tuplets never drift.
+- Patterns and functions are one idea, the **`phrase`**. Phrases always finish and always give the same result.
+- **Playability analysis** is the distinctive feature. It is tested in phase 1 and appears in the first release.
+- Existing standards are reused: SFZ, MusicXML, MIDI and LSP.
+- The first audio stack is **miniaudio and sfizz**, both permissively licensed. JUCE, LLVM and plugins are not needed.
+
+```muse
+piece Hello {
+  time 4/4
+  tempo 96
+  part piano: Piano {
+    C4:q E4 G4 C5 |
+    [C4 E4 G4]:w |
+  }
+}
+```
+
+## Phases
+
+| Phase | Result | Complexity | Effort |
+|---|---|---|---|
+| [1. Validation](phase1-plan.md) | Tested ideas, frozen specification | Medium | 1 |
+| [2. Compiler core](phase2-plan.md) | Checks and formats music | High | 3 |
+| [3. First sound](phase3-plan.md) | Plays, renders, exports MIDI | High | 3 |
+| [4. Reuse and MVP](phase4-plan.md) | **v0.1:** phrases, arrangements, first warnings | High | 3 |
+| [5. Instruments](phase5-plan.md) | User-defined instruments | High | 2–3 |
+| [6. Playability](phase6-plan.md) | Fingering and theory analysis | Very High | 4 |
+| [7. Notation](phase7-plan.md) | Sheet music, MusicXML, import | High | 3 |
+| [8. Editor](phase8-plan.md) | Language server, VS Code | Medium | 2 |
+| [9. Packages](phase9-plan.md) | Sharing instruments and sounds | High | 2–3 |
+| [10. Production](phase10-plan.md) | Mixing, expression, plugins, live | Very High | 5+ |
+
+Effort is relative to phase 1. These are rough judgements, probably wrong by up to a factor of two, and assume the same team throughout. They are not dates.
+
+```mermaid
+flowchart LR
+  P1["1 Validation"] --> P2["2 Compiler"] --> P3["3 Sound"] --> P4["4 MVP"]
+  P4 --> P5["5 Instruments"]
+  P4 --> P7["7 Notation"]
+  P4 --> P8["8 Editor"]
+  P5 --> P6["6 Playability"]
+  P5 --> P9["9 Packages"]
+  P5 --> P10["10 Production"]
+  P5 -.-> P7
+  P7 -.-> P8
+```
+
+Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 run in order. After that, 5, 7 and 8 can overlap.
+
+**The key checkpoint is the end of phase 4.** If musicians do not choose to use the MVP, improve it before continuing.
+
+## Design documents
+
+| Document | Contents |
+|---|---|
+| [01 Requirements review](design/01-requirements-review.md) | What changed from the brief, and what was missing |
+| [02 Research](design/02-research.md) | Existing tools, libraries, formats and sources |
+| [03 Language](design/03-language.md) | Syntax, meaning and examples |
+| [04 Architecture](design/04-architecture.md) | Compiler, IR, time and audio engine |
+| [05 Instruments and packages](design/05-instruments-packages.md) | Instrument model, assets, registry |
+| [06 Linter and playability](design/06-linter-playability.md) | Rules, certainty, algorithms |
+| [07 Decisions](design/07-decisions.md) | The 14 critical questions and 15 more |
+| [08 Folder structure](design/08-folder-structure.md) | Repository and user project layout |
+| [09 MVP, risks and review](design/09-mvp-risks-review.md) | Testing, security, licensing, self-critique |
+| [10 Audio tools](design/10-audio-tools.md) | C++ libraries, file formats and sound libraries |
+| [11 MusicXML](design/11-musicxml.md) | Mapping, tools, import and tests |
+
+## Before phase 1
+
+The project owner needs to:
+
+1. Find 5 to 8 musicians for the first test.
+2. Choose a new name before public release and check its trademarks. "Muse" is a working title that overlaps with Muse Group, which owns MuseScore, and with several existing music projects.
+
+## Where each requested report section is
+
+| Section | Document |
+|---|---|
+| 1 Executive summary | This page |
+| 2 Vision and requirements | 01 |
+| 3 Comparative research | 02 |
+| 4–5 Language and syntax | 03 |
+| 6–8 Compiler, IR, audio engine | 04, 10 |
+| 9 Instruments and packages | 05 |
+| 10 Linter and playability | 06 |
+| 11 Timing, patterns, loops, functions | 03, 04 |
+| 12 Notation and interoperability | 02, 04, 11 |
+| 13 Package ecosystem | 05 |
+| 14–17 Developer experience, testing, security, risks | 09 |
+| 18 Roadmap | Phase plans |
+| 19 MVP | 09 |
+| 20 Repository structure | 08 |
+| 21 Final decisions | 07 |

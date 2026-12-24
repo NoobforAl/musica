@@ -1,0 +1,134 @@
+# 08. Folder Structure
+
+The folders for phases 2 to 4 exist as a skeleton. Create the others in the phase that first needs them.
+
+## Muse repository
+
+```text
+MuseLang/
+├── README.md
+├── LICENSE
+├── go.mod
+├── docs/
+│   ├── README.md                 start here
+│   ├── phase1-plan.md … phase10-plan.md
+│   ├── design/                   these documents
+│   └── spec/                     language specification (phase 1)
+│
+├── cmd/
+│   └── muse/                     the CLI: arguments and output only
+│
+├── internal/
+│   ├── source/                   files and positions
+│   ├── diag/                     diagnostics and how they are printed
+│   ├── syntax/                   lexer, parser, syntax tree
+│   ├── format/                   muse fmt
+│   ├── theory/                   pitch, interval, scale, chord
+│   ├── timing/                   fractions, metre map, tempo map
+│   ├── ir/                       Music IR and cursor
+│   ├── sema/                     names, types, building the IR
+│   ├── instrument/               instrument model
+│   ├── perform/                  Music IR to Performance Plan
+│   ├── plan/                     plan types and encoding
+│   ├── engine/                   starts and talks to muse-engine
+│   ├── lint/                     rule runner, theory and arrangement rules
+│   │   └── playability/          fretted, keyboard, bowed, wind, limbs, voice
+│   ├── export/
+│   │   ├── midi/
+│   │   └── musicxml/
+│   ├── importer/
+│   │   ├── midi/
+│   │   └── musicxml/
+│   ├── project/                  muse.toml, muse.lock
+│   ├── pkgmgr/                   fetching, cache, registry
+│   └── lsp/                      language server
+│
+├── engine/                       C++ audio engine
+│   ├── CMakeLists.txt
+│   ├── src/
+│   │   ├── protocol/             messages
+│   │   ├── schedule/             plan to audio blocks
+│   │   ├── voices/               sampler, synth, clips
+│   │   ├── mix/                  tracks and master
+│   │   └── output/               device and file
+│   ├── tests/
+│   └── third_party/              pinned dependencies and their licences
+│
+├── schema/
+│   └── plan.fbs                  the only contract between Go and C++
+│
+├── library/                      official packages written in Muse
+│   ├── orchestra/
+│   └── band/
+│
+├── examples/                     compiled in CI
+├── testdata/
+│   ├── syntax/                   valid and invalid source
+│   ├── golden/                   expected IR, plans, MIDI, XML
+│   ├── playability/              playable and impossible passages
+│   └── reference/                public-domain works
+│
+├── editors/
+│   └── vscode/
+└── tools/                        release and maintenance scripts
+```
+
+## Dependency rules
+
+```mermaid
+flowchart BT
+  source --> diag
+  diag --> syntax
+  syntax --> format
+  theory --> ir
+  timing --> ir
+  instrument --> ir
+  syntax --> sema
+  ir --> sema
+  ir --> lint
+  ir --> perform
+  ir --> export_xml["export/musicxml"]
+  plan --> perform
+  plan --> engine
+  plan --> export_midi["export/midi"]
+  sema --> cmd
+  lint --> cmd
+  perform --> cmd
+  engine --> cmd
+```
+
+An arrow means "is used by". A CI check enforces these rules:
+
+1. `theory` and `timing` import nothing else from Muse.
+2. `ir` never imports `syntax`. Importers must be able to build IR without source text.
+3. `lint` and `export/musicxml` never import `plan`; they work on music, not on audio events.
+4. Only `internal/engine` starts the C++ process.
+5. `engine/` knows nothing about Go. It sees only `schema/plan.fbs`.
+6. `cmd/muse` contains no musical logic, so the language server can reuse everything.
+
+## Why this shape
+
+| Choice | Reason |
+|---|---|
+| `internal/` for all Go code | No public API promises before 1.0 |
+| One repository | A plan change touches Go, C++ and the schema in one commit |
+| `schema/` at the top level | Belongs to neither side |
+| `library/` holds Muse files | Official instruments use the same mechanism as everyone else's |
+| Audio samples kept out | Repositories with samples reach gigabytes |
+
+## A user's project
+
+A single `.muse` file works alone, with no project. `muse init` creates:
+
+```text
+evening/
+├── muse.toml              project settings and dependencies
+├── muse.lock              exact versions (generated, commit it)
+├── evening.muse           the music
+├── phrases/               optional reusable material
+├── instruments/           optional custom instruments
+├── assets/                audio clips
+└── build/                 output (generated, do not commit)
+```
+
+Downloaded packages go to a shared user cache, not into the project.

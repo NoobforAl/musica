@@ -1,0 +1,10 @@
+// Proposed syntax. The compiler does not read this yet.
+piece Hello {
+  time 4/4
+  tempo 96
+
+  part piano: Piano {
+    C4:q E4 G4 C5 |
+    [C4 E4 G4]:w |
+  }
+}
