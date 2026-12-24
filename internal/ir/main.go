@@ -5,6 +5,7 @@ import (
 	"slices"
 	"sort"
 
+	"muselang/internal/sound"
 	"muselang/internal/theory"
 	"muselang/internal/timing"
 )
@@ -18,6 +19,8 @@ type Main struct {
 	Room    string `json:"room,omitempty"`
 	FadeIn  Rat    `json:"fadeIn,omitzero"` // of everything, in seconds
 	FadeOut Rat    `json:"fadeOut,omitzero"`
+
+	Effects []sound.Effect `json:"effects,omitempty"` // on everything
 }
 
 // Play is one piece in main.

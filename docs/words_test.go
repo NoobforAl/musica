@@ -66,7 +66,7 @@ func TestHelp(t *testing.T) {
 
 // Every word of the language is explained.
 func TestHelpIsComplete(t *testing.T) {
-	groups := map[string]string{"block": "top", "setting": "", "loudness": "", "mark": "", "line": "", "credit": "", "option": "play", "make": "make", "synth": "synth", "synthValue": "synth", "other": "", "length": ""}
+	groups := map[string]string{"block": "top", "setting": "", "loudness": "", "mark": "", "line": "", "credit": "", "option": "play", "make": "make", "synth": "synth", "synthValue": "synth", "effect": "effects", "effectValue": "effects", "other": "", "length": ""}
 	// An example shows at least one of the words of its entry.
 	for i, entry := range strings.Split(strings.ReplaceAll(help, "\r\n", "\n"), "\n## ") {
 		names, rest, _ := strings.Cut(entry, "\n")

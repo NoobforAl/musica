@@ -101,7 +101,7 @@ func (c *Catalog) assign(p *plan.Plan, folder string, without map[string][]File)
 				continue
 			}
 			if _, ok := place[style]; !ok {
-				if len(p.Tracks) == maxTracks {
+				if len(p.Tracks)+len(p.Buses) == maxTracks {
 					continue // the held sound is better than none
 				}
 				track := p.Tracks[t]

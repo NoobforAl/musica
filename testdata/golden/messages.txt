@@ -1010,3 +1010,37 @@ help: Remove one of them.
   = more: muse explain E221
 
 
+error[E221]: feedback cannot be 100%.
+ --> test.muse:1:55
+  |
+1 | use Cello as vc { effects { delay eighth 30% feedback 100% } }
+  |                                                       ^^^^
+  |
+help: Write a value from 0% to 95%.
+  = more: muse explain E221
+
+
+error[E221]: "ration" does not belong to compressor.
+ --> test.muse:1:47
+  |
+1 | use Cello as vc { effects { compressor -18 dB ration 4 } }
+  |                                               ^^^^^^
+  |
+help: Did you mean ratio?
+  |
+1 | use Cello as vc { effects { compressor -18 dB ratio 4 } }
+  |                                               +++++
+  |
+  = more: muse explain E221
+
+
+error[E221]: boost needs decibels.
+ --> test.muse:1:29
+  |
+1 | use Cello as vc { effects { boost 200 Hz } }
+  |                             ^^^^^
+  |
+help: Write boost 2000 Hz 4 dB
+  = more: muse explain E221
+
+

@@ -1,0 +1,261 @@
+// The effects: how much, how fast and exactly when, and that nothing clicks.
+#include <array>
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
+#include <catch2/matchers/catch_matchers_floating_point.hpp>
+
+#include "effects/chain.h"
+#include "schedule/renderer.h"
+#include "signal.h"
+
+using Catch::Matchers::WithinAbs;
+using muse::effects::Chain;
+using muse::effects::Lane;
+using muse::plan::Effect;
+using muse::plan::Kind;
+using muse::plan::kPerSecond;
+using muse::plan::Plan;
+using muse::plan::Value;
+using muse::schedule::kBlock;
+using muse::schedule::Renderer;
+
+namespace {
+
+Effect effect(Kind kind, const std::vector<std::pair<Value, float>>& values) {
+    Effect out;
+    out.kind = kind;
+    out.values[size_t(Value::ratio)] = 1;
+    for (const auto& [which, value] : values) out.values[size_t(which)] = value;
+    return out;
+}
+
+struct Stereo {
+    std::vector<float> left, right;
+};
+
+Stereo through(const std::vector<Effect>& effects, const std::vector<float>& in, int rate, float loud = 1) {
+    Chain chain(effects, loud, rate);
+    Stereo out{in, in};
+    for (size_t at = 0; at < in.size(); at += size_t(kBlock))
+        chain.run({{out.left.data() + at, out.right.data() + at}}, int(std::min(size_t(kBlock), in.size() - at)), std::int64_t(at));
+    return out;
+}
+
+double level(const std::vector<float>& x, double from, double to, int rate) {
+    double sum = 0;
+    const auto a = size_t(from * rate), b = size_t(to * rate);
+    for (size_t i = a; i < b; ++i) sum += double(x[i]) * x[i];
+    return 10 * std::log10((sum / double(b - a)) + 1e-20);
+}
+
+double change(const Effect& one, double hertz, int rate, double size = 0.1) {
+    const auto in = test::sine(hertz, rate, 1, size);
+    return level(through({one}, in, rate).left, 0.5, 0.9, rate) - level(in, 0.5, 0.9, rate);
+}
+
+double jump(const std::vector<float>& x) {
+    double out = 0;
+    for (size_t i = 1; i < x.size(); ++i) out = std::max(out, double(std::abs(x[i] - x[i - 1])));
+    return out;
+}
+
+Plan pad() {
+    Plan plan;
+    plan.length = kPerSecond * 2;
+    plan.room = {1.0F, 0.3F};
+    plan.tracks.push_back({"A", "organ"});
+    plan.tracks.push_back({"B", "organ"});
+    plan.tracks[1].pan = 0.5F;
+    plan.tracks[1].echo = 2;
+    for (int i = 0; i < 4; ++i) plan.notes.push_back({kPerSecond / 2 * i, kPerSecond / 3, i % 2, 60 + i, 90});
+    return plan;
+}
+
+std::vector<float> all(const Plan& plan, int rate = 48000) {
+    Renderer renderer(plan, rate);
+    std::vector<float> out, block(size_t(kBlock) * 2);
+    while (renderer.block(block.data())) out.insert(out.end(), block.begin(), block.end());
+    return out;
+}
+
+double apart(const std::vector<float>& a, const std::vector<float>& b) {
+    double most = 0;
+    for (size_t i = 0; i < std::max(a.size(), b.size()); ++i)
+        most = std::max(most, double(std::abs((i < a.size() ? a[i] : 0) - (i < b.size() ? b[i] : 0))));
+    return most;
+}
+
+} // namespace
+
+TEST_CASE("filters and boost change what they should", "[effects]") {
+    const int rate = GENERATE(44100, 48000, 96000);
+    CAPTURE(rate);
+    const auto low = effect(Kind::lowpass, {{Value::hertz, 1000}});
+    CHECK_THAT(change(low, 1000, rate), WithinAbs(-3.01, 0.05));
+    CHECK_THAT(change(low, 100, rate), WithinAbs(0, 0.05));
+    CHECK_THAT(change(low, 4000, rate), WithinAbs(-24.1, 0.8));
+    const auto high = effect(Kind::highpass, {{Value::hertz, 1000}});
+    CHECK_THAT(change(high, 1000, rate), WithinAbs(-3.01, 0.05));
+    CHECK_THAT(change(high, 250, rate), WithinAbs(-24.1, 0.3));
+    const auto boost = effect(Kind::boost, {{Value::hertz, 1000}, {Value::decibels, GENERATE(6.0F, -9.0F)}});
+    CHECK_THAT(change(boost, 1000, rate), WithinAbs(boost.values[size_t(Value::decibels)], 0.05));
+    CHECK_THAT(change(boost, 60, rate), WithinAbs(0, 0.1));
+}
+
+TEST_CASE("a compressor turns down what is above its limit", "[effects]") {
+    const int rate = 48000;
+    const auto one = effect(Kind::compressor, {{Value::decibels, -20}, {Value::ratio, 4}, {Value::attack, 0.01F}, {Value::release, 0.1F}});
+    const auto at = [&](double decibels, float loud) {
+        const auto in = test::sine(1000, rate, 1, std::pow(10, decibels / 20));
+        return level(through({one}, in, rate, loud).left, 0.5, 0.9, rate) - level(in, 0.5, 0.9, rate);
+    };
+    CHECK_THAT(at(-30, 1), WithinAbs(0, 0.01));
+    CHECK_THAT(at(-8, 1), WithinAbs(-9, 0.4)); // 12 dB above becomes 3 dB above
+    CHECK_THAT(at(-28, 10), WithinAbs(-9, 0.4)); // as loud as it will be, not as it is
+    // How fast: after the attack time, 63% of the way.
+    auto in = test::sine(1000, rate, 2, std::pow(10, -40.0 / 20));
+    const auto loud = test::sine(1000, rate, 1, std::pow(10, -8.0 / 20));
+    std::copy(loud.begin(), loud.end(), in.begin() + rate / 2);
+    const auto out = through({one}, in, rate).left;
+    const auto gain = [&](double t) { return level(out, t, t + 0.002, rate) - level(in, t, t + 0.002, rate); };
+    CHECK_THAT(gain(0.509), WithinAbs(-9 * 0.63, 0.8));
+    CHECK_THAT(gain(1.45), WithinAbs(-9, 0.4));
+    CHECK(gain(1.52) < -6); // still coming back
+    CHECK_THAT(gain(1.98), WithinAbs(0, 0.4));
+}
+
+TEST_CASE("a delay repeats to the sample", "[effects]") {
+    const int rate = GENERATE(44100, 48000, 96000);
+    std::vector<float> in(size_t(rate) * 2);
+    in[10] = 1;
+    const auto out = through({effect(Kind::delay, {{Value::seconds, 0.25F}, {Value::amount, 0.5F}, {Value::feedback, 0.4F}})}, in, rate).left;
+    for (size_t i = 0; i < out.size(); ++i) {
+        const size_t past = i - 10, step = size_t(rate) / 4;
+        const double want = i == 10 ? 1 : i > 10 && past % step == 0 ? 0.5 * std::pow(0.4, double(past / step) - 1) : 0;
+        if (std::abs(out[i] - want) > 1e-6) FAIL_CHECK(i << ": " << out[i] << ", not " << want);
+    }
+}
+
+TEST_CASE("distortion adds only the tones that belong to a sound", "[effects]") {
+    const int rate = 48000;
+    const auto in = test::sine(5000, rate, 1, 0.25);
+    const auto soft = through({effect(Kind::distortion, {{Value::amount, 0}})}, in, rate).left;
+    CHECK(test::noise({soft.begin() + 4800, soft.end()}, 5000, rate) < -45); // hardly anything
+    const auto hard = through({effect(Kind::distortion, {{Value::amount, 0.8F}})}, in, rate).left;
+    CHECK(test::noise({hard.begin() + 4800, hard.end()}, 5000, rate) > -20);
+    CHECK_THAT(level(hard, 0.2, 0.9, rate) - level(in, 0.2, 0.9, rate), WithinAbs(2, 2)); // about as loud
+    // 5000 Hz has partials at 15, 25 and 35 kHz. The last two would be heard at 23 and 13 kHz.
+    double s = 0, c = 0;
+    for (size_t i = 4800; i < 4800 + 38400; ++i) {
+        s += hard[i] * std::sin(2 * std::numbers::pi * 13000 * double(i) / rate);
+        c += hard[i] * std::cos(2 * std::numbers::pi * 13000 * double(i) / rate);
+    }
+    CHECK(20 * std::log10((std::hypot(s, c) / 19200) + 1e-12) - (20 * std::log10(0.25)) < -65);
+}
+
+TEST_CASE("a chorus is wide and keeps the loudness", "[effects]") {
+    const int rate = 48000;
+    const auto in = test::sine(440, rate, 4, 0.2);
+    const auto out = through({effect(Kind::chorus, {{Value::amount, 0.5F}})}, in, rate);
+    CHECK(out.left != out.right);
+    CHECK_THAT(level(out.left, 0.5, 3.9, rate) - level(in, 0.5, 3.9, rate), WithinAbs(0, 2));
+    const auto none = through({effect(Kind::chorus, {{Value::amount, 0}})}, in, rate);
+    CHECK(none.left == in);
+}
+
+TEST_CASE("effects that change do not click", "[effects]") {
+    const int rate = 48000;
+    const auto in = test::sine(200, rate, 2, 0.5);
+    const double own = jump(in);
+    auto one = GENERATE(effect(Kind::lowpass, {{Value::sharp, 0.3F}}), effect(Kind::boost, {{Value::hertz, 200}}),
+                        effect(Kind::delay, {{Value::seconds, 0.3F}, {Value::feedback, 0.3F}}), effect(Kind::chorus, {}),
+                        effect(Kind::compressor, {{Value::ratio, 4}, {Value::release, 0.1F}, {Value::attack, 0.01F}}));
+    const auto move = [&](Value which, float from, float to) {
+        one.changes[size_t(which)] = {{kPerSecond / 2, from}, {kPerSecond * 3 / 4, to}};
+    };
+    switch (one.kind) {
+    case Kind::lowpass: move(Value::hertz, 100, 8000); break;
+    case Kind::boost: move(Value::decibels, -12, 0); break;
+    case Kind::delay:
+        move(Value::amount, 0, 0.5F);
+        one.changes[size_t(Value::seconds)] = {{kPerSecond, 0.3F}, {kPerSecond + 1, 0.21F}};
+        break;
+    case Kind::compressor: move(Value::decibels, 0, -30); break;
+    default: move(Value::amount, 0, 1);
+    }
+    CAPTURE(int(one.kind));
+    const auto out = through({one}, in, rate).left;
+    CHECK(jump({out.begin() + rate / 10, out.end()}) < own * 2.2);
+}
+
+TEST_CASE("a frequency moves by octaves", "[effects]") {
+    auto one = effect(Kind::lowpass, {});
+    one.changes[size_t(Value::hertz)] = {{0, 250}, {kPerSecond * 2, 4000}};
+    // Half way it is at 1000 Hz, where the sound is 3 dB softer.
+    const auto in = test::sine(1000, 48000, 2, 0.1);
+    const auto out = through({one}, in, 48000).left;
+    CHECK_THAT(level(out, 0.99, 1.01, 48000) - level(in, 0.99, 1.01, 48000), WithinAbs(-3.01, 0.15));
+}
+
+TEST_CASE("a bus without effects changes nothing", "[effects]") {
+    const auto plain = all(pad());
+    auto plan = pad();
+    // One player through a bus of their own, as Muse does it.
+    plan.buses.push_back({"B"});
+    plan.buses[0].pan = 0.5F;
+    plan.buses[0].echo = 2;
+    plan.tracks[1].pan = 0;
+    plan.tracks[1].echo = 0;
+    plan.tracks[1].bus = 0;
+    CHECK(apart(plain, all(plan)) < 1e-6);
+    // Then everything through a bus for the piece, which keeps the room of each player.
+    plan.buses.push_back({"Piece"});
+    plan.buses[1].echo = 0;
+    plan.buses[0].bus = 1;
+    plan.tracks[0].bus = 1;
+    CHECK(apart(plain, all(plan)) < 1e-6);
+    // A filter treats a sound and its echoes alike, wherever it stands.
+    const auto filter = effect(Kind::lowpass, {{Value::hertz, 500}});
+    auto end = pad();
+    end.effects = {filter};
+    plan.buses[1].effects = {filter};
+    CHECK(apart(all(end), all(plan)) < 5e-5); // not 0, because the walls of the room move a little
+    CHECK(apart(all(end), plain) > 0.001);
+}
+
+TEST_CASE("the players alone are still parts of the whole", "[effects]") {
+    auto plan = pad();
+    plan.effects = {effect(Kind::compressor, {{Value::decibels, -40}, {Value::ratio, 8}, {Value::attack, 0.01F}, {Value::release, 0.1F}}),
+                    effect(Kind::delay, {{Value::seconds, 0.1F}, {Value::amount, 0.3F}})};
+    const auto whole = all(plan);
+    Renderer renderer(plan, 48000, true);
+    std::vector<float> block(size_t(kBlock) * 2), out, sum;
+    while (renderer.block(block.data())) {
+        out.insert(out.end(), block.begin(), block.end());
+        for (size_t i = 0; i < block.size(); ++i) {
+            float all = 0;
+            for (size_t p = 0; p < renderer.players(); ++p) all += renderer.alone(p)[i];
+            sum.push_back(all);
+        }
+    }
+    CHECK(renderer.players() == 2);
+    CHECK(apart(whole, out) < 1e-5);
+    CHECK(apart(out, sum) < 1e-5);
+}
+
+TEST_CASE("the music waits for the last echo", "[effects]") {
+    auto plan = pad();
+    plan.room = {};
+    const auto plain = all(plan).size();
+    plan.effects = {effect(Kind::delay, {{Value::seconds, 3}, {Value::amount, 0.8F}, {Value::feedback, 0.3F}})};
+    const auto out = all(plan);
+    CHECK(out.size() > plain + (size_t(48000) * 2 * 6));
+    CHECK(out.size() < plain + (size_t(48000) * 2 * 30));
+    // Again from the start: nothing of the first time is left.
+    Renderer renderer(plan, 48000);
+    std::vector<float> block(size_t(kBlock) * 2), again;
+    for (int i = 0; i < 900; ++i) renderer.block(block.data());
+    renderer.seek(0);
+    while (renderer.block(block.data())) again.insert(again.end(), block.begin(), block.end());
+    CHECK(again == out);
+}

@@ -40,7 +40,7 @@ func Piece(p *ir.Piece) (*plan.Plan, error) {
 		out.End = m.Start.Add(w.Length)
 	}
 	out.Length = tempo.Time(out.End)
-	players, err := add(out, p, played, func(n *plan.Note) bool {
+	made, err := add(out, p, played, func(n *plan.Note) bool {
 		n.Start = tempo.Time(n.At)
 		n.Length = max(1, tempo.Time(n.Until)-n.Start)
 		return true
@@ -49,10 +49,13 @@ func Piece(p *ir.Piece) (*plan.Plan, error) {
 		return nil, err
 	}
 	out.RoomName = p.Room
-	mixPiece(p, out.Tracks, players, played, tempo.Time)
-	for i := range out.Tracks {
-		t := &out.Tracks[i]
-		t.Fades = append(t.Fades, fade(0, out.Length, p.FadeIn, p.FadeOut)...)
+	strips := made.strips(out)
+	mixPiece(p, strips, played, tempo.Time)
+	if err := addEffects(strips, played, tempo.Time); err != nil {
+		return nil, err
+	}
+	for _, s := range strips {
+		s.track.Fades = append(s.track.Fades, fade(0, out.Length, p.FadeIn, p.FadeOut)...)
 	}
 	finish(out)
 	return out, nil
@@ -66,20 +69,26 @@ func credits(p *ir.Piece) (out []string) {
 }
 
 // add appends the players of a piece and their notes. place gives each note its time, or
-// reports false to leave it out. It returns the player of each new track.
-func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note) bool) (players []*ir.Player, err error) {
+// reports false to leave it out.
+func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note) bool) (m made, err error) {
+	m.track, m.bus = len(out.Tracks), len(out.Buses)
 	f := newFeel(p)
 	for _, x := range p.Players {
 		notes, err := player(p, x, played, f)
 		if err != nil {
-			return nil, err
+			return m, err
 		}
+		first := len(out.Tracks)
 		inst := x.Plays()
 		if inst == nil {
 			inst = &instrument.Instrument{Name: x.Instrument, Tone: "struck", Midi: 1}
 		}
-		if len(out.Tracks)+len(inst.Parts()) > maxTracks {
-			return nil, fmt.Errorf("%s needs more than %d players", p.Name, maxTracks)
+		needs := len(inst.Parts())
+		if len(x.Effects) > 0 {
+			needs++ // a bus
+		}
+		if len(out.Tracks)+len(out.Buses)+needs > maxTracks {
+			return m, fmt.Errorf("%s needs more than %d players", p.Name, maxTracks)
 		}
 		for _, sound := range inst.Parts() {
 			octave := sound.Octave
@@ -94,13 +103,23 @@ func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note)
 				}
 			}
 			out.Tracks = append(out.Tracks, track(x, inst, sound))
-			players = append(players, x)
+			m.players = append(m.players, x)
 			if len(out.Notes) > maxNotes {
-				return nil, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
+				return m, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
 			}
 		}
+		if len(x.Effects) > 0 {
+			addBus(out, x, first)
+			m.own = append(m.own, x)
+		}
 	}
-	return players, nil
+	return m, nil
+}
+
+// made says which tracks and buses belong to a piece, and to whom.
+type made struct {
+	track, bus   int          // the first ones
+	players, own []*ir.Player // of each track, and of each bus
 }
 
 func finish(out *plan.Plan) {
@@ -184,8 +203,8 @@ func panOf(x *ir.Player) float64 {
 	return 0
 }
 
-// sound is a note that may still grow through ties.
-type sound struct {
+// sounding is a note that may still grow through ties.
+type sounding struct {
 	plan.Note
 	note *ir.Note
 	key  theory.Key
@@ -211,7 +230,7 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) ([]plan.Note
 	loud := loudness(p, x.ID)
 	type place struct{ voice, key int }
 	tied := map[place]int{} // sounds that go on, by place in the list
-	var sounds []sound
+	var sounds []sounding
 	sings := map[int]int{} // the last sung note of each voice, by place in the list
 	for _, m := range played {
 		w := measures[m.Measure]
@@ -243,7 +262,7 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) ([]plan.Note
 					}
 					sings[e.Voice] = len(sounds)
 				}
-				sounds = append(sounds, sound{Note: n, note: e.Note, key: key, sung: e.Syllable != nil, i: i, of: len(keys), written: e.At})
+				sounds = append(sounds, sounding{Note: n, note: e.Note, key: key, sung: e.Syllable != nil, i: i, of: len(keys), written: e.At})
 			}
 			if len(sounds) > maxNotes {
 				return nil, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
@@ -313,7 +332,7 @@ func text(e ir.Event) string {
 }
 
 // marked applies the marks of a note. docs/spec/playing.md lists what each one does.
-func (s sound) marked() []plan.Note {
+func (s sounding) marked() []plan.Note {
 	marks := map[string]bool{}
 	for _, m := range s.note.Marks {
 		marks[m] = true

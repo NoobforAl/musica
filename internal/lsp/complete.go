@@ -222,13 +222,15 @@ func (s *server) complete(f *file, p position) any {
 			l.words("1", []string{"layer"})
 		}
 		l.wordsIn(block, "1", syntax.Words("make"))
+	case block == "effects":
+		offerEffects(l, x)
 	case block == "synth":
 		n.offerSynth(l, x)
 	case block == "play":
 		l.wordsIn(block, "1", syntax.Words("option"))
 	case block == "main":
 		if len(x.line) == 0 {
-			l.words("1", []string{"play", "tempo", "meter", "room", "fade"})
+			l.words("1", []string{"play", "tempo", "meter", "room", "fade", "effects"})
 		}
 	default:
 		n.music(l, x, block, at)
@@ -244,6 +246,25 @@ func helpFor(block string) string {
 		return "make"
 	}
 	return block
+}
+
+// offerEffects offers what can stand in effects { }.
+func offerEffects(l *list, x spot) {
+	if x.before(1).Kind == syntax.Number {
+		l.wordsIn("effects", "1", sound.Units)
+		return
+	}
+	if x.before(1).Is("delay") {
+		l.words("1", lengths)
+		return
+	}
+	for _, t := range slices.Backward(x.line) {
+		if slices.Contains(syntax.Words("effect"), t.Text) {
+			l.wordsIn("effects", "1", sound.Options(t.Text))
+			break
+		}
+	}
+	l.wordsIn("effects", "2", syntax.Words("effect"))
 }
 
 // offerSynth offers what can stand in synth { }.

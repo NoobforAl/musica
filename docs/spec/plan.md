@@ -35,6 +35,11 @@ What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engi
 | `clips` | Optional, beside `notes`: when the tracks with a `clip` sound: `start`, `length` and `track` |
 | `synth` | Built-in sound: `struck` `plucked` `bowed` `blown` `reed` `brass` `organ` `voice` `drums` |
 | `design` | Optional: a synth that someone described, used in place of `synth`. `waves` (1 to 8) with `shape` (`sine` `triangle` `saw` `square` `noise`), `level` (0 to 1, next to the others), `octave` (−4 to 4) and `detune` (0 to 100 cents). `attack`, `decay` and `release` in seconds, `sustain` from 0 to 1. Optional: `lowpass` and `highpass` with `hertz` (20 to 20,000) and `sharp` (0 to 1), and `vibrato` with `hertz` and `cents` |
+| `effects` | Optional, in a track and beside `tracks` (on everything, before the limiter): up to 16, used in this order, before `fades`, `gain` and `pan`. Each has a `kind`, its `values`, and optional `changes`: lists of points by the name of a value, used in place of it. Between two points a value changes evenly, and `hertz` by octaves |
+| `kind`, `values` | `lowpass` and `highpass`: `hertz` (20 to 20,000), `sharp` (0 to 1). `boost`: `hertz`, `decibels` (−60 to 24). `compressor`: `decibels`, `ratio` (1 to 20), `attack` (0 to 1 second), `release` (0 to 5), `gain` (0 to 24 dB). `distortion` and `chorus`: `amount` (0 to 1). `delay`: `seconds` (0.001 to 4), `amount`, `feedback` (0 to 0.95) |
+| `loud` | Optional: what the sound of the track is multiplied with later. `compressor` and `distortion` depend on it. 1 if it is missing |
+| `buses` | Optional, beside `tracks`: like tracks, but their sound is the sum of the tracks and earlier buses that name them. What goes into a room stays apart on the way, and gets the same effects |
+| `bus` | Optional: the bus that a track goes into, counted from 1, in place of the whole |
 | `sfz` | File of a recorded instrument, used in place of `synth` |
 | `texts` | Optional, beside `tracks`: the content of some `sfz` files, by path. The engine then does not read those files. Muse uses it for files that come with a piece, after checking them |
 | `sfzGain` | Makes recordings from different places equally loud |
@@ -47,7 +52,7 @@ A player who plays in several ways, such as bowed and plucked, has one track for
 
 `title`, `name`, `instrument` and `line` are only for people. The engine ignores names it does not know.
 
-**Limits:** 1,000,000 notes, 256 tracks, 100,000 clips, 20 minutes of sound files, 12 hours. A plan that breaks a rule is refused as a whole.
+**Limits:** 1,000,000 notes, 256 tracks and buses, 120 seconds for all delays together, 100,000 clips, 20 minutes of sound files, 12 hours. A plan that breaks a rule is refused as a whole.
 
 **Rounding:** a note begins at the sample nearest to `start` and ends at the one nearest to `start + length`. It lasts at least one sample. At the same sample, notes end before others begin.
 

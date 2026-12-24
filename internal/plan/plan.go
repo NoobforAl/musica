@@ -1,6 +1,7 @@
 package plan
 
 import (
+	"slices"
 	"sort"
 
 	"muselang/internal/sound"
@@ -21,8 +22,10 @@ type Plan struct {
 	Gain     float64           `json:"gain"` // of everything together; 1 changes nothing
 	Room     *Room             `json:"room,omitempty"`
 	Tracks   []Track           `json:"tracks"`
-	Texts    map[string]string `json:"texts,omitempty"` // checked content of sound files, by path
-	Notes    []Note            `json:"notes"`           // by start
+	Texts    map[string]string `json:"texts,omitempty"`   // checked content of sound files, by path
+	Buses    []Track           `json:"buses,omitempty"`   // each is the sum of the tracks and buses before it that name it
+	Effects  []Effect          `json:"effects,omitempty"` // on everything
+	Notes    []Note            `json:"notes"`             // by start
 	Clips    []Clip            `json:"clips,omitempty"`
 	RoomName string            `json:"-"` // that the composer chose, or empty
 	Measures []Measure         `json:"-"` // in the order of playing
@@ -77,16 +80,56 @@ type Track struct {
 	Bass       float64           `json:"bass,omitempty"`  // these three in decibels, more or less
 	Middle     float64           `json:"middle,omitempty"`
 	Treble     float64           `json:"treble,omitempty"`
-	Even       float64           `json:"even,omitempty"` // 1 brings loud and soft closest together
-	Echo       float64           `json:"echo"`           // how much goes into the room; 1 is as usual
-	Room       *Room             `json:"room,omitempty"` // in place of the room of the others
-	Clip       string            `json:"clip,omitempty"` // a sound file on this computer, in place of an instrument
-	File       string            `json:"-"`              // the same file as the piece names it
-	RoomName   string            `json:"-"`              // of its own room, or empty
-	Own        string            `json:"-"`              // an SFZ file that the piece brings itself
-	Techniques map[string]string `json:"-"`              // more of them, by style
+	Even       float64           `json:"even,omitempty"`    // 1 brings loud and soft closest together
+	Echo       float64           `json:"echo"`              // how much goes into the room; 1 is as usual
+	Room       *Room             `json:"room,omitempty"`    // in place of the room of the others
+	Clip       string            `json:"clip,omitempty"`    // a sound file on this computer, in place of an instrument
+	Effects    []Effect          `json:"effects,omitempty"` // before the fades, Gain and Pan
+	Loud       float64           `json:"loud,omitempty"`    // what its sound is multiplied with later, for effects that depend on it
+	Bus        int               `json:"bus,omitempty"`     // where its sound goes, counted from 1; 0 is the whole
+	File       string            `json:"-"`                 // the same file as the piece names it
+	RoomName   string            `json:"-"`                 // of its own room, or empty
+	Own        string            `json:"-"`                 // an SFZ file that the piece brings itself
+	Techniques map[string]string `json:"-"`                 // more of them, by style
 	Program    int               `json:"-"`
 	Drums      bool              `json:"-"`
+}
+
+// Effect changes a sound. The values are named in docs/spec/plan.md.
+type Effect struct {
+	Kind    string             `json:"kind"`
+	Values  map[string]float64 `json:"values"`
+	Changes map[string][]Point `json:"changes,omitempty"` // in place of a value
+}
+
+// Whole is a track with the volume, side and fades of the buses that it goes through.
+func (p *Plan) Whole(t Track) Track {
+	for t.Bus > 0 {
+		b := p.Buses[t.Bus-1]
+		t.Gain *= b.Gain
+		t.Pan = min(max(t.Pan+b.Pan, -1), 1)
+		t.Fades = slices.Concat(t.Fades, b.Fades)
+		if len(t.Pans) == 0 {
+			t.Pans = b.Pans
+		}
+		t.Bus = b.Bus
+	}
+	return t
+}
+
+// Designed reports whether the sound was changed in ways that only Muse can play.
+func (p *Plan) Designed() bool {
+	own := func(t Track) bool { return len(t.Effects) > 0 || t.Design != nil }
+	return len(p.Effects) > 0 || slices.ContainsFunc(p.Tracks, own) || slices.ContainsFunc(p.Buses, own)
+}
+
+// Heard is the name under which a track can be heard alone. Players who share effects are
+// one sound.
+func (p *Plan) Heard(t Track) string {
+	for t.Bus > 0 {
+		t = p.Buses[t.Bus-1]
+	}
+	return t.Name
 }
 
 // Point is how loud a track is at a time, or how far to one side. Between two points it

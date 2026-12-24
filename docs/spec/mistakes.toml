@@ -1784,3 +1784,45 @@ instrument Pad {
     }
 }
 '''
+
+[[case]]
+code = "E221"
+line = 1
+message = 'feedback cannot be 100%.'
+help = 'Write a value from 0% to 95%.'
+source = '''
+use Cello as vc { effects { delay eighth 30% feedback 100% } }
+
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 1
+message = '"ration" does not belong to compressor.'
+help = 'Did you mean ratio?'
+source = '''
+use Cello as vc { effects { compressor -18 dB ration 4 } }
+
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 1
+message = 'boost needs decibels.'
+help = 'Write boost 2000 Hz 4 dB'
+source = '''
+use Cello as vc { effects { boost 200 Hz } }
+
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+'''

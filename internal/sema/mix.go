@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"muselang/internal/ir"
+	"muselang/internal/sound"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
 	"muselang/internal/timing"
@@ -110,6 +111,10 @@ func (b *builder) setup(u *syntax.Use) (out ir.Sound) {
 			continue
 		}
 		seen[word] = x.Name.Span
+		if word == "effects" {
+			out.Effects = sound.ReadEffects(x, sound.Fail(b.fail))
+			continue
+		}
 		if !soundOf(word, x.Values, &out) {
 			b.fail(x.Name.Span, "E109", word+" needs "+examples[word][0]+".", "Write "+examples[word][1])
 		}

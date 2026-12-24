@@ -291,6 +291,8 @@ func (p *parser) setup() (s Setup) {
 			if p.tok().Kind == Percent {
 				s.Pan = append(s.Pan, p.next().Text)
 			}
+		case t.Is("effects"):
+			s.Sound = append(s.Sound, p.ownBlock(t))
 		case t.Kind == Word && setupWords[t.Text] && !t.Is("label") && !t.Is("volume") && !t.Is("pan"):
 			x := Property{Name: Name{t.Text, t.Span}}
 			for !p.lineEnds() && !p.tok().Is("{") && (p.tok().Kind != Word || !setupWords[p.tok().Text]) {
@@ -407,11 +409,14 @@ func (p *parser) main(t Token) *Main {
 			if x := p.play(); x != nil {
 				m.Plays = append(m.Plays, x)
 			}
+		case w.Is("effects"):
+			p.i++
+			m.Effects = append(m.Effects, p.ownBlock(w))
 		case w.Kind == Word && settingWords[w.Text]:
 			m.Settings = append(m.Settings, p.setting())
 		default:
 			p.i++
-			p.unknownWord(w, settingWords, set("play"))
+			p.unknownWord(w, settingWords, set("play effects"))
 		}
 	})
 	return m
@@ -483,9 +488,8 @@ func (p *parser) properties(owner string, known map[string]bool, layers bool) (o
 			return
 		}
 		x := Property{Name: Name{t.Text, t.Span}}
-		if inside := ownBlocks[t.Text]; inside != nil {
-			x.Block, _ = p.properties(t.Text, inside, false)
-			out = append(out, x)
+		if OwnBlock(t.Text) {
+			out = append(out, p.ownBlock(t))
 			return
 		}
 		for !p.lineEnds() && (p.tok().Kind != Word || !known[p.tok().Text] || len(x.Values) <= 0) {
@@ -503,6 +507,13 @@ func (p *parser) properties(owner string, known map[string]bool, layers bool) (o
 		out = append(out, x)
 	})
 	return out, inner
+}
+
+// ownBlock reads synth { } or effects { } after its word.
+func (p *parser) ownBlock(t Token) Property {
+	x := Property{Name: Name{t.Text, t.Span}}
+	x.Block, _ = p.properties(t.Text, ownBlocks[t.Text], false)
+	return x
 }
 
 // endLine reports anything left over on a line.

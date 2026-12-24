@@ -11,6 +11,7 @@ import (
 
 	"muselang/internal/diag"
 	"muselang/internal/ir"
+	"muselang/internal/sound"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
 	"muselang/internal/theory"
@@ -112,7 +113,19 @@ func (r *mainReader) read(x *syntax.Main) {
 // broken reports whether there is any mistake in the file.
 func (r *mainReader) broken() bool { return r.diags.Errors() > 0 }
 
+// failHere reports a mistake in the file of main.
+func (r *mainReader) failHere(at source.Span, code, message, help string) *diag.Diagnostic {
+	return r.fail(at, code, message, help)
+}
+
 func (r *mainReader) settings(x *syntax.Main) {
+	for i, e := range x.Effects {
+		if i > 0 {
+			r.fail(e.Name.Span, "E214", "effects is written twice.", "Keep one of them.").Mark("the second").See(r.s.file, x.Effects[0].Name.Span, "the first")
+			break
+		}
+		r.m.Effects = sound.ReadEffects(e, sound.Fail(r.failHere))
+	}
 	b := &builder{compiler: r.compiler, s: r.s}
 	for _, st := range x.Settings {
 		s, ok := st.(*syntax.Setting)
@@ -370,6 +383,10 @@ func (r *mainReader) options(x *syntax.Play, p *ir.Play) {
 			continue
 		}
 		seen[id] = o.Name.Span
+		if word == "effects" {
+			p.Effects = sound.ReadEffects(o, sound.Fail(r.failHere))
+			continue
+		}
 		if p.Clip != "" && (p.Measures > 0 || word == "own") {
 			r.fail(o.Name.Span, "E109", "A sound file has no measures and no tempo.", "Write a time, such as for 30 seconds")
 			p.Measures = 0

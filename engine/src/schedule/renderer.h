@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "effects/chain.h"
 #include "effects/limiter.h"
 #include "effects/room.h"
 #include "effects/tone.h"
@@ -62,6 +63,15 @@ private:
     struct Clip {
         std::int64_t from, until;
     };
+    // What came into a bus: the sound itself, and what goes into each room of the group.
+    struct Sum {
+        struct Part {
+            std::optional<size_t> space;
+            std::array<float, kBlock> left{}, right{};
+        };
+        std::vector<Part> parts;
+        Part& of(std::optional<size_t> space);
+    };
     struct Track {
         std::unique_ptr<voices::Instrument> instrument; // none for a clip
         std::vector<float> sound;                       // of a clip, in stereo
@@ -77,6 +87,9 @@ private:
         std::optional<size_t> space; // in the group
         std::vector<Event> events;
         size_t next = 0;
+        std::optional<size_t> bus = {}; // in tracks_, where its sound goes in place of the group
+        std::unique_ptr<Sum> sum = {};  // of a bus
+        effects::Chain effects = {};
     };
     struct Space {
         plan::Room size;
@@ -96,6 +109,9 @@ private:
     size_t groupOf(const std::string& name);
     std::optional<size_t> spaceOf(Group& group, const plan::Room& size) const;
     void addClips(Track& track);
+    void addEffects(const plan::Plan& plan);
+    void pass(Track& track);
+    void finish(Block& out);
     void play(Track& track);
     bool mix(Block& out);
 
@@ -111,6 +127,9 @@ private:
     int quiet_ = 0; // samples of silence after the end
     std::vector<Track> tracks_;
     std::vector<Group> groups_;
+    effects::Chain effects_; // on everything
+    double pause_ = 0.1;     // seconds of silence after which the end is really the end
+    double tail_ = 0;        // seconds that the last notes may ring
     effects::Limiter limiter_;
     std::array<float, kBlock> left_{}, right_{};
 };

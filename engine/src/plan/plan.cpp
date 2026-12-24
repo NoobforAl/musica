@@ -16,6 +16,8 @@ constexpr size_t kMaxNotes = 1'000'000;
 constexpr size_t kMaxPoints = 200'000;
 constexpr size_t kMaxFades = 8;
 constexpr size_t kMaxWaves = 8;
+constexpr size_t kMaxEffects = 16;
+constexpr double kMostEchoes = 120; // seconds of all delays together
 constexpr size_t kMaxClips = 100'000;
 constexpr float kMostTone = 24; // decibels
 
@@ -78,6 +80,74 @@ voices::Design readDesign(const nlohmann::json& json) {
     return out;
 }
 
+// Limits of internal/sound.
+std::vector<Effect> readEffects(const nlohmann::json& json) {
+    static const std::map<std::string, Kind> kKinds = {
+        {"lowpass", Kind::lowpass},       {"highpass", Kind::highpass}, {"boost", Kind::boost}, {"compressor", Kind::compressor},
+        {"distortion", Kind::distortion}, {"chorus", Kind::chorus},     {"delay", Kind::delay}};
+    struct Limit {
+        const char* name;
+        float usual, low, high;
+    };
+    static constexpr std::array<Limit, kValues> kLimits = {{{"hertz", 1000, 20, 20000},
+                                                            {"sharp", 0, 0, 1},
+                                                            {"decibels", 0, -60, 24},
+                                                            {"ratio", 1, 1, 20},
+                                                            {"attack", 0, 0, 1},
+                                                            {"release", 0, 0, 5},
+                                                            {"gain", 0, 0, 24},
+                                                            {"amount", 0, 0, 1},
+                                                            {"seconds", 0.001F, 0.001F, 4},
+                                                            {"feedback", 0, 0, 0.95F}}};
+    need(json.size() <= kMaxEffects, "too many effects");
+    std::vector<Effect> out;
+    for (const auto& item : json) {
+        const auto kind = kKinds.find(item.at("kind").get<std::string>());
+        need(kind != kKinds.end(), "kind");
+        Effect effect;
+        effect.kind = kind->second;
+        const auto values = item.value("values", nlohmann::json::object());
+        for (size_t v = 0; v < kValues; ++v) {
+            const auto& limit = kLimits[v];
+            effect.values[v] = number(values, limit.name, limit.usual, limit.low, limit.high);
+            if (item.contains("changes") && item["changes"].contains(limit.name))
+                effect.changes[v] = readPoints(item["changes"][limit.name], limit.low, limit.high);
+        }
+        out.push_back(std::move(effect));
+    }
+    return out;
+}
+
+Track readTrack(const nlohmann::json& item, const nlohmann::json& json) {
+    Track track;
+    track.name = item.value("name", "");
+    track.synth = item.value("synth", "");
+    if (item.contains("design")) track.design = readDesign(item["design"]);
+    track.sfz = item.value("sfz", "");
+    if (json.contains("texts")) track.sfzText = json["texts"].value(track.sfz, "");
+    track.sfzGain = number(item, "sfzGain", 1, 0, 100);
+    track.gain = number(item, "gain", 1, 0, 10);
+    track.pan = number(item, "pan", 0, -1, 1);
+    track.bass = number(item, "bass", 0, -kMostTone, kMostTone);
+    track.middle = number(item, "middle", 0, -kMostTone, kMostTone);
+    track.treble = number(item, "treble", 0, -kMostTone, kMostTone);
+    track.even = number(item, "even", 0, 0, 1);
+    track.echo = number(item, "echo", 1, 0, 10);
+    track.clip = item.value("clip", "");
+    if (item.contains("room")) track.room = readRoom(item["room"]);
+    if (item.contains("fades")) {
+        need(item["fades"].size() <= kMaxFades, "too many fades");
+        for (const auto& each : item["fades"]) track.fades.push_back(readPoints(each, 0, 1));
+    }
+    if (item.contains("pans")) track.pans = readPoints(item["pans"], -2, 2);
+    if (item.contains("effects")) track.effects = readEffects(item["effects"]);
+    track.loud = number(item, "loud", 1, 0, 100);
+    const int bus = item.value("bus", 0); // counted from 1
+    need(bus >= 0, "bus");
+    if (bus > 0) track.bus = size_t(bus - 1);
+    return track;
+}
+
 } // namespace
 
 Plan read(const nlohmann::json& json) {
@@ -91,30 +161,27 @@ Plan read(const nlohmann::json& json) {
         plan.gain = number(json, "gain", 1, 0, 100);
         if (json.contains("room")) plan.room = readRoom(json["room"]);
         need(json.at("tracks").size() <= kMaxTracks, "too many tracks");
-        for (const auto& item : json.at("tracks")) {
-            Track track;
-            track.name = item.value("name", "");
-            track.synth = item.value("synth", "");
-            if (item.contains("design")) track.design = readDesign(item["design"]);
-            track.sfz = item.value("sfz", "");
-            if (json.contains("texts")) track.sfzText = json["texts"].value(track.sfz, "");
-            track.sfzGain = number(item, "sfzGain", 1, 0, 100);
-            track.gain = number(item, "gain", 1, 0, 10);
-            track.pan = number(item, "pan", 0, -1, 1);
-            track.bass = number(item, "bass", 0, -kMostTone, kMostTone);
-            track.middle = number(item, "middle", 0, -kMostTone, kMostTone);
-            track.treble = number(item, "treble", 0, -kMostTone, kMostTone);
-            track.even = number(item, "even", 0, 0, 1);
-            track.echo = number(item, "echo", 1, 0, 10);
-            track.clip = item.value("clip", "");
-            if (item.contains("room")) track.room = readRoom(item["room"]);
-            if (item.contains("fades")) {
-                need(item["fades"].size() <= kMaxFades, "too many fades");
-                for (const auto& each : item["fades"]) track.fades.push_back(readPoints(each, 0, 1));
+        for (const auto& item : json.at("tracks")) plan.tracks.push_back(readTrack(item, json));
+        const auto buses = json.value("buses", nlohmann::json::array());
+        need(plan.tracks.size() + buses.size() <= kMaxTracks, "too many buses");
+        for (const auto& item : buses) plan.buses.push_back(readTrack(item, json));
+        for (const auto& track : plan.tracks) need(!track.bus || *track.bus < plan.buses.size(), "bus");
+        for (size_t i = 0; i < plan.buses.size(); ++i)
+            need(!plan.buses[i].bus || (*plan.buses[i].bus > i && *plan.buses[i].bus < plan.buses.size()), "bus");
+        if (json.contains("effects")) plan.effects = readEffects(json["effects"]);
+        double echoes = 0;
+        const auto count = [&](const std::vector<Effect>& effects) {
+            for (const auto& effect : effects) {
+                const auto& points = effect.changes[size_t(Value::seconds)];
+                float longest = effect.values[size_t(Value::seconds)];
+                for (const auto& point : points) longest = std::max(longest, point.value);
+                echoes += longest;
             }
-            if (item.contains("pans")) track.pans = readPoints(item["pans"], -2, 2);
-            plan.tracks.push_back(std::move(track));
-        }
+        };
+        for (const auto& track : plan.tracks) count(track.effects);
+        for (const auto& bus : plan.buses) count(bus.effects);
+        count(plan.effects);
+        need(echoes <= kMostEchoes, "delays use too much memory");
         need(json.at("notes").size() <= kMaxNotes, "too many notes");
         plan.notes.reserve(json.at("notes").size());
         for (const auto& item : json.at("notes")) {

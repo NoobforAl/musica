@@ -1,6 +1,6 @@
 # Help for each word
 
-What the editor shows when the mouse is over a word: what it means, and an example. `in play` means: only between the braces of `play`. `in make` means: where an instrument is described, `in synth` means: between the braces of `synth`, and `in top` means: outside of all braces. A test checks that every example works and that no word is missing. Tables of all words are in [keywords](keywords.md).
+What the editor shows when the mouse is over a word: what it means, and an example. `in play` means: only between the braces of `play`. `in make` means: where an instrument is described, `in synth` means: between the braces of `synth`, `in effects` the same for `effects`, and `in top` means: outside of all braces. A test checks that every example works and that no word is missing. Tables of all words are in [keywords](keywords.md).
 
 ## composition
 
@@ -1412,5 +1412,165 @@ instrument Pad {
     synth {
         wave saw detune 8 cents
     }
+}
+```
+
+## effects
+
+Changes how a player, a piece or everything sounds, in the order in which you write it. It can stand in `use`, in `play` and in `main`.
+
+```muse
+use Violin as violin1 {
+    effects { highpass 80 Hz  delay eighth 35% }
+}
+```
+
+## lowpass in effects
+
+Takes away what is above this frequency, so the sound gets darker.
+
+```muse
+use Violin as violin1 {
+    effects { lowpass 1200 Hz sharp 30% }
+}
+```
+
+## highpass in effects
+
+Takes away what is below this frequency, such as rumbling.
+
+```muse
+use Violin as violin1 {
+    effects { highpass 80 Hz }
+}
+```
+
+## boost in effects
+
+Makes the sound louder around a frequency, or softer with a minus.
+
+```muse
+use Violin as violin1 {
+    effects { boost 300 Hz -4 dB }
+}
+```
+
+## compressor in effects
+
+Turns down what is louder than this, so loud and soft come closer. 0 dB is the loudest a sound file can be.
+
+```muse
+use Violin as violin1 {
+    effects { compressor -18 dB ratio 4 gain 3 dB }
+}
+```
+
+## ratio in effects
+
+How strongly a compressor works. With 4, what is 4 dB too loud becomes 1 dB too loud.
+
+```muse
+use Violin as violin1 {
+    effects { compressor -18 dB ratio 4 }
+}
+```
+
+## attack release in effects
+
+How fast a compressor turns the sound down, and how fast it comes back.
+
+```muse
+use Violin as violin1 {
+    effects { compressor -18 dB attack 10 ms release 120 ms }
+}
+```
+
+## gain in effects
+
+Makes the sound louder after a compressor.
+
+```muse
+use Violin as violin1 {
+    effects { compressor -18 dB ratio 4 gain 6 dB }
+}
+```
+
+## distortion in effects
+
+The rough sound of an amplifier that is turned up too far.
+
+```muse
+use Violin as violin1 {
+    effects { distortion 30% }
+}
+```
+
+## chorus in effects
+
+Makes one player sound like several who are never quite together.
+
+```muse
+use Violin as violin1 {
+    effects { chorus 30% }
+}
+```
+
+## delay in effects
+
+Echoes: after which time, and how loud. A note length follows the tempo.
+
+```muse
+use Violin as violin1 {
+    effects { delay eighth 35% feedback 40% }
+}
+```
+
+## feedback in effects
+
+How much of each echo comes back again. With 0% there is one echo.
+
+```muse
+use Violin as violin1 {
+    effects { delay 250 ms 35% feedback 50% }
+}
+```
+
+## sharp in effects
+
+Makes the sound stronger just at the frequency of a filter.
+
+```muse
+use Violin as violin1 {
+    effects { lowpass 800 Hz sharp 60% }
+}
+```
+
+## Hz in effects
+
+Hertz: how many times something moves in a second. The note A4 is 440 Hz. For large numbers there is kHz.
+
+```muse
+use Violin as violin1 {
+    effects { lowpass 2 kHz  highpass 80 Hz }
+}
+```
+
+## dB in effects
+
+Decibels: 6 dB more is twice the size of the sound wave, and 10 dB more sounds about twice as loud.
+
+```muse
+use Violin as violin1 {
+    effects { boost 2000 Hz 4 dB }
+}
+```
+
+## ms in effects
+
+Milliseconds. 1000 ms are one second.
+
+```muse
+use Violin as violin1 {
+    effects { delay 250 ms 35% }
 }
 ```

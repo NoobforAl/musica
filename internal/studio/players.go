@@ -18,16 +18,17 @@ func PlayerFiles(p *plan.Plan, target string) (out []PlayerFile) {
 	base := strings.TrimSuffix(target, filepath.Ext(target))
 	seen, used := map[string]bool{}, map[string]bool{strings.ToLower(target): true}
 	for _, t := range p.Tracks {
-		if seen[t.Name] {
+		player := p.Heard(t)
+		if seen[player] {
 			continue // a player may have several tracks
 		}
-		seen[t.Name] = true
-		name := fmt.Sprintf("%s - %s.wav", base, fileName(t.Name))
+		seen[player] = true
+		name := fmt.Sprintf("%s - %s.wav", base, fileName(player))
 		for n := 2; used[strings.ToLower(name)]; n++ {
-			name = fmt.Sprintf("%s - %s %d.wav", base, fileName(t.Name), n)
+			name = fmt.Sprintf("%s - %s %d.wav", base, fileName(player), n)
 		}
 		used[strings.ToLower(name)] = true
-		out = append(out, PlayerFile{t.Name, name})
+		out = append(out, PlayerFile{player, name})
 	}
 	return out
 }

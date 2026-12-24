@@ -16,7 +16,8 @@ static_assert(effects::Limiter::kLate == kBlock);
 
 constexpr float kSilent = 0.0001F; // -80 dB
 constexpr std::ptrdiff_t kSamples = std::ptrdiff_t(kBlock) * 2;
-constexpr int kLongestTail = 10;        // seconds that the last notes may ring
+constexpr double kLongestTail = 10;     // seconds that the last notes may ring
+constexpr double kLongestRing = 60;     // the same with echoes
 constexpr double kClipSeconds = 1200;   // of all different sound files in one piece
 constexpr double kSoftEnd = 0.005;      // seconds; a clip that is cut off would click
 constexpr double kMiddle = 0.707106781; // half the power on each side
@@ -45,6 +46,13 @@ private:
     std::map<std::string, std::vector<float>> files_;
 };
 
+// The last bus on the way of a track, or the track itself.
+const plan::Track& whole(const plan::Plan& plan, const plan::Track& track) {
+    const auto* out = &track;
+    while (out->bus) out = &plan.buses[*out->bus];
+    return *out;
+}
+
 } // namespace
 
 Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
@@ -56,9 +64,13 @@ Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
         return out;
     };
     if (!apart) groupOf("");
-    for (const auto& track : plan.tracks) {
+    std::vector<const plan::Track*> all;
+    for (const auto& track : plan.tracks) all.push_back(&track);
+    for (const auto& bus : plan.buses) all.push_back(&bus);
+    for (const auto* each : all) {
+        const auto& track = *each;
         const bool recorded = !track.sfz.empty();
-        const size_t group = apart ? groupOf(track.name) : 0;
+        const size_t group = apart ? groupOf(whole(plan, track).name) : 0;
         Track made{nullptr,
                    {},
                    {},
@@ -72,7 +84,8 @@ Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
                    group,
                    spaceOf(groups_[group], track.room.value_or(plan.room)),
                    {}};
-        if (!track.clip.empty()) made.sound = files.stereo(track.clip);
+        if (all.size() - tracks_.size() <= plan.buses.size()) made.sum = std::make_unique<Sum>();
+        else if (!track.clip.empty()) made.sound = files.stereo(track.clip);
         else if (recorded) made.instrument = voices::makeSampler(track.sfz, track.sfzText, rate);
         else if (track.design) made.instrument = voices::makeDesigned(*track.design, rate);
         else made.instrument = voices::makeSynth(track.synth, rate);
@@ -80,6 +93,7 @@ Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
             if (!fade.empty()) made.fades.push_back(curve(fade));
         tracks_.push_back(std::move(made));
     }
+    addEffects(plan);
     for (const auto& note : plan.notes) {
         const auto start = plan::frame(note.start, rate);
         const auto end = std::max(start + 1, plan::frame(note.start + note.length, rate));
@@ -118,6 +132,7 @@ void Renderer::seek(plan::Flicks time) {
     started_ = false;
     more_ = true;
     limiter_.silence();
+    effects_.silence();
     for (auto& group : groups_) {
         std::fill(group.now.begin(), group.now.end(), 0.0F);
         for (auto& space : group.spaces) space.room.silence();
@@ -125,6 +140,12 @@ void Renderer::seek(plan::Flicks time) {
     for (auto& track : tracks_) {
         track.tone.silence();
         track.even.silence();
+        track.effects.silence();
+        if (track.sum)
+            for (auto& part : track.sum->parts) {
+                part.left.fill(0);
+                part.right.fill(0);
+            }
         if (track.instrument) track.instrument->silence();
         track.next = size_t(std::partition_point(track.events.begin(), track.events.end(),
                                                  [&](const Event& event) { return event.at < ahead_; }) -
@@ -173,11 +194,19 @@ void Renderer::play(Track& track) {
             else track.instrument->noteOff(offset, event.key);
         }
         track.instrument->render(left_.data(), right_.data(), kBlock);
+    } else if (track.sum) {
+        left_ = track.sum->parts[0].left;
+        right_ = track.sum->parts[0].right;
     } else {
         addClips(track);
     }
     track.tone.run(left_.data(), right_.data(), kBlock);
     track.even.run(left_.data(), right_.data(), kBlock);
+    std::vector<effects::Lane> lanes = {{left_.data(), right_.data()}};
+    if (track.sum)
+        for (size_t i = 1; i < track.sum->parts.size(); ++i)
+            lanes.push_back({track.sum->parts[i].left.data(), track.sum->parts[i].right.data()});
+    if (!track.effects.empty()) track.effects.run(lanes, kBlock, ahead_);
     for (const auto& fade : track.fades) {
         // Most of the time nothing changes in a block.
         const auto inside = std::partition_point(fade.begin(), fade.end(), [&](auto& p) { return p.at <= ahead_; });
@@ -186,15 +215,104 @@ void Renderer::play(Track& track) {
             (inside == fade.end() || inside->at >= ahead_ + kBlock) && value(fade, ahead_ + kBlock) == first;
         for (int i = 0; i < kBlock; ++i) {
             const float gain = same ? first : value(fade, ahead_ + i);
-            left_[size_t(i)] *= gain;
-            right_[size_t(i)] *= gain;
+            for (const auto& lane : lanes) {
+                lane.left[i] *= gain;
+                lane.right[i] *= gain;
+            }
         }
     }
 }
 
+Renderer::Sum::Part& Renderer::Sum::of(std::optional<size_t> space) {
+    const auto found = std::find_if(parts.begin(), parts.end(), [&](const Part& p) { return p.space == space; });
+    if (found != parts.end()) return *found;
+    return parts.emplace_back(Part{space});
+}
+
+// Connects the buses, and gives every track its effects. A bus comes after what goes into it.
+void Renderer::addEffects(const plan::Plan& plan) {
+    double pause = 0, ring = 0;
+    for (size_t i = 0; i < tracks_.size(); ++i) {
+        auto& track = tracks_[i];
+        const auto& from = i < plan.tracks.size() ? plan.tracks[i] : plan.buses[i - plan.tracks.size()];
+        if (track.sum) track.sum->of({}); // always the first
+        if (from.bus) {
+            track.bus = plan.tracks.size() + *from.bus;
+            auto& sum = *tracks_[*track.bus].sum;
+            sum.of({});
+            if (track.space && track.echo > 0) sum.of(track.space);
+            if (track.sum)
+                for (const auto& part : track.sum->parts) sum.of(part.space);
+        }
+        const float loud = from.loud * (from.sfz.empty() ? 1 : from.sfzGain);
+        track.effects = effects::Chain(from.effects, loud, rate_, track.sum ? track.sum->parts.size() : 1);
+        pause += track.effects.pause();
+        ring = std::max(ring, track.effects.ring());
+    }
+    // If players are wanted apart, each is a part of the whole, which comes first.
+    effects_ = effects::Chain(plan.effects, 1, rate_, apart_ ? groups_.size() + 1 : 1);
+    pause_ = std::min(0.1 + pause + effects_.pause(), kLongestRing);
+    tail_ = std::min(kLongestTail + (2 * ring) + effects_.ring(), kLongestRing);
+}
+
+// Gives the sound of a track, or of a bus, to the next bus or to the group.
+void Renderer::pass(Track& track) {
+    const auto from = sides(track, ahead_), to = track.pans.empty() ? from : sides(track, ahead_ + kBlock);
+    auto& group = groups_[track.group];
+    const float gain = track.bus ? 1 : gain_ * lift_;
+    const auto give = [&](const float* left, const float* right, std::optional<size_t> space, float amount) {
+        auto* sum = track.bus ? &tracks_[*track.bus].sum->of(space) : nullptr;
+        float* out = space ? group.spaces[*space].in.data() : group.now.data();
+        for (size_t i = 0; i < size_t(kBlock); ++i) {
+            const float part = float(i) / kBlock;
+            const float l = left[i] * (from[0] + ((to[0] - from[0]) * part)) * gain * amount;
+            const float r = right[i] * (from[1] + ((to[1] - from[1]) * part)) * gain * amount;
+            (sum ? sum->left[i] : out[2 * i]) += l;
+            (sum ? sum->right[i] : out[(2 * i) + 1]) += r;
+        }
+    };
+    give(left_.data(), right_.data(), {}, 1);
+    if (track.space && track.echo > 0) give(left_.data(), right_.data(), track.space, track.echo);
+    if (!track.sum) return;
+    for (auto& part : track.sum->parts) {
+        if (part.space) give(part.left.data(), part.right.data(), part.space, 1);
+        part.left.fill(0);
+        part.right.fill(0);
+    }
+}
+
+// The effects on everything, before the limiter.
+void Renderer::finish(Block& out) {
+    std::vector<std::array<float, size_t(kBlock) * 2>> apart(apart_ ? groups_.size() + 1 : 1);
+    std::vector<effects::Lane> lanes;
+    for (size_t k = 0; k < apart.size(); ++k) {
+        const float* in = k == 0 ? out.data() : groups_[k - 1].now.data();
+        for (size_t i = 0; i < size_t(kBlock); ++i) {
+            apart[k][i] = in[2 * i];
+            apart[k][size_t(kBlock) + i] = in[(2 * i) + 1];
+        }
+        lanes.push_back({apart[k].data(), apart[k].data() + kBlock});
+    }
+    effects_.loud(1 / lift_);
+    effects_.run(lanes, kBlock, ahead_);
+    if (apart_) out.fill(0);
+    for (size_t k = apart_ ? 1 : 0; k < apart.size(); ++k)
+        for (size_t i = 0; i < size_t(kBlock); ++i) {
+            if (apart_) {
+                groups_[k - 1].now[2 * i] = apart[k][i];
+                groups_[k - 1].now[(2 * i) + 1] = apart[k][size_t(kBlock) + i];
+                out[2 * i] += apart[k][i];
+                out[(2 * i) + 1] += apart[k][size_t(kBlock) + i];
+            } else {
+                out[2 * i] = apart[k][i];
+                out[(2 * i) + 1] = apart[k][size_t(kBlock) + i];
+            }
+        }
+}
+
 // Makes the next block, before the limiter. Returns false once everything has died away.
 bool Renderer::mix(Block& out) {
-    if (ahead_ >= end_ && (quiet_ >= rate_ / 10 || ahead_ >= end_ + (std::int64_t(kLongestTail) * rate_))) return false;
+    if (ahead_ >= end_ && (quiet_ >= int(pause_ * rate_) || ahead_ >= end_ + std::int64_t(tail_ * rate_))) return false;
     out.fill(0);
     for (auto& group : groups_) {
         std::fill(group.now.begin(), group.now.end(), 0.0F);
@@ -203,6 +321,10 @@ bool Renderer::mix(Block& out) {
     const float gain = gain_ * lift_;
     for (auto& track : tracks_) {
         play(track);
+        if (track.bus || track.sum) {
+            pass(track);
+            continue;
+        }
         const auto from = sides(track, ahead_), to = track.pans.empty() ? from : sides(track, ahead_ + kBlock);
         auto& group = groups_[track.group];
         float* send = track.space ? group.spaces[*track.space].in.data() : nullptr;
@@ -221,6 +343,7 @@ bool Renderer::mix(Block& out) {
         for (auto& space : group.spaces) space.room.add(space.in.data(), group.now.data(), kBlock);
         for (size_t i = 0; i < out.size(); ++i) out[i] += group.now[i];
     }
+    if (!effects_.empty()) finish(out);
     ahead_ += kBlock;
     const bool silent = std::all_of(out.begin(), out.end(), [](float s) { return std::abs(s) < kSilent; });
     quiet_ = silent ? quiet_ + kBlock : 0;

@@ -247,6 +247,11 @@ TEST_CASE("wrong plans are refused", "[plan]") {
                  R"({"tracks":[{"design":{"waves":[{"shape":"saw","octave":9}]}}]})",
                  R"({"tracks":[{"design":{"waves":[{"shape":"saw"}],"lowpass":{"hertz":5}}}]})",
                  R"({"tracks":[{"design":{"waves":[{"shape":"saw"}],"release":11}}]})",
+                 R"({"tracks":[{"effects":[{"kind":"magic"}]}]})", R"({"tracks":[{"effects":[{"kind":"lowpass","values":{"hertz":5}}]}]})",
+                 R"({"tracks":[{"effects":[{"kind":"delay","values":{"seconds":9}}]}]})",
+                 R"({"tracks":[{"effects":[{"kind":"delay","changes":{"feedback":[{"at":0,"value":1}]}}]}]})",
+                 R"({"tracks":[{"bus":1}]})", R"({"tracks":[{"bus":-1}]})", R"({"buses":[{"bus":1}]})",
+                 R"({"buses":[{"bus":2},{"bus":1}]})", R"({"effects":[{"kind":"lowpass","values":{"sharp":2}}]})",
                  R"({"notes":null,"tracks":4})");
     auto bad = good;
     bad.merge_patch(nlohmann::json::parse(patch));

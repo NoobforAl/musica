@@ -81,18 +81,18 @@ const (
 // play changes the sounds of one player: the melody comes out, high notes are a little
 // louder, and nothing is exactly together. Everything follows
 // from the notes, so a piece always sounds the same.
-func (f *feel) play(x *ir.Player, sounds []sound) {
+func (f *feel) play(x *ir.Player, sounds []sounding) {
 	if !f.piece.Natural || len(sounds) == 0 {
 		return
 	}
 	inst := x.Plays()
 	drums := inst != nil && inst.Unpitched()
 	keyboard := inst != nil && inst.Kind == instrument.Keyboard
-	order := make([]*sound, len(sounds))
+	order := make([]*sounding, len(sounds))
 	for i := range sounds {
 		order[i] = &sounds[i]
 	}
-	slices.SortStableFunc(order, func(a, b *sound) int { return a.At.Cmp(b.At) })
+	slices.SortStableFunc(order, func(a, b *sounding) int { return a.At.Cmp(b.At) })
 	tops := top(order)
 	steps := make([]int64, len(order))
 	if !drums {
@@ -123,7 +123,7 @@ func (f *feel) play(x *ir.Player, sounds []sound) {
 }
 
 // later turns milliseconds into written time, but never takes much of a short note.
-func (f *feel) later(s *sound, ms int64) timing.Rat {
+func (f *feel) later(s *sounding, ms int64) timing.Rat {
 	tempo, all := int64(120), f.piece.Timeline.Tempos
 	if i := sort.Search(len(all), func(i int) bool { return s.written.Less(all[i].At) }) - 1; i >= 0 {
 		tempo = max(all[i].To.Floor(), 1)
@@ -137,14 +137,14 @@ func (f *feel) later(s *sound, ms int64) timing.Rat {
 
 // chance is a number that looks random but is always the same for the same note. It does not
 // depend on the name of the player, so a new name changes nothing.
-func (f *feel) chance(player int, s *sound, key int) int64 {
+func (f *feel) chance(player int, s *sounding, key int) int64 {
 	h := fnv.New64a()
 	_, _ = h.Write([]byte(strconv.Itoa(player) + " " + s.At.String() + " " + string(rune(key+1))))
 	return int64(h.Sum64() >> 24)
 }
 
 // top finds the melody: notes with no higher note of the same player above them.
-func top(order []*sound) []bool {
+func top(order []*sounding) []bool {
 	out := make([]bool, len(order))
 	sounding := &highFirst{}
 	for i := 0; i < len(order); {
@@ -162,12 +162,12 @@ func top(order []*sound) []bool {
 	return out
 }
 
-type highFirst []*sound
+type highFirst []*sounding
 
 func (h highFirst) Len() int           { return len(h) }
 func (h highFirst) Less(i, j int) bool { return h[i].Key > h[j].Key }
 func (h highFirst) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
-func (h *highFirst) Push(x any)        { *h = append(*h, x.(*sound)) }
+func (h *highFirst) Push(x any)        { *h = append(*h, x.(*sounding)) }
 func (h *highFirst) Pop() any {
 	last := len(*h) - 1
 	x := (*h)[last]
@@ -177,7 +177,7 @@ func (h *highFirst) Pop() any {
 
 // heights makes notes of the melody louder if they are higher than the notes around them,
 // by one step for two semitones. Around means two whole notes before and after.
-func heights(order []*sound, tops []bool, steps []int64) {
+func heights(order []*sounding, tops []bool, steps []int64) {
 	near := timing.R(2, 1)
 	from, to, sum, n := 0, 0, int64(0), int64(0)
 	for i, s := range order {

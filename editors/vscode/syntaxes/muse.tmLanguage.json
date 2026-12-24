@@ -15,6 +15,9 @@
 			"include": "#make"
 		},
 		{
+			"include": "#effects"
+		},
+		{
 			"include": "#title"
 		},
 		{
@@ -93,6 +96,13 @@
 				}
 			},
 			"patterns": [
+				{
+					"include": "#effects"
+				},
+				{
+					"name": "keyword.control.muse",
+					"match": "(?:effects)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
 				{
 					"include": "#place"
 				},
@@ -234,6 +244,13 @@
 						},
 						{
 							"include": "#prefix"
+						},
+						{
+							"include": "#effects"
+						},
+						{
+							"name": "keyword.control.muse",
+							"match": "(?:effects)(?![\\p{L}\\p{Nd}\\p{M}_#])"
 						},
 						{
 							"include": "#place"
@@ -396,9 +413,42 @@
 				}
 			]
 		},
+		"effects": {
+			"comment": "Its words can be names elsewhere",
+			"begin": "(effects)\\s*(\\{)",
+			"end": "\\}",
+			"beginCaptures": {
+				"1": {
+					"name": "keyword.control.muse"
+				},
+				"2": {
+					"name": "punctuation.section.block.begin.muse"
+				}
+			},
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.section.block.end.muse"
+				}
+			},
+			"patterns": [
+				{
+					"include": "#comment"
+				},
+				{
+					"name": "keyword.other.muse",
+					"match": "(?:lowpass|highpass|boost|compressor|distortion|chorus|delay|sharp|ratio|attack|release|gain|feedback)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"include": "#unit"
+				},
+				{
+					"include": "#tokens"
+				}
+			]
+		},
 		"unit": {
 			"name": "support.type.length.muse",
-			"match": "(?i:kHz|Hz|ms|seconds?|cents?)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+			"match": "(?i:kHz|Hz|dB|ms|seconds?|cents?)(?![\\p{L}\\p{Nd}\\p{M}_#])"
 		},
 		"title": {
 			"match": "(composition|section|pattern)(?![\\p{L}\\p{Nd}\\p{M}_#])\\s+(\\p{L}[\\p{L}\\p{Nd}\\p{M}_#]*)",

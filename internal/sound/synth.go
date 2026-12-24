@@ -110,12 +110,14 @@ func (r *reader) wave() Wave {
 	for r.more() {
 		switch r.option("octave", "detune") {
 		case "octave":
+			r.what = "octave"
 			before := r.rest
 			x := r.amount(count, -4, 4)
 			if w.Octave = int(x); !r.bad && float64(w.Octave) != x {
 				r.wrong(before[0].Span, "octave needs a whole number.", "Write octave 1 or octave -1")
 			}
 		case "detune":
+			r.what = "detune"
 			w.Detune = r.amount(cents, 0, 100)
 		}
 	}
@@ -128,6 +130,7 @@ func (r *reader) wave() Wave {
 func (r *reader) filter() *Filter {
 	f := &Filter{Hertz: r.amount(hertz, lowest, highest)}
 	if r.more() && r.option("sharp") != "" {
+		r.what = "sharp"
 		f.Sharp = r.amount(percent, 0, 100) / 100
 	}
 	return f

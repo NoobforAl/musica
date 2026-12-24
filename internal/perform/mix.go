@@ -1,8 +1,13 @@
 package perform
 
 import (
+	"fmt"
+	"maps"
+	"math"
+
 	"muselang/internal/ir"
 	"muselang/internal/plan"
+	"muselang/internal/sound"
 	"muselang/internal/timing"
 )
 
@@ -71,10 +76,10 @@ func changes(p *ir.Piece, word, player string, usual float64, played []ir.Played
 
 // mixPiece gives the tracks of one piece the changes that it writes. when is the time of a
 // played position.
-func mixPiece(p *ir.Piece, tracks []plan.Track, players []*ir.Player, played []ir.Played, when func(ir.Rat) timing.Flicks) {
+func mixPiece(p *ir.Piece, strips []strip, played []ir.Played, when func(ir.Rat) timing.Flicks) {
 	all := changes(p, "volume", "", 1, played, when)
-	for i := range tracks {
-		t, x := &tracks[i], players[i]
+	for _, s := range strips {
+		t, x := s.track, s.player
 		if all != nil {
 			t.Fades = append(t.Fades, all)
 		}
@@ -91,6 +96,98 @@ func mixPiece(p *ir.Piece, tracks []plan.Track, players []*ir.Player, played []i
 			t.Pans[k].Value -= pan
 		}
 	}
+}
+
+// strip is what one player sounds like as a whole: a track, or a bus with all their tracks.
+type strip struct {
+	track  *plan.Track
+	player *ir.Player
+}
+
+// strips lists what goes into the whole, from a track and a bus on.
+func (m made) strips(out *plan.Plan) (all []strip) {
+	for i := range out.Tracks[m.track:] {
+		if t := &out.Tracks[m.track+i]; t.Bus == 0 {
+			all = append(all, strip{t, m.players[i]})
+		}
+	}
+	for i, x := range m.own {
+		all = append(all, strip{&out.Buses[m.bus+i], x})
+	}
+	return all
+}
+
+// alone is how much louder a single player is played, so that effects hear them like that.
+var alone = level(1)
+
+// addBus joins the tracks of a player who has effects, from one on. Volume, side and room come
+// after the effects.
+func addBus(out *plan.Plan, x *ir.Player, first int) {
+	out.Buses = append(out.Buses, plan.Track{Name: out.Tracks[first].Name, Gain: volumeOf(x), Pan: panOf(x), Loud: alone})
+	b := &out.Buses[len(out.Buses)-1]
+	mix(b, x.Sound)
+	for i := range out.Tracks[first:] {
+		t := &out.Tracks[first+i]
+		if b.Gain > 0 {
+			t.Gain /= b.Gain
+		} else {
+			t.Gain = 0 // nobody hears it
+		}
+		t.Pan, t.Bass, t.Middle, t.Treble, t.Even, t.Echo, t.RoomName = 0, 0, 0, 0, 0, 0, ""
+		t.Bus = len(out.Buses)
+	}
+}
+
+// effects gives effects their place in time. A delay that is a note follows the tempo: its
+// seconds are counted again at each of the starts, which are those of the measures.
+func effects(list []sound.Effect, starts []ir.Rat, when func(ir.Rat) timing.Flicks) (out []plan.Effect, err error) {
+	for _, e := range list {
+		x := plan.Effect{Kind: e.Kind, Values: maps.Clone(e.Values)}
+		if e.Length.Sign() > 0 {
+			var points []plan.Point
+			for _, at := range starts {
+				from := when(at)
+				value := float64(when(at.Add(e.Length))-from) / float64(timing.PerSecond)
+				if value > sound.LongestDelay {
+					return nil, fmt.Errorf("a delay of this note lasts longer than %d seconds at this tempo. Choose a shorter one", sound.LongestDelay)
+				}
+				if n := len(points); n == 0 || math.Abs(points[n-1].Value-value) > 1e-6 {
+					if n > 0 { // it changes at once
+						points = append(points, plan.Point{At: max(points[n-1].At, from-1), Value: points[n-1].Value})
+					}
+					points = append(points, plan.Point{At: from, Value: value})
+				}
+			}
+			if len(points) == 0 {
+				points = []plan.Point{{Value: 0.5}}
+			}
+			x.Values["seconds"] = points[0].Value
+			if len(points) > 1 {
+				x.Changes = map[string][]plan.Point{"seconds": points}
+			}
+		}
+		out = append(out, x)
+	}
+	return out, nil
+}
+
+// startsOf are the places where the measures of a piece begin.
+func startsOf(played []ir.Played) (out []ir.Rat) {
+	for _, m := range played {
+		out = append(out, m.Start)
+	}
+	return out
+}
+
+// addEffects gives the players their effects.
+func addEffects(strips []strip, played []ir.Played, when func(ir.Rat) timing.Flicks) error {
+	for _, s := range strips {
+		var err error
+		if s.track.Effects, err = effects(s.player.Effects, startsOf(played), when); err != nil {
+			return fmt.Errorf("%s: %w", s.track.Name, err)
+		}
+	}
+	return nil
 }
 
 // fade is the loudness between two times, with fades at the ends. Two that do not fit share

@@ -437,6 +437,10 @@ func TestCompletion(t *testing.T) {
 		{"instrument My {\n synth { wave saw ", "octave detune lowpass", "saw"},
 		{"instrument My {\n synth { lowpass 200 ", "Hz ms", "lowpass"},
 		{"instrument My {\n synth { wave saw }\n", "range layer", "wave"},
+		{"use Violin as vi { effects {\n", "lowpass delay compressor", "label ratio"},
+		{"use Violin as vi { effects { compressor -18 dB ", "ratio attack lowpass", "feedback"},
+		{"use Violin as vi { effects { delay ", "eighth quarter", "lowpass"},
+		{"main {\n effects { lowpass 200 ", "Hz dB", "ratio"},
 		{"// use ", "", "Violin"},
 	} {
 		text := pieceText + c.before

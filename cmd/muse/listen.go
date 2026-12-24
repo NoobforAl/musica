@@ -237,6 +237,9 @@ func export(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	fmt.Fprintln(stdout, "Wrote", name)
+	if p.Designed() {
+		fmt.Fprintln(stdout, "MIDI has no effects and no sounds of your own, so the file has only the notes, the volume and the side of each player.")
+	}
 	if len(p.Free) > 0 {
 		fmt.Fprintf(stdout, "These keep their own tempo, so in MIDI they sound right but do not line up with the measures: %s.\n", strings.Join(p.Free, ", "))
 	}

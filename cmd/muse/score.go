@@ -94,6 +94,9 @@ func exportMusicXML(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	fmt.Fprintln(stdout, "Wrote", name)
+	if p.Designed() {
+		fmt.Fprintln(stdout, "Sheet music has no effects and no sounds of your own, so the file has only the notes.")
+	}
 	for _, n := range notes {
 		fmt.Fprintln(stdout, diag.Clean(n))
 	}

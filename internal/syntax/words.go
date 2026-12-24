@@ -18,22 +18,24 @@ func set(words string) map[string]bool {
 }
 
 var (
-	blockWords      = set("composition section part measure repeat ending pattern main play instrument layer ensemble credits")
-	settingWords    = set("instrument players tempo meter key pickup language by feel volume pan room fade")
-	loudWords       = set("ppp pp p mp mf f ff fff")
-	markWords       = set("tie tremolo trill staccato accent tenuto legato pizzicato bowed muted hold strum")
-	lineWords       = set("then also sings verse each rest chord same pluck cresc dim with")
-	creditWords     = set("composer words completed arranger editor typesetter publisher source address license changes remark")
-	optionWords     = set("start after pan volume repeat for own fade room bass middle treble even")
-	setupWords      = set("label volume pan room bass middle treble even")
-	makeWords       = set("range clef written kind strings frets names tone midi sound technique volume octave loudness synth")
-	synthWords      = set("wave attack decay sustain release lowpass highpass vibrato")
-	synthValueWords = set("sine triangle saw square noise octave detune sharp Hz ms cents")
-	otherWords      = set("use as at order allow human to on up down reversed mirrored stretched label major minor")
-	lengthWords     = set("whole half quarter eighth sixteenth thirtysecond")
+	blockWords       = set("composition section part measure repeat ending pattern main play instrument layer ensemble credits")
+	settingWords     = set("instrument players tempo meter key pickup language by feel volume pan room fade")
+	loudWords        = set("ppp pp p mp mf f ff fff")
+	markWords        = set("tie tremolo trill staccato accent tenuto legato pizzicato bowed muted hold strum")
+	lineWords        = set("then also sings verse each rest chord same pluck cresc dim with")
+	creditWords      = set("composer words completed arranger editor typesetter publisher source address license changes remark")
+	optionWords      = set("start after pan volume repeat for own fade room bass middle treble even effects")
+	setupWords       = set("label volume pan room bass middle treble even effects")
+	makeWords        = set("range clef written kind strings frets names tone midi sound technique volume octave loudness synth")
+	synthWords       = set("wave attack decay sustain release lowpass highpass vibrato")
+	synthValueWords  = set("sine triangle saw square noise octave detune sharp Hz ms cents")
+	effectWords      = set("lowpass highpass boost compressor distortion chorus delay")
+	effectValueWords = set("sharp ratio attack release gain feedback Hz dB ms")
+	otherWords       = set("use as at order allow human to on up down reversed mirrored stretched label major minor")
+	lengthWords      = set("whole half quarter eighth sixteenth thirtysecond")
 
 	// ownBlocks are words with a block of more words, inside another block.
-	ownBlocks = map[string]map[string]bool{"synth": synthWords}
+	ownBlocks = map[string]map[string]bool{"synth": synthWords, "effects": effectWords}
 
 	letterLength = map[string]string{"w": "whole", "h": "half", "q": "quarter", "e": "eighth", "s": "sixteenth", "t": "thirtysecond"}
 	timesForm    = regexp.MustCompile(`^x[0-9]+$`)
@@ -67,7 +69,7 @@ func Taken(word string) string {
 func Words(group string) []string {
 	return slices.Sorted(maps.Keys(map[string]map[string]bool{
 		"block": blockWords, "setting": settingWords, "loudness": loudWords, "mark": markWords, "credit": creditWords,
-		"option": optionWords, "setup": setupWords, "make": makeWords, "synth": synthWords, "synthValue": synthValueWords, "length": lengthWords, "line": lineWords, "other": otherWords,
+		"option": optionWords, "setup": setupWords, "make": makeWords, "synth": synthWords, "synthValue": synthValueWords, "effect": effectWords, "effectValue": effectValueWords, "length": lengthWords, "line": lineWords, "other": otherWords,
 	}[group]))
 }
 

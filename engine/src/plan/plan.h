@@ -1,6 +1,7 @@
 // The music to play, as sent by the muse command. The format is in docs/spec/plan.md.
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <nlohmann/json_fwd.hpp>
 #include <optional>
@@ -29,6 +30,17 @@ struct Room {
     bool operator==(const Room&) const = default;
 };
 
+// An effect, in the order in which they are used.
+enum class Kind : std::uint8_t { lowpass, highpass, boost, compressor, distortion, chorus, delay };
+enum class Value : std::uint8_t { hertz, sharp, decibels, ratio, attack, release, gain, amount, seconds, feedback };
+constexpr size_t kValues = 10;
+
+struct Effect {
+    Kind kind = Kind::lowpass;
+    std::array<float, kValues> values{};
+    std::array<std::vector<Point>, kValues> changes; // by time, in place of the value
+};
+
 struct Track {
     std::string name;
     std::string synth;   // tone of the built-in synth: struck, plucked, bowed, ...
@@ -47,6 +59,9 @@ struct Track {
     std::vector<Point> pans;               // by time; added to pan
     std::string clip;                      // a sound file to play in place of an instrument
     std::optional<voices::Design> design;  // a synth in place of the built-in one
+    std::vector<Effect> effects;           // before fades, gain and pan
+    float loud = 1;                        // what its sound is multiplied with later, as effects see it
+    std::optional<size_t> bus;             // where its sound goes, in place of the whole
 };
 
 // A sound file, or its beginning, at one time.
@@ -69,6 +84,8 @@ struct Plan {
     float gain = 1; // of everything together
     Room room;
     std::vector<Track> tracks;
+    std::vector<Track> buses; // each is the sum of the tracks and buses before it that name it
+    std::vector<Effect> effects; // on everything
     std::vector<Note> notes; // by start
     std::vector<Clip> clips;
 };

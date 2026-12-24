@@ -27,10 +27,11 @@ func Main(m *ir.Main, title string) (*plan.Plan, error) {
 	out.RoomName = m.Room
 	all := fade(0, l.End, m.FadeIn, m.FadeOut)
 	var clips []int
+	var err error
 	for _, p := range l.Plays {
 		first := len(out.Tracks)
 		if p.Clip != "" {
-			if first == maxTracks {
+			if first+len(out.Buses) >= maxTracks {
 				return nil, fmt.Errorf("main needs more than %d players", maxTracks)
 			}
 			t := clip(out, p)
@@ -42,10 +43,13 @@ func Main(m *ir.Main, title string) (*plan.Plan, error) {
 			}
 			t.Gain, t.Pan = p.Volume, p.Pan
 			t.Fades = append(fade(p.Start, p.End, p.FadeIn, p.FadeOut), all...)
+			if t.Effects, err = effects(p.Effects, startsOf(p.Played), p.Time); err != nil {
+				return nil, fmt.Errorf("%s: %w", t.Name, err)
+			}
 			out.Tracks = append(out.Tracks, t)
 			continue
 		}
-		players, err := add(out, p.Piece, p.Played, func(n *plan.Note) bool {
+		made, err := add(out, p.Piece, p.Played, func(n *plan.Note) bool {
 			from, until := n.At, n.Until
 			n.Start = p.Time(from)
 			end := p.Time(until)
@@ -65,19 +69,44 @@ func Main(m *ir.Main, title string) (*plan.Plan, error) {
 		if p.Own != nil && !slices.Contains(out.Free, p.Name) {
 			out.Free = append(out.Free, p.Name)
 		}
-		tracks := out.Tracks[first:]
-		mixPiece(p.Piece, tracks, players, p.Played, p.Time)
-		for i := range tracks {
-			t := &tracks[i]
-			if len(tracks) == 1 {
-				t.Name = p.Name
-			} else {
-				t.Name = p.Name + ", " + t.Name
+		for _, list := range [][]plan.Track{out.Tracks[first:], out.Buses[made.bus:]} {
+			for i := range list {
+				if len(out.Tracks)-first == 1 {
+					list[i].Name = p.Name
+				} else {
+					list[i].Name = p.Name + ", " + list[i].Name
+				}
 			}
-			t.Gain *= p.Volume
+		}
+		strips := made.strips(out)
+		mixPiece(p.Piece, strips, p.Played, p.Time)
+		if err := addEffects(strips, p.Played, p.Time); err != nil {
+			return nil, err
+		}
+		around := slices.Concat(fade(p.Start, p.End, p.FadeIn, p.FadeOut), all)
+		bus := 0
+		if len(p.Effects) > 0 {
+			// Its players come together first. Each keeps their own room.
+			if len(out.Tracks)+len(out.Buses) >= maxTracks {
+				return nil, fmt.Errorf("main needs more than %d players", maxTracks)
+			}
+			x := plan.Track{Name: p.Name, Gain: p.Volume, Loud: level(voices(p.Piece)), Fades: around}
+			if x.Effects, err = effects(p.Effects, startsOf(p.Played), p.Time); err != nil {
+				return nil, fmt.Errorf("%s: %w", p.Name, err)
+			}
+			out.Buses = append(out.Buses, x)
+			strips = made.strips(out) // the list of buses may have moved
+			bus = len(out.Buses)
+		}
+		for _, s := range strips {
+			t := s.track
+			t.Bus = bus
 			t.Pan = min(max(t.Pan+p.Pan, -1), 1)
 			t.Fades = append(t.Fades, fade(p.Start, p.End, p.Piece.FadeIn, p.Piece.FadeOut)...)
-			t.Fades = append(append(t.Fades, fade(p.Start, p.End, p.FadeIn, p.FadeOut)...), all...)
+			if bus == 0 {
+				t.Gain *= p.Volume
+				t.Fades = append(t.Fades, around...)
+			}
 			mixMore(t, p.Sound)
 			if m.Room == "" {
 				inherit(t, p.Piece.Room)
@@ -88,6 +117,13 @@ func Main(m *ir.Main, title string) (*plan.Plan, error) {
 				out.Credits = append(out.Credits, c)
 			}
 		}
+	}
+	starts := []ir.Rat{}
+	for _, b := range l.Bars {
+		starts = append(starts, b.At)
+	}
+	if out.Effects, err = effects(m.Effects, starts, l.Tempo.Time); err != nil {
+		return nil, fmt.Errorf("main: %w", err)
 	}
 	out.Gain = level(together(l.Plays))
 	for _, i := range clips {

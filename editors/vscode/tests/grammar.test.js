@@ -324,7 +324,8 @@ const placeWords =
 	'fretted keyboard bowed wind drums singer none small hall church natural swing kHz second cent';
 
 test('every compiler word has a colour, and only in its place', async () => {
-	const { option, make, setup, synth, synthValue, ...anywhere } = compilerWords;
+	const { option, make, setup, synth, synthValue, effect, effectValue, ...anywhere } =
+		compilerWords;
 	assert.ok(
 		option && make && distances.length === 11,
 		'words.go or pitch.go has a new layout; update this test'
@@ -339,6 +340,9 @@ test('every compiler word has a colour, and only in its place', async () => {
 		[setup, 'use X {\n'],
 		[synth, 'instrument X {\nsynth {\n'],
 		[synthValue, 'instrument X {\nsynth {\n'],
+		[effect, 'use X {\neffects {\n'],
+		[effectValue, 'play X {\neffects {\n'],
+		[effect, 'main {\neffects {\n'],
 	]) {
 		for (const word of words) {
 			assert.notEqual(await colourOf(word, block), plain, `${word} has no colour in ${block}`);

@@ -1,5 +1,7 @@
 package ir
 
+import "muselang/internal/sound"
+
 // Rooms are the names that room can have.
 var Rooms = []string{"none", "small", "hall", "church"}
 
@@ -14,6 +16,25 @@ type Sound struct {
 	Middle float64  `json:"middle,omitempty"`
 	Treble float64  `json:"treble,omitempty"`
 	Even   float64  `json:"even,omitempty"` // 1 brings loud and soft notes closest together
+
+	Effects []sound.Effect `json:"effects,omitempty"` // in the order in which they are used
+}
+
+// Designed reports whether a player sounds in a way that cannot be written on paper.
+func (p *Piece) Designed() bool {
+	for _, x := range p.Players {
+		if len(x.Effects) > 0 {
+			return true
+		}
+		if i := x.Plays(); i != nil {
+			for _, part := range i.Parts() {
+				if part.Synth != nil {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // Change is a volume or a pan from a place on.

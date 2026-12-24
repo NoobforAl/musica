@@ -59,6 +59,7 @@ func Write(w io.Writer, p *plan.Plan) (shared int, err error) {
 		if t.File != "" {
 			continue // MIDI has no place for sound files
 		}
+		t = p.Whole(t)
 		ch := channels[i]
 		events := []event{
 			{0, 0, smf.MetaTrackSequenceName(t.Name)},

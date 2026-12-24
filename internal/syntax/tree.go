@@ -56,6 +56,7 @@ type (
 		Span     source.Span
 		Settings []Stmt
 		Plays    []*Play
+		Effects  []Property
 	}
 	Play struct {
 		Span    source.Span

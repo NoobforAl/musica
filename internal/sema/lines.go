@@ -815,13 +815,7 @@ func (b *builder) length(l *syntax.Length) (timing.Rat, bool) {
 		}
 		return r.Mul(timing.R(1, b.meter.Unit)), true
 	}
-	word := strings.TrimRight(l.Text, ".")
-	dots := len(l.Text) - len(word)
-	if dots > 4 {
-		return timing.Rat{}, false
-	}
-	base := map[byte]int64{'w': 1, 'h': 2, 'q': 4, 'e': 8, 's': 16, 't': 32}[word[0]]
-	return timing.R(int64(2)<<dots-1, base<<dots), true
+	return timing.ParseLength(l.Text)
 }
 
 // ---- Notes ----

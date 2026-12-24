@@ -16,7 +16,7 @@ import (
 type Fail func(at source.Span, code, message, help string) *diag.Diagnostic
 
 // Units are the words after a number.
-var Units = []string{"Hz", "ms", "seconds", "cents"}
+var Units = []string{"Hz", "dB", "ms", "seconds", "cents"}
 
 // unit is what a number counts. The words are compared without capital letters.
 type unit struct {
@@ -26,23 +26,29 @@ type unit struct {
 }
 
 var (
-	hertz   = unit{"a frequency", "Hz", map[string]float64{"hz": 1, "khz": 1000}}
-	cents   = unit{"cents", "cents", map[string]float64{"cent": 1, "cents": 1}}
-	millis  = unit{"a time", "ms", map[string]float64{"ms": 1, "second": 1000, "seconds": 1000}}
-	percent = unit{"a percentage", "%", nil}
-	count   = unit{"a number", "", nil}
+	hertz    = unit{"a frequency", "Hz", map[string]float64{"hz": 1, "khz": 1000}}
+	decibels = unit{"decibels", "dB", map[string]float64{"db": 1}}
+	cents    = unit{"cents", "cents", map[string]float64{"cent": 1, "cents": 1}}
+	millis   = unit{"a time", "ms", map[string]float64{"ms": 1, "second": 1000, "seconds": 1000}}
+	percent  = unit{"a percentage", "%", nil}
+	count    = unit{"a number", "", nil}
 )
 
 // examples show how each word is written.
 var examples = map[string]string{
-	"wave":     "wave saw 100%",
-	"attack":   "attack 20 ms",
-	"decay":    "decay 300 ms",
-	"sustain":  "sustain 70%",
-	"release":  "release 600 ms",
-	"lowpass":  "lowpass 1200 Hz sharp 30%",
-	"highpass": "highpass 80 Hz",
-	"vibrato":  "vibrato 5 Hz 20 cents",
+	"wave":       "wave saw 100%",
+	"attack":     "attack 20 ms",
+	"decay":      "decay 300 ms",
+	"sustain":    "sustain 70%",
+	"release":    "release 600 ms",
+	"lowpass":    "lowpass 1200 Hz sharp 30%",
+	"highpass":   "highpass 80 Hz",
+	"vibrato":    "vibrato 5 Hz 20 cents",
+	"boost":      "boost 2000 Hz 4 dB",
+	"compressor": "compressor -18 dB ratio 4",
+	"distortion": "distortion 30%",
+	"chorus":     "chorus 30%",
+	"delay":      "delay eighth 35% feedback 40%",
 }
 
 // reader reads the values of one word from left to right. After the first mistake it stops.
@@ -51,6 +57,7 @@ type reader struct {
 	rest []syntax.Token
 	fail Fail
 	bad  bool
+	what string // the word that the number belongs to, if it is not the first one
 }
 
 func read(p syntax.Property, fail Fail) *reader { return &reader{p: p, rest: p.Values, fail: fail} }
@@ -63,7 +70,14 @@ func (r *reader) wrong(at source.Span, message, help string) {
 }
 
 func (r *reader) needs(what string) {
-	r.wrong(r.p.Name.Span, r.p.Name.Text+" needs "+what+".", "Write "+examples[r.p.Name.Text])
+	r.wrong(r.p.Name.Span, r.word()+" needs "+what+".", "Write "+examples[r.p.Name.Text])
+}
+
+func (r *reader) word() string {
+	if r.what != "" {
+		return r.what
+	}
+	return r.p.Name.Text
 }
 
 // more reports whether there are values left to read.
@@ -149,7 +163,7 @@ func (r *reader) amount(u unit, low, high float64) float64 {
 			}
 			return strings.TrimSpace(s + " " + u.shown)
 		}
-		r.wrong(r.rest[0].Span.To(r.rest[last].Span), fmt.Sprintf("%s cannot be %s.", r.p.Name.Text, show(n)), fmt.Sprintf("Write a value from %s to %s.", show(low), show(high)))
+		r.wrong(r.rest[0].Span.To(r.rest[last].Span), fmt.Sprintf("%s cannot be %s.", r.word(), show(n)), fmt.Sprintf("Write a value from %s to %s.", show(low), show(high)))
 		return low
 	}
 	r.rest = r.rest[last+1:]

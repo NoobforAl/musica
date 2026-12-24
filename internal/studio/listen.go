@@ -162,14 +162,16 @@ func SetRoom(p *plan.Plan, name string) {
 		name = plan.RoomFor(p)
 	}
 	p.Room = plan.Rooms[name]
-	for i := range p.Tracks {
-		t := &p.Tracks[i]
-		t.Room = nil
-		switch {
-		case nobody || t.RoomName == "none":
-			t.Room = &plan.Room{}
-		case t.RoomName != "":
-			t.Room = plan.Rooms[t.RoomName]
+	for _, list := range [][]plan.Track{p.Tracks, p.Buses} {
+		for i := range list {
+			t := &list[i]
+			t.Room = nil
+			switch {
+			case nobody || t.RoomName == "none":
+				t.Room = &plan.Room{}
+			case t.RoomName != "":
+				t.Room = plan.Rooms[t.RoomName]
+			}
 		}
 	}
 }

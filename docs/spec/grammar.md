@@ -191,7 +191,7 @@ For whoever builds the parser. `{ x }` means any number, `[ x ]` means optional,
 ```text
 file         = { NL | use | pattern | composition | main | instrument | ensemble } ;
 use          = "use" ( name | human | string ) [ "as" name ] [ setup ] ;
-setup        = "{" { NL | "label" string | "volume" percent | pan | tone } "}" ;
+setup        = "{" { NL | "label" string | "volume" percent | pan | tone | effects } "}" ;
 pan          = "pan" side ;
 side         = "center" | ( "left" | "right" ) [ percent ] ;
 tone         = "room" ( room [ percent ] | percent ) | ( "bass" | "middle" | "treble" ) ( "up" | "down" ) percent
@@ -263,7 +263,7 @@ play         = "play" ( string | { PREFIX } call ) [ "on" ( name | human ) ]
 option       = "start" ( "measure" integer | time ) | "after" title
              | pan | "volume" percent | "repeat" integer
              | "for" ( integer "measures" | time ) [ "cut" ]
-             | "own" "tempo" | fade | tone ;
+             | "own" "tempo" | fade | tone | effects ;
 
 (* Making instruments *)
 ensemble     = "ensemble" name "{" { NL | ( name | human ) [ "as" name ] [ setup ] } "}" ;
@@ -280,6 +280,13 @@ synth        = "synth" "{" { NL | wave | "attack" span | "decay" span | "sustain
 wave         = "wave" ( "sine" | "triangle" | "saw" | "square" | "noise" ) [ percent ]
                { "octave" [ "-" ] integer | "detune" cents } ;
 span         = number ( "ms" | "seconds" ) ;
+effects      = "effects" "{" { NL | effect } "}" ;
+effect       = ( "lowpass" | "highpass" ) hertz [ "sharp" percent ]
+             | "boost" hertz decibels
+             | "compressor" decibels { "ratio" number | ( "attack" | "release" ) span | "gain" decibels }
+             | ( "distortion" | "chorus" ) percent
+             | "delay" ( span | length ) [ percent ] [ "feedback" percent ] ;
+decibels     = [ "-" ] number "dB" ;
 hertz        = number ( "Hz" | "kHz" ) ;
 cents        = number "cents" ;
 

@@ -26,6 +26,18 @@ public:
         return in - (k_ * band) - low;
     }
 
+    // Louder or softer around a frequency, about an octave wide.
+    void bell(double hertz, double decibels, int rate) {
+        const double a = std::pow(10, decibels / 40);
+        const double g = std::tan(std::numbers::pi * std::min(hertz, rate * 0.49) / rate);
+        k_ = 1 / a;
+        a1_ = 1 / (1 + (g * (g + k_)));
+        a2_ = g * a1_;
+        a3_ = g * a2_;
+        more_ = k_ * ((a * a) - 1);
+    }
+    double peak(size_t side, double in) { return in + (more_ * run(side, in)[0]); }
+
     void silence() { state_ = {}; }
 
 private:
@@ -39,7 +51,7 @@ private:
         return {band, low};
     }
 
-    double k_ = 0, a1_ = 0, a2_ = 0, a3_ = 0;
+    double k_ = 0, a1_ = 0, a2_ = 0, a3_ = 0, more_ = 0;
     std::array<std::array<double, 2>, 2> state_{};
 };
 

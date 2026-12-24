@@ -32,7 +32,7 @@ Each of these is followed by `{ }`.
 |---|---|---|
 | `use Violin as vi` | Then `vi.D5` is a violin note | 2 |
 | `use Soprano as so` | The same for a singer | 2 |
-| `use Violin as vi { label "Violin I" }` | Printed name; also `volume`, `pan`, `room`, `bass`, `middle`, `treble` and `even` | 4 |
+| `use Violin as vi { label "Violin I" }` | Printed name; also `volume`, `pan`, `room`, `bass`, `middle`, `treble`, `even` and `effects` | 4 |
 | `players StringTrio` | In a composition: use the names from an ensemble | 5 |
 | `use "patterns/basic" as te` | Another file; then `te.Arpeggio(C4)` | 4 |
 | `use "maria/oud"` | A package made by someone else | 9 |
@@ -202,6 +202,19 @@ These words count only there, so they can be names elsewhere. The guide is [soun
 | `vibrato` | Moves the pitch, 0.1 to 20 Hz and up to 200 cents | `vibrato 5 Hz 20 cents` |
 
 Units: `Hz` and `kHz`, `ms` and `seconds`, `cents`, and `%`.
+
+### Between the braces of `effects`
+
+`effects { }` can stand in `use`, in `play` and in `main`, with up to 16 effects. They work in the order in which they are written.
+
+| Word | Meaning | Example |
+|---|---|---|
+| `lowpass`, `highpass` | Take away high or low sounds | `highpass 80 Hz` |
+| `boost` | Louder or softer around a frequency, up to 24 dB | `boost 300 Hz -4 dB` |
+| `compressor` | Turns loud moments down. `ratio`, `attack`, `release` and `gain` are optional | `compressor -18 dB ratio 4 attack 10 ms release 120 ms` |
+| `distortion` | A rough sound | `distortion 30%` |
+| `chorus` | Like several players | `chorus 30%` |
+| `delay` | Echoes, up to 4 seconds apart. `feedback` below 100% | `delay eighth 35% feedback 40%` |
 
 ## Accepting a warning (phase 4)
 
