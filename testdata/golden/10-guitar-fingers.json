@@ -1,0 +1,418 @@
+{
+ "pieces": [
+  {
+   "name": "Calm A and D",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "3/4",
+      "meter": "6/8"
+     },
+     {
+      "number": 2,
+      "start": "3/4",
+      "length": "3/4",
+      "meter": "6/8"
+     },
+     {
+      "number": 3,
+      "start": "3/2",
+      "length": "3/4",
+      "meter": "6/8"
+     },
+     {
+      "number": 4,
+      "start": "9/4",
+      "length": "3/4",
+      "meter": "6/8"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "75",
+      "to": "75",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "A major"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 4,
+      "count": 4,
+      "body": [
+       {
+        "from": 0,
+        "to": 4
+       }
+      ]
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "guitarClassic",
+     "instrument": "Guitar"
+    }
+   ],
+   "cells": [
+    {
+     "player": "guitarClassic",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/8",
+         "string": 5,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "string": 3,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#4"
+         ],
+         "length": "1/8",
+         "string": 2,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "string": 1,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#4"
+         ],
+         "length": "1/8",
+         "string": 2,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "string": 3,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 14
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "guitarClassic",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/8",
+         "string": 5,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "string": 3,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#4"
+         ],
+         "length": "1/8",
+         "string": 2,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "string": 1,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#4"
+         ],
+         "length": "1/8",
+         "string": 2,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "string": 3,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 15
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3/4"
+    },
+    {
+     "player": "guitarClassic",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/8",
+         "string": 4,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "string": 3,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "string": 2,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#4"
+         ],
+         "length": "1/8",
+         "string": 1,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "string": 2,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "string": 3,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 16
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3/2"
+    },
+    {
+     "player": "guitarClassic",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/8",
+         "string": 4,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "string": 3,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "string": 2,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#4"
+         ],
+         "length": "1/8",
+         "string": 1,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "string": 2,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "string": 3,
+         "origin": {
+          "file": "examples/10-guitar-fingers.muse",
+          "line": 17
+         }
+        }
+       ]
+      }
+     ],
+     "start": "9/4"
+    }
+   ],
+   "loudness": [
+    {
+     "word": "p",
+     "from": "0",
+     "to": "3",
+     "narrow": 0
+    }
+   ]
+  }
+ ]
+}

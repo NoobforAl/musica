@@ -1,0 +1,103 @@
+// Bach, Invention No. 1 in C major, BWV 772. Two hands on one piano, all 22 measures.
+// "also" means at the same time: the left hand. Ornaments are left out.
+use Piano as piano
+
+composition "Invention No. 1" {
+    credits {
+        composer "Johann Sebastian Bach"
+        remark   "The notes are in the public domain. Ornaments left out."
+    }
+
+    tempo 72
+    meter 4/4
+    key C major
+
+    measure 1 {
+        piano. rest C4 D E F D E C each sixteenth  G4 C5 B4 C5 each eighth
+        also piano. rest half  rest C3 D E  F D E C each sixteenth
+    }
+    measure 2 {
+        piano. D5 G4 A B C5 A4 B G each sixteenth  D5 G F G each eighth
+        also piano. G3 eighth  G2 eighth  rest quarter  rest G3 A B  C4 A3 B G each sixteenth
+    }
+    measure 3 {
+        piano. E5 A G F  E G F A  G F E D  C E D F
+        also piano. C4 B3 C4 D  E G3 A B
+    }
+    measure 4 {
+        piano. E5 D C B4  A C5 B4 D5  C5 B4 A G  F# A G B
+        also piano. C4 E3 F# G A B each eighth  C4 quarter tie
+    }
+    measure 5 {
+        piano. A4 eighth  D4 eighth  C5 eighth.  D5 sixteenth  B4 A G F#  E G F# A each sixteenth
+        also piano. C4 D3 E F#  G E F# D each sixteenth  G B2 C3 D each eighth
+    }
+    measure 6 {
+        piano. G4 B A C5  B4 D5 C E  D each sixteenth  B4 thirtysecond  C5 thirtysecond  D5 sixteenth  G5 sixteenth  B4 eighth  A sixteenth  G sixteenth
+        also piano. E3 F# G E each eighth  B2 eighth.  C3 sixteenth  D eighth  D2 eighth
+    }
+    measure 7 {
+        piano. G4 eighth  rest eighth  rest quarter  rest G4 A B  C5 A4 B G each sixteenth
+        also piano. rest G2 A B  C3 A2 B G each sixteenth  D3 G F# G each eighth
+    }
+    measure 8 {
+        piano. F#4 eighth  rest eighth  rest quarter  rest A4 B C5  D B4 C5 A4 each sixteenth
+        also piano. A3 D E F#  G E F# D each sixteenth  A D4 C D each eighth
+    }
+    measure 9 {
+        piano. B4 eighth  rest eighth  rest quarter  rest D5 C B4  A C5 B4 D5 each sixteenth
+        also piano. G3 G4 F E  D F E G each sixteenth  F E F D each eighth
+    }
+    measure 10 {
+        piano. C5 eighth  rest eighth  rest quarter  rest E5 D C  B4 D5 C# E each sixteenth
+        also piano. E4 A G F  E G F A each sixteenth  G F G E each eighth
+    }
+    measure 11 {
+        piano. D5 C# D E  F A4 B C#5
+        also piano. F4 Bb A G  F A G Bb  A G F E  D F E G
+    }
+    measure 12 {
+        piano. D5 F#4 G# A B C5 each eighth  D5 quarter tie
+        also piano. F4 E D C  B3 D4 C E  D C B3 A  G# B A C4
+    }
+    measure 13 {
+        piano. D5 E4 F# G#  A F# G# E  E5 D C E  D C B4 D5
+        also piano. B3 eighth  E eighth  D4 eighth.  E sixteenth  C B3 A G  F# A G# B each sixteenth
+    }
+    measure 14 {
+        piano. C5 A G# B  A E F D  G#4 F5 E D each sixteenth  C5 eighth  B4 sixteenth  A sixteenth
+        also piano. A3 C4 B3 D4  C E D F each sixteenth  E A3 E4 E3 each eighth
+    }
+    measure 15 {
+        piano. A4 A5 G F  E G F A each sixteenth  G half tie
+        also piano. A3 eighth  A2 eighth  rest quarter  rest E4 D C  B3 D4 C# E each sixteenth
+    }
+    measure 16 {
+        piano. G5 E F G  A F G E each sixteenth  F half tie
+        also piano. D4 half tie  D A3 B C4  D B3 C4 A3 each sixteenth
+    }
+    measure 17 {
+        piano. F5 G F E  D F E G each sixteenth  F half tie
+        also piano. B3 half tie  B D4 C B3  A C4 B3 D4 each sixteenth
+    }
+    measure 18 {
+        piano. F5 D E F  G E F D each sixteenth  E half tie
+        also piano. C4 half tie  C G3 A Bb  C4 A3 Bb G each sixteenth
+    }
+    measure 19 {
+        piano. E5 C D E  F D E C  D E F G  A F G E
+        also piano. A3 Bb A G  F D4 C Bb3
+    }
+    measure 20 {
+        piano. F5 G A B  C6 A5 B G each sixteenth  C6 eighth  G5 eighth  E eighth  D sixteenth  C sixteenth
+        also piano. A3 F4 E D each eighth  E D3 E F  G E F D each sixteenth
+    }
+    measure 21 {
+        piano. C5 Bb4 A G  F A G Bb  A B C5 E4  D C5 F4 B
+        also piano. E3 C D E each eighth  F D E F each sixteenth  G eighth  G2 eighth
+    }
+    measure 22 {
+        piano. chord E4 G4 C5 whole
+        also piano. chord C2 C3 whole
+    }
+}

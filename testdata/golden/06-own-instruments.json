@@ -1,0 +1,70 @@
+{
+ "pieces": [
+  {
+   "name": "Hymn",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 1
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "StringEnsemble",
+     "instrument": "StringEnsemble"
+    }
+   ],
+   "cells": [
+    {
+     "player": "StringEnsemble",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D4",
+          "F4",
+          "A4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/06-own-instruments.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4",
+          "E4",
+          "G4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/06-own-instruments.muse",
+          "line": 21
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    }
+   ]
+  }
+ ]
+}

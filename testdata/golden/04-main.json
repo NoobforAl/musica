@@ -1,0 +1,348 @@
+{
+ "pieces": [
+  {
+   "name": "Melody",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 2
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "Violin",
+     "instrument": "Violin"
+    }
+   ],
+   "cells": [
+    {
+     "player": "Violin",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 7
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 7
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 7
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "Violin",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 8
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 8
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    }
+   ]
+  },
+  {
+   "name": "Bass",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 2
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "BassGuitar",
+     "instrument": "BassGuitar"
+    }
+   ],
+   "cells": [
+    {
+     "player": "BassGuitar",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 14
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "BassGuitar",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 15
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    }
+   ]
+  },
+  {
+   "name": "Percussion",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 1,
+      "count": 2,
+      "body": [
+       {
+        "from": 0,
+        "to": 1
+       }
+      ]
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "dr",
+     "instrument": "DrumKit"
+    }
+   ],
+   "cells": [
+    {
+     "player": "dr",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "drum": "kick",
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "drum": "snare",
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "drum": "kick",
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "drum": "snare",
+         "length": "1/4",
+         "origin": {
+          "file": "examples/04-main.muse",
+          "line": 21
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+package source
+
+import (
+	"sort"
+	"strings"
+	"unicode/utf8"
+)
+
+// File is one source file. Offsets everywhere are bytes into Text.
+type File struct {
+	Name  string
+	Text  string
+	lines []int // offset of the first byte of each line
+}
+
+// New prepares a file. A byte order mark at the start is removed.
+func New(name, text string) *File {
+	f := &File{Name: name, Text: strings.TrimPrefix(text, "\uFEFF"), lines: []int{0}}
+	for i := 0; i < len(f.Text); i++ {
+		if f.Text[i] == '\n' {
+			f.lines = append(f.lines, i+1)
+		}
+	}
+	return f
+}
+
+// Span is a piece of the text, from Start up to but not including End.
+type Span struct{ Start, End int }
+
+// To returns the span from the start of s to the end of t.
+func (s Span) To(t Span) Span { return Span{s.Start, max(s.End, t.End)} }
+
+// Line returns the line number of an offset, counted from 1.
+func (f *File) Line(offset int) int {
+	return sort.Search(len(f.lines), func(i int) bool { return f.lines[i] > offset })
+}
+
+// LineText returns a line without its line break.
+func (f *File) LineText(line int) string {
+	start, end := f.lines[line-1], len(f.Text)
+	if line < len(f.lines) {
+		end = f.lines[line] - 1
+	}
+	return strings.TrimSuffix(f.Text[start:end], "\r")
+}
+
+// Column returns how many characters come before an offset on its line.
+func (f *File) Column(offset int) int {
+	return utf8.RuneCountInString(f.Text[f.lines[f.Line(offset)-1]:offset])
+}

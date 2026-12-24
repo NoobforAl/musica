@@ -1,0 +1,157 @@
+{
+ "pieces": [
+  {
+   "name": "Chant",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "72",
+      "to": "72",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "A minor"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 2
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "Soprano",
+     "instrument": "Soprano"
+    },
+    {
+     "id": "Bass",
+     "instrument": "Bass"
+    }
+   ],
+   "cells": [
+    {
+     "player": "Soprano",
+     "measure": 0,
+     "covers": 2,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/2",
+         "text": "Haaa",
+         "origin": {
+          "file": "examples/08-singing.muse",
+          "line": 9
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/4",
+         "text": "Mi-",
+         "origin": {
+          "file": "examples/08-singing.muse",
+          "line": 9
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/4",
+         "text": "o",
+         "origin": {
+          "file": "examples/08-singing.muse",
+          "line": 9
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "3/4",
+         "text": "Haaa",
+         "origin": {
+          "file": "examples/08-singing.muse",
+          "line": 10
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "Bass",
+     "measure": 0,
+     "covers": 2,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1",
+         "text": "Hooo",
+         "origin": {
+          "file": "examples/08-singing.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1",
+         "text": "Hooo",
+         "origin": {
+          "file": "examples/08-singing.muse",
+          "line": 16
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    }
+   ]
+  }
+ ]
+}

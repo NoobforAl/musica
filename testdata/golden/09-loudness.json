@@ -1,0 +1,663 @@
+{
+ "pieces": [
+  {
+   "name": "Loudness",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 3,
+      "start": "2",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 4,
+      "start": "3",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 5,
+      "start": "4",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 6,
+      "start": "5",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "sections": [
+     {
+      "name": "Calm",
+      "from": 0,
+      "to": 3
+     },
+     {
+      "name": "Storm",
+      "from": 3,
+      "to": 5
+     },
+     {
+      "name": "End",
+      "from": 5,
+      "to": 6
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 3
+     },
+     {
+      "from": 3,
+      "to": 5
+     },
+     {
+      "from": 5,
+      "to": 6
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "violin",
+     "instrument": "Violin"
+    },
+    {
+     "id": "cello",
+     "instrument": "Cello"
+    },
+    {
+     "id": "piano",
+     "instrument": "Piano"
+    }
+   ],
+   "cells": [
+    {
+     "player": "violin",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 13
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 13
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 13
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 13
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "cello",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 14
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "violin",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 18
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 18
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 18
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 18
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "cello",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 19
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "violin",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 22
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 22
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/4",
+         "with": "f",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 22
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 22
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "cello",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 23
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "violin",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 30
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 30
+         }
+        },
+        {
+         "kind": "dynamic",
+         "word": "mp"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 30
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 30
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "cello",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 31
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "violin",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 34
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "cello",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 35
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "violin",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 41
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "cello",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 42
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "piano",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 43
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 43
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/09-loudness.muse",
+          "line": 44
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    }
+   ],
+   "loudness": [
+    {
+     "word": "p",
+     "from": "0",
+     "to": "6",
+     "narrow": 0
+    },
+    {
+     "word": "ff",
+     "from": "1",
+     "to": "2",
+     "narrow": 3
+    },
+    {
+     "word": "f",
+     "from": "3",
+     "to": "5",
+     "narrow": 1
+    },
+    {
+     "word": "mp",
+     "player": "violin",
+     "from": "7/2",
+     "to": "5",
+     "narrow": 4
+    }
+   ]
+  }
+ ]
+}

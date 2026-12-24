@@ -1,0 +1,251 @@
+package syntax
+
+import "muselang/internal/source"
+
+// The tree keeps what was written, without judging it: names and lengths are checked by
+// package sema. Comments and spacing stay in File.Tokens, which the formatter uses.
+
+// File is the tree of one source file.
+type File struct {
+	Source *source.File
+	Tokens []Token
+	Decls  []Decl
+}
+
+// Name is a word or a quoted text, with its place.
+type Name struct {
+	Text string
+	Span source.Span
+}
+
+// Decl is something at the top of a file.
+type Decl interface{ decl() }
+
+type (
+	// Use is use Violin as vi { … } or use "file" as te.
+	Use struct {
+		Span  source.Span
+		What  Name // the instrument, voice or file
+		File  bool
+		As    Name // empty if not written
+		Setup Setup
+	}
+	// Setup is how a player looks and sounds.
+	Setup struct {
+		Label  string
+		Volume string   // percent, or empty
+		Pan    []string // such as left 30
+	}
+	Composition struct {
+		Span source.Span
+		Name Name
+		Body []Stmt
+	}
+	Pattern struct {
+		Span   source.Span
+		Name   Name
+		Params []Param
+		Body   []Stmt
+	}
+	Param struct {
+		Name    Name
+		Default *Value
+	}
+	Main struct {
+		Span     source.Span
+		Settings []Stmt
+		Plays    []*Play
+	}
+	Play struct {
+		Span    source.Span
+		Target  Name
+		Prefix  []Name
+		File    bool
+		On      Name
+		Options []Property
+	}
+	Instrument struct {
+		Span       source.Span
+		Name, Like Name
+		Properties []Property
+		Layers     []*Instrument
+	}
+	Ensemble struct {
+		Span    source.Span
+		Name    Name
+		Members []*Use
+	}
+	// Property is a word with what follows it. Later phases give it a meaning.
+	Property struct {
+		Name   Name
+		Values []Token
+	}
+)
+
+func (*Use) decl()         {}
+func (*Composition) decl() {}
+func (*Pattern) decl()     {}
+func (*Main) decl()        {}
+func (*Instrument) decl()  {}
+func (*Ensemble) decl()    {}
+
+// Stmt is something inside a composition, section, part, repeat or pattern.
+type Stmt interface{ Where() source.Span }
+
+type (
+	// Setting is tempo, meter, key, pickup, language, by, instrument or players.
+	Setting struct {
+		Span   source.Span
+		Word   string
+		Values []Token
+	}
+	// Loud is a loudness word alone on a line.
+	Loud struct {
+		Span   source.Span
+		Player Name // empty for everyone
+		Word   string
+	}
+	// At is at measure 3 to 5, followed by a Setting or Loud.
+	At struct {
+		Span     source.Span
+		From, To int
+		Do       Stmt
+	}
+	Section struct {
+		Span source.Span
+		Name Name
+		Body []Stmt
+	}
+	Order struct {
+		Span  source.Span
+		Names []Name
+	}
+	Part struct {
+		Span source.Span
+		Name Name
+		Body []Stmt
+	}
+	Measure struct {
+		Span      source.Span // measure 3
+		Number    int
+		HasNumber bool
+		Body      []Stmt // Line, Sings and Loud
+	}
+	Repeat struct {
+		Span   source.Span // repeat 4
+		Count  int
+		Body   []Stmt
+		Ending []*Ending
+	}
+	Ending struct {
+		Span   source.Span // ending 1
+		Number int
+		Body   []Stmt
+	}
+	Credits struct {
+		Span    source.Span
+		Entries []Credit
+	}
+	Credit struct {
+		Word    string
+		Text    string
+		Entries []Credit // for based on
+	}
+	Allow struct {
+		Span         source.Span
+		Code, Reason string
+	}
+	// Line is one line of notes for one player.
+	Line struct {
+		Span  source.Span
+		Join  string // then, also or empty
+		Items []Item
+		Bad   bool // a mistake in it was reported already
+	}
+	// Sings is the words for the line above.
+	Sings struct {
+		Span  source.Span
+		Verse int
+		Text  string
+	}
+)
+
+func (s *Setting) Where() source.Span { return s.Span }
+func (s *Loud) Where() source.Span    { return s.Span }
+func (s *At) Where() source.Span      { return s.Span }
+func (s *Section) Where() source.Span { return s.Span }
+func (s *Order) Where() source.Span   { return s.Span }
+func (s *Part) Where() source.Span    { return s.Span }
+func (s *Measure) Where() source.Span { return s.Span }
+func (s *Repeat) Where() source.Span  { return s.Span }
+func (s *Ending) Where() source.Span  { return s.Span }
+func (s *Credits) Where() source.Span { return s.Span }
+func (s *Allow) Where() source.Span   { return s.Span }
+func (s *Line) Where() source.Span    { return s.Span }
+func (s *Sings) Where() source.Span   { return s.Span }
+
+// ItemKind says what an item in a line is.
+type ItemKind int
+
+const (
+	NoteItem    ItemKind = iota // D5, root + 7, kick, or only a text to sing
+	RestItem                    // rest
+	ChordItem                   // chord D4 F4 A4
+	CallItem                    // Arpeggio(C4)
+	GroupItem                   // { C5 D5 E5 }
+	RepeatItem                  // repeat 4 { D4 eighth }
+	PluckItem                   // pluck D 4 3 2 1
+	SameItem                    // same as measure 1
+	DynamicItem                 // ff, cresc
+	EachItem                    // each eighth
+)
+
+// Item is one thing in a line of notes.
+type Item struct {
+	Kind    ItemKind
+	Span    source.Span // without length and marks
+	Prefix  []Name
+	Pitches []Pitch  // NoteItem, ChordItem
+	Text    *Name    // sung text beside a note
+	Name    Name     // CallItem, PluckItem, DynamicItem
+	Args    []Value  // CallItem
+	Changes []Change // CallItem
+	Items   []Item   // GroupItem, RepeatItem
+	Numbers []int    // PluckItem: strings
+	Count   int      // RepeatItem: times. SameItem: measure, or 0 for the last one
+	Length  *Length
+	Marks   []Name
+	With    string // loudness of this note only
+	Times   int    // x3, or 1
+}
+
+// Pitch is D5, or a name with distances added.
+type Pitch struct {
+	Name Name
+	Add  []Distance
+}
+
+// Distance is + perfectFifth or - 7.
+type Distance struct {
+	Down bool
+	Name Name
+}
+
+// Change is up perfectFifth, reversed and so on.
+type Change struct {
+	Word  Name
+	Value Name
+}
+
+// Value is an input of a pattern.
+type Value struct {
+	Name Name
+	Text bool
+}
+
+// Length is quarter. or 1.5, as written.
+type Length struct {
+	Text   string
+	Number bool
+	Span   source.Span
+}

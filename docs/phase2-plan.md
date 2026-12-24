@@ -7,6 +7,8 @@
 | **Depends on** | Phase 1: specification, S1, S4 |
 | **Unlocks** | Phase 3 |
 
+**Status (2026-12-24): built.** The owner chose to start before the musician test, so the language can still change. Not checked yet: macOS, because the CI file has not run anywhere.
+
 ## Objective
 
 Turn a single `.muse` file into a correct Music IR, with error messages a musician understands.
@@ -56,8 +58,8 @@ Go standard library first. A small command-line library is optional. No parser g
 ## Deliverables
 
 - `muse check`, `muse fmt` and `muse init` for Windows, macOS and Linux.
-- Music IR reference document.
-- Diagnostic catalogue.
+- [Music IR reference](spec/music-ir.md).
+- [Diagnostic catalogue](spec/messages.md).
 
 ## Testing strategy
 
@@ -69,13 +71,13 @@ Go standard library first. A small command-line library is optional. No parser g
 
 ## Acceptance and exit criteria
 
-- [ ] All valid phase 1 examples within scope compile; all invalid ones give the agreed message.
-- [ ] A wrong bar is reported at that bar, and later bars are still checked.
-- [ ] Nested tuplets and septuplets are exact.
-- [ ] No fuzzing crash in an extended run.
-- [ ] IR output is identical on all three platforms.
-- [ ] A 10,000-note piece checks in under 200 ms on an ordinary laptop.
-- [ ] A two-part Bach invention is written in Muse and compiles.
+- [x] All valid phase 1 examples within scope compile; all invalid ones give the agreed message. All 63 invalid examples match word for word.
+- [x] A wrong bar is reported at that bar, and later bars are still checked.
+- [x] Nested tuplets and septuplets are exact.
+- [ ] No fuzzing crash in an extended run. So far one minute: 1.3 million tries, no crash.
+- [ ] IR output is identical on all three platforms. Windows and Linux are; macOS is not checked.
+- [x] A 10,000-note piece checks in under 200 ms on an ordinary laptop. It takes about 60 ms.
+- [x] A two-part Bach invention is written in Muse and compiles: [Invention No. 1](../examples/11-bach-invention.muse). Its 466 notes match an independent edition.
 
 ## Milestones
 
@@ -93,6 +95,13 @@ Go standard library first. A small command-line library is optional. No parser g
 
 Tasks 3 and 4 are independent of 5 to 7. They meet at task 9.
 
+## Beyond the plan
+
+The examples need patterns, patterns from other files, sections and different endings, so these work already.
+
 ## Deferred
 
-Patterns, other files, `main`, sound, custom instruments, lint rules. Instrument names are accepted from a fixed list.
+- Sound and lint rules, such as P201.
+- `main` and custom instruments: they are read and their names are checked, but their settings do nothing yet.
+- Other instrument names come from a fixed list in `internal/instrument`.
+- Turning a measure-by-measure file into parts and back.

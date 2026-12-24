@@ -1,0 +1,253 @@
+{
+ "pieces": [
+  {
+   "name": "Nocturne",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "90",
+      "to": "90",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "D minor"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 2
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "vi",
+     "instrument": "Violin"
+    },
+    {
+     "id": "vc",
+     "instrument": "Cello"
+    },
+    {
+     "id": "pf",
+     "instrument": "Piano"
+    }
+   ],
+   "cells": [
+    {
+     "player": "vi",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/02-nocturne.muse",
+          "line": 13
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/02-nocturne.muse",
+          "line": 13
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/02-nocturne.muse",
+          "line": 13
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "vc",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/02-nocturne.muse",
+          "line": 14
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "pf",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D4",
+          "F4",
+          "A4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/02-nocturne.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4",
+          "E4",
+          "G4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/02-nocturne.muse",
+          "line": 15
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "vi",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/02-nocturne.muse",
+          "line": 19
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/02-nocturne.muse",
+          "line": 19
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "vc",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/02-nocturne.muse",
+          "line": 20
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "pf",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D4",
+          "F4",
+          "A4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/02-nocturne.muse",
+          "line": 21
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    }
+   ]
+  }
+ ]
+}

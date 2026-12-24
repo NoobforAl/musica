@@ -11,7 +11,7 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
   song.muse, line 3
 
     measure 1 { C4 half  D4 half  E4 quarter }
-                                  ^^^^^^^^^^ this no longer fits
+                                  ^^^^^^^^^^
 
   Try: Remove 1 beat, or move the last note to measure 2.
 ```
@@ -43,6 +43,8 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | E106 | There is no note H. | Notes are A to G. The German H is B, and the German B is Bb. |
 | E107 | Muse does not know the length "quater". | Did you mean quarter? |
 | E108 | C12 is too high to exist. | The number after a note is the octave, 0 to 9. For a length, leave a space: C4 2. |
+| E109 | tempo needs a number. | Write tempo 90 |
+| E110 | "tempo" does not belong in a line of notes. | Put it on its own line, outside the measure. |
 
 ## Names
 
@@ -54,6 +56,8 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | E204 | Muse does not know the instrument Violinn. | Did you mean Violin? |
 | E205 | There is no file "patterns/missing.muse". | The place is counted from the file you are writing. |
 | E206 | There is no pattern called Arpegio. | Write pattern Arpegio { }, or check the spelling. |
+| E207 | There is no composition called Melodie. | Did you mean Melody? |
+| E208 | There is no ensemble called StringTrio. | Write ensemble StringTrio { }, or use the file that has it. |
 
 ## Patterns
 
@@ -62,6 +66,9 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | E251 | The pattern Endless uses itself, so it would never end. | Use repeat 4 { } to play something several times. |
 | E252 | Arpeggio needs 1 note, but was given none. | Write Arpeggio(C4). |
 | E253 | Notes in a pattern need a length. | Add one for all of them: each eighth |
+| E254 | root needs a note here, but was given quarter. | Give it a note, such as C4. |
+| E255 | Muse does not know the distance "perfectSixth". | Write perfectFifth, P5 or a number of semitones. |
+| E256 | A pattern does not say who plays it. | Remove vi. here, and write it where the pattern is used. |
 
 ## Measures and lengths
 
@@ -73,10 +80,13 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | E304 | D4 has no length, and measure 1 is already full. | Shorten C4, or move D4 to measure 2. |
 | E305 | Measure 1 comes after measure 2. | Put the measures in order. |
 | E306 | The last measure of this part has 3 beats, but 4/4 has 4. | Add 1 beat, such as rest quarter. |
-| E307 | Notes outside a measure need a length. | Write D5 quarter, or put the notes in measure { }. |
+| E307 | Notes outside a measure need a length. | Write C5 quarter, or put the notes in measure { }. |
 | E308 | These notes are not in a measure. | Write measure 1 { C4 D4 E4 F4 }. |
 | E309 | "each" has no notes before it. | Write the notes first: C4 D4 E4 F4 each quarter |
 | E310 | This tie leads to a different note. | A tie joins two notes of the same pitch. For a smooth change, write legato. |
+| E311 | The length quarter has no note before it. | Write the note first: C4 quarter |
+| E312 | There is no measure 5. | The last one is measure 1. |
+| E313 | Only some of these notes have a length. | Write a length for every note in { }, or for none. |
 
 ## Players and lines
 
@@ -90,6 +100,7 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | E406 | Loudness for the whole measure must come before the notes. | Move ff to the first line, or write it before a note: vi. ff D5 |
 | E407 | The violin plays nothing in measure 1, so there is nothing to copy. | Check the measure number. |
 | E408 | The piano is still playing Long from measure 1. | Long lasts 2 measures. Start this in measure 3. |
+| E409 | The violin already has notes in measure 1. | Write each measure of a player only once. |
 
 ## Words
 
@@ -105,6 +116,7 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 |---|---|---|
 | E601 | String 6 is not played in a D chord. | A D chord uses strings 4, 3, 2 and 1. |
 | E602 | Muse has no guitar shape for the chord G#m7. | Write the notes instead: chord G#2 B3 D#4 F#4 |
+| E603 | Only a guitar can pluck a chord shape. | Write the notes instead: D4 A4 D5 |
 
 ## Settings and repeats
 
@@ -115,10 +127,21 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | E703 | 4/3 is not a meter. | The second number is 1, 2, 4, 8, 16 or 32. |
 | E704 | The tempo must be more than 0. | A calm piece is around 70, a lively one around 130. |
 | E705 | There is no section called Bridge. | This composition has: Verse. |
+| E706 | pickup must come before the first measure. | Move it to the top of the composition. |
+| E707 | Some measures are in no section, so this order would leave them out. | Put every measure in a section. |
 | E801 | The lengths here are too complicated to calculate exactly. | Use fewer different tuplets in one line. |
+| E802 | This composition has too many measures. | Muse allows 100000. Check the numbers and repeats. |
 
 E801 has no example file: it needs a very unusual line, such as twelve different unfinished tuplet sizes.
 
-## Tested so far
+## Notes
 
-The throwaway parser rejects 40 of the 48 examples. The other 8 are checks it does not have, such as misspelled instruments and a tempo of 0. One of them, `C4 quater`, showed a gap in the language rules, now closed by [rule 3 of names](meaning.md#names). The real compiler must pass all 48 in phase 2.
+Muse also gives notes, which never stop the music:
+
+| Code | Message | Suggestion |
+|---|---|---|
+| I101 | No note was given, so Muse chose E3, a comfortable one. | To choose yourself, write E3 before the text. |
+
+## Tested
+
+All 63 examples in `invalid.toml` give exactly the message shown, on the right line, and no other message. `go test ./internal/sema` checks this. Similar mistakes share a code: E109 is "something is missing here" and E110 is "this does not belong here".

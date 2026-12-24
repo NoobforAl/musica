@@ -1,0 +1,188 @@
+{
+ "pieces": [
+  {
+   "name": "Duet",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 2,
+      "start": "3/4",
+      "length": "3/4",
+      "meter": "3/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "80",
+      "to": "80",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "G major"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 2
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "vi",
+     "instrument": "Violin"
+    },
+    {
+     "id": "vc",
+     "instrument": "Cello"
+    }
+   ],
+   "cells": [
+    {
+     "player": "vi",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/05-parts.muse",
+          "line": 11
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/05-parts.muse",
+          "line": 11
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "vc",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G2"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/05-parts.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/05-parts.muse",
+          "line": 17
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "vi",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/05-parts.muse",
+          "line": 12
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        }
+       ]
+      }
+     ],
+     "start": "3/4"
+    },
+    {
+     "player": "vc",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G2"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/05-parts.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/05-parts.muse",
+          "line": 17
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3/4"
+    }
+   ]
+  }
+ ]
+}

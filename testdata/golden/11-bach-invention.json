@@ -1,0 +1,5773 @@
+{
+ "pieces": [
+  {
+   "name": "Invention No. 1",
+   "credits": [
+    {
+     "role": "composer",
+     "text": "Johann Sebastian Bach"
+    },
+    {
+     "role": "remark",
+     "text": "The notes are in the public domain. Ornaments left out."
+    }
+   ],
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 3,
+      "start": "2",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 4,
+      "start": "3",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 5,
+      "start": "4",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 6,
+      "start": "5",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 7,
+      "start": "6",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 8,
+      "start": "7",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 9,
+      "start": "8",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 10,
+      "start": "9",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 11,
+      "start": "10",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 12,
+      "start": "11",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 13,
+      "start": "12",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 14,
+      "start": "13",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 15,
+      "start": "14",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 16,
+      "start": "15",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 17,
+      "start": "16",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 18,
+      "start": "17",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 19,
+      "start": "18",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 20,
+      "start": "19",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 21,
+      "start": "20",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 22,
+      "start": "21",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "72",
+      "to": "72",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "C major"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 22
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "piano",
+     "instrument": "Piano"
+    }
+   ],
+   "cells": [
+    {
+     "player": "piano",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "rest",
+         "length": "1/16"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 16
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 16
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "rest",
+         "length": "1/2"
+        },
+        {
+         "kind": "rest",
+         "length": "1/16"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 17
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "piano",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 20
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G2"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        },
+        {
+         "kind": "rest",
+         "length": "1/16"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 21
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "piano",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 24
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 25
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "piano",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 28
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 29
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 29
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 29
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 29
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 29
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 29
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/4",
+         "tie": true,
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 29
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "piano",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 32
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B2"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 33
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "piano",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/32",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/32",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 36
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 37
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 37
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 37
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 37
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B2"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 37
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 37
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 37
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D2"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 37
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "piano",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 40
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/8"
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        },
+        {
+         "kind": "rest",
+         "length": "1/16"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 40
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 40
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 40
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 40
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 40
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 40
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 40
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "rest",
+         "length": "1/16"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G2"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 41
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 41
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B2"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 41
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 41
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 41
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B2"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 41
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G2"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 41
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 41
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 41
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 41
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 41
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "piano",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F#4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/8"
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        },
+        {
+         "kind": "rest",
+         "length": "1/16"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 44
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 45
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 45
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 45
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 45
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 45
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 45
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 45
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 45
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 45
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 45
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 45
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 45
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7"
+    },
+    {
+     "player": "piano",
+     "measure": 8,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 48
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/8"
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        },
+        {
+         "kind": "rest",
+         "length": "1/16"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 48
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 48
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 48
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 48
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 48
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 48
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 48
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 49
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 49
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 49
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 49
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 49
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 49
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 49
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 49
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 49
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 49
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 49
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 49
+         }
+        }
+       ]
+      }
+     ],
+     "start": "8"
+    },
+    {
+     "player": "piano",
+     "measure": 9,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 52
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/8"
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        },
+        {
+         "kind": "rest",
+         "length": "1/16"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 52
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 52
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 52
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 52
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 52
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 52
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 52
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 53
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 53
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 53
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 53
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 53
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 53
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 53
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 53
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 53
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 53
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 53
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 53
+         }
+        }
+       ]
+      }
+     ],
+     "start": "9"
+    },
+    {
+     "player": "piano",
+     "measure": 10,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 56
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 56
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 56
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 56
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 56
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 56
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 56
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 56
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 57
+         }
+        }
+       ]
+      }
+     ],
+     "start": "10"
+    },
+    {
+     "player": "piano",
+     "measure": 11,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 60
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 60
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 60
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 60
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 60
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 60
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "tie": true,
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 60
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 61
+         }
+        }
+       ]
+      }
+     ],
+     "start": "11"
+    },
+    {
+     "player": "piano",
+     "measure": 12,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 64
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 65
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 65
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 65
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 65
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 65
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 65
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 65
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 65
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 65
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 65
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 65
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 65
+         }
+        }
+       ]
+      }
+     ],
+     "start": "12"
+    },
+    {
+     "player": "piano",
+     "measure": 13,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 68
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 69
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 69
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 69
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 69
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 69
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 69
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 69
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 69
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 69
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 69
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 69
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 69
+         }
+        }
+       ]
+      }
+     ],
+     "start": "13"
+    },
+    {
+     "player": "piano",
+     "measure": 14,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/2",
+         "tie": true,
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 72
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        },
+        {
+         "kind": "rest",
+         "length": "1/16"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 73
+         }
+        }
+       ]
+      }
+     ],
+     "start": "14"
+    },
+    {
+     "player": "piano",
+     "measure": 15,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/2",
+         "tie": true,
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 76
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/2",
+         "tie": true,
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 77
+         }
+        }
+       ]
+      }
+     ],
+     "start": "15"
+    },
+    {
+     "player": "piano",
+     "measure": 16,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/2",
+         "tie": true,
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 80
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/2",
+         "tie": true,
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 81
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 81
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 81
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 81
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 81
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 81
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 81
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 81
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 81
+         }
+        }
+       ]
+      }
+     ],
+     "start": "16"
+    },
+    {
+     "player": "piano",
+     "measure": 17,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/2",
+         "tie": true,
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 84
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/2",
+         "tie": true,
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 85
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 85
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 85
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 85
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 85
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 85
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 85
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 85
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 85
+         }
+        }
+       ]
+      }
+     ],
+     "start": "17"
+    },
+    {
+     "player": "piano",
+     "measure": 18,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 88
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 89
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 89
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 89
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 89
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 89
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 89
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 89
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 89
+         }
+        }
+       ]
+      }
+     ],
+     "start": "18"
+    },
+    {
+     "player": "piano",
+     "measure": 19,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C6"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C6"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 92
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 93
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 93
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 93
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 93
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 93
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 93
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 93
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 93
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 93
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 93
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 93
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 93
+         }
+        }
+       ]
+      }
+     ],
+     "start": "19"
+    },
+    {
+     "player": "piano",
+     "measure": 20,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 96
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 97
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 97
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 97
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 97
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 97
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 97
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 97
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 97
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 97
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G2"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 97
+         }
+        }
+       ]
+      }
+     ],
+     "start": "20"
+    },
+    {
+     "player": "piano",
+     "measure": 21,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E4",
+          "G4",
+          "C5"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 100
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C2",
+          "C3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/11-bach-invention.muse",
+          "line": 101
+         }
+        }
+       ]
+      }
+     ],
+     "start": "21"
+    }
+   ]
+  }
+ ]
+}

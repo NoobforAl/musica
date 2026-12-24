@@ -322,7 +322,7 @@ composition Song {
 code = "E307"
 line = 3
 message = "Notes outside a measure need a length."
-help = "Write D5 quarter, or put the notes in measure { }."
+help = "Write C5 quarter, or put the notes in measure { }."
 source = '''
 composition Song {
     part Violin {
@@ -625,5 +625,206 @@ composition Song {
     order Verse, Bridge
     instrument Piano
     section Verse { measure 1 { C4 whole } }
+}
+'''
+
+[[case]]
+code = "E109"
+line = 4
+message = "tempo needs a number."
+help = "Write tempo 90"
+source = '''
+composition Song {
+    instrument Piano
+    measure { }
+    tempo
+}
+'''
+
+[[case]]
+code = "E110"
+line = 4
+message = '"tempo" does not belong in a line of notes.'
+help = "Put it on its own line, outside the measure."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 {
+        tempo 90
+        C4 whole
+    }
+}
+'''
+
+[[case]]
+code = "E207"
+line = 6
+message = "There is no composition called Melodie."
+help = "Did you mean Melody?"
+source = '''
+composition Melody {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+main {
+    play Melodie
+}
+'''
+
+[[case]]
+code = "E208"
+line = 2
+message = "There is no ensemble called StringTrio."
+help = "Write ensemble StringTrio { }, or use the file that has it."
+source = '''
+composition Song {
+    players StringTrio
+}
+'''
+
+[[case]]
+code = "E254"
+line = 2
+message = "root needs a note here, but was given quarter."
+help = "Give it a note, such as C4."
+source = '''
+pattern Arpeggio(root) {
+    root  root + 4  root + 7  root + 4  each quarter
+}
+composition Song {
+    instrument Piano
+    measure 1 { Arpeggio(quarter) }
+}
+'''
+
+[[case]]
+code = "E255"
+line = 2
+message = 'Muse does not know the distance "perfectSixth".'
+help = "Write perfectFifth, P5 or a number of semitones."
+source = '''
+pattern Fifth(root) {
+    root half  root + perfectSixth half
+}
+composition Song {
+    instrument Piano
+    measure 1 { Fifth(C4) }
+}
+'''
+
+[[case]]
+code = "E256"
+line = 3
+message = "A pattern does not say who plays it."
+help = "Remove vi. here, and write it where the pattern is used."
+source = '''
+use Violin as vi
+pattern Motif {
+    vi.C4 quarter
+}
+'''
+
+[[case]]
+code = "E311"
+line = 3
+message = "The length quarter has no note before it."
+help = "Write the note first: C4 quarter"
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { quarter C4 }
+}
+'''
+
+[[case]]
+code = "E312"
+line = 4
+message = "There is no measure 5."
+help = "The last one is measure 1."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole }
+    at measure 5 f
+}
+'''
+
+[[case]]
+code = "E313"
+line = 3
+message = "Only some of these notes have a length."
+help = "Write a length for every note in { }, or for none."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { { C4 quarter D4 E4 } half  C4 half }
+}
+'''
+
+[[case]]
+code = "E409"
+line = 6
+message = "The violin already has notes in measure 1."
+help = "Write each measure of a player only once."
+source = '''
+use Violin as vi
+composition Song {
+    part vi {
+        measure 1 { D5 whole }
+    }
+    measure 1 { vi.E5 whole }
+}
+'''
+
+[[case]]
+code = "E603"
+line = 3
+message = "Only a guitar can pluck a chord shape."
+help = "Write the notes instead: D4 A4 D5"
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { pluck D 4 3 2 1 }
+}
+'''
+
+[[case]]
+code = "E706"
+line = 4
+message = "pickup must come before the first measure."
+help = "Move it to the top of the composition."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole }
+    pickup quarter
+}
+'''
+
+[[case]]
+code = "E707"
+line = 3
+message = "Some measures are in no section, so this order would leave them out."
+help = "Put every measure in a section."
+source = '''
+composition Song {
+    instrument Piano
+    order Verse
+    section Verse {
+        measure 1 { C4 whole }
+    }
+    measure 2 { D4 whole }
+}
+'''
+
+[[case]]
+code = "E802"
+line = 3
+message = "This composition has too many measures."
+help = "Muse allows 100000. Check the numbers and repeats."
+source = '''
+composition Song {
+    instrument Piano
+    measure 200000 { C4 whole }
 }
 '''

@@ -65,6 +65,11 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | On piano, held notes cannot prove that something is impossible | The pedal can hold them |
 | 2026-12-24 | Proposed: the key signature and earlier sharps never change a note; `F4` is always F natural | Each note can be read alone. It differs from paper, so the musician test checks it |
 | 2026-12-24 | Proposed: a repeat for everyone counts its measures once, a repeat in one part counts them each time | The first matches printed music; the second cannot be printed with repeat signs |
+| 2026-12-24 | Phase 2 starts before the musician test | The owner's decision: finish the program first, then revise the grammar. Rows marked "proposed" stay open |
+| 2026-12-24 | Test pack changed after a review: key questions before any answer is visible, equal cards, longer sheet 4, larger scores, more writing lines, guide examples that are full measures | A musician's review found that the pack gave away one answer and did not teach `instrument` |
+| 2026-12-24 | From the same review, kept for after the test: one-letter lengths, `f` next to `F`, and whether the key changes notes | Only musicians can answer these |
+| 2026-12-24 | `muse fmt` keeps the spaces between notes | Musicians line up columns with them |
+| 2026-12-24 | A note tied from the measure before takes no syllable | It is still the same sung note |
 
 ## Decisions the project owner must make
 

@@ -2,9 +2,20 @@
 package main
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"strings"
+
+	"muselang/internal/diag"
+	"muselang/internal/format"
+	"muselang/internal/ir"
+	"muselang/internal/sema"
+	"muselang/internal/source"
+	"muselang/internal/syntax"
 )
 
 const version = "0.0.0-dev"
@@ -12,28 +23,204 @@ const version = "0.0.0-dev"
 const usage = `Muse: a language for composing music.
 
 Usage:
-  muse version    Print the version
-  muse help       Show this message
+  muse init [folder]    Start a new piece: writes song.muse
+  muse check [files]    Look for mistakes
+  muse fmt [files]      Tidy the layout of the files
+  muse version          Print the version
+  muse help             Show this message
+
+Without files, check and fmt use every .muse file in this folder.
 `
+
+// firstSong is what muse init writes.
+const firstSong = `// Your first piece. Change the notes, then run: muse check
+composition Song {
+    instrument Piano
+    tempo 100
+    meter 4/4
+
+    measure 1 { C4 C4 G4 G4 }
+    measure 2 { A4 A4 G4 half }
+}
+`
+
+// maxShown is how many messages are printed for one file.
+const maxShown = 20
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
-// run executes the command and returns the process exit code.
+// run executes the command and returns the process exit code: 1 for mistakes in the music,
+// 2 for a wrong command.
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		fmt.Fprint(stdout, usage)
 		return 0
 	}
-	switch args[0] {
+	switch rest := args[1:]; args[0] {
 	case "version":
 		fmt.Fprintln(stdout, "muse", version)
 	case "help", "-h", "--help":
 		fmt.Fprint(stdout, usage)
+	case "init":
+		return initialize(rest, stdout, stderr)
+	case "check":
+		return each(rest, stderr, func(name string) bool { return check(name, stdout, stderr) })
+	case "fmt":
+		return each(rest, stderr, func(name string) bool { return tidy(name, stdout, stderr) })
+	case "ir": // for people who work on Muse
+		if len(rest) != 1 {
+			fmt.Fprintln(stderr, "muse ir needs one file.")
+			return 2
+		}
+		return each(rest, stderr, func(name string) bool { return dump(name, stdout, stderr) })
 	default:
 		fmt.Fprintf(stderr, "muse: unknown command %q\n\n%s", args[0], usage)
 		return 2
 	}
 	return 0
+}
+
+// each runs a command on every file, going on after one with mistakes.
+func each(files []string, stderr io.Writer, do func(string) bool) int {
+	if len(files) == 0 {
+		files, _ = filepath.Glob("*.muse")
+		if len(files) == 0 {
+			fmt.Fprintln(stderr, "There are no .muse files in this folder. To start a piece, run: muse init")
+			return 2
+		}
+	}
+	code := 0
+	for _, f := range files {
+		if strings.HasPrefix(f, "-") {
+			fmt.Fprintf(stderr, "muse: unknown option %s\n", f)
+			return 2
+		}
+		if !do(f) {
+			code = 1
+		}
+	}
+	return code
+}
+
+func initialize(args []string, stdout, stderr io.Writer) int {
+	folder := "."
+	if len(args) > 0 {
+		folder = args[0]
+	}
+	if len(args) > 1 || strings.HasPrefix(folder, "-") {
+		fmt.Fprintln(stderr, "Write one folder: muse init my-song")
+		return 2
+	}
+	if err := os.MkdirAll(folder, 0o755); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	name := filepath.Join(folder, "song.muse")
+	f, err := os.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if errors.Is(err, os.ErrExist) {
+		fmt.Fprintf(stderr, "%s already exists, so nothing was changed.\n", name)
+		return 1
+	}
+	if err == nil {
+		_, err = f.WriteString(firstSong)
+		err = errors.Join(err, f.Close())
+	}
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	fmt.Fprintf(stdout, "Wrote %s. To look for mistakes, run: muse check %s\n", name, name)
+	return 0
+}
+
+func parse(name string, stderr io.Writer) (*syntax.File, *diag.List, bool) {
+	text, err := os.ReadFile(name)
+	if err != nil {
+		fmt.Fprintf(stderr, "Muse cannot read %s: %v\n", name, err)
+		return nil, nil, false
+	}
+	diags := &diag.List{}
+	return syntax.Parse(source.New(filepath.ToSlash(name), string(text)), diags), diags, true
+}
+
+// compile reads a file and prints its messages. It reports false if there are mistakes.
+func compile(name string, stderr io.Writer) (*ir.Music, bool) {
+	f, diags, ok := parse(name, stderr)
+	if !ok {
+		return nil, false
+	}
+	music := sema.Compile(f, func(other string) (string, error) {
+		text, err := os.ReadFile(filepath.FromSlash(other))
+		return string(text), err
+	}, diags)
+	printAll(stderr, diags)
+	return music, diags.Errors() == 0
+}
+
+func printAll(w io.Writer, diags *diag.List) {
+	all := diags.Sorted()
+	for i, d := range all {
+		if i == maxShown {
+			fmt.Fprintf(w, "… and %d more.\n\n", len(all)-i)
+			break
+		}
+		diag.Print(w, d)
+	}
+}
+
+func check(name string, stdout, stderr io.Writer) bool {
+	music, ok := compile(name, stderr)
+	if !ok {
+		return false
+	}
+	fmt.Fprintf(stdout, "%s: no mistakes\n", name)
+	for _, p := range music.Pieces {
+		played, _ := p.Timeline.Play()
+		var seconds float64
+		if n := len(played); n > 0 {
+			last := played[n-1]
+			end := last.Start.Add(p.Timeline.Measures[last.Measure].Length)
+			seconds = p.Timeline.TempoMap(played).Time(end).Seconds()
+		}
+		s := int(seconds + 0.5)
+		fmt.Fprintf(stdout, "  %s: measures played %d, players %d, time %d:%02d\n", p.Name, len(played), len(p.Players), s/60, s%60)
+	}
+	return true
+}
+
+func tidy(name string, stdout, stderr io.Writer) bool {
+	f, diags, ok := parse(name, stderr)
+	if !ok {
+		return false
+	}
+	if diags.Errors() > 0 {
+		printAll(stderr, diags)
+		fmt.Fprintf(stderr, "%s was not changed, because of the mistakes above.\n", name)
+		return false
+	}
+	old, err := os.ReadFile(name)
+	text := format.File(f)
+	if err == nil && text != string(old) {
+		if err = os.WriteFile(name, []byte(text), 0o644); err == nil {
+			fmt.Fprintln(stdout, "Tidied", name)
+		}
+	}
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return false
+	}
+	return true
+}
+
+func dump(name string, stdout, stderr io.Writer) bool {
+	music, ok := compile(name, stderr)
+	if !ok {
+		return false
+	}
+	e := json.NewEncoder(stdout)
+	e.SetEscapeHTML(false)
+	e.SetIndent("", " ")
+	return e.Encode(music) == nil
 }

@@ -1,0 +1,433 @@
+{
+ "pieces": [
+  {
+   "name": "Chords",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "3/2",
+      "meter": "12/8"
+     },
+     {
+      "number": 2,
+      "start": "3/2",
+      "length": "3/2",
+      "meter": "12/8"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "100",
+      "to": "100",
+      "length": "0"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 2
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "Piano",
+     "instrument": "Piano"
+    }
+   ],
+   "cells": [
+    {
+     "player": "Piano",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "ChordProgression",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "instance",
+              "pattern": "Arpeggio",
+              "args": [
+               "root=C4"
+              ],
+              "body": {
+               "kind": "sequence",
+               "items": [
+                {
+                 "kind": "sequence",
+                 "items": [
+                  {
+                   "kind": "note",
+                   "pitches": [
+                    "C4"
+                   ],
+                   "length": "1/8",
+                   "origin": {
+                    "file": "examples/patterns/basic.muse",
+                    "line": 3
+                   }
+                  }
+                 ]
+                },
+                {
+                 "kind": "sequence",
+                 "items": [
+                  {
+                   "kind": "note",
+                   "pitches": [
+                    "E4"
+                   ],
+                   "length": "1/8",
+                   "origin": {
+                    "file": "examples/patterns/basic.muse",
+                    "line": 4
+                   }
+                  }
+                 ]
+                },
+                {
+                 "kind": "sequence",
+                 "items": [
+                  {
+                   "kind": "note",
+                   "pitches": [
+                    "G4"
+                   ],
+                   "length": "1/8",
+                   "origin": {
+                    "file": "examples/patterns/basic.muse",
+                    "line": 5
+                   }
+                  }
+                 ]
+                }
+               ]
+              },
+              "origin": {
+               "file": "examples/03-patterns.muse",
+               "line": 5
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "instance",
+              "pattern": "Arpeggio",
+              "args": [
+               "root=F4"
+              ],
+              "body": {
+               "kind": "sequence",
+               "items": [
+                {
+                 "kind": "sequence",
+                 "items": [
+                  {
+                   "kind": "note",
+                   "pitches": [
+                    "F4"
+                   ],
+                   "length": "1/8",
+                   "origin": {
+                    "file": "examples/patterns/basic.muse",
+                    "line": 3
+                   }
+                  }
+                 ]
+                },
+                {
+                 "kind": "sequence",
+                 "items": [
+                  {
+                   "kind": "note",
+                   "pitches": [
+                    "A4"
+                   ],
+                   "length": "1/8",
+                   "origin": {
+                    "file": "examples/patterns/basic.muse",
+                    "line": 4
+                   }
+                  }
+                 ]
+                },
+                {
+                 "kind": "sequence",
+                 "items": [
+                  {
+                   "kind": "note",
+                   "pitches": [
+                    "C5"
+                   ],
+                   "length": "1/8",
+                   "origin": {
+                    "file": "examples/patterns/basic.muse",
+                    "line": 5
+                   }
+                  }
+                 ]
+                }
+               ]
+              },
+              "origin": {
+               "file": "examples/03-patterns.muse",
+               "line": 6
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "instance",
+              "pattern": "Arpeggio",
+              "args": [
+               "root=G4"
+              ],
+              "body": {
+               "kind": "sequence",
+               "items": [
+                {
+                 "kind": "sequence",
+                 "items": [
+                  {
+                   "kind": "note",
+                   "pitches": [
+                    "G4"
+                   ],
+                   "length": "1/8",
+                   "origin": {
+                    "file": "examples/patterns/basic.muse",
+                    "line": 3
+                   }
+                  }
+                 ]
+                },
+                {
+                 "kind": "sequence",
+                 "items": [
+                  {
+                   "kind": "note",
+                   "pitches": [
+                    "B4"
+                   ],
+                   "length": "1/8",
+                   "origin": {
+                    "file": "examples/patterns/basic.muse",
+                    "line": 4
+                   }
+                  }
+                 ]
+                },
+                {
+                 "kind": "sequence",
+                 "items": [
+                  {
+                   "kind": "note",
+                   "pitches": [
+                    "D5"
+                   ],
+                   "length": "1/8",
+                   "origin": {
+                    "file": "examples/patterns/basic.muse",
+                    "line": 5
+                   }
+                  }
+                 ]
+                }
+               ]
+              },
+              "origin": {
+               "file": "examples/03-patterns.muse",
+               "line": 7
+              }
+             }
+            ]
+           },
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "instance",
+              "pattern": "Arpeggio",
+              "args": [
+               "root=C4"
+              ],
+              "body": {
+               "kind": "sequence",
+               "items": [
+                {
+                 "kind": "sequence",
+                 "items": [
+                  {
+                   "kind": "note",
+                   "pitches": [
+                    "C4"
+                   ],
+                   "length": "1/8",
+                   "origin": {
+                    "file": "examples/patterns/basic.muse",
+                    "line": 3
+                   }
+                  }
+                 ]
+                },
+                {
+                 "kind": "sequence",
+                 "items": [
+                  {
+                   "kind": "note",
+                   "pitches": [
+                    "E4"
+                   ],
+                   "length": "1/8",
+                   "origin": {
+                    "file": "examples/patterns/basic.muse",
+                    "line": 4
+                   }
+                  }
+                 ]
+                },
+                {
+                 "kind": "sequence",
+                 "items": [
+                  {
+                   "kind": "note",
+                   "pitches": [
+                    "G4"
+                   ],
+                   "length": "1/8",
+                   "origin": {
+                    "file": "examples/patterns/basic.muse",
+                    "line": 5
+                   }
+                  }
+                 ]
+                }
+               ]
+              },
+              "origin": {
+               "file": "examples/03-patterns.muse",
+               "line": 8
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/03-patterns.muse",
+          "line": 16
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "Piano",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "repeat",
+         "count": 4,
+         "child": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "instance",
+            "pattern": "Arpeggio",
+            "args": [
+             "root=C4"
+            ],
+            "body": {
+             "kind": "sequence",
+             "items": [
+              {
+               "kind": "sequence",
+               "items": [
+                {
+                 "kind": "note",
+                 "pitches": [
+                  "C4"
+                 ],
+                 "length": "1/8",
+                 "origin": {
+                  "file": "examples/patterns/basic.muse",
+                  "line": 3
+                 }
+                }
+               ]
+              },
+              {
+               "kind": "sequence",
+               "items": [
+                {
+                 "kind": "note",
+                 "pitches": [
+                  "E4"
+                 ],
+                 "length": "1/8",
+                 "origin": {
+                  "file": "examples/patterns/basic.muse",
+                  "line": 4
+                 }
+                }
+               ]
+              },
+              {
+               "kind": "sequence",
+               "items": [
+                {
+                 "kind": "note",
+                 "pitches": [
+                  "G4"
+                 ],
+                 "length": "1/8",
+                 "origin": {
+                  "file": "examples/patterns/basic.muse",
+                  "line": 5
+                 }
+                }
+               ]
+              }
+             ]
+            },
+            "origin": {
+             "file": "examples/03-patterns.muse",
+             "line": 18
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3/2"
+    }
+   ]
+  }
+ ]
+}

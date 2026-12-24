@@ -1,0 +1,935 @@
+package sema
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+
+	"muselang/internal/instrument"
+	"muselang/internal/ir"
+	"muselang/internal/source"
+	"muselang/internal/syntax"
+	"muselang/internal/theory"
+	"muselang/internal/timing"
+)
+
+// builder makes one piece.
+type builder struct {
+	*compiler
+	s *scope
+	p *ir.Piece
+	// The meter and key of the measure being read, and those for new measures.
+	meter, newMeter timing.Meter
+	key, newKey     theory.Key
+	measureKeys     []theory.Key
+	pickup          timing.Rat
+	// From "at measure 9 meter 3/4", by measure number.
+	laterMeter map[int]timing.Meter
+	laterKey   map[int]theory.Key
+	steps      int    // times a repeat in a part was read
+	deflt      string // the player for lines without a name
+	members    map[string]*syntax.Use
+	taken      map[string]map[int]*ir.Cell
+	last       map[string]theory.Pitch // for text without a note
+	notes      int64
+	loud       []loud
+	words      []pendingWords
+	full       bool // the limit on measures was reported
+	tempos     []tempoAt
+	keys       []keyAt
+	wanted     []wantedMeasure
+}
+
+// These wait until every measure has its position.
+type (
+	tempoAt struct {
+		measure  int
+		from, to timing.Rat
+		at       source.Span
+	}
+	keyAt struct {
+		measure int
+		key     theory.Key
+	}
+	wantedMeasure struct {
+		number, index int
+		at            source.Span
+	}
+)
+
+// loud is a loudness word before its measures have a final position.
+type loud struct {
+	word, player string
+	from, to     int // measures
+	at           timing.Rat
+	narrow       int
+}
+
+type pendingWords struct {
+	cell  *ir.Cell
+	words ir.Words
+	text  string
+	at    source.Span
+	where string
+}
+
+const maxNotes = 1_000_000
+
+func (b *builder) fail(at source.Span, code, message, help string) {
+	b.s.fail(b.compiler, at, code, message, help)
+}
+
+// safely reports a calculation that does not fit in 64 bits.
+func (b *builder) safely(at source.Span, do func()) {
+	defer func() {
+		if x := recover(); x != nil {
+			if _, ok := x.(timing.Overflow); !ok {
+				panic(x)
+			}
+			b.fail(at, "E801", "The lengths here are too complicated to calculate exactly.", "Use fewer different tuplets in one line.")
+		}
+	}()
+	do()
+}
+
+func (c *compiler) piece(s *scope, x *syntax.Composition, on string) *ir.Piece {
+	b := &builder{
+		compiler: c, s: s, p: &ir.Piece{Name: x.Name.Text, Players: []*ir.Player{}, Cells: []*ir.Cell{}}, meter: timing.Meter{Beats: 4, Unit: 4}, newMeter: timing.Meter{Beats: 4, Unit: 4},
+		laterMeter: map[int]timing.Meter{}, laterKey: map[int]theory.Key{}, members: map[string]*syntax.Use{}, taken: map[string]map[int]*ir.Cell{}, last: map[string]theory.Pitch{},
+	}
+	if on != "" {
+		if u := s.uses[on]; u == nil {
+			b.player(on, on, nil)
+		} else {
+			b.player(on, u.What.Text, u)
+		}
+		b.deflt = on
+	}
+	b.safely(x.Span, func() {
+		b.before(x.Body)
+		flow, end := b.walk(x.Body, 0, 0, true)
+		b.p.Timeline.Flow = flow
+		b.order(x.Body, end)
+		b.finish(x)
+	})
+	return b.p
+}
+
+// before looks for things that must be known before the first measure.
+func (b *builder) before(body []syntax.Stmt) {
+	for _, s := range body {
+		switch s := s.(type) {
+		case *syntax.At:
+			x, ok := s.Do.(*syntax.Setting)
+			if !ok {
+				continue
+			}
+			switch x.Word {
+			case "meter":
+				if m, ok := b.readMeter(x); ok {
+					b.laterMeter[s.From] = m
+				}
+			case "key":
+				if k, ok := b.readKey(x); ok {
+					b.laterKey[s.From] = k
+				}
+			}
+		case *syntax.Section:
+			b.before(s.Body)
+		case *syntax.Repeat:
+			b.before(s.Body)
+		}
+	}
+}
+
+// ---- Measures ----
+
+func (b *builder) number(i int) int {
+	if b.pickup.IsZero() {
+		return i + 1
+	}
+	return i
+}
+
+func (b *builder) index(number int) int {
+	if b.pickup.IsZero() {
+		return number - 1
+	}
+	return number
+}
+
+func (b *builder) tooMany(at source.Span) {
+	if !b.full {
+		b.fail(at, "E802", "This composition has too many measures.", fmt.Sprintf("Muse allows %d. Check the numbers and repeats.", ir.MaxPlayed))
+	}
+	b.full = true
+}
+
+// ensure makes measures up to and including index i. It reports false when there are too many.
+func (b *builder) ensure(i int, at source.Span) bool {
+	t := &b.p.Timeline
+	if i >= ir.MaxPlayed {
+		b.tooMany(at)
+		return false
+	}
+	for n := len(t.Measures); n <= i; n++ {
+		if m, ok := b.laterMeter[b.number(n)]; ok {
+			b.newMeter = m
+		}
+		if k, ok := b.laterKey[b.number(n)]; ok {
+			b.newKey = k
+		}
+		b.measureKeys = append(b.measureKeys, b.newKey)
+		m := ir.Measure{Number: b.number(n), Meter: b.newMeter, Length: b.newMeter.Length()}
+		if n == 0 && !b.pickup.IsZero() {
+			m.Length = b.pickup
+		}
+		t.Measures = append(t.Measures, m)
+	}
+	return true
+}
+
+// enter makes the meter and key those of a measure. Parts go back to the first measure, so
+// the newest meter is often not the right one.
+func (b *builder) enter(i int) {
+	b.meter, b.key = b.p.Timeline.Measures[i].Meter, b.measureKeys[i]
+}
+
+// walk reads the contents of a composition or section, starting at measure start.
+// depth is 0 for a composition and 1 for a section. section is false inside a repeat, where
+// a player's own loudness goes on after it.
+func (b *builder) walk(body []syntax.Stmt, start, depth int, section bool) (flow []ir.Flow, end int) {
+	pos, partEnd, from := start, start, start
+	straight := func(to int) {
+		if to > from {
+			flow = append(flow, ir.Flow{From: from, To: to})
+		}
+		from = to
+	}
+	firstLoud := len(b.loud)
+	var open []int
+	for _, s := range body {
+		switch s := s.(type) {
+		case *syntax.Setting:
+			b.setting(s, pos)
+		case *syntax.Loud:
+			who := ""
+			if s.Player.Text != "" {
+				p := b.resolve(s.Player)
+				if p == nil {
+					continue
+				}
+				who = p.ID
+			}
+			narrow := depth
+			if who != "" {
+				narrow = 2
+			}
+			open = append(open, len(b.loud))
+			b.loud = append(b.loud, loud{s.Word, who, pos, -1, timing.Rat{}, narrow})
+		case *syntax.At:
+			b.at(s)
+		case *syntax.Allow:
+			b.p.Allows = append(b.p.Allows, ir.Allow{Code: s.Code, Reason: s.Reason, Measure: pos})
+		case *syntax.Credits:
+			b.p.Credits = append(b.p.Credits, credits(s.Entries)...)
+		case *syntax.Order:
+			// read by order, when all sections are known
+		case *syntax.Section:
+			pos = max(pos, partEnd)
+			for _, old := range b.p.Timeline.Sections {
+				if old.Name == s.Name.Text {
+					b.fail(s.Name.Span, "E202", fmt.Sprintf("There are two sections called %s.", s.Name.Text), "Choose another name for one of them.")
+				}
+			}
+			straight(pos)
+			f, to := b.walk(s.Body, pos, 1, true)
+			flow = append(flow, f...)
+			b.p.Timeline.Sections = append(b.p.Timeline.Sections, ir.Section{Name: s.Name.Text, From: pos, To: to})
+			pos, from = to, to
+		case *syntax.Part:
+			partEnd = max(partEnd, b.part(s, pos))
+		case *syntax.Measure:
+			if i, ok := b.measureIndex(s, pos, 0); ok {
+				b.measure(s, i, nil)
+				pos = i + 1
+			}
+		case *syntax.Repeat:
+			if s.Count == 0 {
+				b.fail(s.Span, "E701", "A repeat needs a number of times, 1 or more.", "Write repeat 2 { }.")
+				continue
+			}
+			straight(pos)
+			r := ir.Flow{From: pos, Count: s.Count}
+			r.Body, pos = b.walk(s.Body, pos, depth, false)
+			for _, e := range s.Ending {
+				if !b.ending(e, s) {
+					continue
+				}
+				x := ir.Ending{Number: e.Number}
+				x.Body, pos = b.walk(e.Body, pos, depth, false)
+				r.Ending = append(r.Ending, x)
+			}
+			r.To, from = pos, pos
+			flow = append(flow, r)
+		case *syntax.Line:
+			b.homeless(s)
+		case *syntax.Sings:
+			b.fail(s.Span, "E502", "These words have no notes above them.", "Write the singer's notes first, then sings.")
+		case *syntax.Ending:
+			b.fail(s.Span, "E110", `"ending" must be inside a repeat.`, "Write repeat 2 { } around it.")
+		}
+	}
+	pos = max(pos, partEnd)
+	straight(pos)
+	for _, i := range open {
+		b.loud[i].to = pos
+	}
+	if section {
+		// A player's own word lasts until the end of the section.
+		for i := firstLoud; i < len(b.loud); i++ {
+			if b.loud[i].to < 0 {
+				b.loud[i].to = pos
+			}
+		}
+	}
+	return flow, pos
+}
+
+// ending checks the number of an ending.
+func (b *builder) ending(e *syntax.Ending, r *syntax.Repeat) bool {
+	if e.Number >= 1 && e.Number <= r.Count {
+		return true
+	}
+	times := "times"
+	if r.Count == 1 {
+		times = "time"
+	}
+	b.fail(e.Span, "E702", fmt.Sprintf("There is no %s time: this repeat plays %d %s.", ordinal(e.Number), r.Count, times),
+		fmt.Sprintf("Write repeat %d, or ending %d.", max(e.Number, 1), r.Count))
+	return false
+}
+
+// homeless reports notes that stand outside a measure.
+func (b *builder) homeless(l *syntax.Line) {
+	if l.Bad {
+		return
+	}
+	notes := strings.TrimSpace(b.s.file.LineText(b.s.file.Line(l.Span.Start)))
+	if i := strings.Index(notes, "//"); i >= 0 {
+		notes = strings.TrimSpace(notes[:i])
+	}
+	help := "Write measure 1 { } around them."
+	if len(notes) < 50 && !strings.ContainsAny(notes, "{}") {
+		help = "Write measure 1 { " + notes + " }."
+	}
+	b.fail(l.Span, "E308", "These notes are not in a measure.", help)
+}
+
+func (b *builder) measureIndex(m *syntax.Measure, pos, shift int) (int, bool) {
+	i := pos
+	if m.HasNumber {
+		i = b.index(m.Number) + shift
+		if i < pos {
+			if m.Number < b.number(0) {
+				b.fail(m.Span, "E305", fmt.Sprintf("There is no measure %d. The first is measure %d.", m.Number, b.number(0)), "Correct the number.")
+			} else {
+				b.fail(m.Span, "E305", fmt.Sprintf("Measure %d comes after measure %d.", m.Number, b.number(pos-1)-shift), "Put the measures in order.")
+			}
+			return 0, false
+		}
+	}
+	return i, b.ensure(i, m.Span)
+}
+
+// part reads what one player does. The measures inside a repeat count every time.
+func (b *builder) part(x *syntax.Part, start int) int {
+	p := b.resolve(x.Name)
+	if p == nil {
+		return start
+	}
+	first := len(b.loud)
+	r := &partReader{b: b, p: p, name: x.Name.Text}
+	end := r.walk(x.Body, start, 0)
+	end = r.flush(end)
+	for i := first; i < len(b.loud); i++ {
+		if l := &b.loud[i]; l.to < 0 && l.narrow == 2 {
+			l.to = end
+		}
+	}
+	return end
+}
+
+// partReader joins lines without measures and cuts them into measures.
+type partReader struct {
+	b     *builder
+	p     *ir.Player
+	name  string
+	units []unit
+	words []lineWords
+	lines []source.Span
+	line  int // units before the last line
+	bad   bool
+	// The measure that the next loose note is in, and how much of it is used.
+	now  int
+	used timing.Rat
+}
+
+func (r *partReader) walk(body []syntax.Stmt, pos, shift int) int {
+	b := r.b
+	for _, s := range body {
+		if _, loose := s.(*syntax.Line); !loose {
+			if _, words := s.(*syntax.Sings); !words {
+				pos = r.flush(pos)
+			}
+		}
+		switch s := s.(type) {
+		case *syntax.Setting:
+			b.fail(s.Span, "E405", s.Word+" is for everyone, so it cannot be inside a part.", "Move it out of part "+r.name+".")
+		case *syntax.At:
+			b.fail(s.Span, "E405", "at measure is for everyone, so it cannot be inside a part.", "Move it out of part "+r.name+".")
+		case *syntax.Loud:
+			b.loud = append(b.loud, loud{s.Word, r.p.ID, pos, -1, timing.Rat{}, 2})
+		case *syntax.Allow:
+			b.p.Allows = append(b.p.Allows, ir.Allow{Code: s.Code, Reason: s.Reason, Measure: pos})
+		case *syntax.Measure:
+			if i, ok := b.measureIndex(s, pos, shift); ok {
+				b.measure(s, i, r.p)
+				pos = i + 1
+			}
+		case *syntax.Repeat:
+			if s.Count == 0 {
+				b.fail(s.Span, "E701", "A repeat needs a number of times, 1 or more.", "Write repeat 2 { }.")
+				continue
+			}
+			var endings []*syntax.Ending
+			for _, e := range s.Ending {
+				if b.ending(e, s) {
+					endings = append(endings, e)
+				}
+			}
+			first := pos
+			mistakes := b.diags.Errors()
+			for k := 1; k <= s.Count && !b.full && b.diags.Errors() == mistakes; k++ {
+				if b.steps++; b.steps > ir.MaxPlayed {
+					b.tooMany(s.Span)
+					break
+				}
+				before := pos
+				pos = r.flush(r.walk(s.Body, pos, shift+before-first))
+				var now *syntax.Ending
+				for _, e := range endings {
+					if e.Number <= k {
+						now = e
+					}
+				}
+				if now != nil {
+					pos = r.flush(r.walk(now.Body, pos, shift+before-first))
+				}
+			}
+		case *syntax.Line:
+			r.loose(s, pos)
+		case *syntax.Sings:
+			if len(r.lines) == 0 {
+				b.fail(s.Span, "E502", "These words have no notes above them.", "Write the singer's notes first, then sings.")
+				continue
+			}
+			r.words = append(r.words, lineWords{s, r.line, len(r.units)})
+		}
+	}
+	return pos
+}
+
+// loose adds a line that is not in a measure.
+func (r *partReader) loose(l *syntax.Line, pos int) {
+	b := r.b
+	if l.Bad {
+		r.bad = true
+		return
+	}
+	if l.Join == "also" {
+		b.fail(l.Span, "E403", `"also" needs a measure around it.`, "Write measure 1 { } around both lines.")
+		r.bad = true
+		return
+	}
+	if len(r.units) == 0 {
+		r.now, r.used = pos, timing.Rat{}
+	}
+	if !b.ensure(r.now, l.Span) {
+		r.bad = true
+		return
+	}
+	b.enter(r.now)
+	_, units, ok := b.line(l, r.p)
+	if ok {
+		for _, u := range units {
+			if u.length == nil && !u.zero {
+				b.fail(u.at, "E307", "Notes outside a measure need a length.", "Write "+u.text+" quarter, or put the notes in measure { }.")
+				ok = false
+				break
+			}
+		}
+	}
+	if !ok {
+		r.bad = true
+		return
+	}
+	b.safely(l.Span, func() {
+		for _, u := range units {
+			if u.length != nil {
+				r.used = r.used.Add(*u.length)
+			}
+		}
+		// A new measure begins only when there are more notes, so do not make it here.
+		for r.now < len(b.p.Timeline.Measures) && !r.used.Less(b.p.Timeline.Measures[r.now].Length) {
+			r.used = r.used.Sub(b.p.Timeline.Measures[r.now].Length)
+			if r.now++; !r.used.IsZero() && !b.ensure(r.now, l.Span) {
+				return
+			}
+		}
+	})
+	r.line = len(r.units)
+	r.units = append(r.units, units...)
+	r.lines = append(r.lines, l.Span)
+}
+
+// flush turns the loose lines so far into a cell and returns the measure after it.
+func (r *partReader) flush(pos int) int {
+	b := r.b
+	units, words, lines, bad := r.units, r.words, r.lines, r.bad
+	r.units, r.words, r.lines, r.bad = nil, nil, nil, false
+	if len(units) == 0 {
+		return pos
+	}
+	end := pos
+	b.safely(lines[0], func() {
+		var total, room timing.Rat
+		for _, u := range units {
+			if u.length != nil {
+				total = total.Add(*u.length)
+			}
+		}
+		for room.Less(total) {
+			if !b.ensure(end, lines[0]) {
+				return
+			}
+			room = room.Add(b.p.Timeline.Measures[end].Length)
+			end++
+		}
+		if bad || end == pos {
+			return
+		}
+		if m := b.p.Timeline.Measures[end-1]; total.Less(room) {
+			left := room.Sub(total)
+			b.fail(lines[len(lines)-1], "E306", fmt.Sprintf("The last measure of this part has %s, but %s has %s.", beats(m.Length.Sub(left), m.Meter), m.Meter, plainBeats(m.Length, m.Meter)),
+				"Add "+beats(left, m.Meter)+suggestRest(left)+".")
+			return
+		}
+		v := voice{units: units, words: words}
+		b.cell(r.p, pos, end-pos, []voice{v}, lines[0])
+	})
+	return end
+}
+
+// ---- Settings ----
+
+func (b *builder) readMeter(s *syntax.Setting) (timing.Meter, bool) {
+	n, _ := strconv.Atoi(s.Values[0].Text)
+	d, _ := strconv.Atoi(s.Values[2].Text)
+	shown := s.Values[0].Text + "/" + s.Values[2].Text
+	if d < 1 || d > 32 || d&(d-1) != 0 {
+		b.fail(s.Span, "E703", shown+" is not a meter.", "The second number is 1, 2, 4, 8, 16 or 32.")
+		return timing.Meter{}, false
+	}
+	if n < 1 || n > 64 {
+		b.fail(s.Span, "E703", shown+" is not a meter.", "The first number is 1 to 64.")
+		return timing.Meter{}, false
+	}
+	return timing.Meter{Beats: int64(n), Unit: int64(d)}, true
+}
+
+func (b *builder) readKey(s *syntax.Setting) (theory.Key, bool) {
+	p, _, ok := theory.ParsePitch(s.Values[0].Text)
+	if !ok {
+		b.fail(s.Values[0].Span, "E109", "key needs a note and major or minor.", "Write key D minor")
+	}
+	return theory.NewKey(p, s.Values[1].Is("minor")), ok
+}
+
+func (b *builder) at(s *syntax.At) {
+	from, to := b.index(s.From), b.index(s.To)
+	if from < 0 || to < from {
+		b.fail(s.Span, "E305", "These measure numbers are not possible.", "Write the first measure, then the last: at measure 3 to 5 ff")
+		return
+	}
+	switch x := s.Do.(type) {
+	case *syntax.Loud:
+		who, narrow := "", 3
+		if x.Player.Text != "" {
+			p := b.resolve(x.Player)
+			if p == nil {
+				return
+			}
+			who = p.ID
+		}
+		b.loud = append(b.loud, loud{x.Word, who, from, to + 1, timing.Rat{}, narrow})
+	case *syntax.Setting:
+		if x.Word != "tempo" && x.Word != "meter" && x.Word != "key" {
+			b.fail(x.Span, "E110", fmt.Sprintf("%q is for the whole composition.", x.Word), "Write it without at measure.")
+			return
+		}
+		switch x.Word {
+		case "tempo":
+			b.tempo(x, from)
+		case "key": // before has read it, and any mistake in it
+			if k, ok := b.readKey(x); ok {
+				b.keys = append(b.keys, keyAt{from, k})
+			}
+		}
+	}
+	b.wanted = append(b.wanted, wantedMeasure{s.To, to, s.Span})
+}
+
+func (b *builder) setting(s *syntax.Setting, pos int) {
+	t := &b.p.Timeline
+	switch s.Word {
+	case "instrument":
+		name := s.Values[0].Text
+		if b.s.instrument(name) == nil {
+			b.noInstrument(b.s, syntax.Name{Text: name, Span: s.Values[0].Span})
+			b.deflt = "?" // so that its notes are not reported too
+			return
+		}
+		b.player(name, name, nil)
+		b.deflt = name
+	case "players":
+		e := b.s.ensembles[s.Values[0].Text]
+		if e == nil {
+			b.fail(s.Values[0].Span, "E208", "There is no ensemble called "+s.Values[0].Text+".", "Write ensemble "+s.Values[0].Text+" { }, or use the file that has it.")
+			return
+		}
+		for _, m := range e.Members {
+			name := m.As.Text
+			if name == "" {
+				name = m.What.Text
+			}
+			b.members[name] = m
+		}
+	case "language":
+		b.p.Language = s.Values[0].Text
+	case "by":
+		b.p.Credits = append(b.p.Credits, ir.Credit{Role: "composer", Text: s.Values[0].Text})
+	case "meter":
+		m, ok := b.readMeter(s)
+		if !ok {
+			return
+		}
+		b.meter, b.newMeter = m, m
+		for i := pos; i < len(t.Measures); i++ {
+			if i > 0 || b.pickup.IsZero() {
+				t.Measures[i].Meter, t.Measures[i].Length = m, m.Length()
+			}
+		}
+	case "key":
+		k, ok := b.readKey(s)
+		if !ok {
+			return
+		}
+		b.key, b.newKey = k, k
+		for i := pos; i < len(b.measureKeys); i++ {
+			b.measureKeys[i] = k
+		}
+		b.keys = append(b.keys, keyAt{pos, k})
+	case "pickup":
+		if len(t.Measures) > 0 || pos > 0 {
+			b.fail(s.Span, "E706", "pickup must come before the first measure.", "Move it to the top of the composition.")
+			return
+		}
+		b.pickup, _ = b.length(&syntax.Length{Text: s.Values[0].Text, Number: s.Values[0].Kind == syntax.Number})
+		if b.pickup.Sign() <= 0 {
+			b.pickup = timing.Rat{}
+			b.fail(s.Span, "E109", "pickup needs a length.", "Write pickup quarter")
+		}
+	case "tempo":
+		b.tempo(s, pos)
+	}
+}
+
+func (b *builder) tempo(s *syntax.Setting, pos int) {
+	v, unit := s.Values, timing.R(1, 4)
+	if len(v) > 1 && v[1].Is("=") {
+		unit, _ = b.length(&syntax.Length{Text: v[0].Text, Number: v[0].Kind == syntax.Number})
+		v = v[2:]
+	}
+	read := func(t syntax.Token) (timing.Rat, bool) {
+		n, ok := timing.ParseDecimal(t.Text)
+		if ok && n.Sign() > 0 && unit.Sign() > 0 && n.Less(timing.R(10000, 1)) {
+			return n.Mul(unit).Times(4), true
+		}
+		if ok && n.IsZero() {
+			b.fail(s.Span, "E704", "The tempo must be more than 0.", "A calm piece is around 70, a lively one around 130.")
+		} else {
+			b.fail(s.Span, "E704", "Muse cannot play a tempo of "+t.Text+".", "A calm piece is around 70, a lively one around 130.")
+		}
+		return n, false
+	}
+	from, ok := read(v[0])
+	to := from
+	if ok && len(v) > 2 {
+		to, ok = read(v[2])
+	}
+	if ok {
+		b.tempos = append(b.tempos, tempoAt{pos, from, to, s.Span})
+	}
+}
+
+func credits(from []syntax.Credit) (out []ir.Credit) {
+	for _, c := range from {
+		out = append(out, ir.Credit{Role: c.Word, Text: c.Text, Entries: credits(c.Entries)})
+	}
+	return out
+}
+
+// ---- Players ----
+
+func (b *builder) player(id, inst string, u *syntax.Use) *ir.Player {
+	if p := b.p.Player(id); p != nil {
+		return p
+	}
+	p := &ir.Player{ID: id, Instrument: inst}
+	if u != nil {
+		p.Label, p.Volume, p.Pan = u.Setup.Label, u.Setup.Volume, strings.Join(u.Setup.Pan, " ")
+	}
+	b.p.Players = append(b.p.Players, p)
+	return p
+}
+
+// resolve finds the player of a short name or an instrument.
+func (b *builder) resolve(name syntax.Name) *ir.Player {
+	for _, names := range []map[string]*syntax.Use{b.members, b.s.uses} {
+		if u := names[name.Text]; u != nil {
+			return b.player(name.Text, u.What.Text, u)
+		}
+	}
+	if b.s.instrument(name.Text) != nil {
+		return b.player(name.Text, name.Text, nil)
+	}
+	if r, _ := utf8.DecodeRuneInString(name.Text); unicode.IsUpper(r) {
+		b.noInstrument(b.s, name)
+		return nil
+	}
+	b.unknownName(name)
+	return nil
+}
+
+func (b *builder) unknownName(name syntax.Name) {
+	known := map[string]bool{}
+	for n := range b.s.uses {
+		known[n] = true
+	}
+	help := "Add this line at the top: use Violin as " + name.Text
+	if inst := shortNames[name.Text]; inst != "" {
+		help = "Add this line at the top: use " + inst + " as " + name.Text
+	} else if n := syntax.Closest(name.Text, known); n != "" {
+		help = "Did you mean " + n + "?"
+	}
+	b.fail(name.Span, "E201", fmt.Sprintf("%q is not known.", name.Text), help)
+}
+
+func (b *builder) instrumentOf(p *ir.Player) *instrument.Instrument {
+	if i := b.s.instrument(p.Instrument); i != nil {
+		return i
+	}
+	return &instrument.Instrument{Name: p.Instrument}
+}
+
+// called is how messages name a player: "the piano", or its short name if there are
+// several with the same instrument.
+func (b *builder) called(p *ir.Player) string {
+	n := 0
+	for _, names := range []map[string]*syntax.Use{b.members, b.s.uses} {
+		for _, u := range names {
+			if u.What.Text == p.Instrument {
+				n++
+			}
+		}
+	}
+	if n > 1 {
+		return p.ID
+	}
+	var out strings.Builder
+	for i, r := range p.Instrument {
+		if unicode.IsUpper(r) && i > 0 {
+			out.WriteByte(' ')
+		}
+		out.WriteRune(unicode.ToLower(r))
+	}
+	return "the " + out.String()
+}
+
+// ---- The end of a piece ----
+
+func (b *builder) order(body []syntax.Stmt, end int) {
+	for _, s := range body {
+		o, ok := s.(*syntax.Order)
+		if !ok {
+			continue
+		}
+		t := &b.p.Timeline
+		var names []string
+		covered := 0
+		for _, x := range t.Sections {
+			names = append(names, x.Name)
+			covered += x.To - x.From
+		}
+		if covered < end && len(names) > 0 {
+			b.fail(o.Span, "E707", "Some measures are in no section, so this order would leave them out.", "Put every measure in a section.")
+			return
+		}
+		var flow []ir.Flow
+		for _, name := range o.Names {
+			found := false
+			for _, x := range t.Sections {
+				if x.Name != name.Text {
+					continue
+				}
+				found = true
+				for _, f := range t.Flow {
+					if f.From >= x.From && f.To <= x.To {
+						flow = append(flow, f)
+					}
+				}
+			}
+			if !found {
+				help := "This composition has: " + strings.Join(names, ", ") + "."
+				if len(names) == 0 {
+					help = "Write section " + name.Text + " { }."
+				}
+				b.fail(name.Span, "E705", "There is no section called "+name.Text+".", help)
+			}
+		}
+		t.Flow = flow
+	}
+}
+
+func (b *builder) finish(x *syntax.Composition) {
+	t := &b.p.Timeline
+	if t.Measures == nil {
+		t.Measures = []ir.Measure{}
+	}
+	if t.Flow == nil {
+		t.Flow = []ir.Flow{}
+	}
+	var at timing.Rat
+	for i := range t.Measures {
+		t.Measures[i].Start = at
+		at = at.Add(t.Measures[i].Length)
+	}
+	start := func(i int) timing.Rat {
+		if i < len(t.Measures) {
+			return t.Measures[i].Start
+		}
+		return at
+	}
+	for _, w := range b.wanted {
+		if w.index >= len(t.Measures) && !b.full {
+			b.fail(w.at, "E312", fmt.Sprintf("There is no measure %d.", w.number), fmt.Sprintf("The last one is measure %d.", b.number(len(t.Measures)-1)))
+		}
+	}
+	for _, x := range b.tempos {
+		if x.measure >= len(t.Measures) {
+			continue
+		}
+		n := ir.Tempo{At: start(x.measure), From: x.from, To: x.to}
+		if x.from.Cmp(x.to) != 0 {
+			n.Length = t.Measures[x.measure].Length
+		}
+		t.Tempos = insert(t.Tempos, n, func(a ir.Tempo) timing.Rat { return a.At })
+	}
+	for _, x := range b.keys {
+		if x.measure < len(t.Measures) {
+			t.Keys = insert(t.Keys, ir.KeyAt{At: start(x.measure), Key: x.key}, func(a ir.KeyAt) timing.Rat { return a.At })
+		}
+	}
+	b.p.Seal()
+	b.syllables()
+	for _, p := range b.p.Players {
+		b.ties(p)
+	}
+	for _, l := range b.loud {
+		x := ir.Loudness{Word: l.word, Player: l.player, From: start(l.from).Add(l.at), To: start(l.to), Narrow: l.narrow}
+		if x.From.Less(x.To) {
+			b.p.Loudness = append(b.p.Loudness, x)
+		}
+	}
+	ir.SortLoudness(b.p.Loudness)
+	if played, ok := t.Play(); !ok && !b.full {
+		b.fail(x.Span, "E802", "This composition plays too many measures.", fmt.Sprintf("Muse allows %d, repeats included.", ir.MaxPlayed))
+	} else if ok && len(t.Measures) > 0 {
+		if n := b.notes * int64(len(played)) / int64(len(t.Measures)); n > maxNotes || b.notes > maxNotes {
+			b.fail(x.Span, "E802", "This composition plays too many notes.", fmt.Sprintf("Muse allows %d, repeats included.", maxNotes))
+		}
+	}
+}
+
+// insert keeps a list in order of position. A later entry replaces one at the same place.
+func insert[T any](list []T, x T, at func(T) timing.Rat) []T {
+	for i := range list {
+		if c := at(x).Cmp(at(list[i])); c == 0 {
+			list[i] = x
+			return list
+		} else if c < 0 {
+			return append(list[:i], append([]T{x}, list[i:]...)...)
+		}
+	}
+	return append(list, x)
+}
+
+// ties checks that every tie leads to the same note.
+func (b *builder) ties(p *ir.Player) {
+	var open *ir.Event
+	const help = "A tie joins two notes of the same pitch. For a smooth change, write legato."
+	tell := func(what string) {
+		b.fail(open.Note.Origin.Span, "E310", what, help)
+		open = nil
+	}
+	b.p.Events(p.ID, timing.Rat{}, b.p.End(), func(e ir.Event) bool {
+		if e.Word != "" {
+			return true
+		}
+		if open != nil && e.Voice == open.Voice {
+			end := open.At.Add(open.Length)
+			switch {
+			case e.Note == nil || end.Cmp(e.At) != 0:
+				tell("This tie leads to no note.")
+			case !shares(open.Note, e.Note):
+				tell("This tie leads to a different note.")
+			default:
+				open = nil
+			}
+		}
+		if e.Note != nil && e.Note.Tie {
+			x := e
+			open = &x
+		}
+		return true
+	})
+	if open != nil {
+		tell("This tie leads to no note.")
+	}
+}
+
+func shares(a, c *ir.Note) bool {
+	if a.Drum != "" {
+		return a.Drum == c.Drum
+	}
+	for _, x := range a.Pitches {
+		if slices.Contains(c.Pitches, x) {
+			return true
+		}
+	}
+	return false
+}

@@ -1,6 +1,6 @@
 # Examples
 
-Pieces to read, to judge the language. **Muse cannot play them yet.**
+Pieces to read, to judge the language. Run `muse check` to look for mistakes. **Muse cannot play them yet.**
 
 | File | Shows |
 |---|---|
@@ -14,6 +14,7 @@ Pieces to read, to judge the language. **Muse cannot play them yet.**
 | [08 Singing](08-singing.muse) | Voices and sung words |
 | [09 Loudness](09-loudness.muse) | Who a loudness word covers; two hands on one piano |
 | [10 Guitar fingers](10-guitar-fingers.muse) | A finger-picking exercise with the A and D chords |
+| [11 Bach invention](11-bach-invention.muse) | **Hard:** the whole Invention No. 1, two hands on one piano |
 
 The notes of the Requiem come from the [Mutopia Project](https://www.mutopiaproject.org) edition; its `credits` give the details. Winds and brass are left out.
 

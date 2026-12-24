@@ -1,0 +1,103 @@
+package syntax
+
+import (
+	"regexp"
+	"strings"
+
+	"muselang/internal/theory"
+)
+
+func set(words string) map[string]bool {
+	m := map[string]bool{}
+	for w := range strings.FieldsSeq(words) {
+		m[w] = true
+	}
+	return m
+}
+
+var (
+	blockWords   = set("composition section part measure repeat ending pattern main play instrument layer ensemble credits")
+	settingWords = set("instrument players tempo meter key pickup language by")
+	loudWords    = set("ppp pp p mp mf f ff fff")
+	markWords    = set("tie tremolo trill staccato accent tenuto legato pizzicato bowed muted hold strum")
+	lineWords    = set("then also sings verse each rest chord same pluck cresc dim with")
+	creditWords  = set("composer words completed arranger editor typesetter publisher source address license changes remark")
+	optionWords  = set("start after pan volume repeat for own fade")
+	makeWords    = set("range clef written kind strings frets sound technique volume octave")
+	otherWords   = set("use as at order allow human to on up down reversed mirrored stretched label major minor")
+	lengthWords  = set("whole half quarter eighth sixteenth thirtysecond")
+
+	letterLength = map[string]string{"w": "whole", "h": "half", "q": "quarter", "e": "eighth", "s": "sixteenth", "t": "thirtysecond"}
+	timesForm    = regexp.MustCompile(`^x[0-9]+$`)
+	otherNote    = regexp.MustCompile(`^[H-Z](##|#|bb|b)?[0-9]?$`)
+	codeForm     = regexp.MustCompile(`^[PTA][0-9]{3}$`)
+)
+
+// Taken explains why a word cannot be used as a name, or returns "".
+func Taken(word string) string {
+	if long := letterLength[word]; long != "" {
+		return "it means " + long
+	}
+	for _, m := range []map[string]bool{blockWords, settingWords, loudWords, markWords, lineWords, creditWords, otherWords, lengthWords} {
+		if m[word] {
+			return "it is a Muse word"
+		}
+	}
+	if timesForm.MatchString(word) {
+		return "it means " + word[1:] + " times"
+	}
+	if _, _, ok := theory.ParsePitch(word); ok {
+		return "it is a note"
+	}
+	if _, ok := theory.ParseInterval(word); ok {
+		return "it is a distance"
+	}
+	return ""
+}
+
+// Closest returns the candidate most like a misspelled word, or "".
+func Closest(word string, candidates map[string]bool) string {
+	best, cost := "", 1+len(word)/3
+	for c := range candidates {
+		d := distance(strings.ToLower(word), strings.ToLower(c))
+		if d < cost || d == cost && best != "" && c < best {
+			best, cost = c, d
+		}
+	}
+	return best
+}
+
+// IsLength reports whether a word is a length, such as quarter. or q.
+func IsLength(word string) bool { return lengthForm.MatchString(word) }
+
+// LengthWords are the full words for lengths.
+func LengthWords() map[string]bool { return lengthWords }
+
+// distance counts the letters to change, add, remove or swap.
+func distance(a, b string) int {
+	x, y := []rune(a), []rune(b)
+	if d := len(x) - len(y); d > 4 || d < -4 {
+		return 99
+	}
+	rows := make([][]int, len(x)+1)
+	for i := range rows {
+		rows[i] = make([]int, len(y)+1)
+		rows[i][0] = i
+	}
+	for j := range y {
+		rows[0][j+1] = j + 1
+	}
+	for i := range x {
+		for j := range y {
+			change := 1
+			if x[i] == y[j] {
+				change = 0
+			}
+			rows[i+1][j+1] = min(rows[i][j]+change, rows[i][j+1]+1, rows[i+1][j]+1)
+			if i > 0 && j > 0 && x[i] == y[j-1] && x[i-1] == y[j] {
+				rows[i+1][j+1] = min(rows[i+1][j+1], rows[i-1][j-1]+1)
+			}
+		}
+	}
+	return rows[len(x)][len(y)]
+}

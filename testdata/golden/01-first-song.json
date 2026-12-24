@@ -1,0 +1,263 @@
+{
+ "pieces": [
+  {
+   "name": "Twinkle",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 3,
+      "start": "2",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 4,
+      "start": "3",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "100",
+      "to": "100",
+      "length": "0"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 4
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "Piano",
+     "instrument": "Piano"
+    }
+   ],
+   "cells": [
+    {
+     "player": "Piano",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 7
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 7
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 7
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 7
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "Piano",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 8
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 8
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 8
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "Piano",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 9
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 9
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 9
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 9
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "Piano",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 10
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 10
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/01-first-song.muse",
+          "line": 10
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    }
+   ]
+  }
+ ]
+}

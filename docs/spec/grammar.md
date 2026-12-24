@@ -180,6 +180,7 @@ Both forms mean the same, and both can have a short name: `use Soprano as so`.
 | Loud, then softer | `f D5 half  dim C5 half` |
 | Repeat a note quickly, in sixteenths | `A4 quarter tremolo` |
 | Join two notes | `A5 eighth tie` |
+| A short first measure | `pickup quarter`, then `measure 0 { G4 }` |
 | Silent for some measures | Skip the numbers: `measure 1 { … }` then `measure 9 { … }` |
 
 ## Formal grammar
@@ -299,6 +300,10 @@ name         = CAPNAME | LOWNAME ;
 11. A short name cannot look like a length, such as `q`.
 12. After `pluck` and a chord name, numbers are strings, not beats: 1 is the thinnest, 6 the thickest. For lengths use `each eighth`, or let the notes share the measure.
 13. A pattern that is longer than a measure must be the only thing its instrument plays there. It continues into the next measures, where that instrument must have nothing written.
+
+## Layout
+
+`muse fmt` tidies a file and never changes the music. It uses four spaces for each block and at most one empty line. A block on several lines has its `{` at the end of a line and its `}` alone. The spaces between notes stay as you wrote them, so you can line up columns.
 
 ## Open points
 
