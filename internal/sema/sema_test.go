@@ -20,6 +20,9 @@ func compile(name, text string) (*ir.Music, *diag.List) {
 	diags := &diag.List{}
 	f := syntax.Parse(source.New(name, text), diags)
 	m := Compile(f, func(n string) (string, error) {
+		if strings.HasSuffix(n, ".ogg") {
+			return "12.000", nil // its length, as the studio says it
+		}
 		b, err := os.ReadFile(root + n)
 		return string(b), err
 	}, diags)

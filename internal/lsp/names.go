@@ -368,7 +368,13 @@ func (n *names) body(body []syntax.Stmt, pl place, parts map[string]symbol) {
 	for _, s := range body {
 		switch s := s.(type) {
 		case *syntax.Setting:
-			if s == nil || len(s.Values) == 0 {
+			if s == nil {
+				continue
+			}
+			if s.Player.Text != "" {
+				n.player(s.Player, pl)
+			}
+			if len(s.Values) == 0 {
 				continue
 			}
 			at := syntax.Name{Text: s.Values[0].Text, Span: s.Values[0].Span}

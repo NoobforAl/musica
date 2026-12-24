@@ -15,7 +15,8 @@ import (
 
 // Load reads another source file, for use "patterns/basic". The name is a path with
 // slashes that begins like the name of the main file. The compiler refuses names that leave
-// its folder; Load must refuse links that do.
+// its folder; Load must refuse links that do. For a sound file, Load does not return the
+// content but its length in seconds, such as 12.5.
 type Load func(name string) (string, error)
 
 // Compile turns a syntax tree into music. Mistakes go to diags; the result is only
@@ -119,6 +120,7 @@ func (c *compiler) scope(f *syntax.File) *scope {
 			c.use(s, d)
 		case *syntax.Ensemble:
 			for _, m := range d.Members {
+				(&builder{compiler: c, s: s}).setup(m)
 				if s.instrument(m.What.Text) == nil {
 					c.noInstrument(s, m.What)
 				}
@@ -198,6 +200,7 @@ func (c *compiler) use(s *scope, u *syntax.Use) {
 		c.useFile(s, u)
 		return
 	}
+	(&builder{compiler: c, s: s}).setup(u) // also of a player who does not play yet
 	if s.instrument(u.What.Text) == nil {
 		c.noInstrument(s, u.What)
 		// Keep the name, so that notes for it are not reported too.

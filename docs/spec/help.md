@@ -804,10 +804,52 @@ use Violin as violin1 { pan right 40% }
 
 ## volume
 
-How loud a player or a piece is, next to the others.
+How loud a player or a piece is, next to the others. In a composition it can change, for one player or for everyone. Loud and soft playing is written with p, f and cresc.
 
 ```muse
-use Violin as violin1 { volume 80% }
+use Violin as vi { volume 80% }
+composition Song {
+    at measure 2 vi. volume 40% to 80%
+    measure 1 { vi.D5 whole }
+    measure 2 { vi.D5 whole }
+}
+```
+
+## room
+
+The room around the players: none, small, hall or church. For one player, a percentage says how much of the room is heard: 0% is very near, 200% is far away. A player can also have a room of their own.
+
+```muse
+use Flute as fl { room 200% }
+use Soprano as so2 { room church 80% }
+composition Song {
+    room hall
+    measure 1 { fl.D5 whole }
+}
+```
+
+## bass treble
+
+The tone, as with the knobs of an amplifier. bass is for low sounds and treble for high ones, and middle is between them.
+
+```muse
+use Cello as cello1 { bass down 30%  treble up 20% }
+```
+
+## middle in play
+
+The tone between bass and treble, where most voices are.
+
+```muse
+play Melody { middle up 20% }
+```
+
+## even
+
+Brings the loud and the soft notes of a player closer to each other, so that no note is lost.
+
+```muse
+use Guitar as guitar1 { even 40% }
 ```
 
 ## volume in make
@@ -852,7 +894,7 @@ play Melody { own tempo }
 
 ## fade
 
-Grows slowly out of silence, or back into it.
+Grows slowly out of silence, or back into it. It can stand in play, in main and in a composition.
 
 ```muse
 play Melody { fade in 3 seconds }

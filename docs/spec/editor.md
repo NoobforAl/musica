@@ -23,11 +23,11 @@ If the server has these, `capabilities.experimental` has `museMusic`, `museScore
 | Request | Parameters | Answer |
 |---|---|---|
 | `muse/music` | `{textDocument}` | `{music}`: the same JSON as `muse ir`, or `null` if there are mistakes |
-| `muse/score` | `{textDocument, print, hand}` | `{pages, notes, version}`: sheet music as SVG pictures, and what it shows in another way. With `print`: `{page, pages}`, one HTML page, and each A4 page as an SVG picture with its paper and its size. With `hand`, it looks handwritten. A newer request for the same file cancels the older one |
+| `muse/score` | `{textDocument, print, hand}` | `{pages, notes, version}`: sheet music as SVG pictures, and what it shows in another way. With `print`: `{page, pages}`, one HTML page, and each A4 page as an SVG picture with its paper and its size, with the same measures on each line as in the panel. With `hand`, it looks handwritten. A newer request for the same file cancels the older one |
 | `muse/play` | `{textDocument, position, fromCursor}` | When the music starts: `{title, length, version, warnings, missing}`. `missing` has the `instruments` without recordings on this computer, and the download `size` |
 | `muse/stop` | `{}` | `null` |
 | `muse/soundReady` | `{textDocument}` | What is needed to save sound: `{engine, pieces, missing}`. `engine` says why there is no engine, and is left out if there is one. `pieces` are the names to choose from, or empty if the file has `main`. `missing` is as in `muse/play` |
-| `muse/saveSound` | `{textDocument, file, piece}` | `{seconds, tooLoud, warnings}` when the sound file is written. `file` is an address, `file:///...`; its ending chooses the format. An existing file is replaced, but only by a complete one. It can be cancelled |
+| `muse/saveSound` | `{textDocument, file, piece, streaming, players, replace}` | `{seconds, loudness, tooLoud, players, warnings}` when the sound file is written. `streaming` makes it as loud as on streaming services. `players` adds one WAV file for each player; if such files exist, the answer is only `{exist: [names]}` and nothing is written, until `replace` is true. `tooLoud` says that the loudest moments were turned down much. `file` is an address, `file:///...`; its ending chooses the format. The existing `file` itself is replaced, but only by a complete one. It can be cancelled |
 | `muse/getSounds` | `{textDocument}` | `null` when the recordings are there. It can be cancelled |
 
 | Message from the server | Contents |

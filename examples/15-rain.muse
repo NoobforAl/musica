@@ -1,0 +1,64 @@
+// A small piece that is mixed in Muse: rain from a sound file, a cello that comes closer,
+// and an end that fades away.
+//
+//   muse play examples/15-rain.muse
+//   muse loudness examples/15-rain.muse
+//   muse render examples/15-rain.muse rain.wav --loudness streaming --players
+
+use Piano as pf { pan left 20%   bass down 20%  even 30% }
+use Cello as vc { pan right 25%  treble down 20%  room 150% }
+
+composition Window {
+    tempo 66
+    meter 4/4
+    key A minor
+    room hall
+    feel natural
+
+    // The cello begins far away.
+    at measure 1 to 4 vc. volume 30% to 100%
+    at measure 7 to 8 vc. pan right 25% to left 10%
+
+    measure 1 {
+        pf. p A3 e E4 e A4 e E4 e  A3 e E4 e B4 e E4 e
+        vc. mp A3 whole
+    }
+    measure 2 {
+        pf. F3 e C4 e A4 e C4 e  F3 e C4 e G4 e C4 e
+        vc. C4 half.  B3 quarter
+    }
+    measure 3 {
+        pf. D3 e A3 e F4 e A3 e  D3 e A3 e E4 e A3 e
+        vc. A3 half  D3 half
+    }
+    measure 4 {
+        pf. E3 e B3 e G#4 e B3 e  E3 e B3 e D4 e B3 e
+        vc. E3 whole
+    }
+    measure 5 {
+        pf. A3 e E4 e C5 e E4 e  A3 e E4 e B4 e E4 e
+        vc. mf A3 half  C4 half
+    }
+    measure 6 {
+        pf. F3 e C4 e A4 e C4 e  G3 e D4 e B4 e D4 e
+        vc. D4 half  B3 half
+    }
+    measure 7 {
+        pf. A3 e E4 e C5 e E4 e  E3 e B3 e G#4 e B3 e
+        vc. C4 half  B3 half
+    }
+    measure 8 {
+        pf. p A2 e E3 e A3 e C4 e  E4 half
+        vc. p A3 whole
+    }
+}
+
+main {
+    play "sounds/rain.ogg" {
+        volume 60%
+        for 40 seconds cut
+        fade in 4 seconds
+    }
+    play Window { start 5 seconds }
+    fade out 6 seconds
+}

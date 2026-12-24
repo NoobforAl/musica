@@ -11,9 +11,7 @@ Which C++ libraries and sound libraries Muse can use. Licences and activity were
 | Write WAV | **miniaudio** | Same | 3 |
 | Play SFZ instruments | **sfizz** | BSD-2-Clause | 3 |
 | Play SF2/SF3 | Our own reader (`internal/soundfont`) turns them into SFZ for **sfizz** | | 5 |
-| Reverb | **FFTConvolver** (convolution) or **DaisySP** (algorithmic) | MIT / MIT | 10 |
-| Filters, EQ, compressor, delay | **DaisySP** or **cycfi/q** | MIT / MIT | 10 |
-| Loudness measurement | **libebur128** | MIT | 10 |
+| Room, tone, evenness, limiter, loudness | Our own code in `engine/src/effects`, a few hundred lines. The meter is checked against FFmpeg's | | 10 |
 | Time stretching | **Signalsmith Stretch** | MIT | 10 |
 | Plugin hosting | **CLAP** headers | MIT | 10 |
 | Live MIDI input | **libremidi** or **RtMidi** | BSD-2-Clause / MIT-style | 10 |
@@ -46,6 +44,8 @@ Small permissive libraries behind our own interface can be replaced one at a tim
 | **KFR** 7.3.0 | GPL-2.0 or commercial | Avoid |
 
 ### Convolution reverb
+
+Not used now. If the room of Muse is not good enough for listeners:
 
 **FFTConvolver** is MIT upstream. A copy inside another project carries a GPL header, so take it from the [original repository](https://github.com/HiFi-LoFi/FFTConvolver). It has not changed since 2023, which is acceptable for a small finished algorithm. zita-convolver and freeverb3 are GPL: avoid.
 

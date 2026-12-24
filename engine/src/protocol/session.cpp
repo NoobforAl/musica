@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <istream>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <nlohmann/json.hpp>
@@ -86,15 +87,36 @@ private:
         return *plan_;
     }
 
+    static std::filesystem::path path(const std::string& name) { return {std::u8string(name.begin(), name.end())}; }
+
+    // A loudness as a number that JSON can hold; silence has none.
+    static json units(double loudness) { return loudness < -70 ? json(nullptr) : json(loudness); }
+
     void render(const json& message) {
         const int rate = message.value("rate", 48000);
         if (rate < 8000 || rate > 192000) throw std::runtime_error("the sample rate must be from 8000 to 192000");
-        const std::string name = message.at("file");
-        const std::filesystem::path file(std::u8string(name.begin(), name.end()));
-        schedule::Renderer renderer(plan(), rate);
-        renderer.seek(time(message, "from"));
-        const auto saved = output::save(renderer, file, message.value("tags", std::map<std::string, std::string>{}));
-        say({{"type", "rendered"}, {"seconds", saved.seconds}, {"peak", saved.peak}});
+        output::Wish wish;
+        wish.from = time(message, "from");
+        wish.tags = message.value("tags", wish.tags);
+        if (message.contains("loudness")) {
+            wish.loudness = message["loudness"].get<double>();
+            if (!(*wish.loudness >= -50 && *wish.loudness <= -5))
+                throw std::runtime_error("the loudness must be from -50 to -5");
+        }
+        for (const auto& [name, file] : message.value("players", std::map<std::string, std::string>{}))
+            wish.players[name] = path(file);
+        schedule::Renderer renderer(plan(), rate, message.value("apart", false) || !wish.players.empty());
+        const auto saved = output::save(renderer, path(message.value("file", "")), wish);
+        auto players = json::array();
+        for (const auto& player : saved.players)
+            players.push_back({{"name", player.name}, {"loudness", units(player.loudness)}});
+        say({{"type", "rendered"},
+             {"seconds", saved.seconds},
+             {"peak", saved.peak},
+             {"held", saved.held},
+             {"loudness", units(saved.loudness)},
+             {"loudest", plan::Flicks(double(saved.loudest) / rate * double(plan::kPerSecond))},
+             {"players", players}});
     }
 
     void play(const json& message) {
@@ -106,7 +128,7 @@ private:
                                                        say({{"type", status.ended ? "ended" : "position"},
                                                             {"at", status.position},
                                                             {"dropouts", status.dropouts},
-                                                            {"peak", status.peak}});
+                                                            {"held", status.held}});
                                                    });
         say({{"type", "playing"}});
     }

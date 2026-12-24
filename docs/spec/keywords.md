@@ -32,7 +32,7 @@ Each of these is followed by `{ }`.
 |---|---|---|
 | `use Violin as vi` | Then `vi.D5` is a violin note | 2 |
 | `use Soprano as so` | The same for a singer | 2 |
-| `use Violin as vi { label "Violin I" }` | Printed name; also `volume` and `pan` | 4 |
+| `use Violin as vi { label "Violin I" }` | Printed name; also `volume`, `pan`, `room`, `bass`, `middle`, `treble` and `even` | 4 |
 | `players StringTrio` | In a composition: use the names from an ensemble | 5 |
 | `use "patterns/basic" as te` | Another file; then `te.Arpeggio(C4)` | 4 |
 | `use "maria/oud"` | A package made by someone else | 9 |
@@ -47,6 +47,9 @@ Each of these is followed by `{ }`.
 | `meter` | Beats in a measure | `meter 3/4` | 2 |
 | `key` | `major` or `minor`, for the printed page. It never changes a note | `key D minor` | 2 |
 | `pickup` | A short first measure | `pickup quarter` | 2 |
+| `volume`, `pan` | Change while the music plays; see [mixing](playing.md#mixing) | `at measure 5 to 8 vi. volume 40% to 90%` | 10 |
+| `room` | `none`, `small`, `hall` or `church` | `room church` | 10 |
+| `fade` | `in` or `out`, for the whole piece | `fade out 5 seconds` | 10 |
 | `feel` | `natural`: played like a person. `swing`: eighth notes long and short, as in jazz | `feel natural` | 10 |
 | `by` | Composer | `by "W. A. Mozart"` | 2 |
 | `language` | Language of the words | `language Latin` | 2 |
@@ -145,6 +148,11 @@ Written after the length: `D5 quarter staccato`.
 | `cut` | Stop exactly at that length | `for 30 seconds cut` |
 | `own tempo` | Ignore the tempo in `main` | `own tempo` |
 | `fade` | `in` or `out` | `fade in 3 seconds` |
+| `room` | How much of the room, or another one | `room 150%`, `room church` |
+| `bass`, `middle`, `treble` | The tone, `up` or `down` | `treble up 20%` |
+| `even` | Loud and soft closer together | `even 40%` |
+
+A sound file is played in the same way: `play "sounds/rain.ogg" { volume 60% }`.
 
 Everything starts together unless you say otherwise.
 

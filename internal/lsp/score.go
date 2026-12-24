@@ -32,7 +32,7 @@ func (s *server) score(f *file, m *message) error {
 	}
 	o := engrave.Options{Options: musicxml.Options{Places: c.File.Source.Name}, Narrow: true, Hand: p.Hand}
 	if p.Print {
-		o = engrave.Options{Hand: p.Hand}
+		o.Places, o.Sheets = "", true // the same lines as in the panel
 	}
 	var sheets []*engrave.Sheet
 	notes := []string{}

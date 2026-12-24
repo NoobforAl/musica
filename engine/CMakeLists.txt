@@ -34,7 +34,7 @@ target_link_libraries(muse_media PRIVATE muse_ffmpeg)
 
 add_library(muse_engine STATIC
     src/plan/plan.cpp src/voices/synth.cpp src/voices/sampler.cpp src/schedule/renderer.cpp
-    src/effects/room.cpp
+    src/effects/room.cpp src/effects/tone.cpp src/effects/loudness.cpp src/effects/limiter.cpp
     src/output/file.cpp src/output/player.cpp src/protocol/session.cpp)
 target_link_libraries(muse_engine
     PUBLIC muse_media nlohmann_json::nlohmann_json
@@ -53,7 +53,7 @@ if(MUSE_TESTS)
     enable_testing()
     include(Catch)
     add_executable(muse-tests tests/libraries_test.cpp tests/audio_file_test.cpp
-        tests/engine_test.cpp tests/protocol_test.cpp)
+        tests/engine_test.cpp tests/mix_test.cpp tests/protocol_test.cpp)
     target_link_libraries(muse-tests PRIVATE
         muse_engine muse_miniaudio sfizz::static nlohmann_json::nlohmann_json Catch2::Catch2WithMain)
     muse_utf8(muse-tests)

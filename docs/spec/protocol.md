@@ -10,7 +10,10 @@
 | `{"type":"load","plan":{…}}` | Gives a [plan](plan.md) |
 | `{"type":"play","from":0,"speakers":true}` | Plays from a time. Without speakers, everything runs but nothing is heard |
 | `{"type":"pause"}`, `{"type":"resume"}`, `{"type":"seek","to":0}`, `{"type":"stop"}` | Control playback |
-| `{"type":"render","file":"…","from":0,"rate":48000,"tags":{"title":"…"}}` | Writes a sound file. The ending chooses the format |
+| `{"type":"render","file":"…","from":0,"rate":48000,"tags":{"title":"…"}}` | Writes a sound file. The ending chooses the format. Without `file`, the music is only measured |
+| …`"loudness":-14` | In `render`: plays the piece several times until it is this loud, in LUFS (−50 to −5) |
+| …`"players":{"Violin I":"…"}` | In `render`: also a WAV file for these players, by the name of the track. Together they are the whole piece |
+| …`"apart":true` | In `render`: also measures each player alone |
 | `{"type":"quit"}` | Ends the engine |
 
 Times use the same unit as the plan.
@@ -19,11 +22,11 @@ Times use the same unit as the plan.
 
 | Message | Meaning |
 |---|---|
-| `{"type":"hello","protocol":1,"plan":1,"engine":"0.0.0"}` | The versions it knows |
+| `{"type":"hello","protocol":1,"plan":2,"engine":"0.0.0"}` | The versions it knows |
 | `{"type":"loaded"}`, `{"type":"playing"}`, `{"type":"stopped"}` | Done |
-| `{"type":"position","at":0,"peak":0.5,"dropouts":0}` | About ten times a second. `dropouts` counts samples that were not ready in time |
+| `{"type":"position","at":0,"held":0,"dropouts":0}` | About ten times a second. `dropouts` counts samples that were not ready in time |
 | `{"type":"ended",…}` | The same, once, after the last sound |
-| `{"type":"rendered","seconds":73.4,"peak":0.8}` | The file is complete. A `peak` above 1 means that the loudest moments were cut off |
+| `{"type":"rendered","seconds":73.4,"peak":0.8,"held":0,"loudness":-17.2,"loudest":0,"players":[…]}` | The files are complete. `held` is how many decibels the loudest moment was turned down. `loudness` is `null` for silence. `loudest` is where the loudest 3 seconds begin. `players` has a `name` and a `loudness` for each |
 | `{"type":"error","message":"…","fatal":false}` | The request failed. After a `fatal` error the engine ends |
 
 ## When something goes wrong

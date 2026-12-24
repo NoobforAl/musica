@@ -50,8 +50,9 @@ MuseLang/
 │   ├── src/
 │   │   ├── protocol/             messages
 │   │   ├── schedule/             plan to audio blocks
-│   │   ├── voices/               sampler, synth, clips
-│   │   ├── mix/                  tracks and master
+│   │   ├── voices/               sampler, synth
+│   │   ├── effects/              room, tone, limiter, loudness
+│   │   ├── media/                reads and writes sound files
 │   │   └── output/               device and file
 │   ├── tests/
 │   └── cmake/                    pinned third-party libraries

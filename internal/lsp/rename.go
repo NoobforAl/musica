@@ -2,6 +2,7 @@ package lsp
 
 import (
 	"cmp"
+	"fmt"
 	"io/fs"
 	"maps"
 	"path"
@@ -365,9 +366,13 @@ func heard(m *ir.Music) (out []sound) {
 		if err != nil {
 			return
 		}
+		mixed := make([]string, len(p.Tracks))
+		for i, t := range p.Tracks {
+			mixed[i] = fmt.Sprint(t.Gain, t.Pan, t.Fades, t.Pans, t.Bass, t.Middle, t.Treble, t.Even, t.Echo, t.RoomName, t.File)
+		}
 		for _, n := range p.Notes {
 			t := p.Tracks[n.Track]
-			out = append(out, sound{int64(n.Start), int64(n.Length), n.Key, n.Velocity, t.Program, t.Gain, t.Pan, n.Text, n.Style})
+			out = append(out, sound{int64(n.Start), int64(n.Length), n.Key, n.Velocity, t.Program, mixed[n.Track], n.Text, n.Style})
 		}
 	}
 	for _, p := range m.Pieces {
@@ -383,13 +388,12 @@ func heard(m *ir.Music) (out []sound) {
 type sound struct {
 	start, length      int64
 	key, velocity, prg int
-	gain, pan          float64
-	text, style        string
+	mixed, text, style string
 }
 
 func (a sound) compare(b sound) int {
 	return cmp.Or(cmp.Compare(a.start, b.start), cmp.Compare(a.key, b.key), cmp.Compare(a.length, b.length), cmp.Compare(a.velocity, b.velocity),
-		cmp.Compare(a.prg, b.prg), cmp.Compare(a.gain, b.gain), cmp.Compare(a.pan, b.pan), cmp.Compare(a.text, b.text), cmp.Compare(a.style, b.style))
+		cmp.Compare(a.prg, b.prg), cmp.Compare(a.mixed, b.mixed), cmp.Compare(a.text, b.text), cmp.Compare(a.style, b.style))
 }
 
 // ---- Outline ----

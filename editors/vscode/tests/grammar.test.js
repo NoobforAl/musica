@@ -67,6 +67,25 @@ const plain = '';
 
 // Each entry is a text and the colours of some of its pieces, in order.
 const cases = {
+	mixing: [
+		'use Cello as vc { bass down 20%  even 30%  room church 50% }\nroom hall\nat measure 1 to 4 vc. volume 30% to 90%\nvc. pan left 20%\nfade out 5\nbass',
+		[
+			['bass', setting],
+			['down', choice],
+			['even', setting],
+			['room', setting],
+			['church', choice],
+			['room', setting],
+			['hall', choice],
+			['vc', player],
+			['volume', setting],
+			['pan', setting],
+			['left', choice],
+			['fade', setting],
+			['out', choice],
+			['bass', plain],
+		],
+	],
 	'a line of notes': [
 		'vi.D5 quarter.  F#5 q staccato // end',
 		[
@@ -245,14 +264,14 @@ const cases = {
 		],
 	],
 	ensemble: [
-		'ensemble Trio {\n Violin as vi { pan left }\n}\npan',
+		'ensemble Trio {\n Violin as vi { bass up 20% }\n}\nbass',
 		[
 			['ensemble', control],
 			['Trio', 'entity.name.function'],
 			['as', setting],
-			['pan', setting],
-			['left', choice],
-			['pan', plain],
+			['bass', setting],
+			['up', choice],
+			['bass', plain],
 		],
 	],
 };
@@ -302,10 +321,10 @@ const drums = [...drumsGo.matchAll(/"(?<drum>\w+)":/g)].map((m) => m.groups.drum
 // Words the compiler accepts only in one place, so words.go does not list them.
 const placeWords =
 	'left right center in out cut seconds ms measures like based woman man high middle low ' +
-	'fretted keyboard bowed wind drums singer';
+	'fretted keyboard bowed wind drums singer none small hall church natural swing';
 
 test('every compiler word has a colour, and only in its place', async () => {
-	const { option, make, ...anywhere } = compilerWords;
+	const { option, make, setup, ...anywhere } = compilerWords;
 	assert.ok(
 		option && make && distances.length === 11,
 		'words.go or pitch.go has a new layout; update this test'
@@ -317,6 +336,7 @@ test('every compiler word has a colour, and only in its place', async () => {
 	for (const [words, block] of [
 		[option, 'play X {\n'],
 		[make, 'instrument X {\n'],
+		[setup, 'use X {\n'],
 	]) {
 		for (const word of words) {
 			assert.notEqual(await colourOf(word, block), plain, `${word} has no colour in ${block}`);

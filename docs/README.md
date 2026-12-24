@@ -43,7 +43,7 @@ composition Hello {
 | 7. Notation (built) | [Sheet music, printed or handwritten, MusicXML, import](design/11-musicxml.md) | High | 3 |
 | 8. Editor (built) | [Language server](spec/editor.md), [VS Code extension](../editors/vscode/README.md) | Medium | 2 |
 | 9. Packages (built) | [Sharing instruments and sounds](packages.md) | High | 2–3 |
-| [10. Production](open-checks.md#phase-10) | [Expression](spec/playing.md#feel) (built); mixing, plugins, live, singing | Very High | 5+ |
+| [10. Production](open-checks.md#phase-10) | [Expression](spec/playing.md#feel) and [mixing](spec/playing.md#mixing) (built); plugins, live, singing | Very High | 5+ |
 
 **Also open:** better [sounds](open-checks.md#better-sounds).
 

@@ -33,8 +33,9 @@ type (
 	// Setup is how a player looks and sounds.
 	Setup struct {
 		Label  string
-		Volume string   // percent, or empty
-		Pan    []string // such as left 30
+		Volume string     // percent, or empty
+		Pan    []string   // such as left 30
+		Sound  []Property // room, bass, middle, treble and even
 	}
 	Composition struct {
 		Span source.Span
@@ -94,9 +95,11 @@ func (*Ensemble) decl()    {}
 type Stmt interface{ Where() source.Span }
 
 type (
-	// Setting is tempo, meter, key, pickup, language, by, instrument or players.
+	// Setting is tempo, meter, key, pickup, language, by, instrument, players, feel, room,
+	// fade, volume or pan.
 	Setting struct {
 		Span   source.Span
+		Player Name // for volume and pan; empty for everyone
 		Word   string
 		Values []Token
 	}
@@ -110,6 +113,7 @@ type (
 	At struct {
 		Span     source.Span
 		From, To int
+		Ranged   bool // it has "to"
 		Do       Stmt
 	}
 	Section struct {

@@ -34,6 +34,27 @@ const soundFilters = {
 	'M4A (AAC)': ['m4a'],
 };
 
+const sounds = [
+	{
+		label: 'As Written',
+		description: 'the loudness that you hear in Muse',
+		streaming: false,
+		players: false,
+	},
+	{
+		label: 'As Loud as on Streaming Services',
+		description: '-14 LUFS',
+		streaming: true,
+		players: false,
+	},
+	{
+		label: 'One File for Each Player',
+		description: 'WAV files for another program, and all together',
+		streaming: false,
+		players: true,
+	},
+];
+
 /** The questions to the user. Tests answer them instead. */
 export const ask = {
 	pick: <T extends vscode.QuickPickItem>(items: T[], title: string): Thenable<T | undefined> =>
@@ -67,13 +88,15 @@ export class Exporter {
 			return [];
 		}
 		try {
-			let files: vscode.Uri[];
 			if (kind === 'sound') {
-				files = await this.#sound(document);
-			} else {
-				files = await this.#paper(document, kind);
+				return await this.#sound(document);
 			}
-			void this.#tell(files);
+			const files = await this.#paper(document, kind);
+			let more = '';
+			if (files.length > 1) {
+				more = ` and ${files.length - 1} more`;
+			}
+			void this.#tell(files, more);
 			return files;
 		} catch (error) {
 			this.#player.explain(error);
@@ -81,15 +104,11 @@ export class Exporter {
 		}
 	}
 
-	async #tell(files: vscode.Uri[]): Promise<void> {
-		const [first] = files;
+	async #tell([first]: vscode.Uri[], more: string): Promise<void> {
 		if (!first) {
 			return;
 		}
-		let text = `Saved ${path.posix.basename(first.path)}`;
-		if (files.length > 1) {
-			text += ` and ${files.length - 1} more`;
-		}
+		const text = `Saved ${path.posix.basename(first.path)}${more}`;
 		const show = 'Show in Folder';
 		const buttons: string[] = [];
 		if (first.scheme === 'file') {
@@ -203,23 +222,46 @@ export class Exporter {
 				return [];
 			}
 		}
+		const how = await ask.pick(sounds, 'Which sound?');
+		if (!how) {
+			return [];
+		}
 		const target = await ask.file(near(document, 'wav'), soundFilters);
 		if (!target) {
 			return [];
 		}
-		const saved = await progress(
-			'Muse: saving the sound',
-			(_, cancel) => this.#server.saveSound(document, target, piece, cancel),
-			true
-		);
+		const { streaming, players } = how;
+		const wish = { file: String(target), piece, streaming, players, replace: false };
+		const save = () =>
+			progress(
+				'Muse: saving the sound',
+				(_, cancel) => this.#server.saveSound(document, wish, cancel),
+				true
+			);
+		let saved = await save();
+		if (saved.exist) {
+			if (!(await agreed(saved.exist))) {
+				return [];
+			}
+			wish.replace = true;
+			saved = await save();
+		}
 		for (const warning of saved.warnings) {
 			void vscode.window.showWarningMessage(plain(warning));
 		}
 		if (saved.tooLoud) {
 			void vscode.window.showWarningMessage(
-				'The loudest moments were too loud, so they are distorted. Write a softer loudness there, such as f in place of ff.'
+				'The loudest moments were too loud, so Muse turned them down. For more life, write a softer loudness there, such as f in place of ff, or a lower volume.'
 			);
 		}
+		let more = '';
+		if (saved.players) {
+			more = ` and ${saved.players} for single players`;
+		}
+		if (saved.loudness) {
+			more += `. Loudness: ${saved.loudness}`;
+		}
+		void this.#tell([target], more);
 		return [target];
 	}
 }
@@ -268,12 +310,13 @@ async function mayReplace(files: vscode.Uri[]): Promise<boolean> {
 			// It does not exist yet.
 		}
 	}
+	return known.length === 0 || agreed(known);
+}
+
+async function agreed(known: string[]): Promise<boolean> {
 	const replace = 'Replace';
-	return (
-		known.length === 0 ||
-		(await ask.choose('Replace the files that exist already?', known.join('\n'), replace)) ===
-			replace
-	);
+	const text = 'Replace the files that exist already?';
+	return (await ask.choose(text, known.join('\n'), replace)) === replace;
 }
 
 async function write(files: [vscode.Uri, string | Uint8Array][]): Promise<vscode.Uri[]> {

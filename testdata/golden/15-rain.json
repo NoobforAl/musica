@@ -1,0 +1,1226 @@
+{
+ "pieces": [
+  {
+   "name": "Window",
+   "natural": true,
+   "room": "hall",
+   "changes": [
+    {
+     "player": "vc",
+     "word": "volume",
+     "from": 0.3,
+     "to": 1,
+     "at": "0",
+     "length": "4"
+    },
+    {
+     "player": "vc",
+     "word": "pan",
+     "from": 0.25,
+     "to": -0.1,
+     "at": "6",
+     "length": "2"
+    }
+   ],
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 3,
+      "start": "2",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 4,
+      "start": "3",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 5,
+      "start": "4",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 6,
+      "start": "5",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 7,
+      "start": "6",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 8,
+      "start": "7",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "66",
+      "to": "66",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "A minor"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 8
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "vc",
+     "instrument": "Cello",
+     "pan": "right 25",
+     "echo": 1.5,
+     "treble": -0.2
+    },
+    {
+     "id": "pf",
+     "instrument": "Piano",
+     "pan": "left 20",
+     "bass": -0.2,
+     "even": 0.3
+    }
+   ],
+   "cells": [
+    {
+     "player": "vc",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mp"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 24
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "pf",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 23
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 23
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 23
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 23
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 23
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 23
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 23
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 23
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "vc",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "3/4",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 28
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "pf",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 27
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "vc",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 32
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "pf",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 31
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "vc",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 36
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "pf",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 35
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "vc",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mf"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 40
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 40
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "pf",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 39
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "vc",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 44
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 44
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "pf",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 43
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 43
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 43
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 43
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 43
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 43
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 43
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 43
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "vc",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 48
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 48
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "pf",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 47
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 47
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 47
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 47
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 47
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 47
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 47
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 47
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "vc",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 52
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7"
+    },
+    {
+     "player": "pf",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 51
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 51
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 51
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 51
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/15-rain.muse",
+          "line": 51
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7"
+    }
+   ],
+   "loudness": [
+    {
+     "word": "p",
+     "player": "pf",
+     "from": "0",
+     "to": "8",
+     "narrow": 4
+    },
+    {
+     "word": "mp",
+     "player": "vc",
+     "from": "0",
+     "to": "8",
+     "narrow": 4
+    },
+    {
+     "word": "mf",
+     "player": "vc",
+     "from": "4",
+     "to": "8",
+     "narrow": 4
+    },
+    {
+     "word": "p",
+     "player": "pf",
+     "from": "7",
+     "to": "8",
+     "narrow": 4
+    },
+    {
+     "word": "p",
+     "player": "vc",
+     "from": "7",
+     "to": "8",
+     "narrow": 4
+    }
+   ]
+  }
+ ],
+ "main": {
+  "plays": [
+   {
+    "name": "sounds/rain.ogg",
+    "repeat": 1,
+    "forSeconds": "40",
+    "cut": true,
+    "volume": 0.6,
+    "pan": 0,
+    "fadeIn": "4",
+    "clip": "sounds/rain.ogg",
+    "origin": {
+     "file": "examples/15-rain.muse",
+     "line": 57
+    }
+   },
+   {
+    "name": "Window",
+    "startSeconds": "5",
+    "repeat": 1,
+    "volume": 1,
+    "pan": 0,
+    "origin": {
+     "file": "examples/15-rain.muse",
+     "line": 62
+    }
+   }
+  ],
+  "fadeOut": "6"
+ }
+}

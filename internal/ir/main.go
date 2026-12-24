@@ -14,6 +14,10 @@ type Main struct {
 	Tempo *Tempo        `json:"tempo,omitempty"` // without it, every piece keeps its own
 	Meter *timing.Meter `json:"meter,omitempty"`
 	Plays []*Play       `json:"plays"`
+
+	Room    string `json:"room,omitempty"`
+	FadeIn  Rat    `json:"fadeIn,omitzero"` // of everything, in seconds
+	FadeOut Rat    `json:"fadeOut,omitzero"`
 }
 
 // Play is one piece in main.
@@ -33,7 +37,22 @@ type Play struct {
 	Pan      float64 `json:"pan"`    // -1 is left, 1 is right
 	FadeIn   Rat     `json:"fadeIn,omitzero"`
 	FadeOut  Rat     `json:"fadeOut,omitzero"`
-	Origin   Origin  `json:"origin"`
+	Sound
+	Clip   string `json:"clip,omitempty"` // a sound file to play; Piece then only says how long it is
+	Origin Origin `json:"origin"`
+}
+
+// NewClip is a piece without notes, as long as a sound file. So it can start, repeat, end
+// and fade like any other.
+func NewClip(name string, seconds Rat) *Piece {
+	p := &Piece{Name: name, Timeline: Timeline{
+		// At 60 quarter notes per minute, a quarter is a second.
+		Measures: []Measure{{Number: 1, Length: seconds.Div(timing.R(4, 1)), Meter: timing.Meter{Beats: 4, Unit: 4}}},
+		Tempos:   []Tempo{{From: timing.R(60, 1), To: timing.R(60, 1)}},
+		Flow:     []Flow{{From: 0, To: 1}},
+	}}
+	p.Seal()
+	return p
 }
 
 // Placed is a play with its place in time.
@@ -89,6 +108,10 @@ func (m *Main) Layout() (*Layout, *Problem) {
 	l := &layouter{Tempo: &timing.TempoMap{}, Plays: make([]*Placed, len(m.Plays)), m: m, open: map[int]bool{}}
 	l.meter = timing.Meter{Beats: 4, Unit: 4}
 	first := m.Plays[0]
+	if i := slices.IndexFunc(m.Plays, func(x *Play) bool { return x.Clip == "" }); i > 0 {
+		first = m.Plays[i] // a sound file has no meter or tempo to give
+	}
+	l.first = first
 	if t := first.Piece.Timeline.Measures; len(t) > 0 {
 		l.meter = t[0].Meter
 	}
@@ -104,7 +127,7 @@ func (m *Main) Layout() (*Layout, *Problem) {
 		l.Tempo.Add(Rat{}, Rat{}, tempo, tempo)
 	}
 	l.plain.Then(Rat{}, l.Tempo)
-	l.moves = !slices.ContainsFunc(m.Plays, func(x *Play) bool { return !x.Piece.Breathes() })
+	l.moves = !slices.ContainsFunc(m.Plays, func(x *Play) bool { return x.Clip == "" && !x.Piece.Breathes() })
 	for i := range m.Plays {
 		if problem := l.place(i); problem != nil {
 			return nil, problem
@@ -128,6 +151,7 @@ func (m *Main) Layout() (*Layout, *Problem) {
 type layouter struct {
 	Layout
 	m      *Main
+	first  *Play           // it gives main its meter and tempo
 	meter  timing.Meter    // for measures after the last piece
 	open   map[int]bool    // plays being placed, to notice circles
 	played int             // measures of all pieces so far
@@ -201,8 +225,10 @@ func (l *layouter) place(i int) *Problem {
 		length = once[n-1].Start.Add(x.Piece.Timeline.Measures[once[n-1].Measure].Length)
 	}
 	own := x.Piece.Timeline.TempoMap(once)
-	leads := l.m.Tempo == nil && !p.At.Less(l.until) && (x.After != nil || i == 0 || !p.At.IsZero())
+	leads := x.Clip == "" && l.m.Tempo == nil && !p.At.Less(l.until) && (x.After != nil || x == l.first || !p.At.IsZero())
 	switch {
+	case x.Clip != "":
+		p.Own = own
 	case l.m.Tempo != nil && !x.OwnTempo, leads:
 	case own.Constant() && l.plain.Constant() && own.First().Cmp(l.plain.First()) == 0:
 	default:

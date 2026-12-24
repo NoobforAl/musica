@@ -52,7 +52,7 @@ struct Player::State {
 
     // Only for the worker.
     std::int64_t origin = 0; // place in the piece of the sample at skipTo
-    float peak = 0;
+    float least = 1;         // the most that anything was turned down
 
     ma_context context{};
     ma_device device; // filled in by ma_device_init
@@ -81,7 +81,7 @@ struct Player::State {
 
     Status status() const {
         const auto heard = std::max<std::int64_t>(0, taken.load() - skipTo.load());
-        return {(origin + heard) * (plan::kPerSecond / kRate), false, dropouts.load(), peak};
+        return {(origin + heard) * (plan::kPerSecond / kRate), false, dropouts.load(), -20 * std::log10(least)};
     }
 
     void goTo(plan::Flicks time) {
@@ -106,10 +106,10 @@ struct Player::State {
             const auto place = size_t((at + i) & (kAhead - 1)) * 2;
             for (size_t side = 0; side < 2; ++side) {
                 const float value = block[(size_t(i) * 2) + side];
-                peak = std::max(peak, std::abs(value));
                 ring[place + side] = std::clamp(value, -1.0F, 1.0F);
             }
         }
+        least = std::min(least, renderer->least());
         written.store(at + schedule::kBlock, std::memory_order_release);
         return true;
     }

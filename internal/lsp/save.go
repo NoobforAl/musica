@@ -3,6 +3,7 @@ package lsp
 import (
 	"context"
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -69,12 +70,16 @@ func chosen(music *ir.Music, pieces []string) []string {
 	return pieces
 }
 
-// saveSound writes a piece to a sound file, whole or not at all. The editor can cancel it.
+// saveSound writes a piece to a sound file, whole or not at all. The editor can cancel it. If
+// files for single players would replace others, it first only lists those.
 // The music that plays goes on.
 func (s *server) saveSound(f *file, m *message) error {
 	var p struct {
-		File  string `json:"file"` // an address, file:///...
-		Piece string `json:"piece"`
+		File      string `json:"file"` // an address, file:///...
+		Piece     string `json:"piece"`
+		Streaming bool   `json:"streaming"` // as loud as on streaming services
+		Players   bool   `json:"players"`   // also a file for each player
+		Replace   bool   `json:"replace"`   // the user has agreed to replace files of players
 	}
 	if err := json.Unmarshal(m.Params, &p); err != nil {
 		return &problem{badParams, err.Error()}
@@ -101,18 +106,39 @@ func (s *server) saveSound(f *file, m *message) error {
 			music.Credits = set.Credits(music.Credits)
 		}
 	}
+	var players []studio.PlayerFile
+	if p.Players {
+		players = studio.PlayerFiles(music, target)
+	}
+	if !p.Replace {
+		var there []string
+		for _, x := range players {
+			if _, err := os.Lstat(x.File); err == nil {
+				there = append(there, filepath.Base(x.File))
+			}
+		}
+		if len(there) > 0 {
+			s.answer(m.ID, object{"exist": there}, nil)
+			return nil
+		}
+	}
+	wish := engine.Wish{Tags: map[string]string{"title": music.Title, "comment": strings.Join(music.Credits, "\n")}}
+	if p.Streaming {
+		loudness := studio.Streaming
+		wish.Loudness = &loudness
+	}
 	ctx, stop := context.WithCancel(context.Background())
 	id := string(m.ID)
 	s.stops[id] = stop
 	go func() {
-		said, err := render(ctx, music, folder, target)
+		said, err := render(ctx, music, folder, wish, target, players)
 		s.do(func() {
 			late := ctx.Err() != nil
 			stop()
 			delete(s.stops, id)
 			switch {
 			case err == nil: // also if it was cancelled too late
-				s.answer(m.ID, object{"seconds": said.Seconds, "tooLoud": said.Peak > 1, "warnings": append([]string{}, music.Warnings...)}, nil)
+				s.answer(m.ID, object{"seconds": said.Seconds, "loudness": studio.Units(said.Loudness), "tooLoud": said.Held >= studio.Held, "players": len(players), "warnings": append([]string{}, music.Warnings...)}, nil)
 			case late:
 				s.answer(m.ID, nil, &problem{cancelled, "stopped"})
 			default:
@@ -123,7 +149,7 @@ func (s *server) saveSound(f *file, m *message) error {
 	return nil
 }
 
-func render(ctx context.Context, p *plan.Plan, folder, target string) (said engine.Message, err error) {
+func render(ctx context.Context, p *plan.Plan, folder string, wish engine.Wish, target string, players []studio.PlayerFile) (said engine.Message, err error) {
 	if _, err = studio.Sounds(p, folder); err != nil {
 		return said, err
 	}
@@ -142,12 +168,5 @@ func render(ctx context.Context, p *plan.Plan, folder, target string) (said engi
 	if err = e.Load(p); err != nil {
 		return said, err
 	}
-	err = studio.Replace(target, func(part string) (err error) {
-		tags := map[string]string{"title": p.Title, "comment": strings.Join(p.Credits, "\n")}
-		if said, err = e.Render(part, 0, tags); err != nil {
-			end() // it must be gone before its unfinished file can be removed
-		}
-		return err
-	})
-	return said, err
+	return studio.Render(e, wish, target, players, end)
 }

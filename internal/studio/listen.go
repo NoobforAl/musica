@@ -84,6 +84,9 @@ func Megabytes(size int64) string {
 // Sounds gives each track its sound: the piece's own sound files, counted from its folder,
 // and the recordings that are on this computer. A piece that was never saved has no folder. Warnings are added to the plan.
 func Sounds(p *plan.Plan, folder string) (Missing, error) {
+	if err := Clips(p, folder); err != nil {
+		return Missing{}, err
+	}
 	if err := ownSounds(p, folder); err != nil {
 		return Missing{}, err
 	}
@@ -147,12 +150,28 @@ func SetFeel(music *ir.Music, name string) {
 	}
 }
 
-// SetRoom chooses the room by name. Without a name, it fits the number of players.
+// SetRoom chooses the room by name. Without a name it is the one that the composer wrote, or
+// it fits the number of players. A player with a room of their own keeps it, but none means
+// that nobody has a room.
 func SetRoom(p *plan.Plan, name string) {
+	nobody := name == "none"
+	if name == "" {
+		name = p.RoomName
+	}
 	if name == "" {
 		name = plan.RoomFor(p)
 	}
 	p.Room = plan.Rooms[name]
+	for i := range p.Tracks {
+		t := &p.Tracks[i]
+		t.Room = nil
+		switch {
+		case nobody || t.RoomName == "none":
+			t.Room = &plan.Room{}
+		case t.RoomName != "":
+			t.Room = plan.Rooms[t.RoomName]
+		}
+	}
 }
 
 // ownSounds reads the sound files that the piece brings itself. See sounds.ReadSFZ.

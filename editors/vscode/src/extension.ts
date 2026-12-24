@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { ask, Exporter, type Kind } from './export.ts';
+import { Mistakes } from './mistakes.ts';
 import { Player } from './player.ts';
 import { findProgram, type Program } from './program.ts';
 import type { ScoreResult } from './protocol.ts';
@@ -14,6 +15,7 @@ class Muse implements vscode.Disposable, Compiler {
 	readonly #status = vscode.languages.createLanguageStatusItem('muse', { language: 'muse' });
 	readonly server = new Server(this.#log);
 	readonly player = new Player(this.server, this.#log);
+	readonly mistakes = new Mistakes();
 	readonly panel: ResultPanel;
 	readonly exporter: Exporter;
 	/** The questions while exporting, so that tests can answer them. */
@@ -182,6 +184,7 @@ class Muse implements vscode.Disposable, Compiler {
 	}
 
 	dispose(): void {
+		this.mistakes.dispose();
 		this.panel.dispose();
 		this.player.dispose();
 		this.server.dispose();

@@ -14,7 +14,7 @@ public:
         plan::Flicks position = 0; // what is heard now
         bool ended = false;
         long long dropouts = 0; // samples that were not ready in time
-        float peak = 0;         // above 1, the loudest moments were cut off
+        double held = 0;        // decibels that the loudest moment was turned down to fit
     };
 
     // report is called about ten times a second and once at the end, from another thread.

@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 )
@@ -42,16 +43,17 @@ func sum(s string) string {
 }
 
 func TestGet(t *testing.T) {
-	files := map[string]string{"/a/one #1.wav": "first", "/a/two.wav": "second"}
+	var files sync.Map // the server reads it while the test changes it
+	files.Store("/a/one #1.wav", "first")
 	var asked atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		asked.Add(1)
-		text, ok := files[r.URL.Path]
+		text, ok := files.Load(r.URL.Path)
 		if !ok {
 			http.NotFound(w, r)
 			return
 		}
-		_, _ = w.Write([]byte(text))
+		_, _ = w.Write([]byte(text.(string)))
 	}))
 	defer server.Close()
 	file := func(path, text string) File { return File{Path: path, Size: int64(len(text)), SHA256: sum(text)} }
@@ -68,18 +70,18 @@ func TestGet(t *testing.T) {
 		return c.Get(context.Background(), folder, "X", c.Instruments["X"].Files, func(int64) {})
 	}
 
-	files["/a/two.wav"] = "sec0nd" // same length, wrong content
+	files.Store("/a/two.wav", "sec0nd") // same length, wrong content
 	if err := get(); err == nil || !strings.Contains(err.Error(), "not the file that was expected") {
 		t.Fatal(err)
 	}
 	if len(c.Missing(folder, "X")) == 0 {
 		t.Error("ready with a wrong file")
 	}
-	files["/a/two.wav"] = "second and much more"
+	files.Store("/a/two.wav", "second and much more")
 	if err := get(); err == nil {
 		t.Error("a file that is too long was accepted")
 	}
-	files["/a/two.wav"] = "second"
+	files.Store("/a/two.wav", "second")
 	if err := get(); err != nil {
 		t.Fatal(err)
 	}

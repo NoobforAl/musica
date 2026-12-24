@@ -1,7 +1,11 @@
 package sema
 
 import (
+	"errors"
 	"fmt"
+	"os"
+	"path"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -126,6 +130,8 @@ func (r *mainReader) settings(x *syntax.Main) {
 			if m, ok := b.readMeter(s); ok {
 				r.m.Meter = &m
 			}
+		case "room", "fade":
+			r.roomAndFade(r.s, s, &r.m.Room, &r.m.FadeIn, &r.m.FadeOut)
 		default:
 			r.fail(s.Span, "E110", fmt.Sprintf("%q does not belong in main.", s.Word), "Move it into the composition.")
 		}
@@ -159,8 +165,8 @@ func (r *mainReader) piece(x *syntax.Play, p *ir.Play) {
 		return
 	}
 	c := r.comps[x.Target.Text]
-	if c == nil && x.File {
-		r.fail(x.Target.Span, "E213", "Muse cannot play sound files yet.", "Write the name of a composition, such as play Melody.")
+	if c == nil && x.File && path.Ext(x.Target.Text) != "" {
+		r.clip(x, p)
 		return
 	}
 	if c == nil && !inFile && r.s.patterns[x.Target.Text] == nil {
@@ -217,6 +223,44 @@ func (r *mainReader) piece(x *syntax.Play, p *ir.Play) {
 	if len(p.Piece.CellsOf(x.On.Text)) == 0 && r.diags.Errors() == 0 {
 		r.fail(x.On.Span, "E210", fmt.Sprintf("%s says in each line who plays, so \"on %s\" changes nothing.", x.Target.Text, x.On.Text), "Remove it, or write those lines without a short name.")
 	}
+}
+
+// SoundFiles are the kinds of sound files that play can use, by the end of the name.
+var SoundFiles = []string{".wav", ".flac", ".mp3", ".ogg", ".opus", ".m4a"}
+
+// clip plays a sound file. The compiler only needs to know how long it is.
+func (r *mainReader) clip(x *syntax.Play, p *ir.Play) {
+	name := x.Target.Text
+	fail := func(message, help string) { r.fail(x.Target.Span, "E213", message, help) }
+	switch {
+	case !slices.Contains(SoundFiles, strings.ToLower(path.Ext(name))):
+		fail(fmt.Sprintf("Muse cannot play %q.", name), "Use a sound file that ends with .wav, .flac, .mp3, .ogg, .opus or .m4a.")
+		return
+	case !InFolder(name):
+		r.fail(x.Target.Span, "E209", "Muse only uses files in the folder of this piece, or in folders inside it.", "Copy the file there, then write its name: play \"sounds/rain.wav\"")
+		return
+	case x.On.Text != "":
+		r.fail(x.On.Span, "E110", "A sound file needs no instrument.", "Remove on "+x.On.Text+".")
+		return
+	}
+	text, err := "", os.ErrNotExist
+	if r.load != nil {
+		text, err = r.load(path.Join(path.Dir(strings.ReplaceAll(r.s.file.Name, "\\", "/")), name))
+	}
+	seconds, ok := timing.ParseDecimal(text)
+	switch {
+	case errors.Is(err, os.ErrNotExist):
+		fail(fmt.Sprintf("There is no sound file %q.", name), "The place is counted from the file you are writing.")
+		return
+	case err != nil || !ok || seconds.Sign() <= 0:
+		fail(fmt.Sprintf("Muse cannot read %q.", name), "The file may be damaged, or its end does not fit what is in it.")
+		return
+	case timing.R(ir.LongestClip, 1).Less(seconds):
+		fail(fmt.Sprintf("%q is too long.", name), fmt.Sprintf("Muse plays sound files of up to %d minutes.", ir.LongestClip/60))
+		return
+	}
+	p.Clip = name
+	p.Piece = ir.NewClip(name, seconds)
 }
 
 // pattern makes a piece of one pattern. Its last measure is as long as the notes in it, so
@@ -301,6 +345,11 @@ var examples = map[string][2]string{
 	"for":    {"a time or a number of measures", "for 30 seconds, or for 8 measures"},
 	"own":    {"the word tempo", "own tempo"},
 	"fade":   {"in or out, and a time", "fade in 3 seconds"},
+	"room":   {"a room or a percentage up to 300%", "room 50%, room church, or room church 50%"},
+	"bass":   {"up or down, and a percentage", "bass down 30%"},
+	"middle": {"up or down, and a percentage", "middle up 20%"},
+	"treble": {"up or down, and a percentage", "treble up 20%"},
+	"even":   {"a percentage from 0% to 100%", "even 40%"},
 }
 
 func (r *mainReader) options(x *syntax.Play, p *ir.Play) {
@@ -321,6 +370,11 @@ func (r *mainReader) options(x *syntax.Play, p *ir.Play) {
 			continue
 		}
 		seen[id] = true
+		if p.Clip != "" && (p.Measures > 0 || word == "own") {
+			r.fail(o.Name.Span, "E109", "A sound file has no measures and no tempo.", "Write a time, such as for 30 seconds")
+			p.Measures = 0
+			continue
+		}
 		if !option(word, o.Values, p) {
 			r.fail(o.Name.Span, "E109", word+" needs "+examples[word][0]+".", "Write "+examples[word][1])
 		}
@@ -329,59 +383,29 @@ func (r *mainReader) options(x *syntax.Play, p *ir.Play) {
 
 // option reads one option. It reports false if the values do not fit.
 func option(word string, v []syntax.Token, p *ir.Play) bool {
-	var shape strings.Builder
-	for _, t := range v {
-		switch t.Kind {
-		case syntax.Number:
-			shape.WriteString("n")
-		case syntax.Percent:
-			shape.WriteString("%")
-		case syntax.Word:
-			shape.WriteString("w")
-		case syntax.String:
-			shape.WriteString("s")
-		default:
-			return false
-		}
-	}
+	shape := shapeOf(v)
 	whole := func(i int) (int, bool) {
 		n, err := strconv.Atoi(v[i].Text)
 		return n, err == nil && n > 0 && n <= ir.MaxPlayed
 	}
-	part := func(i int) (float64, bool) {
-		n, err := strconv.ParseFloat(v[i].Text, 64)
-		return n / 100, err == nil && n >= 0 && n <= 100
-	}
 	var ok bool
 	switch {
-	case word == "start" && shape.String() == "wn" && v[0].Is("measure"):
+	case word == "start" && shape == "wn" && v[0].Is("measure"):
 		p.Measure, ok = whole(1)
-	case word == "start" && shape.String() == "nw":
+	case word == "start" && shape == "nw":
 		p.Start, ok = timeOf(v)
 		if !ok && v[0].Text == "0" && v[1].Is("seconds") {
 			ok = true
 		}
 	case word == "after":
-		ok = shape.String() == "w" || shape.String() == "s"
-	case word == "pan" && (shape.String() == "w" || shape.String() == "w%"):
-		amount := 0.5 // just "left"
-		ok = true
-		if len(v) > 1 {
-			amount, ok = part(1)
-		}
-		switch v[0].Text {
-		case "left":
-			p.Pan = -amount
-		case "right":
-			p.Pan = amount
-		default:
-			ok = shape.String() == "w" && v[0].Is("center")
-		}
-	case word == "volume" && shape.String() == "%":
-		p.Volume, ok = part(0)
-	case word == "repeat" && shape.String() == "n":
+		ok = shape == "w" || shape == "s"
+	case word == "pan":
+		p.Pan, ok = side(v)
+	case word == "volume" && shape == "%":
+		p.Volume, ok = percent(v[0], 100)
+	case word == "repeat" && shape == "n":
 		p.Repeat, ok = whole(0)
-	case word == "for" && (shape.String() == "nw" || shape.String() == "nww" && v[2].Is("cut")):
+	case word == "for" && (shape == "nw" || shape == "nww" && v[2].Is("cut")):
 		p.Cut = len(v) == 3
 		if v[1].Is("measures") || v[1].Is("measure") {
 			p.Measures, ok = whole(0)
@@ -389,19 +413,12 @@ func option(word string, v []syntax.Token, p *ir.Play) bool {
 			p.Seconds, ok = timeOf(v)
 		}
 	case word == "own":
-		p.OwnTempo = shape.String() == "w" && v[0].Is("tempo")
+		p.OwnTempo = shape == "w" && v[0].Is("tempo")
 		ok = p.OwnTempo
-	case word == "fade" && shape.String() == "wnw":
-		var t timing.Rat
-		t, ok = timeOf(v[1:])
-		switch v[0].Text {
-		case "in":
-			p.FadeIn = t
-		case "out":
-			p.FadeOut = t
-		default:
-			ok = false
-		}
+	case word == "fade":
+		ok = fadeOf(v, &p.FadeIn, &p.FadeOut)
+	case examples[word][0] != "":
+		ok = slices.Contains([]string{"room", "bass", "middle", "treble", "even"}, word) && soundOf(word, v, &p.Sound)
 	}
 	return ok
 }

@@ -40,13 +40,22 @@ func Piece(p *ir.Piece) (*plan.Plan, error) {
 		out.End = m.Start.Add(w.Length)
 	}
 	out.Length = tempo.Time(out.End)
-	err := add(out, p, played, func(n *plan.Note) bool {
+	players, err := add(out, p, played, func(n *plan.Note) bool {
 		n.Start = tempo.Time(n.At)
 		n.Length = max(1, tempo.Time(n.Until)-n.Start)
 		return true
 	})
+	if err != nil {
+		return nil, err
+	}
+	out.RoomName = p.Room
+	mixPiece(p, out.Tracks, players, played, tempo.Time)
+	for i := range out.Tracks {
+		t := &out.Tracks[i]
+		t.Fades = append(t.Fades, fade(0, out.Length, p.FadeIn, p.FadeOut)...)
+	}
 	finish(out)
-	return out, err
+	return out, nil
 }
 
 func credits(p *ir.Piece) (out []string) {
@@ -57,20 +66,20 @@ func credits(p *ir.Piece) (out []string) {
 }
 
 // add appends the players of a piece and their notes. place gives each note its time, or
-// reports false to leave it out.
-func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note) bool) error {
+// reports false to leave it out. It returns the player of each new track.
+func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note) bool) (players []*ir.Player, err error) {
 	f := newFeel(p)
 	for _, x := range p.Players {
 		notes, err := player(p, x, played, f)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		inst := x.Plays()
 		if inst == nil {
 			inst = &instrument.Instrument{Name: x.Instrument, Tone: "struck", Midi: 1}
 		}
 		if len(out.Tracks)+len(inst.Parts()) > maxTracks {
-			return fmt.Errorf("%s needs more than %d players", p.Name, maxTracks)
+			return nil, fmt.Errorf("%s needs more than %d players", p.Name, maxTracks)
 		}
 		for _, sound := range inst.Parts() {
 			octave := sound.Octave
@@ -85,12 +94,13 @@ func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note)
 				}
 			}
 			out.Tracks = append(out.Tracks, track(x, inst, sound))
+			players = append(players, x)
 			if len(out.Notes) > maxNotes {
-				return fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
+				return nil, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
 			}
 		}
 	}
-	return nil
+	return players, nil
 }
 
 func finish(out *plan.Plan) {
@@ -139,15 +149,27 @@ func track(x *ir.Player, inst, sound *instrument.Instrument) plan.Track {
 	if t.Name == "" {
 		t.Name = x.ID
 	}
-	if v, err := strconv.ParseFloat(x.Volume, 64); err == nil {
-		t.Gain = min(v, 100) / 100
-	}
+	t.Gain, t.Pan = volumeOf(x), panOf(x)
+	mix(&t, x.Sound)
 	if sound.Volume > 0 {
 		t.Gain *= sound.Volume
 	}
 	if inst != sound && inst.Volume > 0 {
 		t.Gain *= inst.Volume
 	}
+	return t
+}
+
+// volumeOf is the volume that a player has from the start; 1 changes nothing.
+func volumeOf(x *ir.Player) float64 {
+	if v, err := strconv.ParseFloat(x.Volume, 64); err == nil {
+		return min(v, 100) / 100
+	}
+	return 1
+}
+
+// panOf is the side that a player has from the start: -1 is left, 1 is right.
+func panOf(x *ir.Player) float64 {
 	side, amount, _ := strings.Cut(x.Pan, " ")
 	pan, err := strconv.ParseFloat(amount, 64)
 	if err != nil {
@@ -155,11 +177,11 @@ func track(x *ir.Player, inst, sound *instrument.Instrument) plan.Track {
 	}
 	switch side {
 	case "left":
-		t.Pan = -min(pan, 100) / 100
+		return -min(pan, 100) / 100
 	case "right":
-		t.Pan = min(pan, 100) / 100
+		return min(pan, 100) / 100
 	}
-	return t
+	return 0
 }
 
 // sound is a note that may still grow through ties.

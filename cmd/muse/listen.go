@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -35,6 +36,9 @@ type request struct {
 	simple bool // only the built-in sounds
 	room   string
 	feel   string
+	// For render: how loud the whole piece must be in LUFS, and whether each player gets a file.
+	loudness *float64
+	players  bool
 }
 
 // soundRequest reads the words after muse play, render or export midi.
@@ -57,7 +61,11 @@ func soundRequest(args []string) (*request, error) {
 			r.simple = true
 			continue
 		}
-		if !slices.Contains([]string{"--from", "--piece", "--volume", "--room", "--feel"}, name) {
+		if name == "--players" && !joined {
+			r.players = true
+			continue
+		}
+		if !slices.Contains([]string{"--from", "--piece", "--volume", "--room", "--feel", "--loudness"}, name) {
 			return nil, fmt.Errorf("unknown option %s", name)
 		}
 		if !joined {
@@ -81,6 +89,15 @@ func soundRequest(args []string) (*request, error) {
 				return nil, errors.New("choose a feel: --feel exact, natural or swing")
 			}
 			r.feel = value
+		case "--loudness":
+			v, err := strconv.ParseFloat(value, 64)
+			if value == "streaming" {
+				v, err = studio.Streaming, nil
+			}
+			if err != nil || !(v >= -50 && v <= -5) {
+				return nil, errors.New("write the loudness like this: --loudness streaming, or a number from -50 to -5, such as --loudness -16")
+			}
+			r.loudness = &v
 		case "--volume":
 			v, err := strconv.ParseFloat(strings.TrimSuffix(value, "%"), 64)
 			if err != nil || math.IsNaN(v) || v <= 0 || v > 1000 {
@@ -154,7 +171,7 @@ func place(p *plan.Plan, text string) (timing.Flicks, error) {
 // useSounds finds the sounds of the players, and says how to get recordings that are missing.
 func (r *request) useSounds(p *plan.Plan, stdout io.Writer) error {
 	if r.simple {
-		return nil
+		return studio.Clips(p, filepath.Dir(r.song))
 	}
 	missing, err := studio.Sounds(p, filepath.Dir(r.song))
 	if err != nil {
@@ -194,8 +211,8 @@ func export(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	r, err := soundRequest(args[1:])
-	if err == nil && (r.from != "" || r.volume != 1 || r.simple) {
-		err = errors.New("muse export midi only takes the option --piece")
+	if err == nil && (r.from != "" || r.volume != 1 || r.simple || r.room != "" || r.loudness != nil || r.players) {
+		err = errors.New("muse export midi only takes the options --piece and --feel")
 	}
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -276,31 +293,82 @@ func render(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	defer e.Close()
-	var m engine.Message
-	err = studio.Replace(name, func(part string) (err error) {
-		m, err = e.Render(part, from, map[string]string{"title": p.Title, "comment": strings.Join(p.Credits, "\n")})
-		return err
-	})
+	var players []studio.PlayerFile
+	if r.players {
+		players = studio.PlayerFiles(p, name)
+	}
+	wish := engine.Wish{From: from, Loudness: r.loudness, Tags: map[string]string{"title": p.Title, "comment": strings.Join(p.Credits, "\n")}}
+	m, err := studio.Render(e, wish, name, players, e.Stop)
 	if err != nil {
 		fmt.Fprintln(stderr, "Muse cannot write", name+":", err)
 		return 1
 	}
 	fmt.Fprintf(stdout, "Wrote %s (%s)\n", name, clock(timing.Flicks(m.Seconds*timing.PerSecond)))
-	tooLoud(stdout, m.Peak, r.volume)
+	for _, x := range players {
+		fmt.Fprintln(stdout, "Wrote", x.File)
+	}
+	if m.Loudness != nil {
+		fmt.Fprintf(stdout, "Loudness: %s\n", studio.Units(m.Loudness))
+	}
+	if r.loudness != nil && (m.Loudness == nil || math.Abs(*m.Loudness-*r.loudness) > 0.1) {
+		fmt.Fprintf(stdout, "Warning: Muse could not bring it to %.1f LUFS.\n", *r.loudness)
+	}
+	tooLoud(stdout, m.Held, r.volume)
 	return 0
 }
 
-// tooLoud explains what to do when the loudest moments did not fit.
-func tooLoud(w io.Writer, peak, volume float64) {
-	if peak > 1 {
-		fmt.Fprintf(w, "Warning: the loudest moments were too loud and are distorted. Try: --volume %d%%\n", int(100*volume/peak*0.98))
+// tooLoud says when the loudest moments had to be turned down so much that people may hear it.
+func tooLoud(w io.Writer, held, volume float64) {
+	if held >= studio.Held {
+		fmt.Fprintf(w, "The loudest moments were turned down by %.0f dB, so that they are not distorted. To keep them as written, try: --volume %d%%\n", held, max(1, int(100*volume*math.Pow(10, -held/20))))
 	}
+}
+
+// loudness measures a piece and tells how loud everyone is.
+func loudness(args []string, stdout, stderr io.Writer) int {
+	r, err := soundRequest(args)
+	if err == nil && (r.out != "" || r.loudness != nil || r.players) {
+		err = errors.New("muse loudness needs only a .muse file")
+	}
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 2
+	}
+	e, p, from, ok := r.prepare(stdout, stderr)
+	if !ok {
+		return 1
+	}
+	defer e.Close()
+	m, err := e.Render(engine.Wish{From: from, Apart: true})
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	if m.Loudness == nil {
+		fmt.Fprintf(stdout, "%s is silent.\n", p.Title)
+		return 0
+	}
+	fmt.Fprintf(stdout, "%s\n  Loudness: %s\n  Highest peak: %.1f dB\n  Loudest place: %s\n", p.Title, studio.Units(m.Loudness), 20*math.Log10(m.Peak), measureAt(p, m.Loudest))
+	if len(m.Players) > 1 {
+		fmt.Fprint(stdout, "\nEach player alone:\n")
+		slices.SortStableFunc(m.Players, func(a, b engine.Alone) int { return cmp.Compare(b.Level(), a.Level()) })
+		for _, x := range m.Players {
+			fmt.Fprintf(stdout, "  %-30s %s\n", x.Name, studio.Units(x.Loudness))
+		}
+	}
+	fmt.Fprintf(stdout, "\nStreaming services play music at about %.0f LUFS. For a file with that loudness: muse render %s --loudness streaming\n", studio.Streaming, quoted(r.song))
+	tooLoud(stdout, m.Held, r.volume)
+	return 0
 }
 
 func play(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	r, err := soundRequest(args)
-	if err == nil && r.out != "" {
+	switch {
+	case err != nil:
+	case r.out != "":
 		err = fmt.Errorf("muse play needs a .muse file, not %s", r.out)
+	case r.loudness != nil || r.players:
+		err = errors.New("--loudness and --players are for muse render")
 	}
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -372,7 +440,7 @@ func play(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 				if screen {
 					fmt.Fprintln(stdout)
 				}
-				tooLoud(stdout, m.Peak, r.volume)
+				tooLoud(stdout, m.Held, r.volume)
 				if m.Dropouts > 0 {
 					fmt.Fprintln(stdout, "Warning: the computer was too slow, so there were gaps in the sound.")
 				}

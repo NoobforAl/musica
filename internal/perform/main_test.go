@@ -131,10 +131,10 @@ func TestAloneAndInMain(t *testing.T) {
 func TestFade(t *testing.T) {
 	p, _ := mainPlan(t, "play A { start 1 seconds  fade in 1 seconds  fade out 500 ms }\nplay B { fade in 3 seconds  fade out 3 seconds }")
 	const s = timing.PerSecond
-	if got, want := fmt.Sprint(p.Tracks[0].Fade), fmt.Sprint([]plan.Point{{At: s, Gain: 0}, {At: 2 * s, Gain: 1}, {At: 5*s - s/2, Gain: 1}, {At: 5 * s, Gain: 0}}); got != want {
+	if got, want := fmt.Sprint(p.Tracks[0].Fades), fmt.Sprint([][]plan.Point{{{At: s, Value: 0}, {At: 2 * s, Value: 1}, {At: 5*s - s/2, Value: 1}, {At: 5 * s, Value: 0}}}); got != want {
 		t.Errorf("got %s\nwant %s", got, want)
 	}
-	if f := p.Tracks[1].Fade; len(f) != 4 || f[1].At != f[2].At || f[3].At != s*3/2 {
+	if f := p.Tracks[1].Fades[0]; len(f) != 4 || f[1].At != f[2].At || f[3].At != s*3/2 {
 		t.Error("two long fades:", f)
 	}
 }
@@ -159,7 +159,7 @@ func TestMainMistakes(t *testing.T) {
 		{"play Three(C4)", "E404", "Who plays this?"},
 		{"play Three on Piano", "E252", "Three needs 1 note, but was given none."},
 		{"play B on Piano", "E210", `B says in each line who plays, so "on Piano" changes nothing.`},
-		{"play \"rain.wav\"", "E213", "Muse cannot play sound files yet."},
+		{"play \"rain.wav\"", "E213", "There is no sound file \"rain.wav\"."},
 		{"play A(C4)", "E110", "A is a composition, so it takes no inputs or changes."},
 		{"key D minor\nplay A", "E110", `"key" does not belong in main.`},
 		{"", "E109", "main plays nothing."},
@@ -201,9 +201,11 @@ func FuzzMain(f *testing.F) {
 			}
 		}
 		for _, x := range p.Tracks {
-			for i := 1; i < len(x.Fade); i++ {
-				if x.Fade[i].At < x.Fade[i-1].At {
-					t.Fatal(x.Fade)
+			for _, points := range append(x.Fades, x.Pans) {
+				for i := 1; i < len(points); i++ {
+					if points[i].At < points[i-1].At {
+						t.Fatal(points)
+					}
 				}
 			}
 		}

@@ -19,6 +19,7 @@ import {
 	type SavedSound,
 	type ScoreResult,
 	type SoundReady,
+	type SoundWish,
 	saveSoundRequest,
 	scoreRequest,
 	soundReadyRequest,
@@ -101,11 +102,10 @@ export class Server implements vscode.Disposable {
 
 	saveSound(
 		document: vscode.TextDocument,
-		file: vscode.Uri,
-		piece: string,
+		wish: SoundWish,
 		cancel: vscode.CancellationToken
 	): Promise<SavedSound> {
-		return this.#ask(saveSoundRequest, document, { file: String(file), piece }, cancel);
+		return this.#ask(saveSoundRequest, document, wish, cancel);
 	}
 
 	play(

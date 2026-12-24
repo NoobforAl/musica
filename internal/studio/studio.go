@@ -44,7 +44,7 @@ func Compile(name, text string, load sema.Load) *Checked {
 func Loader(name string, open Open) sema.Load {
 	name = filepath.ToSlash(name)
 	return func(other string) (string, error) {
-		if open != nil {
+		if open != nil && !isSound(other) {
 			if text, ok := open(other); ok {
 				return text, nil
 			}
@@ -58,6 +58,9 @@ func readUsed(piece, other string) (string, error) {
 	inside, err := filepath.Rel(path.Dir(path.Clean(piece)), other)
 	if err != nil {
 		return "", err
+	}
+	if isSound(other) {
+		return lengthOf(filepath.Dir(piece), inside)
 	}
 	return ReadInside(filepath.Dir(piece), inside)
 }

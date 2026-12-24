@@ -80,7 +80,13 @@ func (m *maker) lines(name string) {
 var names = []string{"vi", "vc", "ob"}
 
 func (m *maker) shared() {
-	switch m.IntN(11) {
+	switch m.IntN(13) {
+	case 8:
+		m.line("at measure %d %s", m.measure+1, m.one("volume 50%", "vi. volume 40% to 80%", "vc. pan left 20%"))
+	case 9:
+		m.line("at measure %d to %d %s", m.measure+1, m.measure+2, m.one("volume 50%", "vi. volume 40% to 80%", "vc. pan left 20%"))
+	case 10:
+		m.line("%s", m.one("volume 70%", "vi. volume 60%", "vc. pan right 30%"))
 	case 6:
 		m.line("at measure %d %s", m.measure+1, m.one("p", "vi. ff", "mf"))
 	case 7:

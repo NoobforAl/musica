@@ -95,7 +95,7 @@ func TestRender(t *testing.T) {
 	var files [2]string
 	for i := range files {
 		name := filepath.Join(folder, fmt.Sprint(i, ".wav"))
-		m, err := e.Render(name, 0, nil)
+		m, err := e.Render(Wish{File: name})
 		if err != nil || m.Seconds < 2 || m.Peak <= 0 {
 			t.Fatal(m, err)
 		}
@@ -108,7 +108,7 @@ func TestRender(t *testing.T) {
 	if files[0] != files[1] {
 		t.Error("two renders differ")
 	}
-	if _, err := e.Render(filepath.Join(folder, "none", "x.wav"), 0, nil); err == nil {
+	if _, err := e.Render(Wish{File: filepath.Join(folder, "none", "x.wav")}); err == nil {
 		t.Error("wrote into a missing folder")
 	}
 }

@@ -28,6 +28,9 @@ func perform1(t *testing.T, name, text string) *plan.Plan {
 	t.Helper()
 	diags := &diag.List{}
 	m := sema.Compile(syntax.Parse(source.New(name, text), diags), func(n string) (string, error) {
+		if strings.HasSuffix(n, ".ogg") {
+			return "12.000", nil // its length, as the studio says it
+		}
 		b, err := os.ReadFile(root + n)
 		return string(b), err
 	}, diags)

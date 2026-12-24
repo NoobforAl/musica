@@ -1,13 +1,15 @@
 package plan
 
 import (
+	"sort"
+
 	"muselang/internal/source"
 	"muselang/internal/theory"
 	"muselang/internal/timing"
 )
 
 // Version is the version of the plan format. The engine refuses others.
-const Version = 1
+const Version = 2
 
 // Plan is one piece as timed notes. The engine plays it without knowing any music theory.
 // The format is described in docs/spec/plan.md.
@@ -20,7 +22,9 @@ type Plan struct {
 	Tracks   []Track           `json:"tracks"`
 	Texts    map[string]string `json:"texts,omitempty"` // checked content of sound files, by path
 	Notes    []Note            `json:"notes"`           // by start
-	Measures []Measure         `json:"-"`               // in the order of playing
+	Clips    []Clip            `json:"clips,omitempty"`
+	RoomName string            `json:"-"` // that the composer chose, or empty
+	Measures []Measure         `json:"-"` // in the order of playing
 	Tempos   []timing.Step     `json:"-"`
 	End      timing.Rat        `json:"-"`
 	Credits  []string          `json:"-"`
@@ -46,6 +50,9 @@ var Rooms = map[string]*Room{
 func RoomFor(p *Plan) string {
 	players := map[string]bool{}
 	for _, t := range p.Tracks {
+		if t.File != "" {
+			continue // a sound file
+		}
 		players[t.Name] = true // one player may have several tracks
 	}
 	if len(players) < 5 {
@@ -61,19 +68,52 @@ type Track struct {
 	Synth      string            `json:"synth"`         // tone of the built-in synth
 	SFZ        string            `json:"sfz,omitempty"` // recorded sound, used in place of the synth
 	SFZGain    float64           `json:"sfzGain,omitempty"`
-	Gain       float64           `json:"gain"` // 1 leaves the sound as it is
-	Pan        float64           `json:"pan"`  // -1 is left, 1 is right
-	Fade       []Point           `json:"fade,omitempty"`
-	Own        string            `json:"-"` // an SFZ file that the piece brings itself
-	Techniques map[string]string `json:"-"` // more of them, by style
+	Gain       float64           `json:"gain"`            // 1 leaves the sound as it is
+	Pan        float64           `json:"pan"`             // -1 is left, 1 is right
+	Fades      [][]Point         `json:"fades,omitempty"` // they are multiplied
+	Pans       []Point           `json:"pans,omitempty"`  // added to Pan
+	Bass       float64           `json:"bass,omitempty"`  // these three in decibels, more or less
+	Middle     float64           `json:"middle,omitempty"`
+	Treble     float64           `json:"treble,omitempty"`
+	Even       float64           `json:"even,omitempty"` // 1 brings loud and soft closest together
+	Echo       float64           `json:"echo"`           // how much goes into the room; 1 is as usual
+	Room       *Room             `json:"room,omitempty"` // in place of the room of the others
+	Clip       string            `json:"clip,omitempty"` // a sound file on this computer, in place of an instrument
+	File       string            `json:"-"`              // the same file as the piece names it
+	RoomName   string            `json:"-"`              // of its own room, or empty
+	Own        string            `json:"-"`              // an SFZ file that the piece brings itself
+	Techniques map[string]string `json:"-"`              // more of them, by style
 	Program    int               `json:"-"`
 	Drums      bool              `json:"-"`
 }
 
-// Point is how loud a track is at a time. Between two points it changes evenly.
+// Point is how loud a track is at a time, or how far to one side. Between two points it
+// changes evenly.
 type Point struct {
-	At   timing.Flicks `json:"at"`
-	Gain float64       `json:"gain"`
+	At    timing.Flicks `json:"at"`
+	Value float64       `json:"value"`
+}
+
+// Value is where a list of points stands at a time. Without points it is usual.
+func Value(points []Point, at timing.Flicks, usual float64) float64 {
+	i := sort.Search(len(points), func(i int) bool { return points[i].At > at })
+	switch {
+	case len(points) == 0:
+		return usual
+	case i == 0:
+		return points[0].Value
+	case i == len(points):
+		return points[i-1].Value
+	}
+	a, b := points[i-1], points[i]
+	return a.Value + (b.Value-a.Value)*float64(at-a.At)/float64(b.At-a.At)
+}
+
+// Clip is a sound file, or its beginning, at one time.
+type Clip struct {
+	Start  timing.Flicks `json:"start"`
+	Length timing.Flicks `json:"length"`
+	Track  int           `json:"track"`
 }
 
 // Note is one key of one track. The musical positions are kept for MIDI, which counts beats.

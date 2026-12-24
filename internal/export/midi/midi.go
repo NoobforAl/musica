@@ -3,6 +3,7 @@ package midi
 import (
 	"io"
 	"math"
+	"slices"
 	"sort"
 
 	gomidi "gitlab.com/gomidi/midi/v2"
@@ -55,6 +56,9 @@ func Write(w io.Writer, p *plan.Plan) (shared int, err error) {
 
 	channels, shared := assign(p.Tracks)
 	for i, t := range p.Tracks {
+		if t.File != "" {
+			continue // MIDI has no place for sound files
+		}
 		ch := channels[i]
 		events := []event{
 			{0, 0, smf.MetaTrackSequenceName(t.Name)},
@@ -63,7 +67,17 @@ func Write(w io.Writer, p *plan.Plan) (shared int, err error) {
 			{0, 0, smf.Message(gomidi.ControlChange(ch, 7, uint8(min(127, math.Round(100*math.Sqrt(t.Gain))))))},
 			{0, 0, smf.Message(gomidi.ControlChange(ch, 10, uint8(math.Round(64+63*t.Pan))))},
 		}
-		events = append(events, fades(ch, t.Fade, p)...)
+		events = append(events, moves(p, t.Fades, func(at timing.Flicks) smf.Message {
+			gain := 1.0
+			for _, f := range t.Fades {
+				gain *= plan.Value(f, at, 1)
+			}
+			return smf.Message(gomidi.ControlChange(ch, 11, uint8(math.Round(127*math.Sqrt(gain)))))
+		})...)
+		events = append(events, moves(p, [][]plan.Point{t.Pans}, func(at timing.Flicks) smf.Message {
+			pan := min(max(t.Pan+plan.Value(t.Pans, at, 0), -1), 1)
+			return smf.Message(gomidi.ControlChange(ch, 10, uint8(math.Round(64+63*pan))))
+		})...)
 		last := map[int]int64{} // where each key was last struck
 		for _, n := range p.Notes {
 			at := tick(n.At)
@@ -88,32 +102,48 @@ func Write(w io.Writer, p *plan.Plan) (shared int, err error) {
 	return shared, err
 }
 
-// fades writes a change of loudness as small steps of the expression controller.
-func fades(ch uint8, points []plan.Point, p *plan.Plan) (out []event) {
+// moves writes gradual changes as small steps of a controller. say is the message for a time.
+func moves(p *plan.Plan, curves [][]plan.Point, say func(timing.Flicks) smf.Message) (out []event) {
 	const steps = 32
-	for i := 1; i < len(points); i++ {
-		a, b := points[i-1], points[i]
-		if a.Gain == b.Gain {
+	var times []timing.Flicks
+	for _, points := range curves {
+		for i, b := range points {
+			if i == 0 {
+				times = append(times, 0, b.At)
+				continue
+			}
+			for k := 1; k <= steps && points[i-1].Value != b.Value; k++ {
+				times = append(times, points[i-1].At+timing.Flicks(float64(k)/steps*float64(b.At-points[i-1].At)))
+			}
+		}
+	}
+	slices.Sort(times)
+	tempos := tempoMap(p)
+	var last smf.Message
+	for _, at := range slices.Compact(times) {
+		msg := say(at)
+		if slices.Equal(msg, last) {
 			continue
 		}
-		for k := range steps + 1 {
-			part := float64(k) / steps
-			at := a.At + timing.Flicks(part*float64(b.At-a.At))
-			gain := a.Gain + part*(b.Gain-a.Gain)
-			out = append(out, event{tick(position(p, at)), 0, smf.Message(gomidi.ControlChange(ch, 11, uint8(math.Round(127*math.Sqrt(gain)))))})
+		last = msg
+		when := tick(tempos.At(at))
+		if n := len(out); n > 0 && out[n-1].at == when {
+			out[n-1].msg = msg // closer together than MIDI can tell
+			continue
 		}
+		out = append(out, event{when, 0, msg})
 	}
 	return out
 }
 
-// position is the musical position of a time, worked out from the tempos.
-func position(p *plan.Plan, at timing.Flicks) timing.Rat {
-	var m timing.TempoMap
+// tempoMap finds the musical position of a time.
+func tempoMap(p *plan.Plan) *timing.TempoMap {
+	m := &timing.TempoMap{}
 	for _, t := range p.Tempos {
 		tempo := timing.R(int64(math.Round(t.QPM*1000)), 1000)
 		m.Add(t.At, timing.Rat{}, tempo, tempo)
 	}
-	return m.At(at)
+	return m
 }
 
 // tempo writes a tempo. MIDI has no room for one below 3.6 quarter notes per minute.
@@ -142,6 +172,8 @@ func assign(tracks []plan.Track) (channels []uint8, shared int) {
 	used := map[int]uint8{} // by program, for when the channels run out
 	for _, t := range tracks {
 		switch {
+		case t.File != "": // it is left out, and needs no channel
+			channels = append(channels, 0)
 		case t.Drums:
 			channels = append(channels, 9)
 			continue

@@ -27,6 +27,10 @@ type Piece struct {
 	Credits  []Credit   `json:"credits,omitempty"`
 	Natural  bool       `json:"natural,omitempty"` // played like a person, not exactly as written
 	Swing    bool       `json:"swing,omitempty"`   // eighth notes are long and short
+	Room     string     `json:"room,omitempty"`
+	FadeIn   Rat        `json:"fadeIn,omitzero"` // seconds
+	FadeOut  Rat        `json:"fadeOut,omitzero"`
+	Changes  []Change   `json:"changes,omitempty"` // of volume and pan, in the order they were written
 	Timeline Timeline   `json:"timeline"`
 	Players  []*Player  `json:"players"`
 	Cells    []*Cell    `json:"cells"` // by measure, then in the order of Players
@@ -110,6 +114,7 @@ type Player struct {
 	Label      string                 `json:"label,omitempty"`
 	Volume     string                 `json:"volume,omitempty"`
 	Pan        string                 `json:"pan,omitempty"`
+	Sound
 }
 
 // Plays is the instrument of the player, or nil if Muse does not know it.

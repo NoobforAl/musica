@@ -131,12 +131,17 @@ exports.run = async () => {
 					path.basename(uri.fsPath),
 					fs.readFileSync(uri.fsPath),
 				]);
-			for (const view of ['hand', 'score']) {
+			// The lines are as long as in the panel, so each sheet holds one line of the full score.
+			for (const [view, count] of [
+				['hand', 8],
+				['score', 7],
+			]) {
+				const names = Array.from({ length: count }, (_, i) => `page-${i + 1}.png`);
 				muse.panel.setView(view);
 				const png = await save('png');
 				assert.deepEqual(
 					png.map(([name]) => name),
-					['page-1.png', 'page-2.png']
+					names
 				);
 				for (const [, data] of png) {
 					assert.equal(data.readUInt32BE(16), 2480);
@@ -145,12 +150,15 @@ exports.run = async () => {
 				// The pages are there already, and the answer is no.
 				const before = fs.readFileSync(path.join(folder, 'page-2.png'));
 				assert.deepEqual(await muse.export('png'), []);
-				assert.equal(asked.pop(), 'page-1.png\npage-2.png');
+				assert.equal(asked.pop(), names.join('\n'));
 				assert.deepEqual(fs.readFileSync(path.join(folder, 'page-2.png')), before);
 				const [[, file]] = await save('pdf');
-				assert.match(file.toString('latin1'), /^%PDF-1\.4.*\/Count 2>>.*%%EOF\n$/s);
+				assert.match(
+					file.toString('latin1'),
+					new RegExp(`^%PDF-1\\.4.*/Count ${count}>>.*%%EOF\n$`, 's')
+				);
 				const svg = await save('svg');
-				assert.equal(svg.length, 2);
+				assert.equal(svg.length, count);
 				assert.match(svg[0][1].toString(), /<svg width="210mm" height="297mm"/);
 				const [[, web]] = await save('html');
 				assert.match(web.toString(), /^<!DOCTYPE html>/);
@@ -177,10 +185,36 @@ exports.run = async () => {
 			};
 			const target = path.join(examples, 'exported', 'my nocturne é.mp3');
 			muse.ask.file = async () => vscode.Uri.file(target);
+			let choices = [];
+			let wanted = /As Written/;
+			muse.ask.pick = async (items) => {
+				choices = items;
+				return items.find((i) => wanted.test(i.label));
+			};
 			const saved = await muse.export('sound');
 			assert.equal(saved.length, 1);
+			assert.equal(choices.length, 3);
 			assert.match(question, /Violin/);
 			assert.ok(fs.statSync(target).size > 20000);
+			// One file for each player, and never over other files without a question.
+			wanted = /Each Player/;
+			const parts = () =>
+				fs.readdirSync(path.dirname(target)).filter((f) => f.startsWith('my nocturne é - '));
+			assert.equal((await muse.export('sound')).length, 1);
+			assert.equal(parts().length, 3);
+			const mine = path.join(path.dirname(target), parts()[0]);
+			fs.writeFileSync(mine, 'mine');
+			const simple = muse.ask.choose;
+			muse.ask.choose = async (text, ...rest) => {
+				if (/Replace/.test(text)) {
+					question = rest[0];
+					return;
+				}
+				return simple(text, ...rest);
+			};
+			assert.deepEqual(await muse.export('sound'), []);
+			assert.match(question, /my nocturne é - /);
+			assert.equal(fs.readFileSync(mine, 'utf8'), 'mine');
 			let error = '';
 			muse.ask.error = async (text) => {
 				error = text;
@@ -282,6 +316,17 @@ exports.run = async () => {
 				() => mistakes(editor).length > 0 && mistakes(editor)
 			);
 			assert.match(found.message, /two lines/);
+		},
+		'mistakes are written in the text when a file opens': async () => {
+			const editor = await open('mistakes/measure-too-long.muse');
+			const lines = () => muse.mistakes.shown.get(String(editor.document.uri)) ?? [];
+			const [line] = await until('the message', () => lines().length > 0 && lines());
+			const [found] = mistakes(editor);
+			assert.equal(line.line, found.range.start.line);
+			assert.ok(line.error && found.message.startsWith(line.message.slice(0, 20)));
+			assert.match(muse.mistakes.status, /1 mistake/);
+			await open('02-nocturne.muse');
+			await until('no count', () => muse.mistakes.status === '');
 		},
 		'a mistake is marked on the last good page': async () => {
 			const editor = await open('02-nocturne.muse');

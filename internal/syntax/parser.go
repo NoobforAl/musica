@@ -291,6 +291,12 @@ func (p *parser) setup() (s Setup) {
 			if p.tok().Kind == Percent {
 				s.Pan = append(s.Pan, p.next().Text)
 			}
+		case t.Kind == Word && setupWords[t.Text] && !t.Is("label") && !t.Is("volume") && !t.Is("pan"):
+			x := Property{Name: Name{t.Text, t.Span}}
+			for !p.lineEnds() && !p.tok().Is("{") && (p.tok().Kind != Word || !setupWords[p.tok().Text]) {
+				x.Values = append(x.Values, p.next())
+			}
+			s.Sound = append(s.Sound, x)
 		case t.Is("label"):
 			p.missing(t, "a text", `label "Violin I"`)
 		case t.Is("volume"):
@@ -298,7 +304,7 @@ func (p *parser) setup() (s Setup) {
 		case t.Is("pan"):
 			p.missing(t, "left, right or center", "pan left 30%")
 		default:
-			p.unknownWord(t, set("label volume pan"))
+			p.unknownWord(t, setupWords)
 		}
 	})
 	return s
@@ -527,6 +533,9 @@ func (p *parser) body(owner string) (out []Stmt) {
 
 func (p *parser) stmt(owner string) Stmt {
 	t := p.tok()
+	if p.mixes() {
+		return p.setting()
+	}
 	if t.Kind == Word {
 		structural := t.Text != "repeat" || p.repeatsMeasures()
 		if (blockWords[t.Text] || t.Text == "order") && !settingWords[t.Text] && structural && !inside[owner][t.Text] {
@@ -592,6 +601,11 @@ func (p *parser) stmt(owner string) Stmt {
 		return l
 	}
 	return p.line()
+}
+
+// mixes reports whether volume or pan of one player comes here, such as vi. volume 50%.
+func (p *parser) mixes() bool {
+	return p.tok().Kind == Prefix && (p.peek(1).Is("volume") || p.peek(1).Is("pan"))
 }
 
 // loud reads a loudness word alone on a line, for everyone or for one player.
@@ -667,6 +681,14 @@ func (p *parser) measure() Stmt {
 		m.Number, m.HasNumber, m.Span = number, true, t.Span.To(at)
 	}
 	p.block("measure", func() {
+		if w := p.tok(); w.Is("volume") || w.Is("pan") || p.mixes() {
+			if w.Kind == Prefix {
+				w = p.peek(1)
+			}
+			p.fail(w.Span, "E110", fmt.Sprintf("%q cannot be inside a measure.", w.Text), "Write it above the measure. For loud and soft playing there are p, f and cresc.")
+			p.skipLine()
+			return
+		}
 		s := p.loud()
 		if s == nil {
 			s = p.line()
@@ -678,7 +700,20 @@ func (p *parser) measure() Stmt {
 
 func (p *parser) setting() Stmt {
 	t := p.next()
-	s := &Setting{Span: t.Span, Word: t.Text}
+	start, player := t.Span, Name{}
+	if t.Kind == Prefix {
+		player = Name{t.Text, t.Span}
+		t = p.next()
+	}
+	s := &Setting{Span: start.To(t.Span), Word: t.Text, Player: player}
+	if t.Is("volume") || t.Is("pan") || t.Is("room") || t.Is("fade") {
+		// Package sema judges the values, because play has the same words.
+		for !p.lineEnds() && !p.tok().Is("{") && (p.tok().Kind != Word || !settingWords[p.tok().Text]) {
+			v := p.next()
+			s.Values, s.Span = append(s.Values, v), start.To(v.Span)
+		}
+		return s
+	}
 	if t.Text == "instrument" {
 		name, ok := p.player()
 		if !ok {
@@ -747,11 +782,12 @@ func (p *parser) at() Stmt {
 	a := &At{Span: t.Span.To(span), From: from, To: from}
 	if p.tok().Is("to") {
 		p.i++
+		a.Ranged = true
 		if a.To, _, ok = p.integer(t, "a second measure number", "at measure 3 to 5 ff"); !ok {
 			return nil
 		}
 	}
-	if w := p.tok(); w.Kind == Word && settingWords[w.Text] {
+	if w := p.tok(); w.Kind == Word && settingWords[w.Text] || p.mixes() {
 		if a.Do = p.setting(); a.Do == nil || a.Do.(*Setting) == nil {
 			return nil
 		}

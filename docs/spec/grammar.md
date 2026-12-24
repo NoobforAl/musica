@@ -191,8 +191,13 @@ For whoever builds the parser. `{ x }` means any number, `[ x ]` means optional,
 ```text
 file         = { NL | use | pattern | composition | main | instrument | ensemble } ;
 use          = "use" ( name | human | string ) [ "as" name ] [ setup ] ;
-setup        = "{" { NL | "label" string | "volume" percent | pan } "}" ;
-pan          = "pan" ( "center" | ( "left" | "right" ) [ percent ] ) ;
+setup        = "{" { NL | "label" string | "volume" percent | pan | tone } "}" ;
+pan          = "pan" side ;
+side         = "center" | ( "left" | "right" ) [ percent ] ;
+tone         = "room" ( room [ percent ] | percent ) | ( "bass" | "middle" | "treble" ) ( "up" | "down" ) percent
+             | "even" percent ;
+room         = "none" | "small" | "hall" | "church" ;
+fade         = "fade" ( "in" | "out" ) time ;
 human        = "human" "(" ( "woman" | "man" ) [ "," ( "high" | "middle" | "low" ) ] ")" ;
 title        = name | string ;
 
@@ -208,7 +213,10 @@ setting      = "instrument" ( name | human )
              | "pickup" length
              | "language" name
              | "feel" ( "natural" | "swing" )
+             | "room" room | fade
+             | "volume" percent [ "to" percent ] | PREFIX move
              | "by" string ;
+move         = "volume" percent [ "to" percent ] | pan [ "to" side ] ;
 at           = "at" "measure" integer [ "to" integer ] ( setting | dynamic ) ;
 wide         = [ PREFIX ] dynamic ;
 order        = "order" title { "," title } ;
@@ -249,13 +257,13 @@ pattern      = "pattern" name [ "(" LOWNAME [ "=" value ] { "," LOWNAME [ "=" va
                "{" { NL | item | measure } "}" ;
 
 (* Playing pieces together *)
-main         = "main" "{" { NL | setting | play } "}" ;
+main         = "main" "{" { NL | setting | play } "}" ;     (* settings: tempo, meter, room and fade *)
 play         = "play" ( string | { PREFIX } call ) [ "on" ( name | human ) ]
                [ "{" { NL | option } "}" ] ;
 option       = "start" ( "measure" integer | time ) | "after" title
              | pan | "volume" percent | "repeat" integer
              | "for" ( integer "measures" | time ) [ "cut" ]
-             | "own" "tempo" | "fade" ( "in" | "out" ) time ;
+             | "own" "tempo" | fade | tone ;
 
 (* Making instruments *)
 ensemble     = "ensemble" name "{" { NL | ( name | human ) [ "as" name ] [ setup ] } "}" ;

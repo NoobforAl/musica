@@ -899,8 +899,8 @@ main {
 [[case]]
 code = "E213"
 line = 2
-message = "Muse cannot play sound files yet."
-help = "Write the name of a composition, such as play Melody."
+message = 'There is no sound file "rain.wav".'
+help = "The place is counted from the file you are writing."
 source = '''
 main {
     play "rain.wav"
@@ -1121,5 +1121,96 @@ composition Song {
         dr. hihat x4 each quarter
         also kick whole
     }
+}
+'''
+
+# ---- Mixing ----
+[[case]]
+code = "E109"
+line = 1
+message = 'bass needs up or down, and a percentage.'
+help = 'Write bass down 30%'
+source = '''
+use Violin as vi { bass 30% }
+
+composition Song {
+    measure 1 { vi.C5 whole }
+}
+'''
+
+[[case]]
+code = "E109"
+line = 3
+message = 'room needs none, small, hall or church.'
+help = 'Write room hall'
+source = '''
+composition Song {
+    instrument Piano
+    room kitchen
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E109"
+line = 3
+message = 'volume needs a percentage from 0% to 100%.'
+help = 'Write volume 80%, or for a gradual change volume 100% to 40%'
+source = '''
+composition Song {
+    instrument Piano
+    volume loud
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E404"
+line = 3
+message = 'Who moves to another side?'
+help = 'Start the line with a player, such as vi. pan left 30%'
+source = '''
+composition Song {
+    instrument Piano
+    pan left
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E110"
+line = 4
+message = '"volume" cannot be inside a measure.'
+help = 'Write it above the measure. For loud and soft playing there are p, f and cresc.'
+source = '''
+use Violin as vi
+
+composition Song {
+    measure 1 { vi. volume 50% }
+}
+'''
+
+[[case]]
+code = "E213"
+line = 2
+message = 'Muse cannot play "rain.txt".'
+help = 'Use a sound file that ends with .wav, .flac, .mp3, .ogg, .opus or .m4a.'
+source = '''
+main {
+    play "rain.txt"
+}
+'''
+
+[[case]]
+code = "E109"
+line = 1
+message = 'even needs a percentage from 0% to 100%.'
+help = 'Write even 40%'
+source = '''
+use Cello as vc { even more }
+
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole }
 }
 '''

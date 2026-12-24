@@ -2,11 +2,12 @@ package perform
 
 import (
 	"fmt"
+	"path"
 	"slices"
+	"strings"
 
 	"muselang/internal/ir"
 	"muselang/internal/plan"
-	"muselang/internal/timing"
 )
 
 // maxTracks is the most players that the engine takes.
@@ -23,9 +24,28 @@ func Main(m *ir.Main, title string) (*plan.Plan, error) {
 	for i, b := range l.Bars {
 		out.Measures = append(out.Measures, plan.Measure{Number: i + 1, Time: 1, At: b.At, Start: l.Tempo.Time(b.At), Meter: b.Meter, Key: b.Key})
 	}
+	out.RoomName = m.Room
+	all := fade(0, l.End, m.FadeIn, m.FadeOut)
+	var clips []int
 	for _, p := range l.Plays {
 		first := len(out.Tracks)
-		err := add(out, p.Piece, p.Played, func(n *plan.Note) bool {
+		if p.Clip != "" {
+			if first == maxTracks {
+				return nil, fmt.Errorf("main needs more than %d players", maxTracks)
+			}
+			t := clip(out, p)
+			clips = append(clips, first)
+			// It has the echo of its own place already.
+			mix(&t, p.Sound)
+			if p.Echo == nil && p.Room == "" {
+				t.Echo = 0
+			}
+			t.Gain, t.Pan = p.Volume, p.Pan
+			t.Fades = append(fade(p.Start, p.End, p.FadeIn, p.FadeOut), all...)
+			out.Tracks = append(out.Tracks, t)
+			continue
+		}
+		players, err := add(out, p.Piece, p.Played, func(n *plan.Note) bool {
 			from, until := n.At, n.Until
 			n.Start = p.Time(from)
 			end := p.Time(until)
@@ -46,6 +66,7 @@ func Main(m *ir.Main, title string) (*plan.Plan, error) {
 			out.Free = append(out.Free, p.Name)
 		}
 		tracks := out.Tracks[first:]
+		mixPiece(p.Piece, tracks, players, p.Played, p.Time)
 		for i := range tracks {
 			t := &tracks[i]
 			if len(tracks) == 1 {
@@ -55,7 +76,12 @@ func Main(m *ir.Main, title string) (*plan.Plan, error) {
 			}
 			t.Gain *= p.Volume
 			t.Pan = min(max(t.Pan+p.Pan, -1), 1)
-			t.Fade = fade(p)
+			t.Fades = append(t.Fades, fade(p.Start, p.End, p.Piece.FadeIn, p.Piece.FadeOut)...)
+			t.Fades = append(append(t.Fades, fade(p.Start, p.End, p.FadeIn, p.FadeOut)...), all...)
+			mixMore(t, p.Sound)
+			if m.Room == "" {
+				inherit(t, p.Piece.Room)
+			}
 		}
 		for _, c := range credits(p.Piece) {
 			if !slices.Contains(out.Credits, c) {
@@ -64,6 +90,9 @@ func Main(m *ir.Main, title string) (*plan.Plan, error) {
 		}
 	}
 	out.Gain = level(together(l.Plays))
+	for _, i := range clips {
+		out.Tracks[i].Gain /= out.Gain // a sound file is as loud as it was recorded
+	}
 	finish(out)
 	return out, nil
 }
@@ -83,28 +112,16 @@ func together(plays []*ir.Placed) int {
 	return most
 }
 
-// fade is the loudness of a play over time. Two fades that do not fit share the time.
-func fade(p *ir.Placed) []plan.Point {
-	in, out := flicks(p.FadeIn), flicks(p.FadeOut)
-	length := p.End - p.Start
-	if in == 0 && out == 0 || length <= 0 {
-		return nil
+// clip adds a sound file, once for each time it is played.
+func clip(out *plan.Plan, p *ir.Placed) plan.Track {
+	name := path.Base(p.Clip)
+	t := plan.Track{Name: strings.TrimSuffix(name, path.Ext(name)), File: p.Clip, Gain: 1, Techniques: map[string]string{}}
+	for _, m := range p.Played {
+		start := p.Time(m.Start)
+		end := min(p.Time(m.Start.Add(p.Piece.Timeline.Measures[m.Measure].Length)), p.End)
+		if start < end {
+			out.Clips = append(out.Clips, plan.Clip{Start: start, Length: end - start, Track: len(out.Tracks)})
+		}
 	}
-	if in+out > length {
-		part := float64(length) / float64(in+out)
-		in = timing.Flicks(float64(in) * part)
-		out = min(timing.Flicks(float64(out)*part), length-in)
-	}
-	var points []plan.Point
-	if in > 0 {
-		points = append(points, plan.Point{At: p.Start, Gain: 0}, plan.Point{At: p.Start + in, Gain: 1})
-	}
-	if out > 0 {
-		points = append(points, plan.Point{At: p.End - out, Gain: 1}, plan.Point{At: p.End, Gain: 0})
-	}
-	return points
-}
-
-func flicks(seconds ir.Rat) timing.Flicks {
-	return timing.Flicks(seconds.Times(timing.PerSecond).Floor())
+	return t
 }

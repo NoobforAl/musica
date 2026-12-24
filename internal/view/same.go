@@ -86,6 +86,11 @@ func describe(p *ir.Piece) []string {
 	for _, n := range plan.Notes {
 		sound = append(sound, fmt.Sprint(n.Start, n.Length, plan.Tracks[n.Track].Name, n.Key, n.Velocity, n.Text))
 	}
+	for _, t := range plan.Tracks {
+		if slices.Contains(players, t.Name) {
+			sound = append(sound, show(t), t.RoomName)
+		}
+	}
 	slices.Sort(sound)
 	return append(out, sound...)
 }

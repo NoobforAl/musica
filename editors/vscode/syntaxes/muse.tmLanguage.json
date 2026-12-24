@@ -97,6 +97,9 @@
 					"include": "#place"
 				},
 				{
+					"include": "#sound"
+				},
+				{
 					"include": "#tokens"
 				}
 			]
@@ -104,6 +107,17 @@
 		"place": {
 			"comment": "Volume and side, also used in play and instrument",
 			"patterns": [
+				{
+					"match": "(to)\\s+(left|right|center)(?![\\p{L}\\p{Nd}\\p{M}_#])",
+					"captures": {
+						"1": {
+							"name": "keyword.other.muse"
+						},
+						"2": {
+							"name": "support.constant.property-value.muse"
+						}
+					}
+				},
 				{
 					"match": "(pan)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+(left|right|center)(?![\\p{L}\\p{Nd}\\p{M}_#]))?",
 					"captures": {
@@ -118,6 +132,73 @@
 				{
 					"name": "keyword.other.muse",
 					"match": "(?:volume)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				}
+			]
+		},
+		"sound": {
+			"comment": "Tone and room, only in use and play: elsewhere these words can be names",
+			"patterns": [
+				{
+					"match": "(bass|middle|treble)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+(up|down)(?![\\p{L}\\p{Nd}\\p{M}_#]))?",
+					"captures": {
+						"1": {
+							"name": "keyword.other.muse"
+						},
+						"2": {
+							"name": "support.constant.property-value.muse"
+						}
+					}
+				},
+				{
+					"name": "keyword.other.muse",
+					"match": "(?:even)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+				},
+				{
+					"include": "#space"
+				}
+			]
+		},
+		"space": {
+			"comment": "Room and fade, also settings of a composition",
+			"patterns": [
+				{
+					"match": "(room)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+(none|small|hall|church)(?![\\p{L}\\p{Nd}\\p{M}_#]))?",
+					"captures": {
+						"1": {
+							"name": "keyword.other.muse"
+						},
+						"2": {
+							"name": "support.constant.property-value.muse"
+						}
+					}
+				},
+				{
+					"match": "(fade)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+(in|out)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+([0-9.]+)\\s+(seconds|ms)(?![\\p{L}\\p{Nd}\\p{M}_#]))?)?",
+					"captures": {
+						"1": {
+							"name": "keyword.other.muse"
+						},
+						"2": {
+							"name": "support.constant.property-value.muse"
+						},
+						"3": {
+							"name": "constant.numeric.muse"
+						},
+						"4": {
+							"name": "support.type.length.muse"
+						}
+					}
+				},
+				{
+					"match": "(feel)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+(natural|swing)(?![\\p{L}\\p{Nd}\\p{M}_#]))?",
+					"captures": {
+						"1": {
+							"name": "keyword.other.muse"
+						},
+						"2": {
+							"name": "support.constant.property-value.muse"
+						}
+					}
 				}
 			]
 		},
@@ -158,15 +239,7 @@
 							"include": "#place"
 						},
 						{
-							"match": "(fade)(?![\\p{L}\\p{Nd}\\p{M}_#])(?:\\s+(in|out)(?![\\p{L}\\p{Nd}\\p{M}_#]))?",
-							"captures": {
-								"1": {
-									"name": "keyword.other.muse"
-								},
-								"2": {
-									"name": "support.constant.property-value.muse"
-								}
-							}
+							"include": "#sound"
 						},
 						{
 							"name": "keyword.other.muse",
@@ -316,6 +389,12 @@
 				},
 				{
 					"include": "#based"
+				},
+				{
+					"include": "#place"
+				},
+				{
+					"include": "#space"
 				},
 				{
 					"include": "#words"

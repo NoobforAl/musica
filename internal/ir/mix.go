@@ -1,0 +1,74 @@
+package ir
+
+// Rooms are the names that room can have.
+var Rooms = []string{"none", "small", "hall", "church"}
+
+// LongestClip is how many seconds a sound file may last. The engine keeps it in memory.
+const LongestClip = 20 * 60
+
+// Sound is how a player or a piece sounds, apart from its loudness and side.
+type Sound struct {
+	Room   string   `json:"room,omitempty"`
+	Echo   *float64 `json:"echo,omitempty"` // how much of the room; 1 is as usual, nil if not written
+	Bass   float64  `json:"bass,omitempty"` // these three from -1 to 1; 0 changes nothing
+	Middle float64  `json:"middle,omitempty"`
+	Treble float64  `json:"treble,omitempty"`
+	Even   float64  `json:"even,omitempty"` // 1 brings loud and soft notes closest together
+}
+
+// Change is a volume or a pan from a place on.
+type Change struct {
+	Player string  `json:"player,omitempty"` // empty for everyone
+	Word   string  `json:"word"`             // volume or pan
+	From   float64 `json:"from"`             // volume from 0 to 1, pan from -1 to 1
+	To     float64 `json:"to"`               // it changes evenly over Length, and stays there
+	At     Rat     `json:"at"`
+	Length Rat     `json:"length,omitzero"`
+	Only   bool    `json:"only,omitempty"` // afterwards everything is as before
+}
+
+// covers reports whether a change is what is heard at a place.
+func (c *Change) covers(at Rat) bool {
+	return !at.Less(c.At) && (!c.Only || at.Less(c.At.Add(c.Length)))
+}
+
+// value is what a change says at a place in it.
+func (c *Change) value(at Rat) float64 {
+	past := at.Sub(c.At)
+	if c.From == c.To || !past.Less(c.Length) {
+		return c.To
+	}
+	part := past.Div(c.Length)
+	return c.From + (c.To-c.From)*float64(part.Num())/float64(part.Den())
+}
+
+// Mixed is the volume or pan of a player, or of everyone, at the start and at the end of a
+// written measure. usual is what counts without any change. Changes begin and end with
+// measures, so in between it moves evenly.
+func (p *Piece) Mixed(word, player string, m Measure, usual float64) (from, to float64) {
+	var now *Change
+	for i := range p.Changes {
+		c := &p.Changes[i]
+		if c.Word != word || c.Player != player || !c.covers(m.Start) {
+			continue
+		}
+		// The latest start wins, and a few measures win over what goes on.
+		if now == nil || c.Only && !now.Only || c.Only == now.Only && !c.At.Less(now.At) {
+			now = c
+		}
+	}
+	if now == nil {
+		return usual, usual
+	}
+	return now.value(m.Start), now.value(m.End())
+}
+
+// Changing reports whether a player, or everyone, has a change of volume or pan.
+func (p *Piece) Changing(word, player string) bool {
+	for _, c := range p.Changes {
+		if c.Word == word && c.Player == player {
+			return true
+		}
+	}
+	return false
+}

@@ -685,6 +685,8 @@ func (w *writer) stretch(shared []syntax.Stmt, a, b, end int) {
 		if x, ok := s.(*syntax.At); ok { // it stands at the measure it is about
 			if i := x.From - w.number(0); i >= a && i < b {
 				at = i
+			} else if _, ok := x.Do.(*syntax.Setting); ok && i >= b {
+				at = b // it is about a measure in a later block
 			}
 		}
 		if x, ok := s.(*syntax.Loud); ok && x.Player.Text != "" && w.shown(x.Player.Text) && at < b && !w.sounds(x.Player.Text, b, w.scope) {
@@ -878,8 +880,13 @@ func (w *writer) hidden(s syntax.Stmt) bool {
 	if x, ok := s.(*syntax.At); ok {
 		s = x.Do
 	}
-	x, ok := s.(*syntax.Loud)
-	return ok && !w.shown(x.Player.Text)
+	switch x := s.(type) {
+	case *syntax.Loud:
+		return !w.shown(x.Player.Text)
+	case *syntax.Setting:
+		return x.Player.Text != "" && !w.shown(x.Player.Text)
+	}
+	return false
 }
 
 // sounds reports whether a player has notes in these measures.
@@ -918,6 +925,12 @@ func (w *writer) moved(s syntax.Stmt, at, start, end int) string {
 		return fmt.Sprintf("at measure %d %s", w.number(at), text)
 	case *syntax.Setting:
 		if x.Word == "tempo" || x.Word == "meter" || x.Word == "key" {
+			return fmt.Sprintf("at measure %d %s", w.number(at), text)
+		}
+		if x.Word == "volume" || x.Word == "pan" {
+			if at >= len(w.p.Piece.Timeline.Measures) {
+				w.fail(x.Where(), "this stands after the last measure, so it changes nothing. Remove it first")
+			}
 			return fmt.Sprintf("at measure %d %s", w.number(at), text)
 		}
 	}

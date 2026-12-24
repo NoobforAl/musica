@@ -94,7 +94,7 @@ TEST_CASE("a note stops when it should", "[synth]") {
 TEST_CASE("a track fades in and out", "[schedule]") {
     auto plan = one("organ", {{0, kPerSecond * 4, 0, 60, 100}}, 4);
     const auto whole = side(sound(plan), 0);
-    plan.tracks[0].fade = {{0, 0}, {kPerSecond, 1}, {kPerSecond * 3, 1}, {kPerSecond * 4, 0}};
+    plan.tracks[0].fades = {{{0, 0}, {kPerSecond, 1}}, {{kPerSecond * 3, 1}, {kPerSecond * 4, 0}}};
     const auto faded = side(sound(plan), 0);
     const auto same = [&](int at, float gain) {
         return std::abs(faded[size_t(at)] - (whole[size_t(at)] * gain)) < 0.0001F;
@@ -175,7 +175,7 @@ TEST_CASE("a piece is saved as a file", "[file]") {
         std::filesystem::temp_directory_path() / (u8"muse-موسیقی" + std::u8string(ending.begin(), ending.end()));
     auto plan = one("organ", {{0, kPerSecond, 0, 69, 127}}, 1);
     Renderer renderer(plan, kRate);
-    const auto saved = muse::output::save(renderer, file, {{"title", "Test"}});
+    const auto saved = muse::output::save(renderer, file, {0, {{"title", "Test"}}, {}, {}});
     const auto back = muse::media::readAudio(file, kRate);
     CAPTURE(ending);
     CHECK_THAT(double(back.frames()) / kRate, WithinAbs(saved.seconds, 0.06));
@@ -183,15 +183,10 @@ TEST_CASE("a piece is saved as a file", "[file]") {
     std::filesystem::remove(file);
 }
 
-TEST_CASE("too loud is reported, and so is a file that cannot be written", "[file]") {
-    const auto file = std::filesystem::temp_directory_path() / "muse-loud.wav";
-    auto plan = one("organ", {{0, kPerSecond, 0, 69, 127}}, 1);
-    plan.gain = 10;
-    Renderer renderer(plan, kRate);
-    CHECK(muse::output::save(renderer, file, {}).peak > 1);
-    renderer.seek(0);
-    CHECK_THROWS(muse::output::save(renderer, file.parent_path() / "no-such-folder" / "a.wav", {}));
-    std::filesystem::remove(file);
+TEST_CASE("a file that cannot be written is reported", "[file]") {
+    Renderer renderer(one("organ", {{0, kPerSecond, 0, 69, 127}}, 1), kRate);
+    const auto file = std::filesystem::temp_directory_path() / "no-such-folder" / GENERATE("a.wav", "a.mp3");
+    CHECK_THROWS(muse::output::save(renderer, file, {}));
 }
 
 TEST_CASE("playing, pausing and jumping without dropouts", "[player]") {
@@ -235,15 +230,20 @@ TEST_CASE("playing, pausing and jumping without dropouts", "[player]") {
 
 TEST_CASE("wrong plans are refused", "[plan]") {
     const auto good = nlohmann::json::parse(
-        R"({"version":1,"length":10,"tracks":[{"synth":"struck"}],"notes":[{"start":0,"length":1,"track":0,"key":60,"velocity":1}]})");
+        R"({"version":2,"length":10,"tracks":[{"synth":"struck"}],"notes":[{"start":0,"length":1,"track":0,"key":60,"velocity":1}]})");
     CHECK(muse::plan::read(good).notes.size() == 1);
-    const auto patch = GENERATE(R"({"version":2})", R"({"version":"1"})", R"({"length":-1})", R"({"length":9e18})",
-                                R"({"tracks":[]})", R"({"tracks":[{"gain":1e99}]})", R"({"tracks":[{"pan":2}]})",
-                                R"({"notes":[{"start":0,"length":0,"track":0,"key":60,"velocity":1}]})",
-                                R"({"notes":[{"start":0,"length":1,"track":0,"key":128,"velocity":1}]})",
-                                R"({"notes":[{"start":0,"length":1,"track":-1,"key":60,"velocity":1}]})",
-                                R"({"notes":[{"start":0,"length":1,"track":0,"key":60,"velocity":0}]})",
-                                R"({"notes":[{}]})", R"({"notes":null,"tracks":4})");
+    const auto patch =
+        GENERATE(R"({"version":1})", R"({"version":"2"})", R"({"length":-1})", R"({"length":9e18})", R"({"tracks":[]})",
+                 R"({"tracks":[{"gain":1e99}]})", R"({"tracks":[{"pan":2}]})", R"({"tracks":[{"bass":25}]})",
+                 R"({"tracks":[{"even":-1}]})", R"({"tracks":[{"fades":[[{"at":0,"value":1.5}]]}]})",
+                 R"({"tracks":[{"fades":[[{"at":5,"value":1},{"at":4,"value":1}]]}]})",
+                 R"({"tracks":[{"room":{"seconds":99}}]})", R"({"clips":[{"start":0,"length":1,"track":0}]})",
+                 R"({"clips":[{"start":0,"length":1,"track":7}]})",
+                 R"({"notes":[{"start":0,"length":0,"track":0,"key":60,"velocity":1}]})",
+                 R"({"notes":[{"start":0,"length":1,"track":0,"key":128,"velocity":1}]})",
+                 R"({"notes":[{"start":0,"length":1,"track":-1,"key":60,"velocity":1}]})",
+                 R"({"notes":[{"start":0,"length":1,"track":0,"key":60,"velocity":0}]})", R"({"notes":[{}]})",
+                 R"({"notes":null,"tracks":4})");
     auto bad = good;
     bad.merge_patch(nlohmann::json::parse(patch));
     CAPTURE(patch);
@@ -253,8 +253,7 @@ TEST_CASE("wrong plans are refused", "[plan]") {
 TEST_CASE("a room adds echoes that die away in time", "[room]") {
     auto plan = one("organ", {{0, kPerSecond * 2, 0, 60, 100}}, 2);
     const auto dry = sound(plan);
-    plan.roomSeconds = 1.5F;
-    plan.roomAmount = 0.3F;
+    plan.room = {1.5F, 0.3F};
     const auto wet = sound(plan);
     CHECK(wet == sound(plan));
     // Loudness in dB of what the room added, from one time in seconds to another.
@@ -267,7 +266,7 @@ TEST_CASE("a room adds echoes that die away in time", "[room]") {
         }
         return 10 * std::log10((sum / double(b - a)) + 1e-20);
     };
-    CHECK(added(0, 0.018) < -150);
+    CHECK(added(0, 0.012) < -150);
     const double full = added(1.2, 2);
     CHECK(added(2.3, 2.4) < full - 5);
     // 60 dB in 1.5 seconds is 20 dB in half a second.
@@ -276,7 +275,7 @@ TEST_CASE("a room adds echoes that die away in time", "[room]") {
 }
 
 TEST_CASE("a sound file can come with the plan", "[plan]") {
-    const auto plan = muse::plan::read(nlohmann::json::parse(R"({"version": 1, "length": 705600000,
+    const auto plan = muse::plan::read(nlohmann::json::parse(R"({"version": 2, "length": 705600000,
         "texts": {"/nowhere/x.sfz": "<region>\nsample=*sine\n"}, "tracks": [{"sfz": "/nowhere/x.sfz"}],
         "notes": [{"start": 0, "length": 705600000, "track": 0, "key": 69, "velocity": 100}]})"));
     CHECK(peak(sound(plan)) > 0.02);

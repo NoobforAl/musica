@@ -5,6 +5,7 @@ import (
 	"hash/fnv"
 	"slices"
 	"sort"
+	"strconv"
 
 	"muselang/internal/instrument"
 	"muselang/internal/ir"
@@ -97,6 +98,7 @@ func (f *feel) play(x *ir.Player, sounds []sound) {
 	if !drums {
 		heights(order, tops, steps)
 	}
+	who := slices.Index(f.piece.Players, x)
 	for i, s := range order {
 		if keyboard {
 			if tops[i] {
@@ -105,8 +107,8 @@ func (f *feel) play(x *ir.Player, sounds []sound) {
 				steps[i] += others
 			}
 		}
-		together := f.chance(x.ID, s, -1)
-		own := f.chance(x.ID, s, s.Key)
+		together := f.chance(who, s, -1)
+		own := f.chance(who, s, s.Key)
 		steps[i] += own%7 - 3
 		late := together%13 + own/7%9 // milliseconds
 		if drums {
@@ -133,10 +135,11 @@ func (f *feel) later(s *sound, ms int64) timing.Rat {
 	return late
 }
 
-// chance is a number that looks random but is always the same for the same note.
-func (f *feel) chance(player string, s *sound, key int) int64 {
+// chance is a number that looks random but is always the same for the same note. It does not
+// depend on the name of the player, so a new name changes nothing.
+func (f *feel) chance(player int, s *sound, key int) int64 {
 	h := fnv.New64a()
-	_, _ = h.Write([]byte(player + " " + s.At.String() + " " + string(rune(key+1))))
+	_, _ = h.Write([]byte(strconv.Itoa(player) + " " + s.At.String() + " " + string(rune(key+1))))
 	return int64(h.Sum64() >> 24)
 }
 

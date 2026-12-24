@@ -28,6 +28,7 @@ const limit = 2 * time.Minute
 type Options struct {
 	musicxml.Options
 	Narrow bool // short lines, for a panel beside the text
+	Sheets bool // with Narrow: the same lines, but on sheets with the shape of A4
 	Hand   bool // as if someone wrote it on paper with a pen
 }
 
@@ -96,6 +97,9 @@ func (s *Sheet) Draw(ctx context.Context) (*Score, error) {
 	width, height := 2100*size, 2970*size
 	if s.o.Narrow {
 		width, height = width*0.62, 60000
+		if s.o.Sheets {
+			height = width * 297 / 210
+		}
 	}
 	ctx, stop := context.WithTimeout(ctx, limit)
 	defer stop()

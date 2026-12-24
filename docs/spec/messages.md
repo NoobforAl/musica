@@ -62,7 +62,7 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | E210 | Duet says in each line who plays, so "on Flute" changes nothing. | Remove it, or write those lines without a short name. |
 | E211 | main plays no other piece called Melodie. | Did you mean Melody? |
 | E212 | One waits for itself, so it would never start. | Give one of the pieces a start. |
-| E213 | Muse cannot play sound files yet. | Write the name of a composition, such as play Melody. |
+| E213 | There is no sound file "rain.wav". | The place is counted from the file you are writing. |
 | E214 | volume is written twice. | Keep one of them. |
 | E215 | Muse does not understand range A7 to G3. | Write the lowest note first: range G3 to A7 |
 | E216 | Two would be made from itself. | Start from an instrument of Muse, such as Violin. |
@@ -187,4 +187,4 @@ To accept one, write `allow P201 "two players"` before the measure. To change a 
 
 ## Tested
 
-All 70 examples in `invalid.toml` give exactly the message shown, on the right line, and no other message. `go test ./internal/sema` checks this. Similar mistakes share a code: E109 is "something is missing here" and E110 is "this does not belong here".
+All 89 examples in `invalid.toml` give exactly the message shown, on the right line, and no other message. `go test ./internal/sema` checks this. Similar mistakes share a code: E109 is "something is missing here" and E110 is "this does not belong here".

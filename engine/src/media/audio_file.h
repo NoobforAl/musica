@@ -19,8 +19,9 @@ struct Audio {
 };
 
 // Reads the first sound track of any audio or video file. Tag names are lower case.
-// Throws std::runtime_error with a readable message.
-Audio readAudio(const std::filesystem::path& file, int rate);
+// Throws std::runtime_error with a readable message, also if there is more than `longest`
+// seconds of sound: a small file can hold more than the computer has room for.
+Audio readAudio(const std::filesystem::path& file, int rate, double longest = 12.0 * 60 * 60);
 
 // Writes a file. The name's ending chooses the format: .mp3 .m4a .opus .ogg .flac .wav
 // bitrate is ignored by formats that keep every detail, such as .flac.

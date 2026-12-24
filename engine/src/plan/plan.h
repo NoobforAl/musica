@@ -3,32 +3,54 @@
 
 #include <cstdint>
 #include <nlohmann/json_fwd.hpp>
+#include <optional>
 #include <string>
 #include <vector>
 
 namespace muse::plan {
 
-constexpr int kVersion = 1;
+constexpr int kVersion = 2;
 
 // Times are counted in units of 1/705,600,000 second, which fit every usual sample rate exactly.
 using Flicks = std::int64_t;
 constexpr Flicks kPerSecond = 705'600'000;
 
-// How loud a track is at a time. Between two points it changes evenly.
+// How loud a track is at a time, or how far to one side. Between two points it changes evenly.
 struct Point {
     Flicks at = 0;
-    float gain = 1;
+    float value = 1;
+};
+
+struct Room {
+    float seconds = 0; // how long it takes to die away; 0 for no room
+    float amount = 0;  // how loud its echoes are, next to the players
+    bool operator==(const Room&) const = default;
 };
 
 struct Track {
     std::string name;
-    std::string synth;       // tone of the built-in synth: struck, plucked, bowed, ...
-    std::string sfzText;     // content of sfz, if it must not be read from the disk
-    std::string sfz;         // recorded instrument to use in place of the synth, or empty
-    float sfzGain = 1;       // makes recordings from different places equally loud
-    float gain = 1;          // 1 leaves the sound as it is
-    float pan = 0;           // -1 is left, 1 is right
-    std::vector<Point> fade; // by time; empty if the loudness stays the same
+    std::string synth;   // tone of the built-in synth: struck, plucked, bowed, ...
+    std::string sfzText; // content of sfz, if it must not be read from the disk
+    std::string sfz;     // recorded instrument to use in place of the synth, or empty
+    float sfzGain = 1;   // makes recordings from different places equally loud
+    float gain = 1;      // 1 leaves the sound as it is
+    float pan = 0;       // -1 is left, 1 is right
+    float bass = 0;      // these three in decibels, more or less
+    float middle = 0;
+    float treble = 0;
+    float even = 0;                        // 1 brings loud and soft closest together
+    float echo = 1;                        // how much of it goes into the room
+    std::optional<Room> room;              // in place of the room of the others
+    std::vector<std::vector<Point>> fades; // each by time; they are multiplied
+    std::vector<Point> pans;               // by time; added to pan
+    std::string clip;                      // a sound file to play in place of an instrument
+};
+
+// A sound file, or its beginning, at one time.
+struct Clip {
+    Flicks start = 0;
+    Flicks length = 0;
+    int track = 0;
 };
 
 struct Note {
@@ -41,11 +63,11 @@ struct Note {
 
 struct Plan {
     Flicks length = 0;
-    float gain = 1;        // of everything together
-    float roomSeconds = 0; // how long the room takes to die away; 0 for no room
-    float roomAmount = 0;  // how loud its echoes are, next to the players
+    float gain = 1; // of everything together
+    Room room;
     std::vector<Track> tracks;
     std::vector<Note> notes; // by start
+    std::vector<Clip> clips;
 };
 
 // Reads and checks a plan. Throws std::runtime_error if anything in it is wrong.

@@ -11,6 +11,9 @@ import (
 const root = "../../"
 
 func load(n string) (string, error) {
+	if strings.HasSuffix(n, ".ogg") {
+		return "12.000", nil // its length, as the studio says it
+	}
 	b, err := os.ReadFile(root + n)
 	return string(b), err
 }
@@ -124,6 +127,31 @@ composition Z {
 }
 main { play Z { volume 50% } }
 // after everything`,
+		"mixing": `use Violin as vi { volume 80%  bass down 20%  room church 50% }
+use Cello as vc
+composition Mixed {
+    room hall
+    fade in 2 seconds
+    // closer
+    at measure 1 to 2 vc. volume 30% to 90%
+    at measure 2 vi. pan left 20%
+    measure 1 { vi.C5 whole
+        vc.C3 whole }
+    volume 70%
+    measure 2 { vi.D5 whole
+        vc.D3 whole }
+    vc. volume 50%
+    section B {
+        volume 60%
+        measure 3 { vi.E5 whole
+            vc.E3 whole }
+    }
+    fade out 3 seconds
+}
+main {
+    room small
+    play Mixed { even 20% }
+}`,
 		"nothing": "composition Empty { }",
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -139,6 +167,7 @@ func TestRefusals(t *testing.T) {
 	for _, tt := range []struct{ body, want string }{
 		{"part vi { C5 half D5 quarter E5 half F5 half G5 quarter }", "line 3: a note here goes on into the next measure"},
 		{"measure 1 { vi.C5 C5 C5 }", "the file has mistakes"},
+		{"measure 1 { vi.C5 whole }\nvolume 50%", "line 4: this stands after the last measure"},
 	} {
 		text := "use Violin as vi\ncomposition A {\n" + tt.body + "\n}"
 		if _, err := Turn("x.muse", text, nil, Options{ByPart: true}); err == nil || !strings.Contains(err.Error(), tt.want) {

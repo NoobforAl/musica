@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -42,7 +43,11 @@ type Message struct {
 	Text     string        `json:"message"`
 	At       timing.Flicks `json:"at"`
 	Seconds  float64       `json:"seconds"`
-	Peak     float64       `json:"peak"` // above 1, the loudest moments were cut off
+	Peak     float64       `json:"peak"`     // the highest wave; 1 is the most that fits
+	Held     float64       `json:"held"`     // decibels that the loudest moment was turned down to fit
+	Loudness *float64      `json:"loudness"` // in LUFS; nil for silence
+	Loudest  timing.Flicks `json:"loudest"`  // where the loudest 3 seconds begin
+	Players  []Alone       `json:"players"`
 	Dropouts int64         `json:"dropouts"`
 }
 
@@ -174,16 +179,49 @@ func (e *Engine) Load(p *plan.Plan) error {
 	return err
 }
 
-// Render writes the loaded piece to a sound file.
-func (e *Engine) Render(file string, from timing.Flicks, tags map[string]string) (Message, error) {
-	file, err := filepath.Abs(file)
-	if err != nil {
-		return Message{}, err
+// Alone is one player without the others.
+type Alone struct {
+	Name     string   `json:"name"`
+	Loudness *float64 `json:"loudness"` // in LUFS; nil for silence
+}
+
+// Level is the loudness as a number that can be compared.
+func (a Alone) Level() float64 {
+	if a.Loudness == nil {
+		return math.Inf(-1)
 	}
-	if tags == nil {
-		tags = map[string]string{}
+	return *a.Loudness
+}
+
+// Wish says what to do with the loaded piece. Without files, it is only measured.
+type Wish struct {
+	File     string            `json:"file,omitempty"`
+	From     timing.Flicks     `json:"from"`
+	Tags     map[string]string `json:"tags,omitempty"`
+	Loudness *float64          `json:"loudness,omitempty"` // in LUFS, from -50 to -5
+	Players  map[string]string `json:"players,omitempty"`  // WAV files for players alone, by the name of the track
+	Apart    bool              `json:"apart,omitempty"`    // measure each player alone too
+}
+
+// Render writes the loaded piece to sound files, or measures it.
+func (e *Engine) Render(w Wish) (Message, error) {
+	var err error
+	if w.File != "" {
+		if w.File, err = filepath.Abs(w.File); err != nil {
+			return Message{}, err
+		}
 	}
-	e.send(map[string]any{"type": "render", "file": file, "from": from, "tags": tags})
+	players := map[string]string{}
+	for name, file := range w.Players {
+		if players[name], err = filepath.Abs(file); err != nil {
+			return Message{}, err
+		}
+	}
+	w.Players = players
+	e.send(struct {
+		Type string `json:"type"`
+		Wish
+	}{"render", w})
 	return e.Next()
 }
 

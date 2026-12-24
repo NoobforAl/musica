@@ -45,7 +45,10 @@ Needs other programs or computers:
 Five independent parts. Muse should not become a studio program: each part must help *composing*.
 
 - [x] **Expression:** [`feel natural` and `feel swing`](spec/playing.md#feel). Still open: listeners compare it with the exact version without knowing which is which.
-- [ ] **Mixing:** audio clips, fades, automation, better reverb and one per player, EQ, compressor, limiter, loudness report, and one file for each player. Good when a musician can finish a piece without another program, and the loudness is within 0.1 LU of a reference meter. Libraries are in [audio tools](design/10-audio-tools.md).
+- [x] **Mixing:** [volume, side, room, tone, fades, sound files and loudness](spec/playing.md#mixing). The loudness agrees with FFmpeg's meter within 0.1 LU on 7 examples, as written and at -14 LUFS. Still open:
+  - [ ] A musician finishes a piece without another program, and says what was missing.
+  - [ ] Listen with good headphones: the four rooms, `even` at 30% and 100% with recorded instruments, and a loud passage that is turned down.
+  - [ ] Tone, `even` and the room cannot change while the music plays. Sound files can only be in `main`. Add this only if musicians ask.
 - [ ] **Plugins:** CLAP first, then VST3, in a program of their own, because plugins run code of other people. Needs clear consent, and never comes with a package. Good when a plugin that crashes does not stop Muse, and 10 popular ones work.
 - [ ] **Live playing:** changes are heard at the next measure without a gap; endless repeats; MIDI input.
 - [ ] **Singing real words:** try the Latin of the Requiem with an Italian voice, and compare OpenUtau, DiffSinger and NNSVS. Good when listeners can write down most words, and every voice may be shared.

@@ -40,6 +40,35 @@ func TestSaveSound(t *testing.T) {
 		t.Errorf("%v, %d bytes, %v seconds", err, len(data), saved.Seconds)
 	}
 
+	// As loud as on streaming services, with a file for each player. Files of players are only
+	// replaced after a question.
+	all := save("all.wav", "")
+	all["players"], all["streaming"] = true, true
+	var parts struct {
+		Loudness string
+		Players  int
+		Exist    []string
+	}
+	e.ask("muse/saveSound", all, &parts)
+	made, _ := filepath.Glob(filepath.Join(folder, "all - *.wav"))
+	if parts.Loudness != "-14.0 LUFS" || parts.Players == 0 || len(made) != parts.Players || len(parts.Exist) > 0 {
+		t.Errorf("%+v %v", parts, made)
+	}
+	if err := os.WriteFile(made[0], []byte("mine"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	parts.Players = 0
+	e.ask("muse/saveSound", all, &parts)
+	if data, _ := os.ReadFile(made[0]); len(parts.Exist) != len(made) || parts.Players != 0 || string(data) != "mine" {
+		t.Errorf("a file was replaced without a question: %+v", parts)
+	}
+	all["replace"] = true
+	parts.Exist = nil
+	e.ask("muse/saveSound", all, &parts)
+	if data, _ := os.ReadFile(made[0]); len(parts.Exist) > 0 || !bytes.HasPrefix(data, []byte("RIFF")) {
+		t.Errorf("%+v, %d bytes", parts, len(data))
+	}
+
 	refused := func(params object, want string) {
 		t.Helper()
 		if p := e.try("muse/saveSound", params, nil); p == nil || !strings.Contains(p.Message, want) {

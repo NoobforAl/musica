@@ -43,6 +43,7 @@ func value(s string) float64 {
 // byHand redraws a picture as if someone wrote it with a pen: lines are not quite straight,
 // and no two notes are the same.
 func byHand(svg string) string {
+	svg = closeDots(svg)
 	svg = replace(straight, svg, func(m []string) string {
 		h := newHand(m[0])
 		x1, y1, x2, y2, wide := value(m[1]), value(m[2]), value(m[3]), value(m[4]), value(m[5])

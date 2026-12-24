@@ -93,15 +93,34 @@ func TestNatural(t *testing.T) {
 	}
 }
 
-// The melody of a piano is louder than the rest of a chord, and comes first.
+// The melody of a piano is always louder than the rest of a chord, and comes first on average,
+// as with real pianists: not every time.
 func TestMelody(t *testing.T) {
-	p := planOf(t, "instrument Piano\nfeel natural\nmeasure 1 { chord C4 E4 G4 whole }")
-	loud, first := map[int]int{}, p.Notes[0].Key
-	for _, n := range p.Notes {
-		loud[n.Key] = n.Velocity
+	const chords = 40
+	text := "instrument Piano\nfeel natural\ntempo 60\n"
+	for i := range chords {
+		text += fmt.Sprintf("measure %d { chord C4 E4 G4 whole }\n", i+1)
 	}
-	if loud[67] < loud[60]+4 || loud[67] < loud[64]+4 || first != 67 {
-		t.Error(loud, first)
+	p := planOf(t, text)
+	at, loud := map[int]float64{}, map[int]float64{}
+	for i := 0; i < len(p.Notes); i += 3 {
+		now := map[int]int{}
+		for _, n := range p.Notes[i : i+3] {
+			now[n.Key] = n.Velocity
+			at[n.Key] += n.Start.Seconds() * 1000 / chords
+			loud[n.Key] += float64(n.Velocity) / chords
+		}
+		if now[67] <= now[60] || now[67] <= now[64] {
+			t.Error("the melody is hidden:", now)
+		}
+	}
+	for _, key := range []int{60, 64} {
+		if lead := at[key] - at[67]; lead < 3 || lead > 9 {
+			t.Errorf("the melody is %.1f ms before key %d", lead, key)
+		}
+		if more := loud[67] - loud[key]; more < 8 {
+			t.Errorf("the melody is only %.1f steps louder than key %d", more, key)
+		}
 	}
 }
 

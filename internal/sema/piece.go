@@ -46,6 +46,7 @@ type builder struct {
 	tempos    []tempoAt
 	keys      []keyAt
 	wanted    []wantedMeasure
+	changes   []changeAt
 }
 
 // These wait until every measure has its position.
@@ -443,6 +444,10 @@ func (r *partReader) walk(body []syntax.Stmt, pos, shift int) int {
 		}
 		switch s := s.(type) {
 		case *syntax.Setting:
+			if s.Word == "volume" || s.Word == "pan" {
+				b.fail(s.Span, "E405", s.Word+" cannot be inside a part.", fmt.Sprintf("Write it outside of part %s: at measure %d %s. %s", r.name, b.number(pos), r.name, examples[s.Word][1]))
+				continue
+			}
 			b.fail(s.Span, "E405", s.Word+" is for everyone, so it cannot be inside a part.", "Move it out of part "+r.name+".")
 		case *syntax.At:
 			b.fail(s.Span, "E405", "at measure is for everyone, so it cannot be inside a part.", "Move it out of part "+r.name+".")
@@ -646,6 +651,10 @@ func (b *builder) at(s *syntax.At) {
 		}
 		b.loud = append(b.loud, loud{x.Word, who, from, to + 1, timing.Rat{}, narrow})
 	case *syntax.Setting:
+		if x.Word == "volume" || x.Word == "pan" {
+			b.change(x, from, to+1, s.Ranged)
+			break
+		}
 		if x.Word != "tempo" && x.Word != "meter" && x.Word != "key" {
 			b.fail(x.Span, "E110", fmt.Sprintf("%q is for the whole composition.", x.Word), "Write it without at measure.")
 			return
@@ -739,6 +748,10 @@ func (b *builder) setting(s *syntax.Setting, pos int) {
 		}
 	case "tempo":
 		b.tempo(s, pos)
+	case "volume", "pan":
+		b.change(s, pos, pos+1, false)
+	case "room", "fade":
+		b.roomAndFade(b.s, s, &b.p.Room, &b.p.FadeIn, &b.p.FadeOut)
 	}
 }
 
@@ -792,6 +805,7 @@ func (b *builder) player(id, inst string, u *syntax.Use) *ir.Player {
 	}
 	if u != nil {
 		p.Label, p.Volume, p.Pan = u.Setup.Label, u.Setup.Volume, strings.Join(u.Setup.Pan, " ")
+		p.Sound = b.setup(u)
 	}
 	b.p.Players = append(b.p.Players, p)
 	return p
@@ -947,6 +961,7 @@ func (b *builder) finish(x *syntax.Composition) {
 			t.Keys = insert(t.Keys, ir.KeyAt{At: start(x.measure), Key: x.key}, func(a ir.KeyAt) timing.Rat { return a.At })
 		}
 	}
+	b.placeChanges(start)
 	b.p.Seal()
 	b.syllables()
 	for _, p := range b.p.Players {

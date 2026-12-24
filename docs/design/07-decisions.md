@@ -101,6 +101,10 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | Packages cannot use other packages | No versions to solve; what is inside is all there is |
 | 2026-12-24 | No OCI, no Zstandard, no signatures | A zip file on any web site is enough. `muse.lock` notices every change |
 | 2026-12-24 | Expression is one word, `feel natural`, and off without it | A composer must be able to hear exactly what is written. Listeners have not compared both yet |
+| 2026-12-25 | Mixing uses words of an amplifier, `bass up 20%`, `even 30%`, not Hz, ratios and thresholds | Muse is for musicians. Whoever needs more takes one file for each player into another program |
+| 2026-12-25 | Room, tone, limiter and loudness meter are our own code | Each is small, a standard formula, and tested against known values; no new licences |
+| 2026-12-25 | The limiter is always on, and says when it had to turn down 3 dB or more | A beginner must never get distorted sound |
+| 2026-12-25 | The small differences of `feel natural` follow the place of a player in the piece, not its name | A new name must not change the music |
 | 2026-12-24 | Every rule for `feel natural` must hold in most of 1036 real performances | A rule from four pieces looked perfect and was wrong for the others |
 
 ## Decisions the project owner must make

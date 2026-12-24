@@ -19,7 +19,9 @@ What the compiler makes from a `.muse` file: the music itself, without layout, s
 | `name`, `language`, `credits` | As written |
 | `natural`, `swing` | How it is played. Without them, exactly as written |
 | `timeline` | What everyone shares |
-| `players` | `id` (the short name), `instrument`, `label`, `volume`, `pan` |
+| `players` | `id` (the short name), `instrument`, `label`, `volume`, `pan`, and the sound: `room`, `echo` (how much of it), `bass`, `middle`, `treble`, `even` |
+| `room`, `fadeIn`, `fadeOut` | For the whole piece |
+| `changes` | Volume and side while the music plays: `player` (empty for everyone), `word`, `from`, `to`, `at`, `length`; `only` means that afterwards all is as before |
 | `cells` | The notes, by measure and then by player |
 | `loudness` | `word`, `player` (none means everyone), `from`, `to`, `narrow` |
 | `allows` | Warnings the composer accepted |
@@ -65,14 +67,15 @@ Lengths and note counts are stored in each node, so reading a few measures of a 
 
 ## Main
 
-`main` is there if the file has one. It holds `tempo` and `meter`, if written, and `plays`:
+`main` is there if the file has one. It holds `tempo`, `meter`, `room`, `fadeIn` and `fadeOut`, if written, and `plays`:
 
 | Field | Holds |
 |---|---|
 | `name`, `made` | Which piece; `made` holds it if it was made for this play, such as from a pattern |
 | `startMeasure`, `startSeconds`, `after` | When it begins; `after` is a place in `plays`, counted from 0 |
 | `repeat`, `forMeasures`, `forSeconds`, `cut` | How long |
-| `volume`, `pan`, `fadeIn`, `fadeOut`, `ownTempo` | How it sounds |
+| `volume`, `pan`, `fadeIn`, `fadeOut`, `ownTempo`, and the sound as for players | How it sounds |
+| `clip` | A sound file to play, by its name in the text |
 
 `Main.Layout` gives the time of every piece and measure.
 

@@ -75,7 +75,48 @@ The numbers were measured on 2026-12-24 in the [ASAP](https://github.com/fosfran
 
 ## The room
 
-Players sit in a room with a soft echo. One to four players get a small room, and more get a hall. `--room` chooses another one: `none`, `small`, `hall` or `church`. MIDI files have no room.
+Players sit in a room with a soft echo. One to four players get a small room, and more get a hall. `room church` in a composition or in `main` chooses another one: `none`, `small`, `hall` or `church`. `--room` does the same for one time. MIDI files have no room.
+
+If `main` has no room, each piece keeps its own.
+
+## Mixing
+
+| Word | What it does | Exactly |
+|---|---|---|
+| `volume 50%` | How loud a player or a piece is | Half the size of the wave |
+| `pan left 30%` | The side it comes from | The strength stays the same |
+| `room 150%` | More of the room, or less: 0% to 300% | The size of the echo |
+| `room church` | A room of their own | |
+| `bass`, `middle`, `treble` | The tone, `up` or `down` | Below 200 Hz, around 1000 Hz, above 4000 Hz; 100% is 12 dB |
+| `even 40%` | Loud and soft notes closer together | At 100%, three quarters of the difference goes; at most 12 dB |
+
+These stand after `use Violin as vi`, or in `play` for a whole piece. In `play` they are added to those of each player.
+
+**While the music plays,** `volume` and `pan` can change:
+
+| Written in a composition | Meaning |
+|---|---|
+| `vi. volume 40%` | The violin, from here on |
+| `volume 40%` | Everyone, from here on |
+| `at measure 5 vi. pan left 30%` | From measure 5 on |
+| `at measure 5 to 8 vi. volume 40%` | Only in these measures |
+| `at measure 5 to 8 vi. volume 40% to 90%` | Slowly, over these measures. Then it stays at 90% |
+
+- A new volume of a player replaces the one from `use`. A volume for everyone is multiplied with it.
+- A repeat plays the changes again, as they stand in the measures.
+- `volume` is the hand of the sound engineer. For how strongly people play there are `p`, `f`, `cresc` and `dim`: a soft trumpet sounds different, not only less loud.
+- `fade in 3 seconds` and `fade out 5 seconds` in a composition or in `main` are for everything in it.
+
+**Sound files:** `play "sounds/rain.ogg"` in `main` plays a recording: `.wav`, `.flac`, `.mp3`, `.ogg`, `.opus` or `.m4a`, from the folder of the piece, and all together at most 20 minutes long. It takes the same options as a piece, apart from measures and tempo. It is as loud as it was recorded, and has no echo unless you write `room`.
+
+## Loud enough, not too loud
+
+- Nothing is ever distorted. Where the music would be too loud, Muse turns it down for a moment, and stays 1 dB below the limit. From 3 dB on it says so.
+- `muse loudness song.muse` tells how loud the piece and each player are, and where the loudest place is.
+- `muse render song.muse --loudness streaming` makes the file as loud as music on Spotify or YouTube, −14 LUFS. A number such as `-16` works too. The result is within 0.1.
+- `muse render song.muse --players` also writes one `.wav` for each player, for other music programs. Played together, these files are exactly the whole piece.
+
+LUFS is the usual measure for how loud people hear music (ITU-R BS.1770, EBU R 128).
 
 ## Pieces together
 
@@ -83,7 +124,7 @@ Players sit in a room with a soft echo. One to four players get a small room, an
 
 - `volume` and `pan` in `play` are added to those of each player.
 - `fade in 3 seconds` grows evenly from silence. Two fades that do not both fit share the time.
-- In MIDI, a fade is controller 11 (expression).
+- In MIDI, a fade or a change of volume is controller 11 (expression), and a change of side is controller 10. Tone, `even`, rooms and sound files are not in MIDI.
 
 ## Recorded sounds
 

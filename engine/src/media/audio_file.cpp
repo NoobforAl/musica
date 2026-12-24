@@ -135,7 +135,7 @@ AVSampleFormat chooseFormat(const AVCodec* codec) {
 
 } // namespace
 
-Audio readAudio(const std::filesystem::path& file, int rate) {
+Audio readAudio(const std::filesystem::path& file, int rate, double longest) {
     if (rate <= 0) fail("the sample rate must be above zero");
     const std::string name = shown(file);
 
@@ -191,6 +191,7 @@ Audio readAudio(const std::filesystem::path& file, int rate) {
                 fromRate = frame->sample_rate;
             }
             append(swr.get(), out, frame->extended_data, frame->nb_samples);
+            if (double(out.frames()) > longest * rate) fail("there is too much sound in " + name);
             av_frame_unref(frame.get());
         }
     };

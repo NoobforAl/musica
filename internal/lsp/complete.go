@@ -10,6 +10,7 @@ import (
 	"muselang/docs"
 	"muselang/internal/diag"
 	"muselang/internal/instrument"
+	"muselang/internal/ir"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
 )
@@ -183,6 +184,14 @@ func (s *server) complete(f *file, p position) any {
 		}
 	case before.Is("pan"):
 		l.words("1", []string{"left", "right", "center"})
+	case before.Is("room"):
+		l.words("1", ir.Rooms)
+	case before.Is("bass") || before.Is("middle") || before.Is("treble"):
+		if block == "use" || block == "play" {
+			l.words("1", []string{"up", "down"})
+		}
+	case before.Is("fade"):
+		l.words("1", []string{"in", "out"})
 	case before.Is("feel"):
 		l.words("1", []string{"natural", "swing"})
 	case before.Is("pickup") || before.Is("tempo"):
@@ -202,7 +211,7 @@ func (s *server) complete(f *file, p position) any {
 			l.words("1", syntax.Words("credit"))
 		}
 	case block == "use":
-		l.words("1", []string{"label", "volume", "pan"})
+		l.wordsIn("play", "1", syntax.Words("setup"))
 	case block == "ensemble":
 	case block == "instrument" || block == "layer":
 		if block == "instrument" && len(x.line) == 0 {
@@ -213,7 +222,7 @@ func (s *server) complete(f *file, p position) any {
 		l.wordsIn(block, "1", syntax.Words("option"))
 	case block == "main":
 		if len(x.line) == 0 {
-			l.words("1", []string{"play", "tempo", "meter"})
+			l.words("1", []string{"play", "tempo", "meter", "room", "fade"})
 		}
 	default:
 		n.music(l, x, block, at)

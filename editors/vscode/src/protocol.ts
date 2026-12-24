@@ -53,11 +53,30 @@ export interface SoundReady {
 	missing?: Missing;
 }
 
+export interface SoundWish {
+	/** An address, file:///... Its ending chooses the format. */
+	file: string;
+	/** Empty for main. */
+	piece: string;
+	/** As loud as music on streaming services. */
+	streaming: boolean;
+	/** Also one file for each player. */
+	players: boolean;
+	/** Files of players may replace others. */
+	replace: boolean;
+}
+
 export interface SavedSound {
 	seconds: number;
-	/** The loudest moments were cut off. */
+	/** Such as -14.0 LUFS. An older muse does not say it. */
+	loudness?: string;
+	/** The loudest moments were turned down much. */
 	tooLoud: boolean;
+	/** How many files for single players there are. */
+	players?: number;
 	warnings: string[];
+	/** Nothing was saved, because these files of players exist already. */
+	exist?: string[];
 }
 
 export interface Missing {

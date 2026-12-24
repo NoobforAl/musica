@@ -39,6 +39,7 @@ Usage:
   muse play [file]      Play a piece
   muse render [file] [out.wav]
                         Save a piece as sound: .wav .flac .mp3 .ogg .opus .m4a
+  muse loudness [file]  Tell how loud a piece and each of its players are
   muse score [file] [out.html]
                         Write the sheet music: .html to read and print, or .svg
   muse import song.musicxml [out.muse]
@@ -61,7 +62,7 @@ For view, and for fmt to write the file that way:
   --by measure          Everyone together, measure by measure
   --only alto,tenor     Show only these players (view only)
 
-For play and render:
+For play, render and loudness:
   --from "bar 12"       Start at this measure
   --piece Name          Choose one of several pieces in the file
   --volume 70%          Make everything softer or louder
@@ -69,6 +70,10 @@ For play and render:
   --simple              Use only the built-in sounds
   --feel natural        Play like a person: exact, natural or swing.
                         Without it, the word feel in the piece decides
+
+For render:
+  --loudness streaming  As loud as on Spotify and YouTube, or a number in LUFS
+  --players             Write one more .wav file for each player
 
 For score and export musicxml:
   --piece Name          Choose one of several pieces in the file
@@ -138,6 +143,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return play(rest, os.Stdin, stdout, stderr)
 	case "render":
 		return render(rest, stdout, stderr)
+	case "loudness":
+		return loudness(rest, stdout, stderr)
 	case "import":
 		return importFile(rest, stdout, stderr)
 	case "score":

@@ -4,14 +4,14 @@ For writing `.muse` files. Muse is a text language for composing music.
 
 - **Play:** press the play button at the top right, or F5. The notes that sound are marked in the text. Ctrl+F5 plays from the cursor, Shift+F5 stops.
 - **Help under the mouse:** hold the mouse over a word to see what it means, with an example. It works for keywords, instruments, patterns, files and notes.
-- **Mistakes** are underlined while you type. Press Ctrl+. on one to see how to correct it.
+- **Mistakes** show as soon as you open a file and while you type: underlined, with the message at the end of the line. The status bar says how many there are; click there to go to the next one. Press Ctrl+. on one to see how to correct it.
 - **Suggestions** appear while you type, or press Ctrl+Space.
 - **Rename** a player or a pattern everywhere with F2. Go to where it is made with F12.
 - **Snippets:** type `composition`, `measure`, `part` or `pattern` and press Tab.
 - **Code, Both, Paper:** three buttons at the top right show only the code, only the music on paper, or both side by side. The paper changes while you type. Click a note to go to its place in the code.
 - **How the paper looks:** at the top of the paper, choose **Handwritten**, like a page someone wrote with a pen, **Printed**, or **Blocks**, notes over time. Ctrl and the mouse wheel change the size.
 - **Mistakes on the paper:** a note with a mistake has a full ring, one with a warning a dashed ring. Hold the mouse over it to read why. The list at the top says how to correct each one; click a line to go there.
-- **Export:** save the paper as PNG (300 points per inch), PDF, SVG or a web page, or save the sound as WAV, MP3, FLAC, Ogg, Opus or M4A. Sound needs the audio engine `muse-engine`, which comes with this extension.
+- **Export:** save the paper as PNG (300 points per inch), PDF, SVG or a web page, or save the sound as WAV, MP3, FLAC, Ogg, Opus or M4A. A sound can be as loud as on streaming services, or come with one file for each player. Sound needs the audio engine `muse-engine`, which comes with this extension.
 
 New here? Run `Muse: New Piece`, or open **Write Your First Music with Muse** on VS Code's Welcome page.
 
@@ -31,6 +31,7 @@ pattern Climb(root) {
 | Setting | Meaning |
 |---|---|
 | `muse.playability` | Warn about music that people cannot play. On at first. To say how good the player is, write a file `muse.toml` beside the music, with `[lint]` and `profile = "beginner"` |
+| `muse.showMistakesInText` | Write each mistake and warning at the end of its line. On at first |
 | `muse.path` | Use another copy of `muse` |
 
 ## What the colours mean

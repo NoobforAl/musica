@@ -2,41 +2,93 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <numbers>
+#include <stdexcept>
+
+#include "media/audio_file.h"
 
 namespace muse::schedule {
 
 namespace {
 
+static_assert(effects::Limiter::kLate == kBlock);
+
 constexpr float kSilent = 0.0001F; // -80 dB
 constexpr std::ptrdiff_t kSamples = std::ptrdiff_t(kBlock) * 2;
-constexpr int kLongestTail = 10; // seconds that the last notes may ring
+constexpr int kLongestTail = 10;        // seconds that the last notes may ring
+constexpr double kClipSeconds = 1200;   // of all different sound files in one piece
+constexpr double kSoftEnd = 0.005;      // seconds; a clip that is cut off would click
+constexpr double kMiddle = 0.707106781; // half the power on each side
+
+// Sound files of the plan, each read once.
+class Files {
+public:
+    explicit Files(int rate) : rate_(rate) {}
+
+    std::vector<float> stereo(const std::string& name) {
+        auto& samples = files_[name];
+        if (!samples.empty()) return samples;
+        const std::filesystem::path file(std::u8string(name.begin(), name.end()));
+        auto audio = media::readAudio(file, rate_, left_);
+        if (audio.samples.empty()) throw std::runtime_error("there is no sound in " + name);
+        left_ -= double(audio.frames()) / rate_;
+        if (audio.channels == 2) return samples = std::move(audio.samples);
+        samples.reserve(audio.samples.size() * 2);
+        for (const float s : audio.samples) samples.insert(samples.end(), 2, s);
+        return samples;
+    }
+
+private:
+    int rate_;
+    double left_ = kClipSeconds;
+    std::map<std::string, std::vector<float>> files_;
+};
 
 } // namespace
 
-Renderer::Renderer(const plan::Plan& plan, int rate)
-    : rate_(rate), gain_(plan.gain), end_(plan::frame(plan.length, rate)) {
-    if (plan.roomSeconds > 0 && plan.roomAmount > 0) room_.emplace(plan.roomSeconds, plan.roomAmount, rate);
+Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
+    : rate_(rate), apart_(apart), gain_(plan.gain), end_(plan::frame(plan.length, rate)), limiter_(rate) {
+    Files files(rate);
+    const auto curve = [&](const std::vector<plan::Point>& points) {
+        Curve out;
+        for (const auto& point : points) out.push_back({plan::frame(point.at, rate), point.value});
+        return out;
+    };
+    if (!apart) groupOf("");
     for (const auto& track : plan.tracks) {
         const bool recorded = !track.sfz.empty();
-        // Moving a sound to one side keeps its power the same. In the middle nothing changes.
-        const double angle = (track.pan + 1) * std::numbers::pi / 4;
-        const double gain = track.gain * (recorded ? track.sfzGain : 1) * std::numbers::sqrt2;
-        tracks_.push_back(
-            {recorded ? voices::makeSampler(track.sfz, track.sfzText, rate) : voices::makeSynth(track.synth, rate),
-             float(gain * std::cos(angle)),
-             float(gain * std::sin(angle)),
-             {},
-             {}});
-        for (const auto& point : track.fade) tracks_.back().fade.push_back({plan::frame(point.at, rate), point.gain});
+        const size_t group = apart ? groupOf(track.name) : 0;
+        Track made{nullptr,
+                   {},
+                   {},
+                   track.gain * (recorded ? track.sfzGain : 1),
+                   track.pan,
+                   track.echo,
+                   effects::Tone(track.bass, track.middle, track.treble, rate),
+                   effects::Even(track.even, recorded ? track.sfzGain : 1, rate),
+                   {},
+                   curve(track.pans),
+                   group,
+                   spaceOf(groups_[group], track.room.value_or(plan.room)),
+                   {}};
+        if (!track.clip.empty()) made.sound = files.stereo(track.clip);
+        else if (recorded) made.instrument = voices::makeSampler(track.sfz, track.sfzText, rate);
+        else made.instrument = voices::makeSynth(track.synth, rate);
+        for (const auto& fade : track.fades)
+            if (!fade.empty()) made.fades.push_back(curve(fade));
+        tracks_.push_back(std::move(made));
     }
     for (const auto& note : plan.notes) {
         const auto start = plan::frame(note.start, rate);
         const auto end = std::max(start + 1, plan::frame(note.start + note.length, rate));
-        auto& events = tracks_[note.track].events;
+        auto& events = tracks_[size_t(note.track)].events;
         events.push_back({start, note.key, note.velocity});
         events.push_back({end, note.key, 0});
     }
+    for (const auto& clip : plan.clips)
+        tracks_[size_t(clip.track)].clips.push_back(
+            {plan::frame(clip.start, rate), plan::frame(clip.start + clip.length, rate)});
     // At the same sample, notes end before others begin.
     for (auto& track : tracks_)
         std::stable_sort(track.events.begin(), track.events.end(), [](const Event& a, const Event& b) {
@@ -44,55 +96,159 @@ Renderer::Renderer(const plan::Plan& plan, int rate)
         });
 }
 
+size_t Renderer::groupOf(const std::string& name) {
+    const auto found = std::find_if(groups_.begin(), groups_.end(), [&](const Group& g) { return g.name == name; });
+    if (found != groups_.end()) return size_t(found - groups_.begin());
+    groups_.push_back({name, {}, std::vector<float>(size_t(kSamples)), std::vector<float>(size_t(kSamples))});
+    return groups_.size() - 1;
+}
+
+std::optional<size_t> Renderer::spaceOf(Group& group, const plan::Room& size) const {
+    if (size.seconds <= 0 || size.amount <= 0) return {};
+    for (size_t i = 0; i < group.spaces.size(); ++i)
+        if (group.spaces[i].size == size) return i;
+    group.spaces.push_back({size, effects::Room(size.seconds, size.amount, rate_)});
+    return group.spaces.size() - 1;
+}
+
 void Renderer::seek(plan::Flicks time) {
-    position_ = plan::frame(std::max<plan::Flicks>(0, time), rate_);
+    position_ = ahead_ = plan::frame(std::max<plan::Flicks>(0, time), rate_);
     quiet_ = 0;
-    if (room_) room_->silence();
+    started_ = false;
+    more_ = true;
+    limiter_.silence();
+    for (auto& group : groups_) {
+        std::fill(group.now.begin(), group.now.end(), 0.0F);
+        for (auto& space : group.spaces) space.room.silence();
+    }
     for (auto& track : tracks_) {
-        track.instrument->silence();
+        track.tone.silence();
+        track.even.silence();
+        if (track.instrument) track.instrument->silence();
         track.next = size_t(std::partition_point(track.events.begin(), track.events.end(),
-                                                 [&](const Event& event) { return event.at < position_; }) -
+                                                 [&](const Event& event) { return event.at < ahead_; }) -
                             track.events.begin());
     }
 }
 
-float Renderer::loudness(const std::vector<Point>& fade, std::int64_t at) {
-    if (at <= fade.front().at) return fade.front().gain;
-    for (size_t i = 1; i < fade.size(); ++i) {
-        const auto &a = fade[i - 1], &b = fade[i];
-        if (at < b.at) return a.gain + ((b.gain - a.gain) * float(at - a.at) / float(b.at - a.at));
-    }
-    return fade.back().gain;
+float Renderer::value(const Curve& curve, std::int64_t at) {
+    const auto after = std::partition_point(curve.begin(), curve.end(), [&](const Point& p) { return p.at <= at; });
+    if (after == curve.begin()) return curve.front().value;
+    if (after == curve.end()) return curve.back().value;
+    const auto& a = *std::prev(after);
+    return a.value + ((after->value - a.value) * float(at - a.at) / float(after->at - a.at));
 }
 
-bool Renderer::block(float* out) {
-    if (position_ >= end_ && (quiet_ >= rate_ / 10 || position_ >= end_ + (std::int64_t(kLongestTail) * rate_)))
-        return false;
-    std::fill_n(out, kSamples, 0.0F);
-    for (auto& track : tracks_) {
-        for (; track.next < track.events.size() && track.events[track.next].at < position_ + kBlock; ++track.next) {
+// Moving a sound to one side keeps its power the same. In the middle nothing changes.
+std::array<float, 2> Renderer::sides(const Track& track, std::int64_t at) {
+    const double pan = std::clamp(double(track.pan) + (track.pans.empty() ? 0 : value(track.pans, at)), -1.0, 1.0);
+    const double angle = (pan + 1) * std::numbers::pi / 4;
+    return {float(track.gain * std::cos(angle) / kMiddle), float(track.gain * std::sin(angle) / kMiddle)};
+}
+
+void Renderer::addClips(Track& track) {
+    left_.fill(0);
+    right_.fill(0);
+    const auto length = std::int64_t(track.sound.size() / 2);
+    const auto soft = std::max<std::int64_t>(1, std::int64_t(kSoftEnd * rate_));
+    for (const auto& clip : track.clips) {
+        const auto until = std::min(clip.until, clip.from + length);
+        const bool cut = clip.until < clip.from + length;
+        for (auto at = std::max(ahead_, clip.from); at < std::min(ahead_ + kBlock, until); ++at) {
+            const float gain = cut ? std::min(1.0F, float(until - at) / float(soft)) : 1.0F;
+            left_[size_t(at - ahead_)] += track.sound[size_t(at - clip.from) * 2] * gain;
+            right_[size_t(at - ahead_)] += track.sound[(size_t(at - clip.from) * 2) + 1] * gain;
+        }
+    }
+}
+
+// Fills left_ and right_ with one track, up to where it joins the others.
+void Renderer::play(Track& track) {
+    if (track.instrument) {
+        for (; track.next < track.events.size() && track.events[track.next].at < ahead_ + kBlock; ++track.next) {
             const auto& event = track.events[track.next];
-            const int offset = int(event.at - position_);
+            const int offset = int(event.at - ahead_);
             if (event.velocity > 0) track.instrument->noteOn(offset, event.key, event.velocity);
             else track.instrument->noteOff(offset, event.key);
         }
         track.instrument->render(left_.data(), right_.data(), kBlock);
-        if (!track.fade.empty()) {
-            for (int i = 0; i < kBlock; ++i) {
-                const float gain = loudness(track.fade, position_ + i);
-                left_[size_t(i)] *= gain;
-                right_[size_t(i)] *= gain;
-            }
-        }
-        for (size_t i = 0; i < size_t(kBlock); ++i) {
-            out[2 * i] += left_[i] * track.left * gain_;
-            out[(2 * i) + 1] += right_[i] * track.right * gain_;
+    } else {
+        addClips(track);
+    }
+    track.tone.run(left_.data(), right_.data(), kBlock);
+    track.even.run(left_.data(), right_.data(), kBlock);
+    for (const auto& fade : track.fades) {
+        // Most of the time nothing changes in a block.
+        const auto inside = std::partition_point(fade.begin(), fade.end(), [&](auto& p) { return p.at <= ahead_; });
+        const float first = value(fade, ahead_);
+        const bool same =
+            (inside == fade.end() || inside->at >= ahead_ + kBlock) && value(fade, ahead_ + kBlock) == first;
+        for (int i = 0; i < kBlock; ++i) {
+            const float gain = same ? first : value(fade, ahead_ + i);
+            left_[size_t(i)] *= gain;
+            right_[size_t(i)] *= gain;
         }
     }
-    if (room_) room_->add(out, kBlock);
-    position_ += kBlock;
-    const bool silent = std::all_of(out, out + kSamples, [](float s) { return std::abs(s) < kSilent; });
+}
+
+// Makes the next block, before the limiter. Returns false once everything has died away.
+bool Renderer::mix(Block& out) {
+    if (ahead_ >= end_ && (quiet_ >= rate_ / 10 || ahead_ >= end_ + (std::int64_t(kLongestTail) * rate_))) return false;
+    out.fill(0);
+    for (auto& group : groups_) {
+        std::fill(group.now.begin(), group.now.end(), 0.0F);
+        for (auto& space : group.spaces) space.in.fill(0);
+    }
+    const float gain = gain_ * lift_;
+    for (auto& track : tracks_) {
+        play(track);
+        const auto from = sides(track, ahead_), to = track.pans.empty() ? from : sides(track, ahead_ + kBlock);
+        auto& group = groups_[track.group];
+        float* send = track.space ? group.spaces[*track.space].in.data() : nullptr;
+        for (size_t i = 0; i < size_t(kBlock); ++i) {
+            const float part = float(i) / kBlock;
+            const float left = left_[i] * (from[0] + ((to[0] - from[0]) * part)) * gain;
+            const float right = right_[i] * (from[1] + ((to[1] - from[1]) * part)) * gain;
+            group.now[2 * i] += left;
+            group.now[(2 * i) + 1] += right;
+            if (!send) continue;
+            send[2 * i] += left * track.echo;
+            send[(2 * i) + 1] += right * track.echo;
+        }
+    }
+    for (auto& group : groups_) {
+        for (auto& space : group.spaces) space.room.add(space.in.data(), group.now.data(), kBlock);
+        for (size_t i = 0; i < out.size(); ++i) out[i] += group.now[i];
+    }
+    ahead_ += kBlock;
+    const bool silent = std::all_of(out.begin(), out.end(), [](float s) { return std::abs(s) < kSilent; });
     quiet_ = silent ? quiet_ + kBlock : 0;
+    return true;
+}
+
+bool Renderer::block(float* out) {
+    Block next;
+    if (!started_) { // the limiter hears one block before it lets the first one out
+        started_ = true;
+        more_ = mix(next);
+        if (more_) limiter_.run(next.data());
+    }
+    if (!more_) return false;
+    if (apart_)
+        for (auto& group : groups_) std::copy(group.now.begin(), group.now.end(), group.out.begin());
+    more_ = mix(next);
+    if (!more_) next.fill(0);
+    limiter_.run(next.data());
+    std::copy(next.begin(), next.end(), out);
+    if (apart_) {
+        for (auto& group : groups_) {
+            for (size_t i = 0; i < size_t(kBlock); ++i) {
+                group.out[2 * i] *= limiter_.gains()[i];
+                group.out[(2 * i) + 1] *= limiter_.gains()[i];
+            }
+        }
+    }
+    position_ += kBlock;
     return true;
 }
 
