@@ -27,7 +27,7 @@ Everything else in Go uses the standard library: the parser, the checker, JSON a
 
 ### Brought in by sfizz
 
-These come automatically. Their notices must also be included when Muse is released.
+Abseil, SIMDe, pugixml, WavPack, dr_libs and libaiff are downloaded; the others are part of sfizz's own code. Their notices must also be included when Muse is released.
 
 | Licence | Packages |
 |---|---|
@@ -60,17 +60,18 @@ You need Go 1.27, CMake 3.28, Ninja and a C++20 compiler.
 # Go
 go test ./internal/deps/
 
-# C++ (the first run takes about 5 minutes and uses about 550 MB of disk space)
+# C++ (the first run takes a few minutes and uses about 200 MB of disk space)
 cmake -S engine -B engine/build/deps -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
 ninja -C engine/build/deps
 engine/build/deps/muse-deps-test
 ```
 
-The C++ downloads listed in our own file are checked against a SHA-256 sum. The ones sfizz brings in are fixed to a version, without a sum.
+Every C++ download, including the ones for sfizz, is fixed to an exact commit and checked against a SHA-256 sum. If a file changes, the build stops.
 
 ## Adding a package
 
 1. Is it really needed now, or can the standard library do it?
 2. Read its licence file, not only the label on GitHub.
 3. Pin an exact version and add a test here for the job it does.
-4. Add it to this page.
+4. For C++, use an exact commit and a SHA-256 sum. Check whether the package downloads others, and pin those too.
+5. Add it to this page.
