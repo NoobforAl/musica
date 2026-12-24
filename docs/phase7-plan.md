@@ -20,7 +20,7 @@ MusicXML in and out, MIDI in, and score drawing through Verovio. See the [MusicX
 - `muse export musicxml` (4.0, partwise), with a report of anything lost.
 - `muse score`: SVG for a full score or a single part.
 - `muse import` for MusicXML, `.mxl` and MIDI, giving formatted `.muse` source.
-- Lyrics, grace notes, ornaments, fermatas, tremolo.
+- Printed words with verses, credits in every export, grace notes, ornaments, fermatas, tremolo.
 - D.C., D.S., coda; piano staves; percussion notation.
 - Concert-pitch and transposed scores.
 
@@ -33,7 +33,7 @@ MusicXML in and out, MIDI in, and score drawing through Verovio. See the [MusicX
 | 3 | Export core: notes, voices, tuplets, ties, dynamics | `export/musicxml` | 1, 2 |
 | 4 | Transposition, including keys | `export/musicxml` | 3 |
 | 5 | Repeats, endings and navigation marks | `ir`, `export/musicxml` | 3 |
-| 6 | Lyrics: design, test with choir musicians, implement | `syntax`, `ir` | |
+| 6 | Words: two on one note, printing; test with choir musicians | `syntax`, `ir` | |
 | 7 | Ornaments, grace notes, fermatas | `syntax`, `ir` | |
 | 8 | Verovio as an external program | `export` | 3 |
 | 9 | MusicXML import | `importer/musicxml` | 3 |
@@ -41,6 +41,7 @@ MusicXML in and out, MIDI in, and score drawing through Verovio. See the [MusicX
 
 ## Architectural decisions
 
+- Never drop credits silently; the export report lists what a format cannot hold.
 - Export from the Music IR, never from the Performance Plan.
 - Export pieces, not arrangements.
 - Leave page layout to the receiving program.

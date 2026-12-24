@@ -30,7 +30,8 @@ The MVP is the result of **phases 1 to 4**. It answers one question: *will a mus
 |---|---|---|
 | `muse init` | Create a project | 2 |
 | `muse check` | Report errors | 2 |
-| `muse fmt` | Format source | 2 |
+| `muse fmt` | Format source; `--by part` or `--by measure` changes the view | 2, 4 |
+| `muse view` | Show the other view, or only some players | 4 |
 | `muse export midi` | Write MIDI | 3 |
 | `muse play` | Play a piece or arrangement, optionally from a bar | 3 |
 | `muse render` | Write audio | 3 |
@@ -98,6 +99,7 @@ Messages use musical terms: "bar 5 has 3½ beats but 4/4 needs 4", never "unexpe
 
 - Every sample library needs its own review, since "free" often excludes redistribution or commercial use.
 - CI generates the third-party notices file and fails on an unapproved licence.
+- Music has its own credits and licences, separate from Muse's. See [credits](12-views-and-model.md#credits-and-licences).
 - A specialist should review licensing before a commercial release.
 
 ## Risks
@@ -134,6 +136,6 @@ Messages use musical terms: "bar 5 has 3½ beats but 4/4 needs 4", never "unexpe
 
 1. Is Verovio's output good enough without manual layout control?
 2. Should `follow` scale a piece's internal tempo changes instead of ignoring them?
-3. How are lyrics written for a four-part choir without cluttering the notes?
+3. Should singers with the same words share one line of text?
 4. How is language stability promised across editions?
 5. Who maintains the official instrument library?

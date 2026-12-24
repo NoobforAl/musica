@@ -12,8 +12,7 @@ composition Nocturne {
     measure 1 {
         vi.D5 quarter  F5 quarter  A5 half
         vc.D3 whole
-        pf.chord D4 F4 A4 half
-        pf.chord C4 E4 G4 half
+        pf.chord D4 F4 A4 half  chord C4 E4 G4 half
     }
 
     measure 2 {

@@ -68,15 +68,48 @@ Sharing must give an ordinary length. Three notes alone in a 4/4 measure are an 
 ## Who plays?
 
 - `vi.` holds until the end of the line, so `vi.D5 F5 A5` is all violin. Writing `vi.D5 vi.F5 vi.A5` is also fine.
-- Two lines for the same instrument in one measure follow each other.
+- Spaces after the dot are allowed, to line up columns.
+- In a measure, all lines start together. A second line for the same player needs `then` (after the line above) or `also` (at the same time, such as a left hand).
+- One line has one player.
 - A `part` can hold notes without `measure`. They follow each other and Muse counts the measures, so every note needs a length.
 - With `instrument Piano` in the composition, or inside a `part`, no short name is needed.
+
+### Naming players
+
+```muse
+use Violin as violin1 { label "Violin I"   pan left 30%  volume 90% }
+use Violin as violin2 { label "Violin II" }
+```
+
+`label` is the printed name. To reuse the same players in many pieces, put them in an `ensemble` in its own file. Then write `use "my-orchestra"` and, in the composition, `players MyOrchestra`.
+
+## By measure or by part?
+
+Both describe the same music, and Muse can turn one into the other. See [views](../design/12-views-and-model.md).
+
+| By measure: what sounds together | By part: one player's line |
+|---|---|
+| `measure 1 { vi.D5  vc.D3 }`, each on its own line | `part vi { measure 1 { D5 } }` |
+
+Start by measure. `tempo`, `meter` and `key` are for everyone, so they never go inside a `part`.
+
+## Loudness
+
+| Write | Covers |
+|---|---|
+| `f` alone on a line | Everyone in this composition, section or measure |
+| `f` alone on a line in a `part` | That player |
+| `at measure 3 f` | Everyone, measure 3 |
+| `D5 mp A5` | This player from A5, until their next loudness word or the end of the section |
+| `A5 with f` | Only this note |
+
+If several cover a note, the one that started last wins. See the [exact rules](../design/12-views-and-model.md#loudness).
 
 ## Notes
 
 - Letters or Do Re Mi, mixed freely: `vi.E5` and `vi.Mi5` are the same note.
 - `#` is sharp and `b` is flat: `F#5`, `Bb3`.
-- Without a number, a note uses the octave of the note before it: `D5 F A` is D5 F5 A5. An instrument starts at octave 4, or at 3 if it reads bass clef.
+- Without a number, a note uses the octave of the note before it on the line: `D5 F A` is D5 F5 A5. The first note on a line should have a number; without one, Muse uses octave 4, or 3 for low instruments.
 
 ## Singing
 
@@ -91,9 +124,30 @@ composition Chant {
 }
 ```
 
-- Write the note, then what is sung, then the length.
-- A hyphen at the end shows that the word continues: `"Mi-" "o"`.
-- A note with no text continues the last syllable.
+Short phrases can sit beside the notes, as above: the note, what is sung, then the length. For longer text, write the words under the line:
+
+```muse
+use Soprano as soprano
+
+composition "Dies irae" {
+    meter 4/4
+    language Latin
+
+    measure 1 {
+        soprano. D5 A4
+        sings    "Di-es"
+    }
+    measure 2 {
+        soprano. E5 A4 each quarter  rest half
+        sings    "i-rae,"
+    }
+}
+```
+
+- In `sings`, a space or a hyphen moves to the next note, and `_` holds the syllable for one more note.
+- The number of syllables must match the number of notes.
+- Beside notes, a hyphen at the end shows that the word continues: `"Mi-" "o"`.
+- Beside notes, a note with no text continues the last syllable.
 - Text with no note repeats the last note: `"Haaaa" 1`. If there was none yet, Muse picks a comfortable note for that voice and says which.
 
 | Write | Voice name |
@@ -118,6 +172,9 @@ Both forms mean the same, and both can have a short name: `use Soprano as so`.
 | Pattern | `pattern Arpeggio(root) { … }`, then `vi.Arpeggio(C4)` |
 | Pattern from a file | `use "patterns/basic" as te`, then `te.Arpeggio(C4)` |
 | Violin plays that | `vi.te.Arpeggio(C4)` |
+| The same note several times | `D4 x3 each quarter` |
+| A pattern several times | `vi.Arpeggio(C4) x2` |
+| The same as an earlier measure | `vi. same as measure 1` |
 | Loud, then softer | `f D5 half  dim C5 half` |
 | Repeat a note quickly, in sixteenths | `A4 quarter tremolo` |
 | Join two notes | `A5 eighth tie` |
@@ -129,31 +186,42 @@ For whoever builds the parser. `{ x }` means any number, `[ x ]` means optional,
 
 ```text
 file         = { NL | use | pattern | composition | main | instrument | ensemble } ;
-use          = "use" ( name | human | string ) [ "as" name ] ;
+use          = "use" ( name | human | string ) [ "as" name ] [ setup ] ;
+setup        = "{" { NL | "label" string | "volume" percent | pan } "}" ;
+pan          = "pan" ( "center" | ( "left" | "right" ) [ percent ] ) ;
 human        = "human" "(" ( "woman" | "man" ) [ "," ( "high" | "middle" | "low" ) ] ")" ;
 title        = name | string ;
 
 (* Compositions *)
-composition  = "composition" title "{" { NL | setting | part | section | order | music } "}" ;
+composition  = "composition" title "{" { NL | credits | order | section | block } "}" ;
+section      = "section" title "{" { NL | block } "}" ;
+block        = setting | at | wide | part | music ;
 setting      = "instrument" ( name | human )
+             | "players" name
              | "tempo" [ length "=" ] number [ "to" number ]
              | "meter" integer "/" integer
              | "key" PITCH ( "major" | "minor" )
              | "pickup" length
+             | "language" name
              | "by" string ;
-part         = "part" ( name | human ) "{" { NL | setting | music | item } "}" ;
-section      = "section" title "{" { NL | setting | part | music } "}" ;
+at           = "at" "measure" integer [ "to" integer ] ( setting | dynamic ) ;
+wide         = [ PREFIX ] dynamic ;
 order        = "order" title { "," title } ;
+part         = "part" ( name | human ) "{" { NL | music | item | sings } "}" ;
 music        = measure | repeatmusic | allow ;
-measure      = "measure" [ integer ] "{" { NL | item } "}" ;
-repeatmusic  = "repeat" integer "{" { NL | music | ending } "}" ;
-ending       = "ending" integer "{" { NL | music } "}" ;
+measure      = "measure" [ integer ] "{" [ line ] { NL [ line ] } "}" ;
+repeatmusic  = "repeat" integer "{" { NL | part | music | ending } "}" ;
+ending       = "ending" integer "{" { NL | part | music } "}" ;
 allow        = "allow" CODE string ;
 
 (* Inside a measure *)
-item         = { PREFIX } ( sound [ length ] { mark }
-                          | group | repeatnotes )
-             | "each" length | dynamic | "cresc" | "dim" ;
+line         = [ "then" | "also" ] item { item } | sings ;
+sings        = "sings" [ "verse" integer ] string ;
+item         = { PREFIX } ( sound [ length ] { mark } [ TIMES ]
+                          | group [ TIMES ] | repeatnotes
+                          | "same" [ "as" "measure" integer ]
+                          | dynamic | "cresc" | "dim" )
+             | "each" length { mark } ;
 sound        = pitch [ string ] | string | "rest" | "chord" pitch { pitch } | call ;
 group        = "{" { NL | item } "}" [ length ] ;
 repeatnotes  = "repeat" integer "{" { NL | item } "}" ;
@@ -161,8 +229,14 @@ pitch        = PITCH | LOWNAME { ( "+" | "-" ) interval } ;
 call         = CAPNAME [ "(" value { "," value } ")" ] { change } ;
 change       = ( "up" | "down" ) interval | "reversed" | "mirrored" PITCH | "stretched" number ;
 mark         = "tie" | "tremolo" | "trill" | "staccato" | "accent" | "tenuto" | "legato"
-             | "pizzicato" | "bowed" | "muted" | "hold" | "strum" ;
+             | "pizzicato" | "bowed" | "muted" | "hold" | "strum" | "with" dynamic ;
 dynamic      = "ppp" | "pp" | "p" | "mp" | "mf" | "f" | "ff" | "fff" ;
+
+(* Credits *)
+credits      = "credits" "{" { NL | credit | based } "}" ;
+based        = "based" "on" string "{" { NL | credit } "}" ;
+credit       = ( "composer" | "words" | "completed" | "arranger" | "editor" | "typesetter"
+               | "publisher" | "source" | "address" | "license" | "changes" | "remark" ) string ;
 
 (* Patterns *)
 pattern      = "pattern" name [ "(" LOWNAME [ "=" value ] { "," LOWNAME [ "=" value ] } ")" ]
@@ -173,13 +247,12 @@ main         = "main" "{" { NL | setting | play } "}" ;
 play         = "play" ( string | { PREFIX } call ) [ "on" ( name | human ) ]
                [ "{" { NL | option } "}" ] ;
 option       = "start" ( "measure" integer | time ) | "after" title
-             | "pan" ( "center" | ( "left" | "right" ) [ percent ] )
-             | "volume" percent | "repeat" integer
+             | pan | "volume" percent | "repeat" integer
              | "for" ( integer "measures" | time ) [ "cut" ]
              | "own" "tempo" | "fade" ( "in" | "out" ) time ;
 
 (* Making instruments *)
-ensemble     = "ensemble" name "{" { NL | name [ "as" name ] } "}" ;
+ensemble     = "ensemble" name "{" { NL | ( name | human ) [ "as" name ] [ setup ] } "}" ;
 instrument   = "instrument" name [ "like" name ] "{" { NL | property | layer } "}" ;
 layer        = "layer" name "{" { NL | property } "}" ;
 property     = "range" PITCH "to" PITCH | "clef" name | "written" ( "up" | "down" ) interval
@@ -201,14 +274,15 @@ name         = CAPNAME | LOWNAME ;
 | `PITCH` | `A` to `G` or `Do Re Mi Fa Sol La Si`; optional `#` `##` `b` `bb`; optional octave | `F#5`, `Mi4` |
 | `LENGTH` | `whole half quarter eighth sixteenth thirtysecond` or `w h q e s t`, with an optional dot | `quarter`, `q.` |
 | `INTERVAL` | A word or its short form | `perfectFifth`, `P5` |
-| `PREFIX` | A name and a dot, touching what follows | `vi.` |
+| `PREFIX` | A name and a dot; spaces may follow, to line up columns | `vi.` |
+| `TIMES` | `x` and a number | `x8` |
 | `CAPNAME` | Starts with a capital | `Arpeggio` |
 | `LOWNAME` | Starts with a small letter | `root`, `kick` |
 | `CODE` | A rule number | `P201` |
 
 ### Reading rules
 
-1. Comments run from `//` to the end of the line.
+1. Comments run from `//` to the end of the line, except inside quotes.
 2. A line break ends a line of notes. Elsewhere it is only a space.
 3. **Capitals matter** inside measures: `Arpeggio` is a pattern, while `root` or `kick` is a pattern's input or a drum.
 4. `chord` takes every note up to a length, `each`, a mark or the end of the line.
@@ -216,12 +290,15 @@ name         = CAPNAME | LOWNAME ;
 6. Measure numbers are optional. A skipped number means silence, and so does a part that ends early. Going backwards is an error.
 7. A pattern must state its lengths, unless it is written in measures.
 8. Text right after a note belongs to that note.
-9. A pattern that is longer than a measure must be the only thing its instrument plays there. It continues into the next measures, where that instrument must have nothing written.
+9. A loudness word alone on a line covers a block (`wide` in the grammar). In a measure it must come before the notes.
+10. A `tie` must lead to the same note, by the same player, straight after it.
+11. A short name cannot look like a length, such as `q`.
+12. A pattern that is longer than a measure must be the only thing its instrument plays there. It continues into the next measures, where that instrument must have nothing written.
 
 ## Open points
 
 | Point | Current choice |
 |---|---|
 | What is one beat in 6/8 or 12/8? | The lower number: an eighth. Musicians usually feel a dotted quarter |
-| Two hands on one piano | Two names: `use Piano as right` and `use Piano as left` |
+| One word line for several singers | Not allowed; each singer has their own |
 | Curved slur lines | `legato` only |

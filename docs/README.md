@@ -8,6 +8,7 @@ Muse is a text language for composing music. One source file can be played, expo
 
 - **Go** compiles the language. A small, separate **C++ program** makes the sound. They exchange simple messages, so neither depends on the other's internals.
 - The compiler builds a symbolic **Music IR** for notation and analysis, then a flat **Performance Plan** for audio and MIDI.
+- Music can be written **by measure or by part**. Both are views of the same IR.
 - Musical time uses exact fractions, so tuplets never drift.
 - Reusable music is one idea, the **`pattern`**. Patterns always finish and always give the same result.
 - **Playability analysis** is the distinctive feature. It is tested in phase 1 and appears in the first release.
@@ -78,6 +79,7 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 | [09 MVP, risks and review](design/09-mvp-risks-review.md) | Testing, security, licensing, self-critique |
 | [10 Audio tools](design/10-audio-tools.md) | C++ libraries, file formats and sound libraries |
 | [11 MusicXML](design/11-musicxml.md) | Mapping, tools, import and tests |
+| [12 Views and model](design/12-views-and-model.md) | By measure and by part, loudness, words, credits |
 
 ## Language specification (draft)
 
@@ -86,7 +88,7 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 | [Keywords](spec/keywords.md) | Every word and symbol, with examples |
 | [Instruments](spec/instruments.md) | Planned instruments, ranges and sound sources |
 | [Grammar](spec/grammar.md) | Diagrams, common patterns and formal rules |
-| [Examples](../examples/README.md) | 8 pieces to read, including Mozart's Dies irae, and deliberate mistakes |
+| [Examples](../examples/README.md) | 9 pieces to read, including Mozart's Dies irae, and deliberate mistakes |
 
 ## Before phase 1
 

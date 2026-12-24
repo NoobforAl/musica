@@ -69,8 +69,13 @@ A metre map converts bar and beat to musical position. Neither map refers to the
 ```text
 Project      { edition, pieces[], instruments[], arrangements[] }
 
-Piece        { id, name, metadata, meterMap, tempoMap, keyMap, parts[], tracks[] }
-Part         { id, name, instrument: InstrumentRef, staves, content: NodeRef }
+Piece        { id, name, credits, language, timeline, players[], cells, loudness[], lyrics[], tracks[] }
+Timeline     { measures[], sections[], repeats[], order, meterMap, tempoMap, keyMap }
+Player       { id, name, label, instrument: InstrumentRef, staves, volume, pan }
+Cell         { player, measure, span, lines: NodeRef[] | sameAs: CellRef }   // one per player and measure
+Loudness     { change: level | cresc | dim, players: all | PlayerRef, from, to }
+Syllable     { note: NoteRef, verse, text, kind, extends, language }
+Credits      { people[], license?, basedOn[], changes[], remarks[] }
 
 Node =
   | Note      { pitch, duration, tie, articulations[], playback? }
@@ -95,6 +100,8 @@ Clip         { asset: ContentHash, start, offset, length, gain, fades }
 
 Every node caches its total duration.
 
+Writing by measure and by part both fill the same `cells`. The view is a property of the source file, never of the IR. See [views and model](12-views-and-model.md).
+
 ### Example
 
 `repeat 2 { pulse(D2) }` becomes:
@@ -118,7 +125,7 @@ An event limit (1,000,000 by default, configurable) stops nested repeats from pr
 
 | Item | Owned by | Referenced by |
 |---|---|---|
-| Notes | A pattern or a part | Instances |
+| Notes | A pattern or a cell | Instances |
 | Tempo, metre, key | The piece | Nothing outside it |
 | Start, gain, pan, repeat | The arrangement item | Nothing |
 | Audio files | The project or a package, by content hash | Clips and instruments |

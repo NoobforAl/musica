@@ -50,6 +50,12 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | New syntax: `{ }` blocks, `measure`, `use … as …`, `vi.D5`, lengths as words. Replaces `C4:q`, `import`, `phrase`, `piece` and `arrangement` | The owner found the first version too close to programming |
 | 2026-12-24 | A layout with rows and `\|` was tried and rejected | Too many unfamiliar signs |
 | 2026-12-24 | Singing added: `human(woman, high)` and sung text on notes | Requested by the owner. Real sung words come in phase 10E |
+| 2026-12-24 | By measure and by part are two views of one Music IR, stored as cells (player × measure). By measure is the default | Owner's request; conversion tested on four examples. [Details](12-views-and-model.md) |
+| 2026-12-24 | A second line for one player needs `then` or `also` | It was unclear whether they sound together |
+| 2026-12-24 | Loudness covers the block, line or note where it is written; the latest start wins | Its scope was undefined |
+| 2026-12-24 | Words are syllables attached to notes | They must be checked, printed and later sung |
+| 2026-12-24 | No sung Latin is promised. Phase 10E tests an Italian voice first | No Latin support was found in OpenUtau |
+| 2026-12-24 | Credits and licences are part of the piece, the project and every export | Owner's request; the Requiem's source gives two different licence statements |
 
 ## Decisions the project owner must make
 

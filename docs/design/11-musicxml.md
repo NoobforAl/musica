@@ -41,10 +41,11 @@ MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and 
 | Piece | `score-partwise` | |
 | Part | `part` and `score-part` | |
 | Bar | `measure` | A pickup uses `implicit="yes"` |
+| View | Always written `score-partwise` | Muse's own view does not matter |
 | `C#4` | `step` C, `alter` 1, `octave` 4 | Spelling is kept |
-| `:q.` | `type` quarter, one `dot`, plus `duration` | Both the written and the sounding length are required |
+| `quarter.` | `type` quarter, one `dot`, plus `duration` | Both the written and the sounding length are required |
 | Tuplet | `time-modification` and `tuplet` | |
-| Tie `~` | `tie` (sound) **and** `tied` (drawing) | Omitting one is a common mistake |
+| `tie` | `tie` (sound) **and** `tied` (drawing) | Omitting one is a common mistake |
 | Chord | Following notes carry `chord` | |
 | Voices | `voice`, with `backup` to rewind | |
 | Staves | `staves`, `staff` | |
@@ -53,7 +54,8 @@ MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and 
 | Tempo | `metronome` **and** `sound tempo` | One is drawn, the other plays |
 | `repeat` with endings | `barline` with `repeat` and `ending` | Only when aligned with bars |
 | Written transposition | `transpose` | See below |
-| Lyrics | `lyric` with `syllabic` | |
+| Words | `lyric` with `syllabic`, `text` and `extend` | One `number` for each verse |
+| Credits | `identification`: `creator`, `rights`, `source`, `relation` | The rest in `miscellaneous` |
 | `gate`, `sound` | `attack` and `release` where possible | Often ignored by other programs |
 
 **Lost on export:** pattern names and parameters (the notes are kept), arrangements, clips, layers, gain and pan. Muse lists these in its export report.

@@ -1,0 +1,10 @@
+// Expected: error in measure 1. There are 3 syllables but only 2 notes.
+use Soprano as soprano
+
+composition WordsDoNotFit {
+    meter 4/4
+    measure 1 {
+        soprano. D5 A4
+        sings    "Di-es il-"
+    }
+}

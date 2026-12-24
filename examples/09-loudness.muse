@@ -1,0 +1,47 @@
+// Where you write a loudness word decides what it covers.
+use Violin as violin
+use Cello as cello
+use Piano as piano
+
+composition Loudness {
+    meter 4/4
+
+    p    // everyone, for the whole piece
+
+    section Calm {
+        measure 1 {
+            violin.  D5 F5 A5 F5
+            cello.   D3
+        }
+        measure 2 {
+            ff    // everyone, this measure only
+            violin.  D5 F5 A5 F5
+            cello.   D3
+        }
+        measure 3 {
+            violin.  D5 F5 A5 with f  F5     // only this one note is loud
+            cello.   D3
+        }
+    }
+
+    section Storm {
+        f    // everyone, this section only
+        measure 4 {
+            violin.  D5 F5  mp A5 F5         // violin only, from A5 on
+            cello.   D3
+        }
+        measure 5 {
+            violin.  D5 F5 A5 F5    // still mp
+            cello.   D3
+        }
+    }
+
+    section End {
+        measure 6 {
+            violin.  D5    // p again, from the top
+            cello.   D3
+            piano.   A4 half  F4 half        // right hand
+            also piano. D3 A3 D3 A3    // left hand, at the same time
+        }
+    }
+}

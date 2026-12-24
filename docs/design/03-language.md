@@ -21,6 +21,7 @@ This page explains *why* the language looks as it does. For how to write it, see
 | `vi.D5 F5 A5`, short name once for each line | Less typing. Repeating `vi.` is also allowed |
 | `D5 quarter`, `D5 q` or `D5 1` | Words are easy to learn, letters are fast, numbers count beats |
 | `each eighth` after many notes | Fast passages need the length only once |
+| By measure is the main way to write; by part is also supported | See everything that sounds together. Both are [views of one model](12-views-and-model.md) |
 | `use Violin as vi` | One word for instruments and files |
 | `pattern` covers reusable music and functions | One idea to learn |
 | `main` plays several compositions together | Each composition can still be played alone |
@@ -35,6 +36,7 @@ This page explains *why* the language looks as it does. For how to write it, see
 - **`staccato` and similar words** change how a note is played, not its length on paper.
 - **Repeats** always have a number, so a piece always ends. `play Rain { for 30 seconds }` plays only complete repeats unless you add `cut`.
 - **Patterns** can use other patterns, but not themselves.
+- **Loudness** covers the block, line or note where it is written. See the [rules](12-views-and-model.md#loudness).
 - **Tempo in `main`** applies to every composition it plays, unless one says `own tempo`. A composition is never changed by being played in `main`.
 - **Layer or ensemble?** One player making several sounds is a `layer`. Several players are an `ensemble`.
 
@@ -52,7 +54,7 @@ composition Chant {
 }
 ```
 
-The words are part of the music from the start, so they can be printed and checked. *Hearing* them comes in stages:
+The words are part of the music from the start, so they can be printed and checked. Longer text goes under the notes with `sings`. See [words and Latin](12-views-and-model.md#words). *Hearing* them comes in stages:
 
 | Stage | Sound | Phase |
 |---|---|---|
@@ -100,6 +102,8 @@ The second chord is an ordinary E minor and passes.
 [project]
 name = "evening"
 edition = "2027"
+authors = ["Your Name"]
+license = "CC-BY-4.0"       # for your music
 
 [dependencies]
 "maria/oud" = "1.2.0"
@@ -112,7 +116,7 @@ Only larger projects need it. Music never goes in it.
 
 ## Tested so far
 
-A throwaway parser, built from the grammar document, reads every example. A separate check adds up every measure. The hardest example is 21 measures of Mozart's [Dies irae](../../examples/07-requiem.muse) for nine parts. Its notes match the MIDI file published with the source score.
+A throwaway parser, built from the grammar document, reads every example. A separate check adds up every measure. The hardest example is 21 measures of Mozart's [Dies irae](../../examples/07-requiem.muse) for nine players. See [what it showed](12-views-and-model.md#what-the-requiem-showed).
 
 This shows the grammar is consistent. It does not show that musicians like it; phase 1 tests that.
 
@@ -122,6 +126,6 @@ This shows the grammar is consistent. It does not show that musicians like it; p
 |---|---|
 | Which lengths do people prefer: words, letters or beats? | Phase 1 user test |
 | Do people understand notes that share a measure? | Phase 1 user test |
-| Is `measure 1 { }` too much typing for long music? | Phase 1 user test |
+| Do people prefer writing by measure or by part? | Phase 1 user test |
 | What is one beat in 6/8? | Phase 1 user test |
-| Which languages should singers pronounce first? | Phase 10 |
+| Can an Italian voice sing Latin well enough? | Phase 10E |

@@ -20,7 +20,8 @@ Multiple files in one project. No remote packages.
 - `pattern` with inputs and defaults; patterns using patterns.
 - `up`, `down`, `stretched`, `reversed`, `mirrored`.
 - `repeat` with endings; `section` and `order`.
-- `use` for other files, and `muse.toml`.
+- `use` for other files, and `muse.toml` with authors and licence.
+- `muse view`, and `muse fmt --by part` or `--by measure`.
 - `main` and `play`: start by measure, second or relative position; volume, pan, repeat, `for` with `cut`; shared or own tempo.
 - `muse lint` and `muse explain` with proven checks: range, too many notes, guitar string conflicts.
 - A diagnostic inside a pattern also shows the call that caused it.
@@ -59,6 +60,7 @@ A maintained Go TOML parser. Nothing else new.
 ## Testing strategy
 
 - Compare pattern results with hand-written equivalents.
+- Every example, turned to the other view and back: same IR, and the same text after the first time.
 - Zero, one and many repetitions; limits that fall exactly on, just before and just after a boundary.
 - Transposition keeps spelling: up a fifth from F♯ gives C♯, not D♭.
 - Playing a piece alone and inside an arrangement at the same tempo gives the same events, apart from start, gain and pan.
@@ -69,6 +71,7 @@ A maintained Go TOML parser. Nothing else new.
 
 - [ ] Example 04 plays, and each composition in it plays alone.
 - [ ] "Impossible" gives the documented warning; the E minor chord does not.
+- [ ] The Requiem example changes view and back without any difference.
 - [ ] No false `proven` finding on the reference pieces.
 - [ ] A pattern calling itself is rejected with a clear message.
 - [ ] Nested repeats beyond the event limit stop quickly and clearly.

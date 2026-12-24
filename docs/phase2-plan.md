@@ -21,7 +21,8 @@ One file, one or more pieces, no sound yet.
 - Key, metre and tempo, including changes and ramps; pickup bars and bar checks.
 - Dynamics and basic articulations.
 - Lengths as words, letters, beats or `each`; notes that share a measure.
-- `part`, `use` for short names, and sung text on notes.
+- `measure` and `part`, stored as the same cells; `then`, `also`, `same`.
+- `use` for short names; `sings` with syllable checks; `language`; `credits`.
 - `repeat N`, without endings.
 - Commands: `muse init`, `muse check`, `muse fmt`, and a debug dump of the IR.
 
@@ -44,6 +45,7 @@ One file, one or more pieces, no sound yet.
 
 - Immutable IR nodes; every node has a source location.
 - `ir` does not depend on `syntax`.
+- One cell for each player and measure, whichever view was used. See [views and model](design/12-views-and-model.md).
 - Diagnostic codes are permanent once released.
 - All errors in a file are reported, up to a limit.
 

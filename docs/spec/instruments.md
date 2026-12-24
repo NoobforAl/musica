@@ -182,7 +182,7 @@ composition Groove {
     measure 1 {
         sax.G4 quarter.  A4 eighth  Bb4 half
         guitar.chord G3 Bb3 D4 quarter staccato  rest quarter
-        guitar.chord G3 Bb3 D4 quarter staccato  rest quarter
+        then guitar.chord G3 Bb3 D4 quarter staccato  rest quarter
         bass.G1 D2 G2 D2
         drums.kick snare kick snare
     }

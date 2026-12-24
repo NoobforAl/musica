@@ -1,0 +1,11 @@
+// Expected: error in measure 1. A loudness word on its own line covers the
+// whole measure, so it must come before the notes.
+use Violin as violin
+
+composition TooLate {
+    meter 4/4
+    measure 1 {
+        violin. D5 F5 A5 F5
+        ff
+    }
+}

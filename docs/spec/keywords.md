@@ -32,6 +32,8 @@ Each of these is followed by `{ }`.
 |---|---|---|
 | `use Violin as vi` | Then `vi.D5` is a violin note | 2 |
 | `use Soprano as so` | The same for a singer | 2 |
+| `use Violin as vi { label "Violin I" }` | Printed name; also `volume` and `pan` | 4 |
+| `players StringTrio` | In a composition: use the names from an ensemble | 5 |
 | `use "patterns/basic" as te` | Another file; then `te.Arpeggio(C4)` | 4 |
 | `use "maria/oud"` | A package made by someone else | 9 |
 
@@ -46,7 +48,17 @@ Each of these is followed by `{ }`.
 | `key` | `major` or `minor` | `key D minor` | 2 |
 | `pickup` | A short first measure | `pickup quarter` | 2 |
 | `by` | Composer | `by "W. A. Mozart"` | 2 |
+| `language` | Language of the words | `language Latin` | 2 |
+| `at measure` | A setting or loudness from outside the measure | `at measure 9 tempo 120` | 2 |
 | `order` | Order of the sections | `order Verse, Chorus, Verse` | 4 |
+
+## Lines in a measure
+
+| Word | Meaning | Example |
+|---|---|---|
+| `then` | Continues the same player's line above | `then piano. C4 half` |
+| `also` | The same player, at the same time | `also piano. C3 half` |
+| `same` | The same as this player's last measure, or another one | `violin. same as measure 1` |
 
 ## Notes
 
@@ -56,6 +68,7 @@ Each of these is followed by `{ }`.
 | `Do4`, `Mi4`, `Sol4` | The same with Do Re Mi. Do is always C |
 | `rest` | Silence |
 | `chord D4 F4 A4 half` | Notes together |
+| `D4 x3` | The same note three times |
 | `{ C5 D5 E5 } quarter` | Three notes in the time of one quarter |
 
 ## Lengths
@@ -78,10 +91,15 @@ A dot makes a note half as long again: `quarter.` or `q.`
 | `Soprano` `MezzoSoprano` `Alto` `Tenor` `Baritone` `Bass` | The same voices by name |
 | `A4 "Haaa" 2` | Sing "Haaa" on A4 for two beats |
 | `"Mi-" "o"` | A hyphen: the word continues |
+| `sings "Di-es i-rae"` | Words for the line above, one syllable for each note |
+| `_` | In `sings`: hold the syllable for one more note |
+| `sings verse 2 "…"` | Another verse |
 
 ## Loudness
 
 `ppp` `pp` `p` `mp` `mf` `f` `ff` `fff`, from softest to loudest. Write one before a note; it stays until the next.
+
+Alone on a line, it covers everyone in that composition, section or measure. `A5 with f` covers one note.
 
 `cresc` grows louder and `dim` grows softer, until the next loudness word.
 
@@ -126,6 +144,18 @@ Written after the length: `D5 quarter staccato`.
 | `fade` | `in` or `out` | `fade in 3 seconds` |
 
 Everything starts together unless you say otherwise.
+
+## Credits
+
+Inside `credits { }` in a composition. Each is followed by text in quotes.
+
+| Word | Meaning |
+|---|---|
+| `composer`, `words`, `completed`, `arranger` | People who made the work |
+| `based on "…" { }` | The edition or file it was copied from |
+| `editor`, `typesetter`, `publisher`, `source`, `address` | About that edition |
+| `license` | Its licence, such as `"CC0-1.0"` |
+| `changes`, `remark` | What was changed, and anything else to know |
 
 ## Making instruments (phase 5)
 

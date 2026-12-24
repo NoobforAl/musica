@@ -49,10 +49,11 @@ Five independent releases. Choose the order from user demand; the order below is
 3. Live-only endless repeats, refused by export and by normal checking.
 
 **10E**
-1. Compare OpenUtau, DiffSinger and NNSVS on the [Requiem example](../examples/07-requiem.muse).
-2. Turn sung text into speech sounds for each language.
-3. Run the singer as a separate program that returns audio; place it on the timeline as a clip.
-4. Voices as optional downloads, each with a clear licence and the singer's consent.
+1. Try the Latin words of the [Requiem example](../examples/07-requiem.muse) with an Italian voice. No Latin support was found in OpenUtau. If it fails, start with a supported language.
+2. Compare OpenUtau, DiffSinger and NNSVS.
+3. Turn sung text into speech sounds for each language.
+4. Run the singer as a separate program that returns audio; place it on the timeline as a clip.
+5. Voices as optional downloads, each with a clear licence and the singer's consent.
 
 ## Architectural decisions
 

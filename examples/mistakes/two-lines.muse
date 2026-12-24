@@ -1,0 +1,11 @@
+// Expected: error in measure 1. The piano has two lines. Are they played
+// one after the other ("then") or at the same time ("also")?
+use Piano as piano
+
+composition TwoLines {
+    meter 4/4
+    measure 1 {
+        piano. E5 half  D5 half
+        piano. C4 half  G3 half
+    }
+}

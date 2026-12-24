@@ -10,10 +10,11 @@ Pieces to read, to judge the language. **Muse cannot play them yet.**
 | [04 Main](04-main.muse) | Several compositions together |
 | [05 Parts](05-parts.muse) | One part for each instrument |
 | [06 Own instruments](06-own-instruments.muse) | Layers and ensembles |
-| [07 Requiem](07-requiem.muse) | **Hard:** 21 measures of Mozart's "Dies irae" for 4 singers, strings, organ and timpani |
+| [07 Requiem](07-requiem.muse) | **Hard:** 21 measures of Mozart's "Dies irae", written by measure, for 4 singers, strings, organ and timpani |
 | [08 Singing](08-singing.muse) | Voices and sung words |
+| [09 Loudness](09-loudness.muse) | Who a loudness word covers; two hands on one piano |
 
-The notes of the Requiem come from the [Mutopia Project](https://www.mutopiaproject.org) edition (CC0). Winds and brass are left out.
+The notes of the Requiem come from the [Mutopia Project](https://www.mutopiaproject.org) edition; its `credits` give the details. Winds and brass are left out.
 
 ## Mistakes
 
