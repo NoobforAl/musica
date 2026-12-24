@@ -2,7 +2,7 @@
 	"name": "muse-language",
 	"displayName": "Muse",
 	"description": "Write music as text: help while you type, and a play button. For Muse, a text language for composing music.",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"publisher": "muselang",
 	"license": "Apache-2.0",
 	"icon": "images/icon.png",
@@ -70,6 +70,13 @@
 		},
 		"commands": [
 			{
+				"command": "muse.newPiece",
+				"title": "New Piece",
+				"shortTitle": "Muse Piece",
+				"category": "Muse",
+				"icon": "$(new-file)"
+			},
+			{
 				"command": "muse.play",
 				"title": "Play",
 				"category": "Muse",
@@ -90,14 +97,37 @@
 			{
 				"command": "muse.showResult",
 				"title": "Show Result",
-				"category": "Muse",
-				"icon": "$(open-preview)"
+				"category": "Muse"
 			},
 			{
-				"command": "muse.saveResult",
-				"title": "Save Result as Image",
+				"command": "muse.viewCode",
+				"title": "Show the Code",
 				"category": "Muse",
-				"icon": "$(save-as)"
+				"icon": "$(code)"
+			},
+			{
+				"command": "muse.viewBoth",
+				"title": "Show Code and Paper",
+				"category": "Muse",
+				"icon": "$(split-horizontal)"
+			},
+			{
+				"command": "muse.viewPaper",
+				"title": "Show the Paper",
+				"category": "Muse",
+				"icon": {
+					"light": "images/paper-light.svg",
+					"dark": "images/paper-dark.svg"
+				}
+			},
+			{
+				"command": "muse.export",
+				"title": "Export as Picture, PDF or Sound",
+				"category": "Muse",
+				"icon": {
+					"light": "images/export-light.svg",
+					"dark": "images/export-dark.svg"
+				}
 			},
 			{
 				"command": "muse.restartServer",
@@ -114,29 +144,39 @@
 			"editor/title": [
 				{
 					"command": "muse.play",
-					"when": "resourceLangId == muse && !muse.playing",
+					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result) && !muse.playing",
 					"group": "navigation@1"
 				},
 				{
 					"command": "muse.stop",
-					"when": "resourceLangId == muse && muse.playing",
+					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result) && muse.playing",
 					"group": "navigation@1"
 				},
 				{
-					"command": "muse.showResult",
-					"when": "resourceLangId == muse",
-					"group": "navigation"
+					"command": "muse.viewCode",
+					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result) && muse.layout != code",
+					"group": "navigation@2"
 				},
 				{
-					"command": "muse.saveResult",
-					"when": "activeWebviewPanelId == muse.result",
-					"group": "navigation"
+					"command": "muse.viewBoth",
+					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result) && muse.layout != both",
+					"group": "navigation@3"
+				},
+				{
+					"command": "muse.viewPaper",
+					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result) && muse.layout != paper",
+					"group": "navigation@4"
+				},
+				{
+					"command": "muse.export",
+					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result)",
+					"group": "navigation@5"
 				}
 			],
 			"commandPalette": [
 				{
 					"command": "muse.play",
-					"when": "editorLangId == muse"
+					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
 				},
 				{
 					"command": "muse.playFromCursor",
@@ -151,7 +191,19 @@
 					"when": "editorLangId == muse"
 				},
 				{
-					"command": "muse.saveResult",
+					"command": "muse.viewCode",
+					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
+				},
+				{
+					"command": "muse.viewBoth",
+					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
+				},
+				{
+					"command": "muse.viewPaper",
+					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
+				},
+				{
+					"command": "muse.export",
 					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
 				}
 			],
@@ -160,6 +212,12 @@
 					"command": "muse.playFromCursor",
 					"when": "editorLangId == muse",
 					"group": "navigation@1"
+				}
+			],
+			"file/newFile": [
+				{
+					"command": "muse.newPiece",
+					"group": "file"
 				}
 			]
 		},
@@ -183,7 +241,7 @@
 			{
 				"command": "muse.play",
 				"key": "f5",
-				"when": "editorLangId == muse && !inDebugMode && !muse.playing"
+				"when": "(editorLangId == muse || activeWebviewPanelId == muse.result) && !inDebugMode && !muse.playing"
 			},
 			{
 				"command": "muse.playFromCursor",
@@ -193,7 +251,71 @@
 			{
 				"command": "muse.stop",
 				"key": "shift+f5",
-				"when": "editorLangId == muse && !inDebugMode && muse.playing"
+				"when": "(editorLangId == muse || activeWebviewPanelId == muse.result) && !inDebugMode && muse.playing"
+			}
+		],
+		"walkthroughs": [
+			{
+				"id": "start",
+				"title": "Write Your First Music with Muse",
+				"description": "From a few words to notes on paper and sound.",
+				"icon": "images/icon.png",
+				"steps": [
+					{
+						"id": "write",
+						"title": "Write notes",
+						"description": "A piece is text: names of notes, and how long they are. Begin with a small one and change it.\n[New Piece](command:muse.newPiece)",
+						"media": {
+							"markdown": "media/start/write.md"
+						},
+						"completionEvents": [
+							"onCommand:muse.newPiece"
+						]
+					},
+					{
+						"id": "play",
+						"title": "Listen",
+						"description": "Press F5, or the play button at the top right. The notes that sound are marked.\n[Play](command:muse.play)",
+						"media": {
+							"markdown": "media/start/play.md"
+						},
+						"completionEvents": [
+							"onCommand:muse.play"
+						]
+					},
+					{
+						"id": "paper",
+						"title": "See it on paper",
+						"description": "Choose Code, Both or Paper. Click a note on the paper to go to its place in the code.\n[Show the Paper](command:muse.viewPaper)",
+						"media": {
+							"image": "media/start/paper.png",
+							"altText": "A page of music that looks handwritten"
+						},
+						"completionEvents": [
+							"onCommand:muse.viewPaper"
+						]
+					},
+					{
+						"id": "mistakes",
+						"title": "Correct mistakes",
+						"description": "A mistake is underlined in the code and has a ring on the paper. The list says what to do.",
+						"media": {
+							"markdown": "media/start/mistakes.md"
+						}
+					},
+					{
+						"id": "export",
+						"title": "Share it",
+						"description": "Save pages as PNG, PDF or SVG, or save the sound.\n[Export](command:muse.export)",
+						"media": {
+							"image": "media/start/paper.png",
+							"altText": "A page of music that looks handwritten"
+						},
+						"completionEvents": [
+							"onCommand:muse.export"
+						]
+					}
+				]
 			}
 		]
 	},
@@ -204,7 +326,7 @@
 		"lint": "biome check --error-on-warnings",
 		"fix": "biome check --write",
 		"test": "node --test \"tests/*.test.*\"",
-		"test:editor": "node tests/editor/run.mjs",
+		"test:editor": "node build.mjs && node tests/editor/run.mjs",
 		"package": "node build.mjs --package"
 	},
 	"dependencies": {

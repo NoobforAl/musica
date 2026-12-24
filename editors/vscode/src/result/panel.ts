@@ -7,21 +7,23 @@ import { plain } from '../plain.ts';
 import type { Playback, ScoreResult } from '../protocol.ts';
 import { bytesBefore, placeOf } from './bytes.ts';
 import { draw } from './draw.ts';
-import type { FromPage, ToPage, View } from './messages.ts';
+import type { FromPage, Layout, Problem, ToPage, View } from './messages.ts';
 import type { Music } from './music.ts';
+import { page } from './page.ts';
+import { marks, mover, notesOf, split } from './problems.ts';
 
 /** What compiling a file gave: the music, or what to tell the user instead. */
-export type Compiled = { music: Music } | { problem: string };
+export type Compiled = { music: Music } | { problem: string; mistakes: boolean };
 
 export interface Compiler {
 	compile(document: vscode.TextDocument): Promise<Compiled>;
 	/** Sheet music, or why there is none. */
 	score(document: vscode.TextDocument, hand: boolean): Promise<ScoreResult | { problem: string }>;
-	/** Sheet music as a page to print. */
-	printed(document: vscode.TextDocument, hand: boolean): Promise<string>;
 }
 
 const typingPause = 250; // milliseconds
+const paintingTime = 60_000;
+const settlingSteps = 100; // of 20 milliseconds
 
 export class ResultPanel implements vscode.Disposable {
 	static readonly viewType = 'muse.result';
@@ -33,14 +35,27 @@ export class ResultPanel implements vscode.Disposable {
 	#timer: NodeJS.Timeout | undefined;
 	#turn = 0;
 	#music: Music | undefined;
-	#view: View = 'hand';
-	/** The version of the text that the sheet music shows, or -1. */
-	#drawn = -1;
+	#view: View;
+	/** The text that the sheet music shows, and the places of its notes. */
+	#drawn: { text: string; notes: { from: number; to: number }[] } | undefined;
+	/** The page in the panel is there and listens. A hidden panel has none. */
+	#ready = false;
+	readonly #waiting = new Set<() => void>();
+	readonly #painting = new Map<number, (m: FromPage & { type: 'painted' }) => void>();
+	#paintings = 0;
+	#layout: Layout = 'code';
+	#arranging: Promise<void> = Promise.resolve();
+	readonly #remember: vscode.Memento;
+	readonly #pressed = new vscode.EventEmitter<'export' | 'play' | 'stop'>();
+	/** Someone pressed a button in the panel whose work is done elsewhere. */
+	readonly onPress = this.#pressed.event;
 	/** What the page shows, sent again when the page is loaded again. */
 	#shown: ToPage[] = [];
 
-	constructor(extension: vscode.Uri, compiler: Compiler) {
+	constructor(extension: vscode.Uri, remember: vscode.Memento, compiler: Compiler) {
 		this.#extension = extension;
+		this.#remember = remember;
+		this.#view = remember.get<View>('view', 'hand');
 		this.#compiler = compiler;
 		this.#listeners = [
 			vscode.workspace.onDidChangeTextDocument((e) => {
@@ -64,6 +79,12 @@ export class ResultPanel implements vscode.Disposable {
 					this.#cursor(e.textEditor);
 				}
 			}),
+			vscode.languages.onDidChangeDiagnostics((e) => {
+				if (e.uris.some((u) => u.toString() === this.#document?.uri.toString())) {
+					this.#problems();
+				}
+			}),
+			vscode.window.onDidChangeVisibleTextEditors(() => this.#look()),
 		];
 	}
 
@@ -72,87 +93,245 @@ export class ResultPanel implements vscode.Disposable {
 		return this.#shown;
 	}
 
-	async show(document: vscode.TextDocument): Promise<void> {
-		if (this.#panel) {
-			this.#panel.reveal(undefined, true);
-		} else {
-			this.#open();
+	get document(): vscode.TextDocument | undefined {
+		return this.#document;
+	}
+
+	get view(): View {
+		return this.#view;
+	}
+
+	get layout(): Layout {
+		return this.#layout;
+	}
+
+	/** Shows the music in the layout that was used last. */
+	show(document: vscode.TextDocument): Promise<void> {
+		return this.arrange(this.#remember.get<Layout>('layout', 'both'), document);
+	}
+
+	/** Shows the text, the music, or both. One change waits for the one before. */
+	arrange(layout: Layout, of?: vscode.TextDocument): Promise<void> {
+		const next = this.#arranging.then(() => this.#arrange(layout, of));
+		this.#arranging = next.catch(() => undefined);
+		return next;
+	}
+
+	async #arrange(layout: Layout, of?: vscode.TextDocument): Promise<void> {
+		let document = of ?? this.#document;
+		if (!document) {
+			return;
 		}
-		await this.#follow(document);
+		if (document.isClosed) {
+			document = await vscode.workspace.openTextDocument(document.uri);
+		}
+		const column = this.#columnOf(document);
+		if (layout !== 'code') {
+			void this.#remember.update('layout', layout);
+		}
+		if (layout === 'code') {
+			this.#panel?.dispose();
+			await this.#settled();
+		}
+		if (layout === 'paper') {
+			// The paper would take the place of a tab that is only a preview, and close the file.
+			if (this.#tabOf(document)?.isPreview !== false) {
+				await vscode.window.showTextDocument(document, { viewColumn: column, preview: false });
+			}
+			await this.#place(column, false);
+		} else {
+			await vscode.window.showTextDocument(document, { viewColumn: column });
+		}
+		if (layout === 'both') {
+			await this.#place(column + 1, true);
+		}
+		if (layout !== 'code') {
+			await this.#follow(document);
+		}
+		this.#look();
+	}
+
+	/** Where the text is, also when something covers it. */
+	#columnOf(document: vscode.TextDocument): vscode.ViewColumn {
+		return this.#tabOf(document)?.group.viewColumn ?? vscode.ViewColumn.One;
+	}
+
+	#tabOf(document: vscode.TextDocument): vscode.Tab | undefined {
+		const uri = document.uri.toString();
+		return vscode.window.tabGroups.all
+			.flatMap((g) => g.tabs)
+			.find((t) => t.input instanceof vscode.TabInputText && t.input.uri.toString() === uri);
+	}
+
+	/** Waits until the tab of the panel is in this column, or gone. VS Code moves tabs a moment
+	 * later, and a change before that could end in the wrong place. */
+	async #settled(column?: vscode.ViewColumn): Promise<void> {
+		const now = () =>
+			vscode.window.tabGroups.all.find((g) =>
+				g.tabs.some(
+					({ input }) =>
+						input instanceof vscode.TabInputWebview && input.viewType.endsWith(ResultPanel.viewType)
+				)
+			)?.viewColumn;
+		for (let i = 0; i < settlingSteps && now() !== column; i++) {
+			await new Promise((resolve) => setTimeout(resolve, 20));
+		}
+	}
+
+	async #place(column: vscode.ViewColumn, preserveFocus: boolean): Promise<void> {
+		if (this.#panel) {
+			this.#panel.reveal(column, preserveFocus);
+		} else {
+			this.#open(column, preserveFocus);
+		}
+		await this.#settled(column);
+	}
+
+	/** Finds out what is on the screen, because the user can also move and close tabs. */
+	#look(): void {
+		let layout: Layout = 'code';
+		if (this.#panel?.visible) {
+			layout = 'paper';
+			const uri = this.#document?.uri.toString();
+			if (vscode.window.visibleTextEditors.some((e) => e.document.uri.toString() === uri)) {
+				layout = 'both';
+			}
+		}
+		this.#layout = layout;
+		void vscode.commands.executeCommand('setContext', 'muse.layout', layout);
+		if (this.#panel) {
+			this.#send({ type: 'layout', layout });
+		}
 	}
 
 	setView(view: View): void {
 		this.#view = view;
+		void this.#remember.update('view', view);
+		this.#send({ type: 'view', view });
 		void this.refresh();
 	}
 
 	async refresh(): Promise<void> {
 		clearTimeout(this.#timer);
+		if (this.#panel && this.#document?.isClosed) {
+			this.#document = await vscode.workspace.openTextDocument(this.#document.uri);
+		}
 		const document = this.#document;
 		if (!this.#panel || !document) {
 			return;
 		}
 		const turn = ++this.#turn;
+		this.#send({ type: 'busy', busy: true });
+		try {
+			await this.#draw(document, turn);
+		} finally {
+			if (turn === this.#turn) {
+				this.#send({ type: 'busy', busy: false });
+			}
+		}
+	}
+
+	async #draw(document: vscode.TextDocument, turn: number): Promise<void> {
 		const compiled = await this.#compiler.compile(document);
 		// A newer request, another file or a closed panel makes this answer useless.
 		if (turn !== this.#turn || !this.#panel) {
 			return;
 		}
 		if ('problem' in compiled) {
-			this.#send({ type: 'problem', text: compiled.problem });
+			let text = compiled.problem;
+			if (compiled.mistakes && this.#music) {
+				text = 'This is the music from before the mistakes.';
+			}
+			this.#send({ type: 'problem', text, again: !compiled.mistakes });
+			this.#problems();
 			return;
 		}
 		this.#music = compiled.music;
-		const problem = await this.#show(document, turn);
-		if (turn !== this.#turn || !this.#panel) {
-			return;
+		if (this.#view === 'blocks' || !this.#music.pieces?.length) {
+			this.#blocks();
+		} else {
+			await this.#score(document, turn);
+			if (turn !== this.#turn || !this.#panel) {
+				return;
+			}
 		}
-		if (problem !== undefined) {
-			this.#blocks(problem);
-		}
+		this.#problems();
+		this.#look();
 		const editor = vscode.window.visibleTextEditors.find((e) => e.document === document);
 		if (editor) {
 			this.#cursor(editor);
 		}
 	}
 
-	/** Shows the sheet music. If there is none, it returns the reason, which can be empty. */
-	async #show(document: vscode.TextDocument, turn: number): Promise<string | undefined> {
-		if (this.#view === 'blocks' || !this.#music?.pieces?.length) {
-			return '';
-		}
-		const { version } = document;
+	async #score(document: vscode.TextDocument, turn: number): Promise<void> {
+		const text = document.getText();
 		const hand = this.#view === 'hand';
 		const score = await this.#compiler.score(document, hand);
 		if (turn !== this.#turn || !this.#panel) {
-			return undefined;
+			return;
 		}
 		if ('problem' in score) {
-			return score.problem;
+			this.#send({ type: 'problem', text: score.problem, again: true });
+			return;
 		}
-		this.#drawn = version;
-		this.#shown = [];
+		this.#drawn = { text, notes: notesOf(score.pages) };
+		this.#forget();
 		this.#send({ type: 'score', pages: score.pages, hand, note: score.notes.join(' ') });
-		return undefined;
 	}
 
 	/** Shows the notes as blocks. */
-	#blocks(note: string): void {
+	#blocks(): void {
 		let svg = '';
-		let text = 'This file has no composition, so there is nothing to show.';
+		let note = 'This file has no composition, so there is nothing to show.';
 		if (this.#music?.pieces?.length) {
 			svg = draw(this.#music);
-			text = note;
+			note = '';
 		}
-		this.#drawn = -1;
-		this.#shown = [];
-		this.#send({ type: 'picture', svg, note: text });
+		this.#drawn = undefined;
+		this.#forget();
+		this.#send({ type: 'picture', svg, note });
+	}
+
+	/** Shows the same mistakes and warnings as the text. */
+	#problems(): void {
+		const document = this.#document;
+		if (!this.#panel || !document) {
+			return;
+		}
+		const list = vscode.languages
+			.getDiagnostics(document.uri)
+			.filter((d) => d.severity <= vscode.DiagnosticSeverity.Warning)
+			.map((d): Problem => {
+				let severity: Problem['severity'] = 'warning';
+				if (d.severity === vscode.DiagnosticSeverity.Error) {
+					severity = 'error';
+				}
+				return {
+					severity,
+					line: d.range.start.line + 1,
+					...split(d.message),
+					from: document.offsetAt(d.range.start),
+					to: document.offsetAt(d.range.end),
+				};
+			})
+			.sort((a, b) => a.severity.localeCompare(b.severity) || a.from - b.from);
+		let found: ReturnType<typeof marks> = [];
+		if (this.#drawn) {
+			found = marks(this.#drawn.notes, this.#drawn.text, document.getText(), list);
+		}
+		this.#send({ type: 'problems', list, marks: found });
 	}
 
 	/** Marks the printed notes that sound now. */
 	follow(now: Playback | undefined): void {
+		if (!now || now.state === 'stopped') {
+			this.#send({ type: 'playing' });
+		} else {
+			const { measure = 0, seconds, length = 0 } = now;
+			this.#send({ type: 'playing', now: { measure, seconds, length } });
+		}
 		const document = this.#document;
-		if (!this.#panel || !document || this.#drawn !== document.version) {
+		if (!this.#panel || !document || this.#drawn?.text !== document.getText()) {
 			return;
 		}
 		const uri = document.uri.toString();
@@ -166,43 +345,65 @@ export class ResultPanel implements vscode.Disposable {
 		this.#send({ type: 'sounding', places, measure: now?.measure ?? 0 });
 	}
 
-	async save(): Promise<void> {
-		if (!this.#music?.pieces?.length || !this.#document) {
-			void vscode.window.showInformationMessage('Open the result of a piece first, then save it.');
-			return;
+	/** Paints an SVG picture as a PNG file. Only a page in a visible panel can do that. */
+	async paint(svg: string, width: number, height: number): Promise<Uint8Array> {
+		if (!this.#panel) {
+			this.#open(vscode.ViewColumn.Beside, true);
+		} else if (!this.#panel.visible) {
+			this.#panel.reveal(undefined, true);
 		}
-		const document = this.#document;
-		const music = this.#music;
-		let kind = { ending: 'svg', filter: 'SVG image' };
-		let make = async () => draw(music, { forFile: true });
-		if (this.#drawn >= 0) {
-			kind = { ending: 'html', filter: 'Sheet music to print in a browser' };
-			make = () => this.#compiler.printed(document, this.#view === 'hand');
-		}
-		const { uri } = document;
-		let defaultUri: vscode.Uri | undefined;
-		if (uri.scheme === 'file') {
-			defaultUri = uri.with({
-				path: `${uri.path.replace(/\.muse$/, '')}.${kind.ending}`,
-			});
-		}
-		const target = await vscode.window.showSaveDialog({
-			defaultUri,
-			filters: { [kind.filter]: [kind.ending] },
+		await this.#within(
+			new Promise<void>((resolve) => {
+				if (this.#ready) {
+					resolve();
+				} else {
+					this.#waiting.add(resolve);
+				}
+			})
+		);
+		const id = ++this.#paintings;
+		const answer = new Promise<FromPage & { type: 'painted' }>((resolve) => {
+			this.#painting.set(id, resolve);
 		});
-		if (!target) {
-			return;
-		}
 		try {
-			await vscode.workspace.fs.writeFile(target, new TextEncoder().encode(await make()));
-		} catch (error) {
-			void vscode.window.showErrorMessage(plain(`Muse cannot save it: ${error}`));
+			void this.#panel?.webview.postMessage({
+				type: 'paint',
+				id,
+				svg,
+				width,
+				height,
+			} satisfies ToPage);
+			const { png, problem } = await this.#within(answer);
+			if (!png) {
+				throw new Error(problem ?? 'The page could not be painted.');
+			}
+			return new Uint8Array(png);
+		} finally {
+			this.#painting.delete(id);
+		}
+	}
+
+	/** Gives up when the page does not answer, for example because the user closed it. */
+	async #within<T>(work: Promise<T>): Promise<T> {
+		let timer: NodeJS.Timeout | undefined;
+		let closed: vscode.Disposable | undefined;
+		const late = new Promise<never>((_, reject) => {
+			const text = 'The page was closed before it was painted. Try again.';
+			timer = setTimeout(() => reject(new Error('Painting the page took too long.')), paintingTime);
+			closed = this.#panel?.onDidDispose(() => reject(new Error(text)));
+		});
+		try {
+			return await Promise.race([work, late]);
+		} finally {
+			clearTimeout(timer);
+			closed?.dispose();
 		}
 	}
 
 	dispose(): void {
 		clearTimeout(this.#timer);
 		this.#panel?.dispose();
+		this.#pressed.dispose();
 		for (const l of this.#listeners) {
 			l.dispose();
 		}
@@ -212,11 +413,11 @@ export class ResultPanel implements vscode.Disposable {
 		if (document !== this.#document) {
 			this.#document = document;
 			this.#music = undefined;
-			this.#drawn = -1;
-			this.#shown = [];
+			this.#drawn = undefined;
+			this.#forget();
 			this.#send({ type: 'picture', svg: '', note: '' });
 			if (this.#panel) {
-				this.#panel.title = `Result: ${path.posix.basename(document.uri.path)}`;
+				this.#panel.title = `Music: ${path.posix.basename(document.uri.path)}`;
 			}
 		}
 		await this.refresh();
@@ -250,25 +451,42 @@ export class ResultPanel implements vscode.Disposable {
 		});
 	}
 
+	/** Forgets what the page said about older music. */
+	#forget(): void {
+		this.#shown = this.#shown.filter((m) => ['view', 'layout', 'busy', 'playing'].includes(m.type));
+	}
+
 	#send(message: ToPage): void {
 		this.#shown = [...this.#shown.filter((m) => m.type !== message.type), message];
 		void this.#panel?.webview.postMessage(message);
 	}
 
-	#open(): void {
+	#open(column: vscode.ViewColumn, preserveFocus: boolean): void {
 		const files = ['dist', 'media'].map((f) => vscode.Uri.joinPath(this.#extension, f));
 		const panel = vscode.window.createWebviewPanel(
 			ResultPanel.viewType,
-			'Result',
-			{ viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
+			'Music',
+			{ viewColumn: column, preserveFocus },
 			{ enableScripts: true, localResourceRoots: files }
 		);
 		this.#panel = panel;
+		const icon = vscode.Uri.joinPath(this.#extension, 'images', 'file.svg');
+		panel.iconPath = { light: icon, dark: icon };
+		this.#send({ type: 'view', view: this.#view });
 		panel.onDidDispose(() => {
 			this.#panel = undefined;
+			this.#ready = false;
 			this.#document = undefined;
 			this.#music = undefined;
+			this.#drawn = undefined;
 			this.#shown = [];
+			this.#look();
+		});
+		panel.onDidChangeViewState(() => {
+			if (!panel.visible) {
+				this.#ready = false; // VS Code throws the page away, and loads it again later
+			}
+			this.#look();
 		});
 		panel.webview.onDidReceiveMessage((message: FromPage) => {
 			switch (message.type) {
@@ -276,6 +494,28 @@ export class ResultPanel implements vscode.Disposable {
 					for (const m of this.#shown) {
 						void panel.webview.postMessage(m);
 					}
+					this.#ready = true;
+					for (const go of this.#waiting) {
+						go();
+					}
+					this.#waiting.clear();
+					break;
+				case 'layout':
+					void this.arrange(message.layout);
+					break;
+				case 'export':
+				case 'play':
+				case 'stop':
+					this.#pressed.fire(message.type);
+					break;
+				case 'again':
+					void this.refresh();
+					break;
+				case 'painted':
+					this.#painting.get(message.id)?.(message);
+					break;
+				case 'place':
+					void this.#select(message.from, message.to);
 					break;
 				case 'view':
 					this.setView(message.view);
@@ -291,49 +531,34 @@ export class ResultPanel implements vscode.Disposable {
 		panel.webview.html = this.#page(panel.webview);
 	}
 
-	/** Selects the text of a printed note. */
+	/** Selects the text of a printed note, also if the text changed since. */
 	async openNote(from: number, to: number): Promise<void> {
-		const document = this.#document;
-		if (!document || this.#drawn !== document.version) {
-			return; // the text changed, and new sheet music is on its way
+		if (this.#document && this.#drawn) {
+			const { text } = this.#drawn;
+			const move = mover(text, this.#document.getText());
+			await this.#select(...move(...placeOf(text, from, to)));
 		}
-		const [start, end] = placeOf(document.getText(), from, to);
-		const open = vscode.window.visibleTextEditors.find((e) => e.document === document);
-		await vscode.window.showTextDocument(document, {
-			viewColumn: open?.viewColumn ?? vscode.ViewColumn.One,
-			selection: new vscode.Range(document.positionAt(start), document.positionAt(end)),
-		});
+	}
+
+	async #select(from: number, to: number): Promise<void> {
+		const document = this.#document;
+		if (document) {
+			await vscode.window.showTextDocument(document, {
+				viewColumn: this.#columnOf(document),
+				selection: new vscode.Range(document.positionAt(from), document.positionAt(to)),
+			});
+		}
 	}
 
 	#page(webview: vscode.Webview): string {
 		const url = (...parts: string[]) =>
 			webview.asWebviewUri(vscode.Uri.joinPath(this.#extension, ...parts));
-		const nonce = randomBytes(16).toString('base64');
-		const allowed = `default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}'`;
-		return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="${allowed}">
-<link rel="stylesheet" href="${url('media', 'result.css')}">
-<title>Result</title>
-</head>
-<body>
-<header>
-<button id="smaller" title="Smaller" aria-label="Smaller">−</button>
-<button id="larger" title="Larger" aria-label="Larger">+</button>
-<select id="view" aria-label="How to show the music">
-<option value="hand">Handwritten</option>
-<option value="score">Printed</option>
-<option value="blocks">Blocks</option>
-</select>
-<span id="note" role="status"></span>
-</header>
-<pre id="problem" role="alert" hidden></pre>
-<main id="picture"></main>
-<script nonce="${nonce}" src="${url('dist', 'view.js')}"></script>
-</body>
-</html>`;
+		return page({
+			style: url('media', 'result.css').toString(),
+			script: url('dist', 'view.js').toString(),
+			source: webview.cspSource,
+			nonce: randomBytes(16).toString('base64'),
+		});
 	}
 }
 

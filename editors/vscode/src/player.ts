@@ -3,7 +3,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { plain } from './plain.ts';
-import type { Playback } from './protocol.ts';
+import type { Missing, Playback } from './protocol.ts';
 import type { Server } from './server.ts';
 
 /** Muse writes these answers for the user. Others are for the log. */
@@ -52,19 +52,17 @@ export class Player implements vscode.Disposable {
 		];
 	}
 
-	async play(fromCursor: boolean): Promise<void> {
-		const editor = vscode.window.activeTextEditor;
-		if (editor?.document.languageId !== 'muse') {
-			void vscode.window.showInformationMessage('Open a .muse file first.');
-			return;
-		}
-		const { document } = editor;
+	async play(
+		document: vscode.TextDocument,
+		at: vscode.Position,
+		fromCursor: boolean
+	): Promise<void> {
 		this.#document = document;
 		this.#changed.clear();
 		this.#bar.text = '$(loading~spin) Muse is loading the sounds';
 		this.#bar.show();
 		try {
-			const started = await this.#server.play(document, editor.selection.active, fromCursor);
+			const started = await this.#server.play(document, at, fromCursor);
 			for (const warning of started.warnings) {
 				void vscode.window.showWarningMessage(plain(warning));
 			}
@@ -72,7 +70,7 @@ export class Player implements vscode.Disposable {
 				void this.#offer(document, started.missing);
 			}
 		} catch (error) {
-			if (this.#explain(error)) {
+			if (this.explain(error)) {
 				this.#end();
 			}
 		}
@@ -84,10 +82,7 @@ export class Player implements vscode.Disposable {
 	}
 
 	/** Asks once for each file whether to download the recorded instruments. */
-	async #offer(
-		document: vscode.TextDocument,
-		missing: { instruments: string; size: string }
-	): Promise<void> {
+	async #offer(document: vscode.TextDocument, missing: Missing): Promise<void> {
 		const key = document.uri.toString();
 		if (this.#simple.has(key)) {
 			return;
@@ -101,12 +96,21 @@ export class Player implements vscode.Disposable {
 		if (answer !== get) {
 			return;
 		}
+		if (await this.download(document)) {
+			void vscode.window.showInformationMessage('The instruments are ready. Play the piece again.');
+		} else {
+			this.#simple.delete(key);
+		}
+	}
+
+	/** Downloads the recordings that a file uses. It returns false if that did not work. */
+	async download(document: vscode.TextDocument): Promise<boolean> {
 		const options = {
 			location: vscode.ProgressLocation.Notification,
 			title: 'Muse: downloading instruments',
 			cancellable: true,
 		};
-		await vscode.window.withProgress(options, async (progress, cancel) => {
+		return vscode.window.withProgress(options, async (progress, cancel) => {
 			let done = 0;
 			const news = this.#server.onDownload((d) => {
 				progress.report({ message: d.instrument, increment: d.percent - done });
@@ -114,12 +118,10 @@ export class Player implements vscode.Disposable {
 			});
 			try {
 				await this.#server.getSounds(document, cancel);
-				void vscode.window.showInformationMessage(
-					'The instruments are ready. Play the piece again.'
-				);
+				return true;
 			} catch (error) {
-				this.#simple.delete(key);
-				this.#explain(error);
+				this.explain(error);
+				return false;
 			} finally {
 				news.dispose();
 			}
@@ -127,7 +129,7 @@ export class Player implements vscode.Disposable {
 	}
 
 	/** Returns false if the user stopped it, so there is nothing to explain. */
-	#explain(error: unknown): boolean {
+	explain(error: unknown): boolean {
 		const { code, message } = error as { code?: number; message: string };
 		if (code === cancelled) {
 			return false;

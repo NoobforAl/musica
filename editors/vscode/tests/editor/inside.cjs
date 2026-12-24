@@ -1,5 +1,6 @@
 // These steps run inside VS Code, one after the other, in one window.
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const vscode = require('vscode');
 
@@ -15,9 +16,14 @@ async function until(what, check) {
 		}
 		await new Promise((resolve) => setTimeout(resolve, 100));
 	}
-	throw new Error(
-		`Waited too long for: ${what}. The panel shows: ${JSON.stringify(panel()).slice(0, 600)}`
-	);
+	const short = (_, value) => {
+		if (typeof value === 'string' && value.length > 300) {
+			return `${value.slice(0, 300)}...`;
+		}
+		return value;
+	};
+	const shows = JSON.stringify(panel(), short).slice(0, 1500);
+	throw new Error(`Waited too long for: ${what}. The panel shows: ${shows}`);
 }
 
 async function open(name) {
@@ -70,7 +76,125 @@ exports.run = async () => {
 			await until('the picture', () => /Nocturne.*F5/s.test(shown('picture')?.svg));
 			assert.equal(shown('score'), undefined);
 		},
+		'one button each for code, both and paper': async () => {
+			const sees = async (layout) => {
+				await vscode.commands.executeCommand(
+					`muse.view${layout[0].toUpperCase()}${layout.slice(1)}`
+				);
+				await until(layout, () => muse.panel.layout === layout);
+			};
+			muse.panel.setView('hand');
+			await sees('paper');
+			assert.equal(vscode.window.visibleTextEditors.length, 0);
+			const { pages } = await until('the page', () => shown('score'));
+			const [, from, to] = /id="m(?<from>\d+)-(?<to>\d+)-1-\d+"/.exec(pages[0]);
+			await muse.panel.openNote(Number(from), Number(to)); // the code covers the page
+			await until('the code', () => muse.panel.layout === 'code');
+			assert.match(
+				vscode.window.activeTextEditor.document.getText(vscode.window.activeTextEditor.selection),
+				/^[A-G]/
+			);
+			await sees('paper');
+			await sees('both');
+			assert.equal(vscode.window.visibleTextEditors.length, 1);
+			await sees('code');
+			await vscode.commands.executeCommand('muse.showResult'); // the layout from before
+			await until('both again', () => muse.panel.layout === 'both' && shown('score'));
+			// Someone who presses the buttons quickly.
+			const { document } = vscode.window.activeTextEditor;
+			await Promise.all(['paper', 'code', 'both', 'code', 'paper'].map((l) => muse.show(l)));
+			await until('the paper', () => muse.panel.layout === 'paper');
+			assert.equal(document.isClosed, false); // the text stays open behind it
+			await sees('both');
+		},
+		'export makes note paper': async () => {
+			const folder = path.join(examples, 'exported');
+			fs.mkdirSync(folder);
+			const asked = [];
+			muse.ask.file = async (_, filters) => {
+				const [[ending]] = Object.values(filters);
+				return vscode.Uri.file(path.join(folder, `page.${ending}`));
+			};
+			muse.ask.choose = async (_, detail) => {
+				asked.push(detail);
+				return;
+			};
+			await open('07-requiem.muse');
+			await until(
+				'the requiem',
+				() =>
+					/Quantus|Dies/.test(shown('score')?.pages.join('') ?? '') ||
+					shown('score')?.pages[0].length > 200000
+			);
+			const save = async (kind) =>
+				(await muse.export(kind)).map((uri) => [
+					path.basename(uri.fsPath),
+					fs.readFileSync(uri.fsPath),
+				]);
+			for (const view of ['hand', 'score']) {
+				muse.panel.setView(view);
+				const png = await save('png');
+				assert.deepEqual(
+					png.map(([name]) => name),
+					['page-1.png', 'page-2.png']
+				);
+				for (const [, data] of png) {
+					assert.equal(data.readUInt32BE(16), 2480);
+					assert.equal(data.readUInt32BE(20), 3508);
+				}
+				// The pages are there already, and the answer is no.
+				const before = fs.readFileSync(path.join(folder, 'page-2.png'));
+				assert.deepEqual(await muse.export('png'), []);
+				assert.equal(asked.pop(), 'page-1.png\npage-2.png');
+				assert.deepEqual(fs.readFileSync(path.join(folder, 'page-2.png')), before);
+				const [[, file]] = await save('pdf');
+				assert.match(file.toString('latin1'), /^%PDF-1\.4.*\/Count 2>>.*%%EOF\n$/s);
+				const svg = await save('svg');
+				assert.equal(svg.length, 2);
+				assert.match(svg[0][1].toString(), /<svg width="210mm" height="297mm"/);
+				const [[, web]] = await save('html');
+				assert.match(web.toString(), /^<!DOCTYPE html>/);
+				if (process.env.MUSE_TEST_KEEP) {
+					fs.cpSync(folder, path.join(process.env.MUSE_TEST_KEEP, view), { recursive: true });
+				}
+				for (const name of fs.readdirSync(folder)) {
+					fs.rmSync(path.join(folder, name));
+				}
+			}
+			assert.equal(asked.length, 0);
+			muse.panel.setView('hand');
+		},
+		'export makes sound, or says what is missing': async () => {
+			if (!process.env.MUSE_ENGINE) {
+				console.log('  (no engine, so no sound was saved)');
+				return;
+			}
+			await open('02-nocturne.muse');
+			let question = '';
+			muse.ask.choose = async (_, detail, ...answers) => {
+				question = detail;
+				return answers.find((a) => /Simple/.test(a));
+			};
+			const target = path.join(examples, 'exported', 'my nocturne é.mp3');
+			muse.ask.file = async () => vscode.Uri.file(target);
+			const saved = await muse.export('sound');
+			assert.equal(saved.length, 1);
+			assert.match(question, /Violin/);
+			assert.ok(fs.statSync(target).size > 20000);
+			let error = '';
+			muse.ask.error = async (text) => {
+				error = text;
+			};
+			fs.renameSync(target, `${target}.old`);
+			const engine = process.env.MUSE_ENGINE; // a copy that this test may move
+			fs.renameSync(engine, `${engine}.away`);
+			assert.deepEqual(await muse.export('sound'), []);
+			assert.match(error, /To export sound you need the audio engine, muse-engine/);
+			fs.renameSync(`${engine}.away`, engine);
+		},
 		'the picture follows the cursor and the typing': async () => {
+			muse.panel.setView('blocks');
+			await until('the picture', () => /Nocturne.*F5/s.test(shown('picture')?.svg));
 			const editor = vscode.window.visibleTextEditors[0];
 			editor.selection = new vscode.Selection(12, 0, 12, 0);
 			await until('the cursor', () => shown('cursor')?.line === 13);
@@ -151,13 +275,93 @@ exports.run = async () => {
 		'mistakes are shown in the panel': async () => {
 			await open('mistakes/two-lines.muse');
 			const problem = await until('the problem', () => shown('problem'));
-			assert.match(problem.text, /They are underlined/);
+			assert.match(problem.text, /There are mistakes/);
 			const editor = vscode.window.activeTextEditor;
 			const [found] = await until(
 				'the mistake',
 				() => mistakes(editor).length > 0 && mistakes(editor)
 			);
 			assert.match(found.message, /two lines/);
+		},
+		'a mistake is marked on the last good page': async () => {
+			const editor = await open('02-nocturne.muse');
+			const good = await until(
+				'the page',
+				() => shown('score') && !shown('problem') && shown('score')
+			);
+			const text = editor.document.getText();
+			const at = text.lastIndexOf('half');
+			const range = new vscode.Range(
+				editor.document.positionAt(at),
+				editor.document.positionAt(at + 4)
+			);
+			await editor.edit((e) => e.replace(range, 'hlaf'));
+			await until('the old page', () => shown('problem'));
+			const { list, marks } = await until(
+				'the list',
+				() =>
+					shown('problems')?.list.length > 0 &&
+					shown('problems')?.marks.length > 0 &&
+					shown('problems')
+			);
+			assert.equal(shown('score'), good); // it stays
+			assert.equal(list[0].severity, 'error');
+			assert.equal(list[0].line, range.start.line + 1);
+			assert.ok(good.pages[0].includes(`id="m${marks[0].from}-${marks[0].to}-`));
+			assert.equal(marks[0].severity, 'error');
+			await editor.edit((e) => e.replace(range, 'half'));
+			await until('no problems', () => shown('problems')?.list.length === 0 && !shown('problem'));
+		},
+		'a warning is marked on its note': async () => {
+			const editor = await open('02-nocturne.muse');
+			const text = editor.document.getText();
+			await replace(editor, text.replace('vi.D5 quarter', 'vi.D1 quarter')); // too low
+			const { list, marks } = await until(
+				'the warning',
+				() => shown('problems')?.marks.length > 0 && !shown('problem') && shown('problems')
+			);
+			assert.equal(list[0].severity, 'warning');
+			assert.equal(marks[0].severity, 'warning');
+			await replace(editor, text);
+			await until('no problems', () => shown('problems')?.list.length === 0);
+		},
+		'every example has its paper and no mistakes': async () => {
+			muse.panel.setView('hand');
+			const names = fs.readdirSync(examples).filter((name) => name.endsWith('.muse'));
+			assert.ok(names.length >= 14);
+			for (const name of names) {
+				const editor = await open(name);
+				await until(
+					name,
+					() => muse.panel.document === editor.document && shown('score') && !shown('busy').busy
+				);
+				assert.equal(shown('problem'), undefined, name);
+				assert.deepEqual(
+					mistakes(editor).filter((d) => d.severity <= vscode.DiagnosticSeverity.Warning),
+					[],
+					name
+				);
+			}
+		},
+		'the buttons in the panel play and stop': async () => {
+			if (!process.env.MUSE_ENGINE) {
+				return;
+			}
+			await vscode.commands.executeCommand('muse.viewPaper');
+			await until('the paper', () => muse.panel.layout === 'paper');
+			await vscode.commands.executeCommand('muse.play'); // without any text on the screen
+			await until('the time', () => shown('playing')?.now?.length > 0);
+			await vscode.commands.executeCommand('muse.stop');
+			await until('the end', () => shown('playing') && !shown('playing').now);
+		},
+		'a new piece has no mistakes and shows its paper': async () => {
+			await vscode.commands.executeCommand('muse.newPiece');
+			const { pages } = await until('the paper', () => shown('score'));
+			assert.equal(pages.length, 1);
+			assert.equal(muse.panel.layout, 'both');
+			assert.deepEqual(mistakes(vscode.window.activeTextEditor), []);
+			assert.equal(shown('problem'), undefined);
+			await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
 		},
 		'a missing program gives a clear message': async () => {
 			const settings = vscode.workspace.getConfiguration('muse');
@@ -176,6 +380,7 @@ exports.run = async () => {
 			await until('the server', () => muse.server.running);
 		},
 		'a mistake appears while typing, and goes away': async () => {
+			muse.panel.setView('blocks'); // this muse cannot draw sheet music
 			const editor = await open('01-first-song.muse');
 			await replace(editor, '\n  WRONG');
 			const [found] = await until(

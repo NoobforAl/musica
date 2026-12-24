@@ -25,6 +25,17 @@ let engine =
 if (!fs.existsSync(engine)) {
 	engine = '';
 }
+if (engine) {
+	// A copy, because one test moves it away. Its other files must be beside it.
+	const folder = path.join(temporary, 'engine');
+	fs.mkdirSync(folder);
+	for (const name of fs.readdirSync(path.dirname(engine))) {
+		if (name === path.basename(engine) || /\.(?:dll|so|dylib)[.\d]*$/.test(name)) {
+			fs.copyFileSync(path.join(path.dirname(engine), name), path.join(folder, name));
+		}
+	}
+	engine = path.join(folder, path.basename(engine));
+}
 const drawing =
 	process.env.MUSE_VEROVIO ?? path.join(root, 'engine', 'build', 'release', `verovio${exe}`);
 

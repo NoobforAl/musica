@@ -1,19 +1,27 @@
 // Runs inside the result panel.
 
-import type { FromPage, ToPage, View } from '../result/messages.ts';
+import type { FromPage, Layout, Mark, Problem, ToPage, View } from '../result/messages.ts';
 
-const vscode = acquireVsCodeApi<{ zoom: number; view: View }>();
+const vscode = acquireVsCodeApi<{ zoom: number; list?: boolean }>();
 const send = (message: FromPage) => vscode.postMessage(message);
 const element = (id: string) => document.getElementById(id) as HTMLElement;
+const svgNames = 'http://www.w3.org/2000/svg';
 const picture = element('picture');
 const problem = element('problem');
 const note = element('note');
+const empty = element('empty');
+const count = element('count');
+const list = element('problems');
 
 let zoom = vscode.getState()?.zoom ?? 1;
-let view: View = vscode.getState()?.view ?? 'hand';
+/** Whether the list of problems is open. Until the user chooses, it opens for mistakes. */
+let listOpen = vscode.getState()?.list;
 let cursor = { file: '', line: 0, from: 0, to: 0 };
 /** The printed notes, with the place of their text. */
 let printed: { g: SVGGElement; from: number; to: number; measure: number }[] = [];
+let marked: Mark[] = [];
+
+const remember = () => vscode.setState({ zoom, list: listOpen });
 
 /** Paths from the program and from VS Code can differ in slashes and in the drive letter. */
 const samePath = (a: string, b: string) => {
@@ -22,9 +30,11 @@ const samePath = (a: string, b: string) => {
 };
 
 function resize(): void {
+	element('size').textContent = `${Math.round(100 * zoom)}%`;
 	for (const svg of picture.querySelectorAll<SVGSVGElement>(':scope > svg')) {
 		if (picture.classList.contains('score')) {
-			svg.style.width = `${100 * zoom}%`; // of the panel
+			// As wide as the panel, but no wider than a sheet that is easy to read.
+			svg.style.width = `calc(min(100%, 1000px) * ${zoom})`;
 			continue;
 		}
 		svg.setAttribute('width', String(svg.viewBox.baseVal.width * zoom));
@@ -34,8 +44,30 @@ function resize(): void {
 
 function zoomBy(factor: number): void {
 	zoom = Math.min(4, Math.max(0.2, zoom * factor));
-	vscode.setState({ zoom, view });
+	remember();
 	resize();
+}
+
+const fonts = new Set<string>();
+
+/** Signs inside texts, such as the note of a tempo, come from a font in the picture. This page
+ * allows no styles from there, so the font is loaded by itself. */
+function loadFonts(): void {
+	const form = /font-family: '(?<name>[^']+)'; src: url\(data:font\/woff2;base64,(?<data>[^)]+)\)/g;
+	for (const style of picture.querySelectorAll('style')) {
+		for (const { groups } of (style.textContent ?? '').matchAll(form)) {
+			const { name = '', data = '' } = groups ?? {};
+			if (!fonts.has(name)) {
+				fonts.add(name);
+				document.fonts.add(
+					new FontFace(
+						name,
+						Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
+					)
+				);
+			}
+		}
+	}
 }
 
 /** Finds the notes in the sheet music. */
@@ -68,6 +100,169 @@ function markSounding(places: number[], measure: number): void {
 	}
 }
 
+/** Draws a ring around each note with a problem: a full one for a mistake, a dashed one for a
+ * warning. */
+function markProblems(): void {
+	for (const old of picture.querySelectorAll('.ring, .why')) {
+		old.remove();
+	}
+	const all = new Map(marked.map((m) => [`${m.from}-${m.to}`, m]));
+	for (const n of printed) {
+		const mark = all.get(`${n.from}-${n.to}`);
+		n.g.classList.toggle('error', mark?.severity === 'error');
+		n.g.classList.toggle('warning', mark?.severity === 'warning');
+		if (!mark) {
+			continue;
+		}
+		const why = document.createElementNS(svgNames, 'title');
+		why.classList.add('why');
+		why.textContent = mark.text;
+		n.g.prepend(why);
+		const head = n.g.querySelector<SVGGraphicsElement>('.notehead') ?? n.g;
+		const { x, y, width, height } = head.getBBox();
+		const ring = document.createElementNS(svgNames, 'ellipse');
+		ring.classList.add('ring');
+		const shape = {
+			cx: x + width / 2,
+			cy: y + height / 2,
+			rx: width * 1.1 + 60,
+			ry: height * 0.9 + 60,
+		};
+		for (const [name, value] of Object.entries(shape)) {
+			ring.setAttribute(name, String(value));
+		}
+		n.g.append(ring);
+	}
+}
+
+const several = (n: number, word: string) => {
+	let ending = 's';
+	if (n === 1) {
+		ending = '';
+	}
+	return `${n} ${word}${ending}`;
+};
+
+function showProblems(problems: Problem[]): void {
+	const errors = problems.filter((p) => p.severity === 'error').length;
+	const warnings = problems.length - errors;
+	const parts: string[] = [];
+	if (errors > 0) {
+		parts.push(several(errors, 'error'));
+	}
+	if (warnings > 0) {
+		parts.push(several(warnings, 'warning'));
+	}
+	(count.querySelector('span') as HTMLElement).textContent = parts.join(', ');
+	count.hidden = problems.length === 0;
+	(count.firstElementChild as HTMLElement).className = `sign ${problems[0]?.severity}`;
+	const open = problems.length > 0 && (listOpen ?? errors > 0);
+	list.hidden = !open;
+	count.setAttribute('aria-expanded', String(open));
+	list.replaceChildren(
+		...problems.map((p) => {
+			const item = document.createElement('li');
+			const button = document.createElement('button');
+			const sign = document.createElement('i');
+			sign.className = `sign ${p.severity}`;
+			const line = document.createElement('span');
+			line.className = 'line';
+			line.textContent = `line ${p.line}`;
+			const text = document.createElement('span');
+			text.textContent = p.text;
+			button.append(sign, text, line);
+			if (p.help) {
+				const help = document.createElement('span');
+				help.className = 'help';
+				help.textContent = p.help;
+				button.append(help);
+			}
+			button.addEventListener('click', () => send({ type: 'place', from: p.from, to: p.to }));
+			item.append(button);
+			return item;
+		})
+	);
+}
+
+/** Paints a picture on white and gives back a PNG file. */
+async function paint(svg: string, width: number, height: number): Promise<ArrayBuffer> {
+	const address = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+	try {
+		const image = new Image(width, height);
+		image.src = address;
+		await image.decode();
+		const canvas = document.createElement('canvas');
+		canvas.width = width;
+		canvas.height = height;
+		const context = canvas.getContext('2d', { alpha: false });
+		if (!context) {
+			throw new Error('There is not enough memory to paint the page.');
+		}
+		context.fillStyle = '#fff';
+		context.fillRect(0, 0, width, height);
+		context.drawImage(image, 0, 0, width, height);
+		const png = await new Promise<Blob | null>((resolve) => {
+			canvas.toBlob(resolve, 'image/png');
+		});
+		if (!png) {
+			throw new Error('There is not enough memory to paint the page.');
+		}
+		return await png.arrayBuffer();
+	} finally {
+		URL.revokeObjectURL(address);
+	}
+}
+
+function say(text: string): void {
+	note.textContent = text;
+	note.hidden = text === '';
+}
+
+function showEmpty(text: string, again = false): void {
+	empty.hidden = text === '';
+	(empty.querySelector('p') as HTMLElement).textContent = text;
+	element('again').hidden = !again;
+}
+
+/** Above the last good page if there is one, or else in the middle of the empty panel. */
+function showProblem(text: string, again: boolean): void {
+	const alone = picture.childElementCount === 0;
+	problem.hidden = alone;
+	(problem.querySelector('span') as HTMLElement).textContent = text;
+	if (alone) {
+		showEmpty(text, again);
+	}
+}
+
+const clock = (seconds: number) =>
+	`${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+function showPlaying(now?: { measure: number; seconds: number; length: number }): void {
+	const playing = now !== undefined;
+	document.body.classList.toggle('playing', playing);
+	const button = element('play');
+	let [name, key] = ['Play', 'F5'];
+	if (playing) {
+		[name, key] = ['Stop', 'Shift+F5'];
+	}
+	button.title = `${name} (${key})`;
+	button.setAttribute('aria-label', name);
+	const text = element('now');
+	text.hidden = !playing;
+	const line = element('progress').firstElementChild as HTMLElement;
+	line.style.transform = '';
+	if (now) {
+		text.textContent = `Measure ${now.measure}  ·  ${clock(now.seconds)} / ${clock(now.length)}`;
+		line.style.transform = `scaleX(${Math.min(1, now.seconds / Math.max(now.length, 0.1))})`;
+	}
+}
+
+function showLayout(layout: Layout): void {
+	for (const button of document.querySelectorAll<HTMLElement>('[data-layout]')) {
+		button.setAttribute('aria-pressed', String(button.dataset.layout === layout));
+	}
+}
+
 function markCursor(): void {
 	for (const n of printed) {
 		n.g.classList.toggle('here', n.from >= cursor.from && n.from < cursor.to);
@@ -87,7 +282,13 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 			picture.classList.remove('old', 'score', 'hand');
 			printed = [];
 			problem.hidden = true;
-			note.textContent = data.note;
+			say('');
+			showEmpty('');
+			if (data.svg) {
+				say(data.note);
+			} else {
+				showEmpty(data.note);
+			}
 			resize();
 			markCursor();
 			break;
@@ -98,9 +299,12 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 			picture.classList.add('score');
 			picture.classList.toggle('hand', data.hand);
 			problem.hidden = true;
-			note.textContent = data.note;
+			say(data.note);
+			showEmpty('');
+			loadFonts();
 			findNotes();
 			resize();
+			markProblems();
 			markCursor();
 			break;
 		case 'sounding':
@@ -108,9 +312,31 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 			break;
 		case 'problem':
 			picture.classList.add('old');
-			problem.hidden = false;
-			problem.textContent = data.text;
-			note.textContent = '';
+			say('');
+			showProblem(data.text, data.again);
+			break;
+		case 'playing':
+			showPlaying(data.now);
+			break;
+		case 'busy':
+			document.body.classList.toggle('busy', data.busy);
+			break;
+		case 'view':
+			choice.value = data.view;
+			break;
+		case 'problems':
+			marked = data.marks;
+			showProblems(data.list);
+			markProblems();
+			break;
+		case 'layout':
+			showLayout(data.layout);
+			break;
+		case 'paint':
+			paint(data.svg, data.width, data.height).then(
+				(png) => vscode.postMessage({ type: 'painted', id: data.id, png } satisfies FromPage),
+				(error) => send({ type: 'painted', id: data.id, problem: String(error?.message ?? error) })
+			);
 			break;
 		case 'cursor':
 			cursor = data;
@@ -132,18 +358,43 @@ picture.addEventListener('click', (event) => {
 		});
 	}
 });
+element('play').addEventListener('click', () => {
+	if (document.body.classList.contains('playing')) {
+		send({ type: 'stop' });
+	} else {
+		send({ type: 'play' });
+	}
+});
+element('size').addEventListener('click', () => zoomBy(1 / zoom));
+window.addEventListener(
+	'wheel',
+	(event) => {
+		if (event.ctrlKey) {
+			event.preventDefault();
+			zoomBy(1.1 ** -Math.sign(event.deltaY));
+		}
+	},
+	{ passive: false }
+);
 element('smaller').addEventListener('click', () => zoomBy(1 / 1.25));
 element('larger').addEventListener('click', () => zoomBy(1.25));
 
 const choice = element('view') as HTMLSelectElement;
-choice.value = view;
 choice.addEventListener('change', () => {
-	view = choice.value as View;
-	vscode.setState({ zoom, view });
-	send({ type: 'view', view });
+	send({ type: 'view', view: choice.value as View });
+});
+for (const button of document.querySelectorAll<HTMLElement>('[data-layout]')) {
+	button.addEventListener('click', () =>
+		send({ type: 'layout', layout: button.dataset.layout as Layout })
+	);
+}
+element('export').addEventListener('click', () => send({ type: 'export' }));
+element('again').addEventListener('click', () => send({ type: 'again' }));
+count.addEventListener('click', () => {
+	listOpen = Boolean(list.hidden);
+	remember();
+	list.hidden = !listOpen;
+	count.setAttribute('aria-expanded', String(listOpen));
 });
 
 send({ type: 'ready' });
-if (view !== 'hand') {
-	send({ type: 'view', view });
-}

@@ -1,7 +1,9 @@
 import * as vscode from 'vscode';
+import { ask, Exporter, type Kind } from './export.ts';
 import { Player } from './player.ts';
 import { findProgram, type Program } from './program.ts';
 import type { ScoreResult } from './protocol.ts';
+import type { Layout } from './result/messages.ts';
 import { type Compiled, type Compiler, ResultPanel } from './result/panel.ts';
 import { Server } from './server.ts';
 
@@ -13,12 +15,25 @@ class Muse implements vscode.Disposable, Compiler {
 	readonly server = new Server(this.#log);
 	readonly player = new Player(this.server, this.#log);
 	readonly panel: ResultPanel;
+	readonly exporter: Exporter;
+	/** The questions while exporting, so that tests can answer them. */
+	readonly ask = ask;
 	#program: Program | string = 'Muse is starting.';
 	#starting: Promise<void> = Promise.resolve();
 
 	constructor(context: vscode.ExtensionContext) {
 		this.#context = context;
-		this.panel = new ResultPanel(context.extensionUri, this);
+		this.panel = new ResultPanel(context.extensionUri, context.globalState, this);
+		this.exporter = new Exporter(this.server, this.panel, this.player);
+		this.panel.onPress((button) => {
+			if (button === 'export') {
+				void this.export();
+			} else if (button === 'play') {
+				void this.play(false);
+			} else {
+				void this.player.stop();
+			}
+		});
 		this.#status.name = 'Muse';
 		this.server.onDidChange(() => this.#showStatus());
 		this.server.onPlayback((p) => this.panel.follow(p));
@@ -49,18 +64,22 @@ class Muse implements vscode.Disposable, Compiler {
 
 	async compile(document: vscode.TextDocument): Promise<Compiled> {
 		if (typeof this.#program === 'string') {
-			return { problem: this.#program };
+			return { problem: this.#program, mistakes: false };
 		}
 		try {
 			const music = await this.server.music(document);
 			if (music) {
 				return { music };
 			}
-			return { problem: 'There are mistakes in the music. They are underlined in the text.' };
+			return {
+				problem: 'There are mistakes in the music. Correct them to see it here.',
+				mistakes: true,
+			};
 		} catch (error) {
 			this.#log.error(`The language server gave no music: ${error}`);
 			return {
 				problem: 'The language server stopped while reading this file. See Muse: Show Log.',
+				mistakes: false,
 			};
 		}
 	}
@@ -81,8 +100,56 @@ class Muse implements vscode.Disposable, Compiler {
 		}
 	}
 
-	printed(document: vscode.TextDocument, hand: boolean): Promise<string> {
-		return this.server.printed(document, hand);
+	/** The piece in front of the user: the active text, or the one in the panel. */
+	#current(): vscode.TextDocument | undefined {
+		const active = vscode.window.activeTextEditor?.document;
+		if (active?.languageId === 'muse') {
+			return active;
+		}
+		if (this.panel.document) {
+			return this.panel.document;
+		}
+		void vscode.window.showInformationMessage('Open a .muse file first.');
+		return undefined;
+	}
+
+	/** Shows the text, the music or both. Without a layout, the one that was used last. */
+	async show(layout?: Layout): Promise<void> {
+		const document = this.#current();
+		if (!document) {
+			return;
+		}
+		if (layout) {
+			await this.panel.arrange(layout, document);
+		} else {
+			await this.panel.show(document);
+		}
+	}
+
+	async play(fromCursor: boolean): Promise<void> {
+		const document = this.#current();
+		if (document) {
+			const editor = vscode.window.visibleTextEditors.find((e) => e.document === document);
+			const at = editor?.selection.active ?? new vscode.Position(0, 0);
+			await this.player.play(document, at, fromCursor);
+		}
+	}
+
+	/** Opens a small piece to try things with. It is not a file until the user saves it. */
+	async newPiece(): Promise<void> {
+		const file = vscode.Uri.joinPath(this.#context.extensionUri, 'media', 'start', 'first.muse');
+		const content = new TextDecoder().decode(await vscode.workspace.fs.readFile(file));
+		const document = await vscode.workspace.openTextDocument({ language: 'muse', content });
+		await vscode.window.showTextDocument(document, { preview: false });
+		await this.panel.arrange('both', document);
+	}
+
+	async export(kind?: Kind): Promise<vscode.Uri[]> {
+		const document = this.#current();
+		if (!document) {
+			return [];
+		}
+		return this.exporter.start(document, kind);
 	}
 
 	showLog(): void {
@@ -127,18 +194,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<Muse> 
 	const muse = new Muse(context);
 	context.subscriptions.push(
 		muse,
-		vscode.commands.registerCommand('muse.showResult', async () => {
-			const document = vscode.window.activeTextEditor?.document;
-			if (document?.languageId === 'muse') {
-				await muse.panel.show(document);
-			} else {
-				void vscode.window.showInformationMessage('Open a .muse file first.');
-			}
-		}),
-		vscode.commands.registerCommand('muse.play', () => muse.player.play(false)),
-		vscode.commands.registerCommand('muse.playFromCursor', () => muse.player.play(true)),
+		vscode.commands.registerCommand('muse.newPiece', () => muse.newPiece()),
+		vscode.commands.registerCommand('muse.showResult', () => muse.show()),
+		vscode.commands.registerCommand('muse.viewCode', () => muse.show('code')),
+		vscode.commands.registerCommand('muse.viewBoth', () => muse.show('both')),
+		vscode.commands.registerCommand('muse.viewPaper', () => muse.show('paper')),
+		vscode.commands.registerCommand('muse.export', () => muse.export()),
+		// The name from before there were several kinds of files.
+		vscode.commands.registerCommand('muse.saveResult', () => muse.export()),
+		vscode.commands.registerCommand('muse.play', () => muse.play(false)),
+		vscode.commands.registerCommand('muse.playFromCursor', () => muse.play(true)),
 		vscode.commands.registerCommand('muse.stop', () => muse.player.stop()),
-		vscode.commands.registerCommand('muse.saveResult', () => muse.panel.save()),
 		vscode.commands.registerCommand('muse.restartServer', () => muse.restart()),
 		vscode.commands.registerCommand('muse.showLog', () => muse.showLog()),
 		vscode.workspace.onDidChangeConfiguration((e) => {

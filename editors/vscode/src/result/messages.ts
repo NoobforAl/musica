@@ -1,23 +1,68 @@
 // Messages between the extension and the page in the result panel.
 
+export type Severity = 'error' | 'warning';
+
+/** A mistake or a warning, for the list in the panel. */
+export interface Problem {
+	severity: Severity;
+	/** Counted from 1. */
+	line: number;
+	text: string;
+	/** How to correct it. */
+	help: string;
+	/** Its place in the text as it is now. */
+	from: number;
+	to: number;
+}
+
+/** Notes to mark. The place is that of the note's text when the page was drawn, in bytes. */
+export interface Mark {
+	from: number;
+	to: number;
+	severity: Severity;
+	text: string;
+}
+
 export type ToPage =
 	| { type: 'picture'; svg: string; note: string }
 	/** Sheet music, in place of the picture. */
 	| { type: 'score'; pages: string[]; hand: boolean; note: string }
-	/** Mistakes. The last good picture stays, but faded. */
-	| { type: 'problem'; text: string }
+	/** The music cannot be shown. The last good picture stays, but as an old one. */
+	| { type: 'problem'; text: string; again: boolean }
+	/** What is wrong in the text, and the notes that belong to it. */
+	| { type: 'problems'; list: Problem[]; marks: Mark[] }
 	/** The cursor moved to this line of this file. */
 	| { type: 'cursor'; file: string; line: number; from: number; to: number }
 	/** The notes that sound now: where their text begins, and the measure. */
-	| { type: 'sounding'; places: number[]; measure: number };
+	| { type: 'sounding'; places: number[]; measure: number }
+	/** What is heard now, or nothing. */
+	| { type: 'playing'; now?: { measure: number; seconds: number; length: number } }
+	| { type: 'layout'; layout: Layout }
+	| { type: 'view'; view: View }
+	/** New music is being drawn. */
+	| { type: 'busy'; busy: boolean }
+	/** Paints a picture as a PNG file of this size. */
+	| { type: 'paint'; id: number; svg: string; width: number; height: number };
 
 /** What the panel shows: a page written by hand, a printed one, or blocks for the notes over
  * time. */
 export type View = 'hand' | 'score' | 'blocks';
 
+/** What is on the screen: only the text, only the music, or both side by side. */
+export type Layout = 'code' | 'both' | 'paper';
+
 export type FromPage =
 	| { type: 'ready' }
 	| { type: 'view'; view: View }
+	| { type: 'layout'; layout: Layout }
+	| { type: 'export' }
+	| { type: 'play' }
+	| { type: 'stop' }
+	/** Try again to show the music. */
+	| { type: 'again' }
 	| { type: 'open'; file: string; line: number }
+	/** A click on a problem. The place is in the text as it is now. */
+	| { type: 'place'; from: number; to: number }
 	/** A click on a printed note. The place is counted in bytes. */
-	| { type: 'note'; from: number; to: number };
+	| { type: 'note'; from: number; to: number }
+	| { type: 'painted'; id: number; png?: ArrayBuffer; problem?: string };

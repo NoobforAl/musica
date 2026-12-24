@@ -1,0 +1,11 @@
+// A small piece to try. Change the notes, and look at the paper.
+composition "My First Piece" {
+    instrument Piano
+    tempo 96
+    meter 4/4
+
+    measure 1 { E4 G4 C5 B4 }
+    measure 2 { A4 F4 G4 half }
+    measure 3 { E4 G4 C5 D5 }
+    measure 4 { C5 whole }
+}

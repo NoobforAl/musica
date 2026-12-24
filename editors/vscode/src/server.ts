@@ -13,10 +13,15 @@ import {
 	type Playback,
 	type PlayParams,
 	type PlayResult,
+	type PrintResult,
 	playbackNote,
 	playRequest,
+	type SavedSound,
 	type ScoreResult,
+	type SoundReady,
+	saveSoundRequest,
 	scoreRequest,
+	soundReadyRequest,
 	stopRequest,
 } from './protocol.ts';
 import type { Music } from './result/music.ts';
@@ -85,9 +90,22 @@ export class Server implements vscode.Disposable {
 		return this.#ask(scoreRequest, document, { hand });
 	}
 
-	/** All pages of the sheet music as one file for a browser, which can print it. */
-	async printed(document: vscode.TextDocument, hand: boolean): Promise<string> {
-		return (await this.#ask<{ page: string }>(scoreRequest, document, { print: true, hand })).page;
+	/** The sheet music on paper, to print or to save. */
+	printed(document: vscode.TextDocument, hand: boolean): Promise<PrintResult> {
+		return this.#ask(scoreRequest, document, { print: true, hand });
+	}
+
+	soundReady(document: vscode.TextDocument): Promise<SoundReady> {
+		return this.#ask(soundReadyRequest, document);
+	}
+
+	saveSound(
+		document: vscode.TextDocument,
+		file: vscode.Uri,
+		piece: string,
+		cancel: vscode.CancellationToken
+	): Promise<SavedSound> {
+		return this.#ask(saveSoundRequest, document, { file: String(file), piece }, cancel);
 	}
 
 	play(

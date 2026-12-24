@@ -8,7 +8,12 @@ For writing `.muse` files. Muse is a text language for composing music.
 - **Suggestions** appear while you type, or press Ctrl+Space.
 - **Rename** a player or a pattern everywhere with F2. Go to where it is made with F12.
 - **Snippets:** type `composition`, `measure`, `part` or `pattern` and press Tab.
-- **Result:** press the preview button at the top right to see the music as sheet music while you type. Click a note to go to its place in the text. At the top of the panel, choose **Handwritten**, like a page someone wrote with a pen, **Printed**, or **Blocks**, notes over time. **Save Result as Image** at the top right makes a page to print.
+- **Code, Both, Paper:** three buttons at the top right show only the code, only the music on paper, or both side by side. The paper changes while you type. Click a note to go to its place in the code.
+- **How the paper looks:** at the top of the paper, choose **Handwritten**, like a page someone wrote with a pen, **Printed**, or **Blocks**, notes over time. Ctrl and the mouse wheel change the size.
+- **Mistakes on the paper:** a note with a mistake has a full ring, one with a warning a dashed ring. Hold the mouse over it to read why. The list at the top says how to correct each one; click a line to go there.
+- **Export:** save the paper as PNG (300 points per inch), PDF, SVG or a web page, or save the sound as WAV, MP3, FLAC, Ogg, Opus or M4A. Sound needs the audio engine `muse-engine`, which comes with this extension.
+
+New here? Run `Muse: New Piece`, or open **Write Your First Music with Muse** on VS Code's Welcome page.
 
 The first time, you hear simple sounds. Muse offers to download recorded instruments, which sound much better.
 

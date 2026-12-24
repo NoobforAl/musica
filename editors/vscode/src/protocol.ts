@@ -15,6 +15,10 @@ export const stopRequest = 'muse/stop';
 export const getSoundsRequest = 'muse/getSounds';
 /** The server says where the music is. */
 export const playbackNote = 'muse/playback';
+/** Whether everything is there to save sound. */
+export const soundReadyRequest = 'muse/soundReady';
+/** Saves a piece as a sound file. */
+export const saveSoundRequest = 'muse/saveSound';
 export const downloadNote = 'muse/download';
 
 export interface MusicResult {
@@ -32,6 +36,36 @@ export interface ScoreResult {
 	version: number;
 }
 
+/** Sheet music on paper, to print or to save. */
+export interface PrintResult {
+	/** All pages in one file for a browser. */
+	page: string;
+	/** Each page as an SVG picture with its size on paper. */
+	pages?: string[];
+}
+
+export interface SoundReady {
+	/** Why there is no engine that makes sound, or nothing if there is one. */
+	engine?: string;
+	/** The pieces to choose from. If the file has main, it is empty. */
+	pieces: string[];
+	/** Recordings that are not on this computer. */
+	missing?: Missing;
+}
+
+export interface SavedSound {
+	seconds: number;
+	/** The loudest moments were cut off. */
+	tooLoud: boolean;
+	warnings: string[];
+}
+
+export interface Missing {
+	instruments: string;
+	/** Such as 61 MB. */
+	size: string;
+}
+
 export interface PlayParams {
 	textDocument: { uri: string };
 	position: Position;
@@ -46,7 +80,7 @@ export interface PlayResult {
 	version: number;
 	warnings: string[];
 	/** Recordings that are not on this computer. */
-	missing?: { instruments: string; size: string };
+	missing?: Missing;
 }
 
 export interface Playback {
