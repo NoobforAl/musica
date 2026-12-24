@@ -939,3 +939,141 @@ main {
     play One { for 1 seconds }
 }
 '''
+
+[[case]]
+code = "E215"
+line = 2
+message = 'Muse does not understand range A7 to G3.'
+help = 'Write the lowest note first: range G3 to A7'
+source = '''
+instrument X {
+    range A7 to G3
+}
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E215"
+line = 1
+message = 'Muse does not understand octave 9.'
+help = 'Write how many octaves to move, from -4 to 4, such as octave -1'
+source = '''
+instrument X like Violin { octave 9 }
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E215"
+line = 1
+message = 'Muse does not understand names kick bucket.'
+help = 'The drums that Muse knows are: crash, hihat, kick, openhat, ride, rim, snare, tom1, tom2, tom3.'
+source = '''
+instrument X { names kick bucket }
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E216"
+line = 2
+message = 'X would be made from itself.'
+help = 'Start from an instrument of Muse, such as Violin.'
+source = '''
+instrument X like Two { }
+instrument Two like X { }
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E217"
+line = 1
+message = 'Muse does not know what the layer Magic sounds like.'
+help = 'Name an instrument, such as layer Violin { }, or write tone bowed inside it.'
+source = '''
+instrument X { layer Magic { volume 50% } }
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E217"
+line = 2
+message = 'Two has layers itself, so it cannot be a layer.'
+help = 'Write its layers here instead.'
+source = '''
+instrument Two { layer Violin { volume 50% } }
+instrument X { layer Two { volume 50% } }
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E218"
+line = 1
+message = 'X would be silent at mf, because no layer plays then.'
+help = 'Let one layer reach further, such as loudness ppp to mf.'
+source = '''
+instrument X {
+    layer Piano { loudness ppp to mp }
+    layer Harp { loudness f to fff }
+}
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E219"
+line = 1
+message = 'Muse cannot read piano.sf2 as an instrument.'
+help = 'Use an SFZ file, such as sound "guitar.sfz"'
+source = '''
+instrument X { sound "piano.sf2" }
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E209"
+line = 1
+message = 'Muse only uses files in the folder of this piece, or in folders inside it.'
+help = 'Copy the sound there, then write its name: sound "sounds/guitar.sfz"'
+source = '''
+instrument X { sound "../piano.sfz" }
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E202"
+line = 2
+message = 'There are two instruments called X.'
+help = 'Give one of them another name.'
+source = '''
+instrument X like Violin { }
+instrument X like Viola { }
+composition A {
+    instrument X
+    measure 1 { C4 whole }
+}
+'''

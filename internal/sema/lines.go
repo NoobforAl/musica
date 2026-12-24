@@ -941,7 +941,7 @@ func columnBytes(f *source.File, at int) int {
 
 func (pl *place) pluck(it *syntax.Item) ([]ir.Note, bool) {
 	chord := it.Name.Text
-	if len(pl.inst.Strings) != 6 {
+	if !pl.inst.ChordShapes() {
 		pl.fail(it.Span, "E603", "Only a guitar can pluck a chord shape.", "Write the notes instead: D4 A4 D5")
 		return nil, false
 	}
@@ -970,7 +970,7 @@ func (pl *place) pluck(it *syntax.Item) ([]ir.Note, bool) {
 				fmt.Sprintf("%s %s chord uses strings %s and %s.", article, chord, strings.Join(played[:n-1], ", "), played[n-1]))
 			return nil, false
 		}
-		open, _, _ := theory.ParsePitch(pl.inst.Strings[6-s])
+		open, _, _ := theory.ParsePitch(pl.inst.Open[6-s])
 		out = append(out, ir.Note{Pitches: []theory.Pitch{key.Spell(open.MIDI() + int(shape[6-s]-'0'))}, String: s})
 	}
 	return out, true

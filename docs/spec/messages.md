@@ -64,6 +64,11 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | E212 | One waits for itself, so it would never start. | Give one of the pieces a start. |
 | E213 | Muse cannot play sound files yet. | Write the name of a composition, such as play Melody. |
 | E214 | volume is written twice. | Keep one of them. |
+| E215 | Muse does not understand range A7 to G3. | Write the lowest note first: range G3 to A7 |
+| E216 | Two would be made from itself. | Start from an instrument of Muse, such as Violin. |
+| E217 | Muse does not know what the layer Magic sounds like. | Name an instrument, such as layer Violin { }, or write tone bowed inside it. |
+| E218 | Both would be silent at mf, because no layer plays then. | Let one layer reach further, such as loudness ppp to mf. |
+| E219 | Muse cannot read piano.sf2 as an instrument. | Use an SFZ file, such as sound "guitar.sfz" |
 
 ## Patterns
 

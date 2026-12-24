@@ -71,14 +71,14 @@ func Main(m *ir.Main, title string) (*plan.Plan, error) {
 	return out, nil
 }
 
-// together is the most players that play at the same time.
+// together is the most sounds that play at the same time.
 func together(plays []*ir.Placed) int {
 	most := 0
 	for _, a := range plays {
 		n := 0
 		for _, b := range plays {
 			if b.Start <= a.Start && (a.Start < b.End || a == b) {
-				n += len(b.Piece.Players)
+				n += voices(b.Piece)
 			}
 		}
 		most = max(most, n)

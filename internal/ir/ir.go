@@ -3,6 +3,7 @@ package ir
 import (
 	"encoding/json"
 
+	"muselang/internal/instrument"
 	"muselang/internal/source"
 	"muselang/internal/theory"
 	"muselang/internal/timing"
@@ -99,12 +100,21 @@ type Ending struct {
 
 // Player is one instrument or singer.
 type Player struct {
-	ID         string `json:"id"`
-	Instrument string `json:"instrument"`
-	Like       string `json:"like,omitempty"` // the built-in instrument it was made from
-	Label      string `json:"label,omitempty"`
-	Volume     string `json:"volume,omitempty"`
-	Pan        string `json:"pan,omitempty"`
+	ID         string                 `json:"id"`
+	Instrument string                 `json:"instrument"`
+	Like       string                 `json:"like,omitempty"` // the instrument of the library it was made from
+	Made       *instrument.Instrument `json:"made,omitempty"` // if it does not come with Muse
+	Label      string                 `json:"label,omitempty"`
+	Volume     string                 `json:"volume,omitempty"`
+	Pan        string                 `json:"pan,omitempty"`
+}
+
+// Plays is the instrument of the player, or nil if Muse does not know it.
+func (p *Player) Plays() *instrument.Instrument {
+	if p.Made != nil {
+		return p.Made
+	}
+	return instrument.Built[p.Instrument]
 }
 
 // Cell is what one player does in one measure. A long pattern or a free line can cover

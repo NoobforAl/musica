@@ -1,0 +1,24 @@
+// Groups of players. Use one with "players SaxQuartet".
+
+ensemble SaxQuartet {
+    SopranoSax  as soprano  { label "Soprano sax"   pan left 40% }
+    AltoSax     as alto     { label "Alto sax"      pan left 15% }
+    TenorSax    as tenor    { label "Tenor sax"     pan right 15% }
+    BaritoneSax as baritone { label "Baritone sax"  pan right 40% }
+}
+
+ensemble RockBand {
+    human(man, high) as singer  { label "Voice" }
+    ElectricGuitar   as guitar1 { label "Guitar I"   pan left 50% }
+    ElectricGuitar   as guitar2 { label "Guitar II"  pan right 50% }
+    BassGuitar       as bass    { label "Bass guitar" }
+    DrumKit          as drums   { label "Drums" }
+}
+
+ensemble JazzCombo {
+    Trumpet    as trumpet { label "Trumpet"    pan left 30% }
+    TenorSax   as sax     { label "Tenor sax"  pan right 30% }
+    Piano      as piano   { label "Piano"      pan left 15% }
+    Contrabass as bass    { label "Bass" }
+    DrumKit    as drums   { label "Drums" }
+}

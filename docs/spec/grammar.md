@@ -261,8 +261,10 @@ instrument   = "instrument" name [ "like" name ] "{" { NL | property | layer } "
 layer        = "layer" name "{" { NL | property } "}" ;
 property     = "range" PITCH "to" PITCH | "clef" name | "written" ( "up" | "down" ) interval
              | "kind" name | "strings" PITCH { PITCH } | "frets" integer
+             | "names" name { name } | "tone" name | "midi" integer
              | "sound" string | "technique" mark string
-             | "volume" percent | "octave" [ "-" ] integer ;
+             | "volume" percent | "octave" [ "-" ] integer
+             | "loudness" dynamic "to" dynamic ;
 
 (* Small pieces *)
 value        = PITCH | interval | length | string ;

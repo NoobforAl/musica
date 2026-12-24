@@ -25,15 +25,25 @@ func (c *Catalog) Use(p *plan.Plan, folder string) (missing []string) {
 	}
 	gone := map[int]bool{}
 	for t := range len(notes) {
-		name := p.Tracks[t].Instrument
-		held, ok := c.SFZ(folder, name)
-		if !ok {
-			if _, known := c.Instruments[name]; known && !slices.Contains(missing, name) {
-				missing = append(missing, name)
+		from := Instrument{Gain: 1, Styles: p.Tracks[t].Techniques}
+		held := p.Tracks[t].Own
+		file := func(style string) string { return from.Styles[style] }
+		if name := p.Tracks[t].Instrument; held == "" && len(from.Styles) == 0 {
+			ok := false
+			if held, ok = c.SFZ(folder, name); !ok {
+				if _, known := c.Instruments[name]; known && !slices.Contains(missing, name) {
+					missing = append(missing, name)
+				}
+				continue
 			}
-			continue
+			from = c.Instruments[name]
+			file = func(style string) string {
+				if from.Styles[style] == "" {
+					return ""
+				}
+				return from.place(folder, from.Styles[style])
+			}
 		}
-		from := c.Instruments[name]
 		p.Tracks[t].SFZ, p.Tracks[t].SFZGain = held, from.Gain
 		if from.Styles["tremolo"] != "" {
 			joinTremolo(p.Notes, notes[t], gone)
@@ -52,8 +62,8 @@ func (c *Catalog) Use(p *plan.Plan, folder string) (missing []string) {
 			case style == "" && n.Length < quick:
 				style = "short"
 			}
-			file := from.Styles[style]
-			if file == "" {
+			sfz := file(style)
+			if sfz == "" {
 				continue
 			}
 			if _, ok := place[style]; !ok {
@@ -61,7 +71,7 @@ func (c *Catalog) Use(p *plan.Plan, folder string) (missing []string) {
 					continue // the held sound is better than none
 				}
 				track := p.Tracks[t]
-				track.SFZ = from.place(folder, file)
+				track.SFZ, track.SFZGain = sfz, from.Gain
 				place[style] = len(p.Tracks)
 				p.Tracks = append(p.Tracks, track)
 			}

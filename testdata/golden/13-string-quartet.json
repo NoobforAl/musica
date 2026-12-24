@@ -1,0 +1,1440 @@
+{
+ "pieces": [
+  {
+   "name": "Four Friends",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 3,
+      "start": "2",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 4,
+      "start": "3",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 5,
+      "start": "4",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 6,
+      "start": "5",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 7,
+      "start": "6",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "92",
+      "to": "92",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "D minor"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 7
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "cello",
+     "instrument": "Cello",
+     "label": "Cello",
+     "pan": "right 40"
+    },
+    {
+     "id": "violin1",
+     "instrument": "Violin",
+     "label": "Violin I",
+     "pan": "left 40"
+    },
+    {
+     "id": "violin2",
+     "instrument": "Violin",
+     "label": "Violin II",
+     "pan": "left 15"
+    },
+    {
+     "id": "viola",
+     "instrument": "Viola",
+     "label": "Viola",
+     "pan": "right 15"
+    }
+   ],
+   "cells": [
+    {
+     "player": "cello",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 13
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 13
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 13
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 13
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "cello",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 17
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 17
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "violin1",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "rest",
+         "length": "3/4"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 18
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "cello",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 26
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 26
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 26
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 26
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "violin1",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/2",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 23
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 23
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 23
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "violin2",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 24
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "viola",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 25
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "cello",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 33
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "violin1",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 30
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#5"
+         ],
+         "length": "3/4",
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 30
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "violin2",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 31
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "viola",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 32
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "cello",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G2"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 42
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "violin1",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb4"
+         ],
+         "length": "1",
+         "marks": [
+          "tremolo"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 39
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "violin2",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1",
+         "marks": [
+          "tremolo"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 40
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "viola",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1",
+         "marks": [
+          "tremolo"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 41
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "cello",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 50
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "violin1",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1",
+         "marks": [
+          "tremolo"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 47
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "violin2",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1",
+         "marks": [
+          "tremolo"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 48
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "viola",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C#4"
+         ],
+         "length": "1",
+         "marks": [
+          "tremolo"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 49
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "cello",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 57
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        },
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 57
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "violin1",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 54
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        },
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 54
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "violin2",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 55
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        },
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 55
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "viola",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 56
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        },
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/13-string-quartet.muse",
+          "line": 56
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    }
+   ],
+   "loudness": [
+    {
+     "word": "mf",
+     "from": "0",
+     "to": "7",
+     "narrow": 0
+    },
+    {
+     "word": "p",
+     "from": "4",
+     "to": "7",
+     "narrow": 0
+    },
+    {
+     "word": "f",
+     "from": "5",
+     "to": "7",
+     "narrow": 0
+    },
+    {
+     "word": "p",
+     "player": "violin1",
+     "from": "13/2",
+     "to": "7",
+     "narrow": 4
+    },
+    {
+     "word": "p",
+     "player": "violin2",
+     "from": "13/2",
+     "to": "7",
+     "narrow": 4
+    },
+    {
+     "word": "p",
+     "player": "viola",
+     "from": "13/2",
+     "to": "7",
+     "narrow": 4
+    },
+    {
+     "word": "p",
+     "player": "cello",
+     "from": "13/2",
+     "to": "7",
+     "narrow": 4
+    }
+   ]
+  }
+ ]
+}

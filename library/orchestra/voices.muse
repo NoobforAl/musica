@@ -1,0 +1,43 @@
+// Singers. The ranges come from docs/spec/instruments.md.
+
+instrument Soprano {
+    range C4 to C6
+    clef treble
+    kind singer
+    tone voice  midi 53
+}
+
+instrument MezzoSoprano {
+    range A3 to A5
+    clef treble
+    kind singer
+    tone voice  midi 53
+}
+
+instrument Alto {
+    range F3 to F5
+    clef treble
+    kind singer
+    tone voice  midi 53
+}
+
+instrument Tenor {
+    range C3 to C5
+    clef treble  written up P8
+    kind singer
+    tone voice  midi 53
+}
+
+instrument Baritone {
+    range G2 to G4
+    clef bass
+    kind singer
+    tone voice  midi 53
+}
+
+instrument Bass {
+    range E2 to E4
+    clef bass
+    kind singer
+    tone voice  midi 53
+}

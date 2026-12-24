@@ -56,6 +56,7 @@ type scope struct {
 	files     map[string]map[string]*pattern
 	patterns  map[string]*pattern
 	made      map[string]*instrument.Instrument // instruments made in this file
+	blocks    map[string]*syntax.Instrument
 	ensembles map[string]*syntax.Ensemble
 }
 
@@ -91,18 +92,15 @@ func (c *compiler) scope(f *syntax.File) *scope {
 	c.sources[f.Source.Name] = f.Source
 	s := &scope{
 		file: f.Source, uses: map[string]*syntax.Use{}, files: map[string]map[string]*pattern{},
-		patterns: map[string]*pattern{}, made: map[string]*instrument.Instrument{}, ensembles: map[string]*syntax.Ensemble{},
+		patterns: map[string]*pattern{}, made: map[string]*instrument.Instrument{}, blocks: map[string]*syntax.Instrument{}, ensembles: map[string]*syntax.Ensemble{},
 	}
 	// Names can be used above the place where they are made, so collect them first.
 	for _, d := range f.Decls {
 		switch d := d.(type) {
 		case *syntax.Instrument:
-			made := &instrument.Instrument{Name: d.Name.Text}
-			if like := instrument.Built[d.Like.Text]; like != nil {
-				*made = *like
-				made.Name, made.Like = d.Name.Text, like.Name
+			if s.blocks[d.Name.Text] == nil {
+				s.blocks[d.Name.Text] = d
 			}
-			s.made[d.Name.Text] = made
 		case *syntax.Ensemble:
 			s.ensembles[d.Name.Text] = d
 		case *syntax.Pattern:
@@ -124,12 +122,44 @@ func (c *compiler) scope(f *syntax.File) *scope {
 				}
 			}
 		case *syntax.Instrument:
-			if d.Like.Text != "" && s.instrument(d.Like.Text) == nil {
-				c.noInstrument(s, d.Like)
+			if s.blocks[d.Name.Text] != d {
+				s.fail(c, d.Name.Span, "E202", fmt.Sprintf("There are two instruments called %s.", d.Name.Text), "Give one of them another name.")
+				continue
 			}
+			c.make(s, d)
 		}
 	}
 	return s
+}
+
+// make makes an instrument from its block, and first what it is like.
+func (c *compiler) make(s *scope, d *syntax.Instrument) *instrument.Instrument {
+	name := d.Name.Text
+	if x, ok := s.made[name]; ok {
+		return x // nil while it is being made
+	}
+	s.made[name] = nil
+	find := func(n syntax.Name) *instrument.Instrument {
+		if block := s.blocks[n.Text]; block != nil {
+			x := c.make(s, block)
+			if x == nil {
+				s.fail(c, n.Span, "E216", fmt.Sprintf("%s would be made from itself.", n.Text), "Start from an instrument of Muse, such as Violin.")
+			}
+			return x
+		}
+		return instrument.Built[n.Text]
+	}
+	var base *instrument.Instrument
+	if d.Like.Text != "" {
+		if base = find(d.Like); base == nil && s.blocks[d.Like.Text] == nil {
+			c.noInstrument(s, d.Like)
+		}
+	}
+	folder := path.Dir(strings.ReplaceAll(s.file.Name, "\\", "/"))
+	s.made[name] = instrument.Define(d, base, folder, find, func(at source.Span, code, message, help string) {
+		s.fail(c, at, code, message, help)
+	})
+	return s.made[name]
 }
 
 func (s *scope) instrument(name string) *instrument.Instrument {

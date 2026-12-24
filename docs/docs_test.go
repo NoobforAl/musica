@@ -16,14 +16,18 @@ import (
 	"muselang/internal/syntax"
 )
 
-// Every piece in the tutorial must work, be tidy, and be possible to play.
-func TestTutorial(t *testing.T) {
-	b, err := os.ReadFile("tutorial.md")
+// Every piece in the guides must work, be tidy, and be possible to play.
+func TestTutorial(t *testing.T) { pieces(t, "tutorial.md", 8) }
+
+func TestMakingInstruments(t *testing.T) { pieces(t, "making-instruments.md", 4) }
+
+func pieces(t *testing.T, name string, least int) {
+	b, err := os.ReadFile(name)
 	if err != nil {
 		t.Fatal(err)
 	}
 	blocks := strings.Split(strings.ReplaceAll(string(b), "\r\n", "\n"), "```muse\n")[1:]
-	if len(blocks) < 8 {
+	if len(blocks) < least {
 		t.Fatal("pieces not found")
 	}
 	for _, block := range blocks {

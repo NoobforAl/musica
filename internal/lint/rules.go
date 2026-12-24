@@ -65,12 +65,9 @@ type Finding struct {
 func Piece(p *ir.Piece) []*Finding {
 	var out []*Finding
 	for _, x := range p.Players {
-		inst := instrument.Built[x.Instrument]
+		inst := x.Plays()
 		if inst == nil {
-			inst = instrument.Built[x.Like]
-		}
-		if inst == nil {
-			continue // nothing is known about it before phase 5
+			continue
 		}
 		c := &checker{p: p, player: x, inst: inst, found: map[string]*Finding{}}
 		c.run()

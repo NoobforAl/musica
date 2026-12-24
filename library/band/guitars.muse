@@ -1,0 +1,49 @@
+// Guitars and their relatives. The ranges come from docs/spec/instruments.md.
+
+instrument Guitar {
+    range E2 to B5
+    clef treble  written up P8
+    kind fretted
+    strings E2 A2 D3 G3 B3 E4  frets 19
+    tone plucked  midi 25
+}
+
+instrument ElectricGuitar {
+    range E2 to D6
+    clef treble  written up P8
+    kind fretted
+    strings E2 A2 D3 G3 B3 E4  frets 22
+    tone plucked  midi 28
+}
+
+instrument BassGuitar {
+    range E1 to D#4
+    clef bass  written up P8
+    kind fretted
+    strings E1 A1 D2 G2  frets 20
+    tone plucked  midi 34
+}
+
+instrument Ukulele {
+    range C4 to A5
+    clef treble
+    kind fretted
+    strings G4 C4 E4 A4  frets 12
+    tone plucked  midi 25
+}
+
+instrument Mandolin {
+    range G3 to A6
+    clef treble
+    kind fretted
+    strings G3 D4 A4 E5  frets 17
+    tone plucked  midi 26
+}
+
+instrument Banjo {
+    range D3 to C6
+    clef treble  written up P8
+    kind fretted
+    strings G4 D3 G3 B3 D4  frets 22
+    tone plucked  midi 106
+}

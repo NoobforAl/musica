@@ -1,0 +1,21 @@
+// Synthesizers. The ranges come from docs/spec/instruments.md.
+
+instrument SynthLead {
+    clef treble
+    tone reed  midi 81
+}
+
+instrument SynthBass {
+    clef bass
+    tone plucked  midi 39
+}
+
+instrument SynthPad {
+    clef treble
+    tone organ  midi 89
+}
+
+instrument SynthPluck {
+    clef treble
+    tone plucked  midi 85
+}

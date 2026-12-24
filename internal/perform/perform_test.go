@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"muselang/internal/diag"
+	"muselang/internal/instrument"
 	"muselang/internal/plan"
 	"muselang/internal/sema"
 	"muselang/internal/source"
@@ -62,5 +63,52 @@ func TestTimeAndTracks(t *testing.T) {
 	}
 	if v := p.Tracks[0]; v.Gain != 0.5 || v.Pan != -0.3 || v.Synth != "bowed" {
 		t.Errorf("%+v", v)
+	}
+}
+
+func TestLayers(t *testing.T) {
+	diags := &diag.List{}
+	m := sema.Compile(syntax.Parse(source.New("songs/song.muse", `instrument Both {
+    volume 50%
+    layer Violin { volume 80%  octave -1 }
+    layer Trumpet { loudness mf to fff }
+    layer Mine { sound "a/b.sfz"  technique muted "palm.sfz" }
+}
+composition A {
+    instrument Both
+    measure 1 { mp C4 half  mf C4 half muted }
+}
+`), diags), nil, diags)
+	for _, d := range diags.Sorted() {
+		t.Fatal(d.Message)
+	}
+	p, err := Piece(m.Pieces[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, n := range p.Notes {
+		got = append(got, fmt.Sprintf("%s:%v:%d", p.Tracks[n.Track].Instrument, n.At, n.Key))
+	}
+	// Muted notes are softer, but still nearer to mp than the trumpet plays.
+	if s := strings.Join(got, " "); s != "Violin:0:48 Mine:0:60 Violin:1/2:48 Mine:1/2:60" {
+		t.Error(s)
+	}
+	if g := p.Tracks[0].Gain; g < 0.399 || g > 0.401 {
+		t.Error("gain", g)
+	}
+	if x := p.Tracks[2]; x.Own != "songs/a/b.sfz" || x.Techniques["muted"] != "songs/palm.sfz" {
+		t.Errorf("%+v", x)
+	}
+}
+
+func TestLoudEnough(t *testing.T) {
+	soft := &instrument.Instrument{Softest: "ppp", Loudest: "mp"}
+	loud := &instrument.Instrument{Softest: "mf", Loudest: "fff"}
+	for v := 1; v <= 127; v++ {
+		// 69 is halfway from mp (62) to mf (76).
+		if loudEnough(soft, v) != (v < 69) || loudEnough(loud, v) != (v >= 69) {
+			t.Errorf("strength %d: %v %v", v, loudEnough(soft, v), loudEnough(loud, v))
+		}
 	}
 }

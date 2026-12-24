@@ -1,0 +1,36 @@
+// Keyboards. The ranges come from docs/spec/instruments.md.
+
+instrument Piano {
+    range A0 to C8
+    clef treble
+    kind keyboard
+    tone struck  midi 1
+}
+
+instrument UprightPiano {
+    range A0 to C8
+    clef treble
+    kind keyboard
+    tone struck  midi 1
+}
+
+instrument Harpsichord {
+    range F1 to F6
+    clef treble
+    kind keyboard
+    tone plucked  midi 7
+}
+
+instrument Organ {
+    range C2 to C7
+    clef treble
+    kind fixed
+    tone organ  midi 20
+}
+
+instrument Celesta {
+    range C4 to C8
+    clef treble  written down P8
+    kind keyboard
+    tone struck  midi 9
+}

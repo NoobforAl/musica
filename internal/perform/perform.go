@@ -25,7 +25,7 @@ func Piece(p *ir.Piece) (*plan.Plan, error) {
 		return nil, fmt.Errorf("%s plays too many measures", p.Name)
 	}
 	tempo := p.Timeline.TempoMap(played)
-	out := &plan.Plan{Version: plan.Version, Gain: level(len(p.Players)), Title: strings.Trim(p.Name, `"`), Tempos: tempo.Steps(), Tracks: []plan.Track{}, Notes: []plan.Note{}}
+	out := &plan.Plan{Version: plan.Version, Gain: level(voices(p)), Title: strings.Trim(p.Name, `"`), Tempos: tempo.Steps(), Tracks: []plan.Track{}, Notes: []plan.Note{}}
 	out.Credits = credits(p)
 	times := map[int]int{}
 	for _, m := range played {
@@ -61,15 +61,26 @@ func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note)
 		if err != nil {
 			return err
 		}
-		for _, n := range notes {
-			n.Track = len(out.Tracks)
-			if place(&n) {
-				out.Notes = append(out.Notes, n)
-			}
+		inst := x.Plays()
+		if inst == nil {
+			inst = &instrument.Instrument{Name: x.Instrument, Tone: "struck", Midi: 1}
 		}
-		out.Tracks = append(out.Tracks, track(x))
-		if len(out.Notes) > maxNotes {
-			return fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
+		for _, sound := range inst.Parts() {
+			octave := sound.Octave
+			if sound != inst {
+				octave += inst.Octave
+			}
+			for _, n := range notes {
+				n.Track = len(out.Tracks)
+				n.Key += 12 * octave
+				if n.Key >= 0 && n.Key <= 127 && loudEnough(sound, n.Velocity) && place(&n) {
+					out.Notes = append(out.Notes, n)
+				}
+			}
+			out.Tracks = append(out.Tracks, track(x, inst, sound))
+			if len(out.Notes) > maxNotes {
+				return fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
+			}
 		}
 	}
 	return nil
@@ -79,21 +90,56 @@ func finish(out *plan.Plan) {
 	sort.SliceStable(out.Notes, func(i, j int) bool { return out.Notes[i].Start < out.Notes[j].Start })
 }
 
-// level leaves room for many players, and lets a few be heard well.
-func level(players int) float64 { return 2.5 / math.Sqrt(float64(max(players, 1))) }
+// level leaves room for many sounds, and lets a few be heard well.
+func level(sounds int) float64 { return 2.5 / math.Sqrt(float64(max(sounds, 1))) }
 
-func track(x *ir.Player) plan.Track {
-	i := &instrument.Instrument{Name: x.Instrument, Like: x.Like}
-	s := i.Sound()
-	t := plan.Track{Name: x.Label, Instrument: x.Instrument, Synth: s.Synth, Program: s.Program, Drums: s.Synth == "drums", Gain: 1}
-	if x.Like != "" {
-		t.Instrument = x.Like
+// voices is how many sounds play together: one for each player, or for each layer.
+func voices(p *ir.Piece) (n int) {
+	for _, x := range p.Players {
+		if i := x.Plays(); i != nil {
+			n += len(i.Parts())
+		} else {
+			n++
+		}
+	}
+	return n
+}
+
+// loudEnough reports whether a layer sounds at this strength. The border between two words
+// lies halfway between them.
+func loudEnough(l *instrument.Instrument, velocity int) bool {
+	border := func(softer string) int {
+		k := instrument.Louder(softer)
+		return (strengths[k] + strengths[k+1] + 1) / 2
+	}
+	if k := instrument.Louder(l.Softest); k > 0 && velocity < border(words[k-1]) {
+		return false
+	}
+	return l.Loudest == "" || l.Loudest == words[len(words)-1] || velocity < border(l.Loudest)
+}
+
+func track(x *ir.Player, inst, sound *instrument.Instrument) plan.Track {
+	t := plan.Track{
+		Name: x.Label, Instrument: sound.Recorded, Synth: sound.Tone, Program: sound.Midi - 1, Drums: sound.Unpitched(), Gain: 1,
+		Own: sound.File, Techniques: map[string]string{},
+	}
+	if t.Instrument == "" {
+		t.Instrument = sound.Name
+	}
+	for mark, file := range sound.Techniques {
+		t.Techniques[style(map[string]bool{mark: true})] = file
 	}
 	if t.Name == "" {
 		t.Name = x.ID
 	}
 	if v, err := strconv.ParseFloat(x.Volume, 64); err == nil {
 		t.Gain = min(v, 100) / 100
+	}
+	if sound.Volume > 0 {
+		t.Gain *= sound.Volume
+	}
+	if inst != sound && inst.Volume > 0 {
+		t.Gain *= inst.Volume
 	}
 	side, amount, _ := strings.Cut(x.Pan, " ")
 	pan, err := strconv.ParseFloat(amount, 64)
@@ -304,6 +350,8 @@ func style(marks map[string]bool) string {
 		return "tremolo"
 	case marks["pizzicato"]:
 		return "pluck"
+	case marks["muted"]:
+		return "muted"
 	case marks["staccato"]:
 		return "short"
 	case marks["legato"], marks["tenuto"]:
@@ -314,7 +362,17 @@ func style(marks map[string]bool) string {
 
 // ---- Loudness ----
 
-var velocities = map[string]int{"ppp": 20, "pp": 34, "p": 48, "mp": 62, "mf": 76, "f": 92, "ff": 108, "fff": 122}
+var (
+	words      = strings.Fields("ppp pp p mp mf f ff fff")
+	strengths  = []int{20, 34, 48, 62, 76, 92, 108, 122}
+	velocities = map[string]int{}
+)
+
+func init() {
+	for i, w := range words {
+		velocities[w] = strengths[i]
+	}
+}
 
 // louds are the loudness words that reach one player, by start.
 type louds struct{ levels, changes []ir.Loudness }

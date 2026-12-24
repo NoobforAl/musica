@@ -158,7 +158,9 @@ Inside `credits { }` in a composition. Each is followed by text in quotes.
 | `license` | Its licence, such as `"CC0-1.0"` |
 | `changes`, `remark` | What was changed, and anything else to know |
 
-## Making instruments (phase 5)
+## Making instruments
+
+The guide is [making instruments](../making-instruments.md).
 
 | Word | Meaning | Example |
 |---|---|---|
@@ -166,11 +168,15 @@ Inside `credits { }` in a composition. Each is followed by text in quotes.
 | `range` | Lowest and highest note | `range B1 to D6` |
 | `clef` | Clef | `clef treble` |
 | `written` | Printed higher or lower than it sounds | `written up octave` |
-| `kind` | `fretted`, `keyboard`, `bowed`, `wind`, `drums` or `singer` | `kind fretted` |
+| `kind` | `fretted`, `keyboard`, `bowed`, `wind`, `fixed`, `drums` or `singer` | `kind fretted` |
 | `strings`, `frets` | For string instruments | `strings E2 A2 D3 G3 B3 E4` |
+| `names` | The drums of a kit | `names kick snare` |
+| `tone` | A simple built-in sound | `tone plucked` |
+| `midi` | General MIDI number, from 1 | `midi 41` |
 | `sound` | A sound file | `sound "guitar.sfz"` |
-| `technique` | Sounds for a way of playing | `technique muted "palm_mute"` |
+| `technique` | A sound file for a way of playing | `technique muted "palm.sfz"` |
 | `octave` | Move a layer | `octave -1` |
+| `loudness` | When a layer plays | `loudness ppp to mf` |
 
 ## Accepting a warning (phase 4)
 

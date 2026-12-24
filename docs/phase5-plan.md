@@ -2,6 +2,7 @@
 
 | | |
 |---|---|
+| **Status** | Started on 2026-12-24. Tasks 1, 2, 3 and 7 are done, and layers of task 4 |
 | **Complexity** | High |
 | **Relative effort** | 2 to 3 |
 | **Depends on** | Phase 4 |
@@ -66,12 +67,21 @@ FluidSynth 2.6 (LGPL-2.1, dynamic), sfizz, `stb_vorbis` or libvorbis.
 
 ## Acceptance and exit criteria
 
-- [ ] No instrument is hard-coded in Go or C++, apart from the test synth.
-- [ ] A user builds a two-layer instrument using only the guide.
-- [ ] A notation-only instrument compiles, lints and plays with the test synth.
-- [ ] Phase 4 examples behave as before.
-- [ ] A string quartet plays with at least four articulations.
-- [ ] Every bundled sound has a verified licence.
+- [x] No instrument is hard-coded in Go or C++, apart from the test synth.
+- [ ] A user builds a two-layer instrument using only [the guide](making-instruments.md).
+- [x] A notation-only instrument compiles, lints and plays with the test synth.
+- [x] Phase 4 examples behave as before, apart from two that sound better on purpose (06 and 07).
+- [x] A string quartet plays with at least four articulations.
+- [x] Every bundled sound has a verified licence.
+
+## What is left
+
+- A person tries the guide.
+- SF2 and SF3 files (task 5), and loading only what a piece needs (task 6).
+- More recordings from VSCO 2 and VCSL: piccolo, recorders, saxophones, harpsichord, mallets, drum kit and other percussion.
+- Untuned percussion other than the drum kit has no names for its drums yet.
+- Package layout and manifest (task 8).
+- Checks of a user's sound file: missing recordings and silent notes (task 9). A mark that an instrument has no sound for gives no warning yet.
 
 ## Milestones
 

@@ -1,0 +1,29 @@
+// Saxophones. The ranges come from docs/spec/instruments.md.
+
+instrument SopranoSax {
+    range Ab3 to Eb6
+    clef treble  written up M2
+    kind wind
+    tone reed  midi 65
+}
+
+instrument AltoSax {
+    range Db3 to Ab5
+    clef treble  written up M6
+    kind wind
+    tone reed  midi 66
+}
+
+instrument TenorSax {
+    range Ab2 to Eb5
+    clef treble  written up M9
+    kind wind
+    tone reed  midi 67
+}
+
+instrument BaritoneSax {
+    range Db2 to Ab4
+    clef treble  written up M13
+    kind wind
+    tone reed  midi 68
+}

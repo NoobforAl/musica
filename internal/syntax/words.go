@@ -23,7 +23,7 @@ var (
 	lineWords    = set("then also sings verse each rest chord same pluck cresc dim with")
 	creditWords  = set("composer words completed arranger editor typesetter publisher source address license changes remark")
 	optionWords  = set("start after pan volume repeat for own fade")
-	makeWords    = set("range clef written kind strings frets sound technique volume octave")
+	makeWords    = set("range clef written kind strings frets names tone midi sound technique volume octave loudness")
 	otherWords   = set("use as at order allow human to on up down reversed mirrored stretched label major minor")
 	lengthWords  = set("whole half quarter eighth sixteenth thirtysecond")
 

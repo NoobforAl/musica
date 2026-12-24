@@ -21,7 +21,39 @@
    "players": [
     {
      "id": "StringEnsemble",
-     "instrument": "StringEnsemble"
+     "instrument": "StringEnsemble",
+     "made": {
+      "name": "StringEnsemble",
+      "tone": "struck",
+      "midi": 1,
+      "layers": [
+       {
+        "name": "Violin",
+        "kind": "bowed",
+        "tone": "bowed",
+        "midi": 41,
+        "recorded": "Violin",
+        "volume": 0.8
+       },
+       {
+        "name": "Viola",
+        "kind": "bowed",
+        "tone": "bowed",
+        "midi": 42,
+        "recorded": "Viola",
+        "volume": 0.6
+       },
+       {
+        "name": "Cello",
+        "kind": "bowed",
+        "tone": "bowed",
+        "midi": 43,
+        "recorded": "Cello",
+        "volume": 0.9,
+        "octave": -1
+       }
+      ]
+     }
     }
    ],
    "cells": [

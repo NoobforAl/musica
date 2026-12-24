@@ -1,0 +1,48 @@
+// String instruments. The ranges come from docs/spec/instruments.md.
+
+instrument Violin {
+    range G3 to A7
+    clef treble
+    kind bowed
+    strings G3 D4 A4 E5
+    tone bowed  midi 41
+}
+
+instrument Violins {
+    range G3 to A7
+    clef treble
+    kind bowed
+    strings G3 D4 A4 E5
+    tone bowed  midi 49
+}
+
+instrument Viola {
+    range C3 to E6
+    clef alto
+    kind bowed
+    strings C3 G3 D4 A4
+    tone bowed  midi 42
+}
+
+instrument Cello {
+    range C2 to C6
+    clef bass
+    kind bowed
+    strings C2 G2 D3 A3
+    tone bowed  midi 43
+}
+
+instrument Contrabass {
+    range E1 to G4
+    clef bass  written up P8
+    kind bowed
+    strings E1 A1 D2 G2
+    tone bowed  midi 44
+}
+
+instrument Harp {
+    range C1 to G7
+    clef treble
+    kind fixed
+    tone plucked  midi 47
+}

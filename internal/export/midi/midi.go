@@ -60,7 +60,7 @@ func Write(w io.Writer, p *plan.Plan) (shared int, err error) {
 			{0, 0, smf.MetaTrackSequenceName(t.Name)},
 			{0, 0, smf.MetaInstrument(t.Instrument)},
 			{0, 0, smf.Message(gomidi.ProgramChange(ch, uint8(t.Program)))},
-			{0, 0, smf.Message(gomidi.ControlChange(ch, 7, uint8(math.Round(100*math.Sqrt(t.Gain)))))},
+			{0, 0, smf.Message(gomidi.ControlChange(ch, 7, uint8(min(127, math.Round(100*math.Sqrt(t.Gain))))))},
 			{0, 0, smf.Message(gomidi.ControlChange(ch, 10, uint8(math.Round(64+63*t.Pan))))},
 		}
 		events = append(events, fades(ch, t.Fade, p)...)

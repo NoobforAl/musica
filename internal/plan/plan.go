@@ -53,16 +53,18 @@ func RoomFor(p *Plan) string {
 
 // Track is one player.
 type Track struct {
-	Name       string  `json:"name"`
-	Instrument string  `json:"instrument"`
-	Synth      string  `json:"synth"`         // tone of the built-in synth
-	SFZ        string  `json:"sfz,omitempty"` // recorded sound, used in place of the synth
-	SFZGain    float64 `json:"sfzGain,omitempty"`
-	Gain       float64 `json:"gain"` // 1 leaves the sound as it is
-	Pan        float64 `json:"pan"`  // -1 is left, 1 is right
-	Fade       []Point `json:"fade,omitempty"`
-	Program    int     `json:"-"`
-	Drums      bool    `json:"-"`
+	Name       string            `json:"name"`
+	Instrument string            `json:"instrument"`
+	Synth      string            `json:"synth"`         // tone of the built-in synth
+	SFZ        string            `json:"sfz,omitempty"` // recorded sound, used in place of the synth
+	SFZGain    float64           `json:"sfzGain,omitempty"`
+	Gain       float64           `json:"gain"` // 1 leaves the sound as it is
+	Pan        float64           `json:"pan"`  // -1 is left, 1 is right
+	Fade       []Point           `json:"fade,omitempty"`
+	Own        string            `json:"-"` // an SFZ file that the piece brings itself
+	Techniques map[string]string `json:"-"` // more of them, by style
+	Program    int               `json:"-"`
+	Drums      bool              `json:"-"`
 }
 
 // Point is how loud a track is at a time. Between two points it changes evenly.

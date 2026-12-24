@@ -1,0 +1,59 @@
+// Four players and five ways to play: held, plucked, short, trembling and smooth.
+// "players" brings everyone of an ensemble that Muse knows.
+
+composition "Four Friends" {
+    players StringQuartet
+    tempo 92
+    meter 4/4
+    key D minor
+    mf
+
+    // The cello walks, plucked. The others wait.
+    measure 1 {
+        cello. D3 F3 A3 F3 each quarter pizzicato
+    }
+
+    measure 2 {
+        cello.   G3 E3 C#3 A2 each quarter pizzicato
+        violin1. rest half.  A4 quarter
+    }
+
+    // The first violin sings over short notes.
+    measure 3 {
+        violin1. D5 half legato  F5 E5 each quarter legato
+        violin2. A4 x8 each eighth staccato
+        viola.   F4 x8 each eighth staccato
+        cello.   D3 F3 A3 F3 each quarter pizzicato
+    }
+
+    measure 4 {
+        violin1. D5 quarter legato  C#5 half.
+        violin2. G4 x8 each eighth staccato
+        viola.   E4 x8 each eighth staccato
+        cello.   A2 C#3 E3 A3 each quarter pizzicato
+    }
+
+    // A storm, and it is over.
+    p
+    measure 5 {
+        violin1. Bb4 whole tremolo
+        violin2. G4 whole tremolo
+        viola.   D4 whole tremolo
+        cello.   G2 whole
+    }
+
+    f
+    measure 6 {
+        violin1. A4 whole tremolo
+        violin2. E4 whole tremolo
+        viola.   C#4 whole tremolo
+        cello.   A2 whole
+    }
+
+    measure 7 {
+        violin1. D5 quarter staccato  rest quarter  p D5 half
+        violin2. A4 quarter staccato  rest quarter  p F4 half
+        viola.   F4 quarter staccato  rest quarter  p A3 half
+        cello.   D3 quarter staccato  rest quarter  p D3 half
+    }
+}

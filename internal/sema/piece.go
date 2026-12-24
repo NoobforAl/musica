@@ -679,6 +679,9 @@ func (b *builder) setting(s *syntax.Setting, pos int) {
 	case "players":
 		e := b.s.ensembles[s.Values[0].Text]
 		if e == nil {
+			e = instrument.Ensembles[s.Values[0].Text]
+		}
+		if e == nil {
 			b.fail(s.Values[0].Span, "E208", "There is no ensemble called "+s.Values[0].Text+".", "Write ensemble "+s.Values[0].Text+" { }, or use the file that has it.")
 			return
 		}
@@ -773,6 +776,9 @@ func (b *builder) player(id, inst string, u *syntax.Use) *ir.Player {
 	p := &ir.Player{ID: id, Instrument: inst}
 	if i := b.s.instrument(inst); i != nil {
 		p.Like = i.Like
+		if i != instrument.Built[inst] {
+			p.Made = i
+		}
 	}
 	if u != nil {
 		p.Label, p.Volume, p.Pan = u.Setup.Label, u.Setup.Volume, strings.Join(u.Setup.Pan, " ")

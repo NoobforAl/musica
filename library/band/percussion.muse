@@ -1,0 +1,27 @@
+// Percussion. The ranges come from docs/spec/instruments.md.
+
+instrument DrumKit {
+    clef percussion
+    kind drums
+    names kick snare rim tom1 tom2 tom3 hihat openhat ride crash
+    tone drums  midi 1
+}
+
+instrument SteelDrum {
+    range C4 to F6
+    clef treble
+    kind fixed
+    tone struck  midi 115
+}
+
+instrument LatinPercussion {
+    clef percussion
+    kind drums
+    tone drums  midi 1
+}
+
+instrument HandDrums {
+    clef percussion
+    kind drums
+    tone drums  midi 1
+}

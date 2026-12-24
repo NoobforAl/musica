@@ -172,6 +172,48 @@ func place(p *plan.Plan, text string) (timing.Flicks, error) {
 	return 0, fmt.Errorf("there is no measure %d. The last one is %d", number, p.Measures[len(p.Measures)-1].Number)
 }
 
+// ownSounds finds the sound files that the piece brings itself. People share pieces, so a
+// link that leads out of the folder is refused.
+func (r *request) ownSounds(p *plan.Plan) error {
+	if r.simple {
+		return nil
+	}
+	folder := filepath.Dir(r.song)
+	find := func(file *string) error {
+		if *file == "" {
+			return nil
+		}
+		name := filepath.FromSlash(*file)
+		inside, err := filepath.Rel(folder, name)
+		if err != nil {
+			return err
+		}
+		root, err := os.OpenRoot(folder)
+		if err != nil {
+			return err
+		}
+		defer func() { _ = root.Close() }()
+		if info, err := root.Stat(inside); err != nil || !info.Mode().IsRegular() {
+			return fmt.Errorf("the sound file %s is missing, or it is not in the folder of the piece", *file)
+		}
+		*file, err = filepath.Abs(name)
+		return err
+	}
+	for i := range p.Tracks {
+		t := &p.Tracks[i]
+		if err := find(&t.Own); err != nil {
+			return err
+		}
+		for style, file := range t.Techniques {
+			if err := find(&file); err != nil {
+				return err
+			}
+			t.Techniques[style] = file
+		}
+	}
+	return nil
+}
+
 // useSounds chooses the recorded sounds that are on this computer, and says how to get the others.
 func (r *request) useSounds(p *plan.Plan, stdout io.Writer) {
 	if r.simple {
@@ -284,6 +326,10 @@ func (r *request) prepare(stdout, stderr io.Writer) (e *engine.Engine, p *plan.P
 	}
 	from, err := place(p, r.from)
 	if err == nil {
+		if err := r.ownSounds(p); err != nil {
+			fmt.Fprintln(stderr, err)
+			return nil, nil, 0, false
+		}
 		r.useSounds(p, stdout)
 		room := r.room
 		if room == "" {
@@ -506,12 +552,13 @@ func getSounds(catalog *sounds.Catalog, folder string, args []string, stdout, st
 		}
 		for _, p := range music.Pieces {
 			for _, x := range p.Players {
-				name := x.Instrument
-				if x.Like != "" {
-					name = x.Like
+				if x.Plays() == nil {
+					continue
 				}
-				if _, ok := catalog.Instruments[name]; ok {
-					add(name)
+				for _, sound := range x.Plays().Parts() {
+					if _, ok := catalog.Instruments[sound.Recorded]; ok {
+						add(sound.Recorded)
+					}
 				}
 			}
 		}

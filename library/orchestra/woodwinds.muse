@@ -1,0 +1,71 @@
+// Woodwinds. The ranges come from docs/spec/instruments.md.
+
+instrument Piccolo {
+    range D5 to C8
+    clef treble  written down P8
+    kind wind
+    tone blown  midi 73
+}
+
+instrument Flute {
+    range C4 to C7
+    clef treble
+    kind wind
+    tone blown  midi 74
+}
+
+instrument Oboe {
+    range Bb3 to G6
+    clef treble
+    kind wind
+    tone reed  midi 69
+}
+
+instrument EnglishHorn {
+    range E3 to A5
+    clef treble  written up P5
+    kind wind
+    tone reed  midi 70
+}
+
+instrument Clarinet {
+    range D3 to Bb6
+    clef treble  written up M2
+    kind wind
+    tone reed  midi 72
+}
+
+instrument BassClarinet {
+    range Db2 to F5
+    clef treble  written up M9
+    kind wind
+    tone reed  midi 72
+}
+
+instrument Bassoon {
+    range Bb1 to Eb5
+    clef bass
+    kind wind
+    tone reed  midi 71
+}
+
+instrument Contrabassoon {
+    range Bb0 to Bb3
+    clef bass  written up P8
+    kind wind
+    tone reed  midi 71
+}
+
+instrument SopranoRecorder {
+    range C5 to D7
+    clef treble  written down P8
+    kind wind
+    tone blown  midi 75
+}
+
+instrument AltoRecorder {
+    range F4 to G6
+    clef treble
+    kind wind
+    tone blown  midi 75
+}

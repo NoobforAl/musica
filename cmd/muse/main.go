@@ -36,6 +36,7 @@ Usage:
                         Save a piece as sound: .wav .flac .mp3 .ogg .opus .m4a
   muse export midi [file] [out.mid]
                         Save a piece as MIDI, for other music programs
+  muse instruments      List the instruments, or tell more: muse instruments Violin
   muse sounds           List the recorded instruments and get them
   muse version          Print the version
   muse help             Show this message
@@ -115,6 +116,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return render(rest, stdout, stderr)
 	case "export":
 		return export(rest, stdout, stderr)
+	case "instruments":
+		return listInstruments(rest, stdout, stderr)
 	case "sounds":
 		return soundsCommand(rest, stdout, stderr)
 	case "ir": // for people who work on Muse

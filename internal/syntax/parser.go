@@ -8,7 +8,6 @@ import (
 	"unicode/utf8"
 
 	"muselang/internal/diag"
-	"muselang/internal/instrument"
 	"muselang/internal/source"
 	"muselang/internal/theory"
 )
@@ -328,9 +327,9 @@ func (p *parser) player() (Name, bool) {
 	if p.tok().Is(")") {
 		switch len(words) {
 		case 1:
-			name = instrument.Voice(words[0], "")
+			name = voice(words[0], "")
 		case 2:
-			name = instrument.Voice(words[0], words[1])
+			name = voice(words[0], words[1])
 		}
 	}
 	if name == "" {
@@ -1160,4 +1159,21 @@ func (p *parser) marks(it *Item) {
 			return
 		}
 	}
+}
+
+// voice returns the voice for human(who, height), or "" if there is none.
+func voice(who, height string) string {
+	names := map[string][3]string{
+		"woman": {"Soprano", "MezzoSoprano", "Alto"},
+		"man":   {"Tenor", "Baritone", "Bass"},
+	}[who]
+	switch height {
+	case "high":
+		return names[0]
+	case "", "middle":
+		return names[1]
+	case "low":
+		return names[2]
+	}
+	return ""
 }

@@ -6,9 +6,9 @@ track 0
 3840 MetaEndOfTrack
 track 1
 0 MetaTrackName text: "StringEnsemble"
-0 MetaInstrument text: "StringEnsemble"
-0 ProgramChange channel: 0 program: 0
-0 ControlChange channel: 0 controller: 7 value: 100
+0 MetaInstrument text: "Violin"
+0 ProgramChange channel: 0 program: 40
+0 ControlChange channel: 0 controller: 7 value: 89
 0 ControlChange channel: 0 controller: 10 value: 64
 0 NoteOn channel: 0 key: 62 velocity: 76
 0 NoteOn channel: 0 key: 65 velocity: 76
@@ -22,4 +22,42 @@ track 1
 3744 NoteOff channel: 0 key: 60
 3744 NoteOff channel: 0 key: 64
 3744 NoteOff channel: 0 key: 67
+3840 MetaEndOfTrack
+track 2
+0 MetaTrackName text: "StringEnsemble"
+0 MetaInstrument text: "Viola"
+0 ProgramChange channel: 1 program: 41
+0 ControlChange channel: 1 controller: 7 value: 77
+0 ControlChange channel: 1 controller: 10 value: 64
+0 NoteOn channel: 1 key: 62 velocity: 76
+0 NoteOn channel: 1 key: 65 velocity: 76
+0 NoteOn channel: 1 key: 69 velocity: 76
+1824 NoteOff channel: 1 key: 62
+1824 NoteOff channel: 1 key: 65
+1824 NoteOff channel: 1 key: 69
+1920 NoteOn channel: 1 key: 60 velocity: 76
+1920 NoteOn channel: 1 key: 64 velocity: 76
+1920 NoteOn channel: 1 key: 67 velocity: 76
+3744 NoteOff channel: 1 key: 60
+3744 NoteOff channel: 1 key: 64
+3744 NoteOff channel: 1 key: 67
+3840 MetaEndOfTrack
+track 3
+0 MetaTrackName text: "StringEnsemble"
+0 MetaInstrument text: "Cello"
+0 ProgramChange channel: 2 program: 42
+0 ControlChange channel: 2 controller: 7 value: 95
+0 ControlChange channel: 2 controller: 10 value: 64
+0 NoteOn channel: 2 key: 50 velocity: 76
+0 NoteOn channel: 2 key: 53 velocity: 76
+0 NoteOn channel: 2 key: 57 velocity: 76
+1824 NoteOff channel: 2 key: 50
+1824 NoteOff channel: 2 key: 53
+1824 NoteOff channel: 2 key: 57
+1920 NoteOn channel: 2 key: 48 velocity: 76
+1920 NoteOn channel: 2 key: 52 velocity: 76
+1920 NoteOn channel: 2 key: 55 velocity: 76
+3744 NoteOff channel: 2 key: 48
+3744 NoteOff channel: 2 key: 52
+3744 NoteOff channel: 2 key: 55
 3840 MetaEndOfTrack

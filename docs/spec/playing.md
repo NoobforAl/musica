@@ -39,7 +39,7 @@ How Muse turns written music into sound. It plays like a careful but plain playe
 - If a key is played again while it still sounds, the first note ends there. If both hands play the same key at once, it is one note.
 - The strings of a chord are strummed in the order they are written.
 - `volume 50%` halves the size of the sound wave. `pan` keeps the strength of a sound the same while moving it.
-- To leave room for many players, the whole piece is played at 2.5 divided by the square root of the number of players. With `main`, it is the most players at the same time. `--volume` changes this.
+- To leave room for many players, the whole piece is played at 2.5 divided by the square root of the number of players. With `main`, it is the most players at the same time. Each layer of an instrument counts as a player. `--volume` changes this.
 - Starting in the middle, such as `--from "bar 12"`, leaves out notes that began before.
 - Percussion other than the drum kit has no own sounds yet, and sounds like a stick.
 - Recorded singers are a choir, not one person. They sing the vowels of the words (ah, eh, ee, oh, oo) but no consonants yet.

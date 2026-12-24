@@ -1,0 +1,49 @@
+// Percussion. The ranges come from docs/spec/instruments.md.
+
+instrument Timpani {
+    range D2 to C4
+    clef bass
+    kind fixed
+    tone struck  midi 48
+}
+
+instrument Marimba {
+    range C2 to C7
+    clef treble
+    kind fixed
+    tone struck  midi 13
+}
+
+instrument Vibraphone {
+    range F3 to F6
+    clef treble
+    kind fixed
+    tone struck  midi 12
+}
+
+instrument Xylophone {
+    range F4 to C8
+    clef treble  written down P8
+    kind fixed
+    tone struck  midi 14
+}
+
+instrument Glockenspiel {
+    range G5 to C8
+    clef treble  written down P15
+    kind fixed
+    tone struck  midi 10
+}
+
+instrument TubularBells {
+    range C4 to F5
+    clef treble
+    kind fixed
+    tone struck  midi 15
+}
+
+instrument OrchestralPercussion {
+    clef percussion
+    kind drums
+    tone drums  midi 49
+}

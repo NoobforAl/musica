@@ -1,11 +1,11 @@
 # Instruments
 
-The instruments planned for Muse's official library. **Draft.**
+The instruments of Muse's official library. **Draft.** They are written in Muse, in the folder [library](../../library). `muse instruments` lists them.
 
 - **Range** is sounding pitch, for an experienced player. The figures are common reference values from general knowledge, not measured. Players must review them before phase 6 uses them for warnings.
 - **Written** shows how the part is printed compared with how it sounds.
 - **Sound** is a free source that contains the instrument, checked in December 2026. "None yet" means it works for notation and analysis, and plays with the test synth.
-- **Phase** is when it arrives. Until phase 5, instruments are built in. `use` only gives them a short name.
+- **Phase** is when it arrives. `use` gives an instrument a short name.
 
 **The first set (phase 3) has 17 instruments:** piano, violin, viola, cello, contrabass, harp, flute, oboe, clarinet, bassoon, horn, trumpet, trombone, tuba, timpani, guitar and bass guitar. That covers a small orchestra and most of a band.
 
@@ -131,7 +131,7 @@ Untuned instruments use the **names of the drums** in place of pitches. The inst
 | `Baritone` | G2 to G4 | As sounding | 5 |
 | `Bass` | E2 to E4 | As sounding | 5 |
 
-All use the `singer` kind. `human(woman, high)` is another way to write `Soprano`; see [singing](grammar.md#singing). No free choir recording has been verified, only a synthetic choir pad (FreePats). Sung text is part of the language from phase 2 and is printed from phase 7. Hearing real words is planned for [phase 10E](../phase10-plan.md).
+All use the `singer` kind. `human(woman, high)` is another way to write `Soprano`; see [singing](grammar.md#singing). The sound is a choir of real singers with five vowels (epic-choir). Sung text is part of the language from phase 2 and is printed from phase 7. Hearing real words is planned for [phase 10E](../phase10-plan.md).
 
 ## World instruments: `muse/world`
 

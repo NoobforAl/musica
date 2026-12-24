@@ -1,0 +1,15 @@
+// Keyboards. The ranges come from docs/spec/instruments.md.
+
+instrument ElectricPiano {
+    range E1 to E7
+    clef treble
+    kind keyboard
+    tone struck  midi 5
+}
+
+instrument Accordion {
+    range F3 to A6
+    clef treble
+    kind fixed
+    tone reed  midi 22
+}

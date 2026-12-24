@@ -1,0 +1,43 @@
+// Brass. The ranges come from docs/spec/instruments.md.
+
+instrument Horn {
+    range B1 to F5
+    clef treble  written up P5
+    kind wind
+    tone brass  midi 61
+}
+
+instrument Trumpet {
+    range E3 to Bb5
+    clef treble  written up M2
+    kind wind
+    tone brass  midi 57
+}
+
+instrument Trombone {
+    range E2 to Bb4
+    clef bass
+    kind wind
+    tone brass  midi 58
+}
+
+instrument BassTrombone {
+    range Bb1 to Bb4
+    clef bass
+    kind wind
+    tone brass  midi 58
+}
+
+instrument Euphonium {
+    range E2 to Bb4
+    clef bass
+    kind wind
+    tone brass  midi 59
+}
+
+instrument Tuba {
+    range D1 to F4
+    clef bass
+    kind wind
+    tone brass  midi 59
+}

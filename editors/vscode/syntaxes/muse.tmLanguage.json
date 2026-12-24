@@ -263,7 +263,7 @@
 						},
 						{
 							"name": "keyword.other.muse",
-							"match": "(?:range|strings|frets|sound|technique|octave)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+							"match": "(?:range|strings|frets|names|tone|midi|sound|technique|octave|loudness)(?![\\p{L}\\p{Nd}\\p{M}_#])"
 						},
 						{
 							"include": "#tokens"

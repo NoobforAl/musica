@@ -1,0 +1,39 @@
+// Groups of players. Use one with "players StringQuartet".
+
+ensemble StringQuartet {
+    Violin as violin1 { label "Violin I"   pan left 40% }
+    Violin as violin2 { label "Violin II"  pan left 15% }
+    Viola  as viola   { label "Viola"      pan right 15% }
+    Cello  as cello   { label "Cello"      pan right 40% }
+}
+
+ensemble StringOrchestra {
+    Violins    as violin1 { label "Violins I"   pan left 40% }
+    Violins    as violin2 { label "Violins II"  pan left 20% }
+    Viola      as violas  { label "Violas"      pan right 10% }
+    Cello      as cellos  { label "Cellos"      pan right 30% }
+    Contrabass as basses  { label "Contrabasses"  pan right 40% }
+}
+
+ensemble WindQuintet {
+    Flute    as flute    { label "Flute"     pan left 40% }
+    Oboe     as oboe     { label "Oboe"      pan left 20% }
+    Clarinet as clarinet { label "Clarinet"  pan center }
+    Horn     as horn     { label "Horn"      pan right 20% }
+    Bassoon  as bassoon  { label "Bassoon"   pan right 40% }
+}
+
+ensemble BrassQuintet {
+    Trumpet  as trumpet1 { label "Trumpet I"   pan left 40% }
+    Trumpet  as trumpet2 { label "Trumpet II"  pan right 40% }
+    Horn     as horn     { label "Horn"        pan left 15% }
+    Trombone as trombone { label "Trombone"    pan right 15% }
+    Tuba     as tuba     { label "Tuba"        pan center }
+}
+
+ensemble Choir {
+    Soprano as soprano { label "Soprano"  pan left 40% }
+    Alto    as alto    { label "Alto"     pan left 15% }
+    Tenor   as tenor   { label "Tenor"    pan right 15% }
+    Bass    as bass    { label "Bass"     pan right 40% }
+}
