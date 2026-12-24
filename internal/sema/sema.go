@@ -3,6 +3,7 @@ package sema
 import (
 	"fmt"
 	"path"
+	"path/filepath"
 	"strings"
 
 	"muselang/internal/diag"
@@ -19,7 +20,7 @@ type Load func(name string) (string, error)
 // Compile turns a syntax tree into music. Mistakes go to diags; the result is only
 // complete if there are none.
 func Compile(f *syntax.File, load Load, diags *diag.List) *ir.Music {
-	c := &compiler{diags: diags, load: load, loading: map[string]bool{}}
+	c := &compiler{diags: diags, load: load, loading: map[string]bool{}, loaded: map[string]*scope{}}
 	s := c.scope(f)
 	return c.music(f, s)
 }
@@ -27,7 +28,8 @@ func Compile(f *syntax.File, load Load, diags *diag.List) *ir.Music {
 type compiler struct {
 	diags   *diag.List
 	load    Load
-	loading map[string]bool // files being read, to stop files that use each other
+	loading map[string]bool   // files being read, to stop files that use each other
+	loaded  map[string]*scope // files read before: each is read once
 }
 
 // scope holds the names of one file.
@@ -163,28 +165,48 @@ func (c *compiler) use(s *scope, u *syntax.Use) {
 	s.uses[name.Text] = u
 }
 
-func (c *compiler) useFile(s *scope, u *syntax.Use) {
-	name := path.Join(path.Dir(strings.ReplaceAll(s.file.Name, "\\", "/")), u.What.Text+".muse")
-	nick := u.As.Text
-	if nick == "" {
-		nick = path.Base(u.What.Text)
+func nickname(u *syntax.Use) string {
+	if u.As.Text != "" {
+		return u.As.Text
 	}
+	return path.Base(u.What.Text)
+}
+
+// inFolder reports whether a file name stays inside the folder it starts from. People share
+// pieces, so a name must not reach other folders, drives or computers: on Windows, only
+// opening \\server\file already sends that server a login. The rule is the same everywhere.
+func inFolder(name string) bool {
+	return !strings.ContainsAny(name, `\:`) && filepath.IsLocal(filepath.FromSlash(name))
+}
+
+func (c *compiler) useFile(s *scope, u *syntax.Use) {
+	if !inFolder(u.What.Text) {
+		s.files[nickname(u)] = nil
+		s.fail(c, u.What.Span, "E209", "Muse only uses files in the folder of this piece, or in folders inside it.", "Copy the file there, then write its name: use \"patterns/basic\"")
+		return
+	}
+	name := path.Join(path.Dir(strings.ReplaceAll(s.file.Name, "\\", "/")), u.What.Text+".muse")
+	nick := nickname(u)
 	s.files[nick] = nil // until it is read
 	if c.loading[name] {
 		s.fail(c, u.What.Span, "E205", "These files use each other in a circle.", "Move what both need into a third file.")
 		return
 	}
-	text, err := "", fmt.Errorf("no loader")
-	if c.load != nil {
-		text, err = c.load(name)
+	other := c.loaded[name]
+	if other == nil {
+		text, err := "", fmt.Errorf("no loader")
+		if c.load != nil {
+			text, err = c.load(name)
+		}
+		if err != nil {
+			s.fail(c, u.What.Span, "E205", fmt.Sprintf("There is no file \"%s.muse\".", u.What.Text), "The place is counted from the file you are writing.")
+			return
+		}
+		c.loading[name] = true
+		other = c.scope(syntax.Parse(source.New(name, text), c.diags))
+		delete(c.loading, name)
+		c.loaded[name] = other
 	}
-	if err != nil {
-		s.fail(c, u.What.Span, "E205", fmt.Sprintf("There is no file \"%s.muse\".", u.What.Text), "The place is counted from the file you are writing.")
-		return
-	}
-	c.loading[name] = true
-	other := c.scope(syntax.Parse(source.New(name, text), c.diags))
-	delete(c.loading, name)
 	s.files[nick] = other.patterns
 	for n, e := range other.ensembles {
 		if s.ensembles[n] == nil {

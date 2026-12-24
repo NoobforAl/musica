@@ -228,10 +228,11 @@ type Played struct {
 const MaxPlayed = 100_000
 
 // Play lists the measures in the order they are played, with every repeat. It reports
-// false if there are more than MaxPlayed.
+// false if there are more than MaxPlayed, or if repeats go round more often than that.
 func (t *Timeline) Play() ([]Played, bool) {
 	var out []Played
 	var at Rat
+	times := 0 // a repeat can also play nothing, many times
 	var run func([]Flow) bool
 	run = func(flow []Flow) bool {
 		for _, f := range flow {
@@ -246,6 +247,9 @@ func (t *Timeline) Play() ([]Played, bool) {
 				continue
 			}
 			for k := 1; k <= f.Count && f.From < f.To; k++ {
+				if times++; times > MaxPlayed {
+					return false
+				}
 				if !run(f.Body) {
 					return false
 				}

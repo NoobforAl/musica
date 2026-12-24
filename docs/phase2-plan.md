@@ -71,7 +71,7 @@ Go standard library first. A small command-line library is optional. No parser g
 
 ## Acceptance and exit criteria
 
-- [x] All valid phase 1 examples within scope compile; all invalid ones give the agreed message. All 63 invalid examples match word for word.
+- [x] All valid phase 1 examples within scope compile; all invalid ones give the agreed message. All 64 invalid examples match word for word.
 - [x] A wrong bar is reported at that bar, and later bars are still checked.
 - [x] Nested tuplets and septuplets are exact.
 - [ ] No fuzzing crash in an extended run. So far one minute: 1.3 million tries, no crash.

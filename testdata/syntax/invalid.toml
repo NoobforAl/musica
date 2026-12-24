@@ -828,3 +828,12 @@ composition Song {
     measure 200000 { C4 whole }
 }
 '''
+
+[[case]]
+code = "E209"
+line = 1
+message = "Muse only uses files in the folder of this piece, or in folders inside it."
+help = 'Copy the file there, then write its name: use "patterns/basic"'
+source = '''
+use "../shared/basic" as te
+'''

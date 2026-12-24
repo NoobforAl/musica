@@ -58,6 +58,7 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | E206 | There is no pattern called Arpegio. | Write pattern Arpegio { }, or check the spelling. |
 | E207 | There is no composition called Melodie. | Did you mean Melody? |
 | E208 | There is no ensemble called StringTrio. | Write ensemble StringTrio { }, or use the file that has it. |
+| E209 | Muse only uses files in the folder of this piece, or in folders inside it. | Copy the file there, then write its name: use "patterns/basic" |
 
 ## Patterns
 
@@ -144,4 +145,4 @@ Muse also gives notes, which never stop the music:
 
 ## Tested
 
-All 63 examples in `invalid.toml` give exactly the message shown, on the right line, and no other message. `go test ./internal/sema` checks this. Similar mistakes share a code: E109 is "something is missing here" and E110 is "this does not belong here".
+All 64 examples in `invalid.toml` give exactly the message shown, on the right line, and no other message. `go test ./internal/sema` checks this. Similar mistakes share a code: E109 is "something is missing here" and E110 is "this does not belong here".

@@ -37,10 +37,12 @@ type builder struct {
 	notes      int64
 	loud       []loud
 	words      []pendingWords
-	full       bool // the limit on measures was reported
-	tempos     []tempoAt
-	keys       []keyAt
-	wanted     []wantedMeasure
+	// Some words were left out because of a mistake, so an unfinished word may be finished there.
+	wordsLost bool
+	full      bool // the limit on measures was reported
+	tempos    []tempoAt
+	keys      []keyAt
+	wanted    []wantedMeasure
 }
 
 // These wait until every measure has its position.
@@ -868,7 +870,7 @@ func (b *builder) finish(x *syntax.Composition) {
 	ir.SortLoudness(b.p.Loudness)
 	if played, ok := t.Play(); !ok && !b.full {
 		b.fail(x.Span, "E802", "This composition plays too many measures.", fmt.Sprintf("Muse allows %d, repeats included.", ir.MaxPlayed))
-	} else if ok && len(t.Measures) > 0 {
+	} else if ok && !b.full && len(t.Measures) > 0 {
 		if n := b.notes * int64(len(played)) / int64(len(t.Measures)); n > maxNotes || b.notes > maxNotes {
 			b.fail(x.Span, "E802", "This composition plays too many notes.", fmt.Sprintf("Muse allows %d, repeats included.", maxNotes))
 		}

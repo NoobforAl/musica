@@ -243,6 +243,7 @@ func (b *builder) copyCell(p *ir.Player, from *ir.Cell, i int, at source.Span) {
 func (b *builder) cell(p *ir.Player, i, covers int, voices []voice, at source.Span) {
 	c := &ir.Cell{Player: p.ID, Measure: i, Covers: covers}
 	long := ""
+	var words []pendingWords
 	for v, x := range voices {
 		var nodes []ir.Node
 		for _, u := range x.units {
@@ -257,14 +258,19 @@ func (b *builder) cell(p *ir.Player, i, covers int, voices []voice, at source.Sp
 		}
 		c.Voices = append(c.Voices, ir.NewSequence(nodes))
 		for _, w := range x.words {
-			b.words = append(b.words, pendingWords{cell: c, words: ir.Words{Voice: v, From: w.from, To: w.to, Verse: w.Verse}, text: w.Text, at: w.Span})
+			words = append(words, pendingWords{cell: c, words: ir.Words{Voice: v, From: w.from, To: w.to, Verse: w.Verse}, text: w.Text, at: w.Span})
 		}
 	}
-	b.put(c, at, long)
+	if b.put(c, at, long) {
+		b.words = append(b.words, words...)
+	} else if len(words) > 0 {
+		b.wordsLost = true
+	}
 }
 
-// put stores a cell, unless the player is already busy there.
-func (b *builder) put(c *ir.Cell, at source.Span, long string) {
+// put stores a cell. It reports false if the player is already busy there, or if there are
+// too many notes.
+func (b *builder) put(c *ir.Cell, at source.Span, long string) bool {
 	mine := b.taken[c.Player]
 	if mine == nil {
 		mine = map[int]*ir.Cell{}
@@ -289,7 +295,7 @@ func (b *builder) put(c *ir.Cell, at source.Span, long string) {
 		} else {
 			b.fail(at, "E409", fmt.Sprintf("%s already has notes in measure %d.", upper(b.called(p)), b.number(c.Measure)), "Write each measure of a player only once.")
 		}
-		return
+		return false
 	}
 	for k := range c.Covers {
 		mine[c.Measure+k] = c
@@ -301,7 +307,7 @@ func (b *builder) put(c *ir.Cell, at source.Span, long string) {
 				b.fail(at, "E802", "This composition has too many notes.", fmt.Sprintf("Muse allows %d. Check the repeats.", maxNotes))
 			}
 			b.full = true
-			return // without the cell: reading it could take hours
+			return false // without the cell: reading it could take hours
 		}
 	}
 	b.p.Cells = append(b.p.Cells, c)
@@ -313,6 +319,7 @@ func (b *builder) put(c *ir.Cell, at source.Span, long string) {
 			return true
 		})
 	}
+	return true
 }
 
 func longName(c *ir.Cell) string {
@@ -1494,7 +1501,7 @@ func (b *builder) syllables() {
 		w.cell.Words = append(w.cell.Words, w.words)
 	}
 	for _, w := range open {
-		if w != nil {
+		if w != nil && !b.wordsLost {
 			b.fail(w.at, "E503", fmt.Sprintf("The word %q is never finished.", w.where), "Write the rest of the word, or remove the hyphen.")
 		}
 	}
