@@ -89,9 +89,9 @@ VSCODE_TOOLS := $(VSCODE)/node_modules/.package-lock.json
 $(VSCODE_TOOLS): $(VSCODE)/package-lock.json
 	npm --prefix $(VSCODE) ci
 
-# The package includes the muse program, so users install nothing else.
-build-vscode: $(VSCODE_TOOLS)
-	go build -o $(VSCODE)/bin/ ./cmd/muse
+# The package includes muse, muse-engine and their licences, so users install nothing else.
+build-vscode: $(VSCODE_TOOLS) build-cpp
+	go run ./tools/package -folder $(VSCODE)/bin
 	npm --prefix $(VSCODE) run package
 
 test-vscode: $(VSCODE_TOOLS)

@@ -1,6 +1,7 @@
 package plan
 
 import (
+	"muselang/internal/source"
 	"muselang/internal/theory"
 	"muselang/internal/timing"
 )
@@ -83,6 +84,8 @@ type Note struct {
 	Key      int           `json:"key"`
 	Velocity int           `json:"velocity"` // 1 to 127
 	Line     int           `json:"line"`     // in the source
+	File     string        `json:"-"`
+	Span     source.Span   `json:"-"`
 	At       timing.Rat    `json:"-"`
 	Until    timing.Rat    `json:"-"`
 	Text     string        `json:"-"` // sung syllable

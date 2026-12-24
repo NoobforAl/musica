@@ -1,5 +1,5 @@
-// Command fake-muse stands in for a muse that has a language server, to test the extension
-// before the real one exists. A text with WRONG has a mistake; a text with CRASH stops it.
+// Command fake-muse stands in for a muse whose language server crashes, to test that the
+// extension copes. A text with WRONG has a mistake; a text with CRASH stops it.
 package main
 
 import (
@@ -32,8 +32,6 @@ func main() {
 	switch strings.Join(os.Args[1:], " ") {
 	case "version":
 		fmt.Println("muse 9.9.9-fake")
-	case "help":
-		fmt.Println("Usage:\n  muse lsp              Help an editor")
 	case "lsp":
 		serve(bufio.NewReader(os.Stdin))
 	default:

@@ -8,10 +8,9 @@ import (
 
 	"muselang/docs"
 	"muselang/internal/diag"
-	"muselang/internal/ir"
 	"muselang/internal/lint"
 	"muselang/internal/project"
-	"muselang/internal/source"
+	"muselang/internal/studio"
 )
 
 // settings reads the muse.toml that belongs to a piece.
@@ -33,27 +32,8 @@ func lintFile(name string, stdout, stderr io.Writer) bool {
 	if !ok {
 		return false
 	}
-	pieces := append([]*ir.Piece(nil), music.Pieces...)
-	if music.Main != nil {
-		for _, p := range music.Main.Plays {
-			if p.Made != nil {
-				pieces = append(pieces, p.Made)
-			}
-		}
-	}
 	diags := &diag.List{}
-	for _, p := range pieces {
-		for _, f := range lint.Piece(p) {
-			severity := diag.Warning
-			switch set.Lint.Severity[f.Code] {
-			case "error":
-				severity = diag.Error
-			case "off":
-				continue
-			}
-			diags.Add(message(f, severity, music.Sources, len(pieces) > 1))
-		}
-	}
+	studio.Lint(music, set, diags)
 	printAll(stdout, diags)
 	switch n := len(diags.Sorted()); n {
 	case 0:
@@ -64,23 +44,6 @@ func lintFile(name string, stdout, stderr io.Writer) bool {
 		fmt.Fprintf(stdout, "%s: %d warnings. To learn more: muse explain %s\n", name, n, diags.Sorted()[0].Code)
 	}
 	return diags.Errors() == 0
-}
-
-func message(f *lint.Finding, severity diag.Severity, files map[string]*source.File, several bool) diag.Diagnostic {
-	d := diag.Diagnostic{
-		Severity: severity, Code: f.Code, File: files[f.Origin.File], Span: f.Origin.Span, Message: f.Message, Help: f.Help, Why: f.Why,
-		Where: fmt.Sprintf("measure %d, beat %s, %s", f.Measure, f.Beat, f.Player),
-	}
-	if several {
-		d.Where = f.Piece + ", " + d.Where
-	}
-	if f.Count > 1 {
-		d.Where += fmt.Sprintf(", %d times in all", f.Count)
-	}
-	if f.Call != nil {
-		d.From = &diag.Place{File: files[f.Call.Origin.File], Span: f.Call.Origin.Span}
-	}
-	return d
 }
 
 func explain(args []string, stdout, stderr io.Writer) int {

@@ -1,7 +1,7 @@
 {
 	"name": "muse-language",
 	"displayName": "Muse",
-	"description": "Colours, help and a picture of the result for Muse, a text language for composing music.",
+	"description": "Write music as text: help while you type, and a play button. For Muse, a text language for composing music.",
 	"version": "0.1.0",
 	"publisher": "muselang",
 	"license": "Apache-2.0",
@@ -29,7 +29,7 @@
 		},
 		"virtualWorkspaces": {
 			"supported": "limited",
-			"description": "Colours and snippets work. Checking and the result need files on this computer."
+			"description": "Colours and snippets work. Checking and playing need files on this computer."
 		}
 	},
 	"contributes": {
@@ -70,6 +70,24 @@
 		},
 		"commands": [
 			{
+				"command": "muse.play",
+				"title": "Play",
+				"category": "Muse",
+				"icon": "$(play)"
+			},
+			{
+				"command": "muse.playFromCursor",
+				"title": "Play from the Cursor",
+				"category": "Muse",
+				"icon": "$(debug-start)"
+			},
+			{
+				"command": "muse.stop",
+				"title": "Stop",
+				"category": "Muse",
+				"icon": "$(debug-stop)"
+			},
+			{
 				"command": "muse.showResult",
 				"title": "Show Result",
 				"category": "Muse",
@@ -95,6 +113,16 @@
 		"menus": {
 			"editor/title": [
 				{
+					"command": "muse.play",
+					"when": "resourceLangId == muse && !muse.playing",
+					"group": "navigation@1"
+				},
+				{
+					"command": "muse.stop",
+					"when": "resourceLangId == muse && muse.playing",
+					"group": "navigation@1"
+				},
+				{
 					"command": "muse.showResult",
 					"when": "resourceLangId == muse",
 					"group": "navigation"
@@ -107,12 +135,31 @@
 			],
 			"commandPalette": [
 				{
+					"command": "muse.play",
+					"when": "editorLangId == muse"
+				},
+				{
+					"command": "muse.playFromCursor",
+					"when": "editorLangId == muse"
+				},
+				{
+					"command": "muse.stop",
+					"when": "muse.playing"
+				},
+				{
 					"command": "muse.showResult",
 					"when": "editorLangId == muse"
 				},
 				{
 					"command": "muse.saveResult",
 					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
+				}
+			],
+			"editor/context": [
+				{
+					"command": "muse.playFromCursor",
+					"when": "editorLangId == muse",
+					"group": "navigation@1"
 				}
 			]
 		},
@@ -124,9 +171,31 @@
 					"default": "",
 					"scope": "machine-overridable",
 					"markdownDescription": "Full path of another copy of the `muse` program. Leave it empty to use the included one."
+				},
+				"muse.playability": {
+					"type": "boolean",
+					"default": true,
+					"description": "Warn about music that people cannot play, such as a note that is too low for a violin."
 				}
 			}
-		}
+		},
+		"keybindings": [
+			{
+				"command": "muse.play",
+				"key": "f5",
+				"when": "editorLangId == muse && !inDebugMode && !muse.playing"
+			},
+			{
+				"command": "muse.playFromCursor",
+				"key": "ctrl+f5",
+				"when": "editorLangId == muse && !inDebugMode"
+			},
+			{
+				"command": "muse.stop",
+				"key": "shift+f5",
+				"when": "editorLangId == muse && !inDebugMode && muse.playing"
+			}
+		]
 	},
 	"scripts": {
 		"build": "node build.mjs",

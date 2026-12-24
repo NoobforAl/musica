@@ -204,7 +204,7 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played) ([]plan.Note, error) 
 						continue
 					}
 				}
-				n := plan.Note{Key: k, Velocity: loud.velocity(e), Line: e.Note.Origin.Line, At: at, Until: end}
+				n := plan.Note{Key: k, Velocity: loud.velocity(e), Line: e.Note.Origin.Line, File: e.Note.Origin.File, Span: e.Note.Origin.Span, At: at, Until: end}
 				if i == 0 {
 					n.Text = text(e)
 				}

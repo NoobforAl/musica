@@ -1,0 +1,109 @@
+// Package studio does what the command line and the editor both need: it reads a piece with
+// the files that belong to it, checks it, and finds its sounds. So both always agree.
+package studio
+
+import (
+	"fmt"
+	"os"
+	"path"
+	"path/filepath"
+
+	"muselang/internal/diag"
+	"muselang/internal/ir"
+	"muselang/internal/lint"
+	"muselang/internal/project"
+	"muselang/internal/sema"
+	"muselang/internal/source"
+	"muselang/internal/syntax"
+)
+
+// Checked is a file that was read, with everything that is wrong in it.
+type Checked struct {
+	File  *syntax.File
+	Music *ir.Music // only complete if there are no mistakes
+	Diags *diag.List
+}
+
+// Fine reports whether there are no mistakes.
+func (c *Checked) Fine() bool { return c.Diags.Errors() == 0 }
+
+// Open gives the text of a file that is open in an editor. It may be nil.
+type Open func(name string) (text string, ok bool)
+
+// Compile checks a text. load reads the files that it uses. See Loader.
+func Compile(name, text string, load sema.Load) *Checked {
+	c := &Checked{Diags: &diag.List{}}
+	c.File = syntax.Parse(source.New(filepath.ToSlash(name), text), c.Diags)
+	c.Music = sema.Compile(c.File, load, c.Diags)
+	return c
+}
+
+// Loader reads the files that a piece uses from its folder, or from open.
+func Loader(name string, open Open) sema.Load {
+	name = filepath.ToSlash(name)
+	return func(other string) (string, error) {
+		if open != nil {
+			if text, ok := open(other); ok {
+				return text, nil
+			}
+		}
+		return readUsed(name, other)
+	}
+}
+
+// readUsed reads a file that a piece uses. os.Root refuses links that lead out of the
+// folder of the piece, which people may have received from someone else.
+func readUsed(piece, other string) (string, error) {
+	inside, err := filepath.Rel(path.Dir(path.Clean(piece)), other)
+	if err != nil {
+		return "", err
+	}
+	root, err := os.OpenRoot(filepath.Dir(piece))
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = root.Close() }()
+	text, err := root.ReadFile(inside)
+	return string(text), err
+}
+
+// Lint adds warnings about music that people cannot play.
+func Lint(music *ir.Music, set *project.Project, to *diag.List) {
+	pieces := append([]*ir.Piece(nil), music.Pieces...)
+	if music.Main != nil {
+		for _, p := range music.Main.Plays {
+			if p.Made != nil {
+				pieces = append(pieces, p.Made)
+			}
+		}
+	}
+	for _, p := range pieces {
+		for _, f := range lint.Piece(p) {
+			severity := diag.Warning
+			switch set.Lint.Severity[f.Code] {
+			case "error":
+				severity = diag.Error
+			case "off":
+				continue
+			}
+			to.Add(message(f, severity, music.Sources, len(pieces) > 1))
+		}
+	}
+}
+
+func message(f *lint.Finding, severity diag.Severity, files map[string]*source.File, several bool) diag.Diagnostic {
+	d := diag.Diagnostic{
+		Severity: severity, Code: f.Code, File: files[f.Origin.File], Span: f.Origin.Span, Message: f.Message, Help: f.Help, Why: f.Why,
+		Where: fmt.Sprintf("measure %d, beat %s, %s", f.Measure, f.Beat, f.Player),
+	}
+	if several {
+		d.Where = f.Piece + ", " + d.Where
+	}
+	if f.Count > 1 {
+		d.Where += fmt.Sprintf(", %d times in all", f.Count)
+	}
+	if f.Call != nil {
+		d.From = &diag.Place{File: files[f.Call.Origin.File], Span: f.Call.Origin.Span}
+	}
+	return d
+}

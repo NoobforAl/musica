@@ -1,7 +1,9 @@
 package syntax
 
 import (
+	"maps"
 	"regexp"
+	"slices"
 	"strings"
 
 	"muselang/internal/theory"
@@ -54,6 +56,17 @@ func Taken(word string) string {
 	}
 	return ""
 }
+
+// Words lists the words of a group, for editors.
+func Words(group string) []string {
+	return slices.Sorted(maps.Keys(map[string]map[string]bool{
+		"block": blockWords, "setting": settingWords, "loudness": loudWords, "mark": markWords, "credit": creditWords,
+		"option": optionWords, "make": makeWords, "length": lengthWords, "line": lineWords, "other": otherWords,
+	}[group]))
+}
+
+// Inside lists the blocks that may stand in a block, such as measure in a composition.
+func Inside(block string) []string { return slices.Sorted(maps.Keys(inside[block])) }
 
 // Closest returns the candidate most like a misspelled word, or "".
 func Closest(word string, candidates map[string]bool) string {

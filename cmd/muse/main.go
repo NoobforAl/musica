@@ -7,15 +7,15 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 
 	"muselang/internal/diag"
 	"muselang/internal/format"
 	"muselang/internal/ir"
-	"muselang/internal/sema"
+	"muselang/internal/lsp"
 	"muselang/internal/source"
+	"muselang/internal/studio"
 	"muselang/internal/syntax"
 	"muselang/internal/timing"
 )
@@ -38,6 +38,7 @@ Usage:
                         Save a piece as MIDI, for other music programs
   muse instruments      List the instruments, or tell more: muse instruments Violin
   muse sounds           List the recorded instruments and get them
+  muse lsp              Help an editor while you write. Editors start this
   muse version          Print the version
   muse help             Show this message
 
@@ -120,6 +121,15 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return listInstruments(rest, stdout, stderr)
 	case "sounds":
 		return soundsCommand(rest, stdout, stderr)
+	case "lsp":
+		if len(rest) > 0 && rest[0] != "--stdio" {
+			fmt.Fprintln(stderr, "muse lsp takes no words. Editors start it.")
+			return 2
+		}
+		if err := lsp.Serve(os.Stdin, stdout, lsp.Options{Version: version, Silent: os.Getenv("MUSE_SILENT") != "", Log: stderr}); err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
 	case "ir": // for people who work on Muse
 		if len(rest) != 1 {
 			fmt.Fprintln(stderr, "muse ir needs one file.")
@@ -186,43 +196,24 @@ func initialize(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-func parse(name string, stderr io.Writer) (*syntax.File, *diag.List, bool) {
+// read gives the text of a file, or says why it cannot.
+func read(name string, stderr io.Writer) (string, bool) {
 	text, err := os.ReadFile(name)
 	if err != nil {
 		fmt.Fprintf(stderr, "Muse cannot read %s: %v\n", name, err)
-		return nil, nil, false
 	}
-	diags := &diag.List{}
-	return syntax.Parse(source.New(filepath.ToSlash(name), string(text)), diags), diags, true
+	return string(text), err == nil
 }
 
 // compile reads a file and prints its messages. It reports false if there are mistakes.
 func compile(name string, stderr io.Writer) (*ir.Music, bool) {
-	f, diags, ok := parse(name, stderr)
+	text, ok := read(name, stderr)
 	if !ok {
 		return nil, false
 	}
-	music := sema.Compile(f, func(other string) (string, error) {
-		return readUsed(name, other)
-	}, diags)
-	printAll(stderr, diags)
-	return music, diags.Errors() == 0
-}
-
-// readUsed reads a file that a piece uses. os.Root refuses links that lead out of the
-// folder of the piece, which people may have received from someone else.
-func readUsed(piece, other string) (string, error) {
-	inside, err := filepath.Rel(path.Dir(path.Clean(filepath.ToSlash(piece))), other)
-	if err != nil {
-		return "", err
-	}
-	root, err := os.OpenRoot(filepath.Dir(piece))
-	if err != nil {
-		return "", err
-	}
-	defer func() { _ = root.Close() }()
-	text, err := root.ReadFile(inside)
-	return string(text), err
+	c := studio.Compile(name, text, studio.Loader(name, nil))
+	printAll(stderr, c.Diags)
+	return c.Music, c.Fine()
 }
 
 func printAll(w io.Writer, diags *diag.List) {
@@ -260,25 +251,23 @@ func check(name string, stdout, stderr io.Writer) bool {
 }
 
 func tidy(name string, stdout, stderr io.Writer) bool {
-	f, diags, ok := parse(name, stderr)
+	old, ok := read(name, stderr)
 	if !ok {
 		return false
 	}
+	diags := &diag.List{}
+	f := syntax.Parse(source.New(filepath.ToSlash(name), old), diags)
 	if diags.Errors() > 0 {
 		printAll(stderr, diags)
 		fmt.Fprintf(stderr, "%s was not changed, because of the mistakes above.\n", name)
 		return false
 	}
-	old, err := os.ReadFile(name)
-	text := format.File(f)
-	if err == nil && text != string(old) {
-		if err = os.WriteFile(name, []byte(text), 0o644); err == nil {
-			fmt.Fprintln(stdout, "Tidied", name)
+	if text := format.File(f); text != old {
+		if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
+			fmt.Fprintln(stderr, err)
+			return false
 		}
-	}
-	if err != nil {
-		fmt.Fprintln(stderr, err)
-		return false
+		fmt.Fprintln(stdout, "Tidied", name)
 	}
 	return true
 }

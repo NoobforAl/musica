@@ -1,6 +1,6 @@
 # Open Checks
 
-Phases 1 to 5 are built. This page keeps what is still to be checked, and what was measured. The old plans are in the git history.
+Phases 1 to 5 and 8 are built, except the score panel of phase 8, which needs phase 7. This page keeps what is still to be checked, and what was measured. The old plans are in the git history.
 
 ## Still to check
 
@@ -10,6 +10,8 @@ Needs musicians or other people:
 - [ ] Musicians agree with the messages for mistakes.
 - [ ] At least 5 musicians write a piece of 16 measures for two players, using only the [tutorial](tutorial.md).
 - [ ] Someone who is not a programmer makes an instrument of two layers with the [guide](making-instruments.md).
+- [ ] A musician who has never used a code editor installs the VS Code extension and hears a piece within five minutes.
+- [ ] Someone looks at the extension in dark, light and high-contrast themes.
 - [ ] Musicians agree with the ranges behind the P101 warnings.
 - [ ] Someone listens to each recorded instrument.
 - [ ] A musician reads the sheet music test pages.
@@ -20,10 +22,22 @@ Needs a Mac, or the CI files running once:
 - [ ] All tests pass on macOS, and the compiler gives the same result there as on Windows and Linux.
 - [ ] The Bach invention plays and renders on macOS.
 
+Needs a decision first:
+
+- [ ] The extension is published in the VS Code Marketplace and Open VSX. The final name must be known, because the ID of an extension cannot change.
+
 Needs other programs or computers:
 
+- [ ] The extension is installed on a clean Windows, macOS and Linux computer. Only the Windows package was made.
+- [ ] `muse lsp` works in Neovim with the [setup](spec/editor.md#neovim).
 - [ ] MIDI opens correctly in MuseScore and one music production program. Another library (mido) reads the first 11 examples correctly.
 - [ ] Ten minutes of playback on an ordinary laptop with real speakers have no gaps. On a desktop PC with a silent output there were none.
+
+## Left for later in the editor
+
+- The score beside the text (phase 7).
+- An interactive tutorial.
+- Colours from the server for names, and listening to one pattern alone.
 
 ## Known limits of the sound
 
@@ -53,6 +67,7 @@ Made on 2026-12-24 on one Windows PC, and in Linux containers on the same PC.
 | The 16 tuned instruments added in phase 5: every note, at three strengths | All sound. Most notes are within 5 dB of the middle, the worst 8 dB |
 | Memory for the Requiem, before and after leaving out unused recordings | 651 and 515 MB, with exactly the same sound |
 | Damaged SF2 files | 2,300,000 tries without a crash |
+| Checking a piece of 10,000 notes in the editor, after a pause of 25 ms | 54 to 72 ms in the middle of 7 tries, 152 ms at worst |
 | Loading a plan | 10,000 notes in 0.03 s, 1,000,000 in 2.4 s, so JSON stays |
 | Checks for memory mistakes and thread mistakes | None in 30 tests |
 | Audio callback asks for memory or waits | Impossible: Clang refuses to compile it |

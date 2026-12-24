@@ -1,0 +1,635 @@
+// Package lsp is the language server: it helps an editor while someone writes a piece. It
+// speaks the Language Server Protocol, so any editor that knows the protocol can use it.
+package lsp
+
+import (
+	"bufio"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"net/url"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"strings"
+	"time"
+	"unicode/utf16"
+	"unicode/utf8"
+
+	"muselang/internal/diag"
+	"muselang/internal/format"
+	"muselang/internal/project"
+	"muselang/internal/sema"
+	"muselang/internal/source"
+	"muselang/internal/studio"
+	"muselang/internal/syntax"
+)
+
+// pause is how long the server waits after a change before it checks, so that fast typing
+// does not check every letter.
+const pause = 25 * time.Millisecond
+
+// Options say how the server runs.
+type Options struct {
+	Version string
+	Silent  bool // play without speakers, for tests
+	Log     io.Writer
+}
+
+type server struct {
+	*conn
+	Options
+	log         *log.Logger
+	ready       bool
+	ended       bool // the editor said goodbye
+	files       map[string]*file
+	folders     []string
+	playability bool
+	watch       bool // the editor can tell when files change
+	markdown    bool // the editor can show examples in colour
+	due         time.Time
+	later       chan func() // work from other goroutines, done one at a time
+	player      playing
+	stops       map[string]func() // stop a request that is still working, by id
+}
+
+// file is a text that is open in the editor.
+type file struct {
+	uri     string
+	name    string // with slashes
+	saved   bool   // it has a place on this computer
+	version int
+	text    string
+	checked *studio.Checked // of this text, or nil
+	names   *names          // of this text, or nil
+	before  *names          // the last ones, for a text that is not clear
+	shown   bool            // its mistakes were sent
+}
+
+// Serve talks to an editor until it says goodbye or is gone.
+func Serve(in io.Reader, out io.Writer, o Options) error {
+	if o.Log == nil {
+		o.Log = io.Discard
+	}
+	s := &server{
+		conn: &conn{in: bufio.NewReaderSize(in, 1<<16), out: out}, Options: o, log: log.New(o.Log, "", 0),
+		files: map[string]*file{}, playability: true, later: make(chan func()), stops: map[string]func(){},
+	}
+	s.player.gone = make(chan struct{})
+	defer s.close()
+	messages := make(chan *message)
+	failed := make(chan error, 1)
+	go func() {
+		for {
+			m, err := s.read()
+			if err != nil {
+				failed <- err
+				return
+			}
+			select {
+			case messages <- m:
+			case <-s.player.gone:
+				return
+			}
+		}
+	}()
+	for {
+		var due <-chan time.Time
+		if !s.due.IsZero() {
+			due = time.After(time.Until(s.due))
+		}
+		select {
+		case m := <-messages:
+			if m.Method == "exit" {
+				if !s.ended {
+					return errors.New("the editor left without saying goodbye")
+				}
+				return nil
+			}
+			s.handle(m)
+		case do := <-s.later:
+			_ = s.safely(do)
+		case <-due:
+			s.due = time.Time{}
+			_ = s.safely(s.showMistakes)
+		case err := <-failed:
+			if errors.Is(err, io.EOF) {
+				return nil
+			}
+			return err
+		}
+	}
+}
+
+func (s *server) close() {
+	for _, stop := range s.stops {
+		stop()
+	}
+	close(s.player.gone)
+	s.player.halt()
+}
+
+// do hands work to the main loop. It gives up when the server ends.
+func (s *server) do(work func()) {
+	select {
+	case s.later <- work:
+	case <-s.player.gone:
+	}
+}
+
+// safely keeps the server alive after a mistake in Muse itself. The editor would start it
+// again, but the music would stop and the mistake would look like one of the user.
+func (s *server) safely(do func()) (err error) {
+	defer func() {
+		if e := recover(); e != nil {
+			s.log.Printf("internal mistake: %v\n%s", e, debug.Stack())
+			err = &problem{internal, "Muse made a mistake here. The log has the details."}
+		}
+	}()
+	do()
+	return nil
+}
+
+func (s *server) handle(m *message) {
+	if m.Method == "" {
+		return // an answer to a request of ours; none of them matters
+	}
+	var p params
+	if len(m.Params) > 0 && m.Method != "initialize" && m.Method != "workspace/didChangeConfiguration" {
+		if err := json.Unmarshal(m.Params, &p); err != nil {
+			if m.ID != nil {
+				s.answer(m.ID, nil, &problem{badParams, err.Error()})
+			}
+			return
+		}
+	}
+	if m.ID == nil {
+		_ = s.safely(func() { s.notification(m, p) })
+		return
+	}
+	if !s.ready && m.Method != "initialize" {
+		s.answer(m.ID, nil, &problem{notReady, "the server has not started"})
+		return
+	}
+	if s.ended {
+		s.answer(m.ID, nil, &problem{badRequest, "the server has ended"})
+		return
+	}
+	var result any
+	var err error
+	waits := false // the answer comes later
+	if broken := s.safely(func() { result, waits, err = s.request(m, p) }); broken != nil {
+		err = broken
+	}
+	if !waits || err != nil {
+		s.answer(m.ID, result, err)
+	}
+}
+
+func (s *server) notification(m *message, p params) {
+	uri := p.TextDocument.URI
+	switch m.Method {
+	case "initialized":
+		if s.watch {
+			s.write(&message{ID: json.RawMessage(`"watch"`), Method: "client/registerCapability", Params: encode(object{
+				"registrations": []object{{"id": "files", "method": "workspace/didChangeWatchedFiles", "registerOptions": object{
+					"watchers": []object{{"globPattern": "**/*.muse"}, {"globPattern": "**/" + project.Name}},
+				}}},
+			})})
+		}
+	case "textDocument/didOpen":
+		name, saved := fileName(uri)
+		s.files[uri] = &file{uri: uri, name: name, saved: saved, version: p.TextDocument.Version, text: p.TextDocument.Text}
+		s.changed(nil)
+	case "textDocument/didChange":
+		f := s.files[uri]
+		if f == nil {
+			return
+		}
+		for _, c := range p.ContentChanges {
+			if c.Range == nil {
+				f.text = c.Text
+				continue
+			}
+			at := source.New("", f.text)
+			from, to := offset(at, c.Range.Start), offset(at, c.Range.End)
+			if from > to {
+				from, to = to, from
+			}
+			f.text = f.text[:from] + c.Text + f.text[to:]
+		}
+		f.version = p.TextDocument.Version
+		s.changed(f)
+	case "textDocument/didClose":
+		delete(s.files, uri)
+		s.notify("textDocument/publishDiagnostics", object{"uri": uri, "diagnostics": []diagnostic{}})
+		s.changed(nil)
+	case "textDocument/didSave", "workspace/didChangeWatchedFiles":
+		s.changed(nil)
+	case "workspace/didChangeConfiguration":
+		var c struct {
+			Settings struct {
+				Muse options `json:"muse"`
+			} `json:"settings"`
+		}
+		if json.Unmarshal(m.Params, &c) == nil {
+			s.set(c.Settings.Muse)
+			s.changed(nil)
+		}
+	case "$/cancelRequest":
+		if stop := s.stops[string(encode(p.ID))]; stop != nil {
+			stop()
+		}
+	}
+}
+
+type object map[string]any
+
+// options are the settings that the user can change in the editor.
+type options struct {
+	Playability *bool `json:"playability"`
+}
+
+func (s *server) set(o options) {
+	if o.Playability != nil {
+		s.playability = *o.Playability
+	}
+}
+
+// changed forgets what was worked out. If only one file changed, files that use no others
+// keep their results.
+func (s *server) changed(one *file) {
+	for _, f := range s.files {
+		if one != nil && f != one && f.checked != nil && !f.usesFiles() {
+			continue
+		}
+		f.checked, f.names, f.shown = nil, nil, false
+	}
+	s.due = time.Now().Add(pause)
+}
+
+func (f *file) usesFiles() bool {
+	return slices.ContainsFunc(f.checked.File.Decls, func(d syntax.Decl) bool {
+		u, ok := d.(*syntax.Use)
+		return ok && u.File
+	})
+}
+
+func (s *server) request(m *message, p params) (result any, waits bool, err error) {
+	switch m.Method {
+	case "initialize":
+		result, err = s.initialize(m.Params)
+		return result, false, err
+	case "shutdown":
+		s.ended = true
+		s.player.halt()
+		return nil, false, nil
+	case "muse/stop":
+		s.stopMusic()
+		return nil, false, nil
+	}
+	f := s.files[p.TextDocument.URI]
+	if f == nil {
+		if strings.HasPrefix(m.Method, "textDocument/") || strings.HasPrefix(m.Method, "muse/") {
+			return nil, false, &problem{badParams, "this file is not open"}
+		}
+		return nil, false, &problem{noMethod, "Muse does not know " + m.Method}
+	}
+	switch m.Method {
+	case "textDocument/formatting":
+		return s.tidy(f), false, nil
+	case "textDocument/completion":
+		return s.complete(f, p.Position), false, nil
+	case "textDocument/hover":
+		if h := s.explain(f, p.Position); h != nil {
+			return h, false, nil
+		}
+		return nil, false, nil
+	case "textDocument/definition":
+		return s.definition(f, p.Position), false, nil
+	case "textDocument/references":
+		return s.references(f, p.Position, p.Context.IncludeDeclaration), false, nil
+	case "textDocument/documentHighlight":
+		return s.highlights(f, p.Position), false, nil
+	case "textDocument/prepareRename":
+		r, err := s.canRename(f, p.Position)
+		return r, false, err
+	case "textDocument/rename":
+		e, err := s.rename(f, p.Position, p.NewName)
+		return e, false, err
+	case "textDocument/codeAction":
+		return s.fixes(f, p.Context.Diagnostics), false, nil
+	case "textDocument/documentSymbol":
+		return outline(s.check(f).File), false, nil
+	case "muse/music":
+		c := s.check(f)
+		if !c.Fine() {
+			return object{"music": nil}, false, nil
+		}
+		return object{"music": c.Music}, false, nil
+	case "muse/play":
+		return nil, true, s.play(f, m)
+	case "muse/getSounds":
+		return nil, true, s.getSounds(f, m)
+	}
+	return nil, false, &problem{noMethod, "Muse does not know " + m.Method}
+}
+
+func (s *server) initialize(raw json.RawMessage) (any, error) {
+	var p struct {
+		RootURI          string `json:"rootUri"`
+		WorkspaceFolders []struct {
+			URI string `json:"uri"`
+		} `json:"workspaceFolders"`
+		Options      options `json:"initializationOptions"`
+		Capabilities struct {
+			Workspace struct {
+				Watch struct {
+					Dynamic bool `json:"dynamicRegistration"`
+				} `json:"didChangeWatchedFiles"`
+			} `json:"workspace"`
+			Text struct {
+				Hover struct {
+					Formats []string `json:"contentFormat"`
+				} `json:"hover"`
+			} `json:"textDocument"`
+		} `json:"capabilities"`
+	}
+	if len(raw) > 0 {
+		if err := json.Unmarshal(raw, &p); err != nil {
+			return nil, &problem{badParams, err.Error()}
+		}
+	}
+	for _, f := range p.WorkspaceFolders {
+		if name, ok := fileName(f.URI); ok {
+			s.folders = append(s.folders, name)
+		}
+	}
+	if len(s.folders) == 0 {
+		if name, ok := fileName(p.RootURI); ok {
+			s.folders = append(s.folders, name)
+		}
+	}
+	s.set(p.Options)
+	s.markdown = slices.Contains(p.Capabilities.Text.Hover.Formats, "markdown")
+	s.watch = p.Capabilities.Workspace.Watch.Dynamic
+	s.ready = true
+	return object{
+		"serverInfo": object{"name": "muse", "version": s.Version},
+		"capabilities": object{
+			"textDocumentSync":           object{"openClose": true, "change": 2, "save": true},
+			"documentFormattingProvider": true,
+			"completionProvider":         object{"triggerCharacters": []string{".", `"`}},
+			"hoverProvider":              true,
+			"definitionProvider":         true,
+			"referencesProvider":         true,
+			"documentHighlightProvider":  true,
+			"documentSymbolProvider":     true,
+			"renameProvider":             object{"prepareProvider": true},
+			"codeActionProvider":         object{"codeActionKinds": []string{"quickfix"}},
+			"experimental":               object{"museMusic": true, "musePlay": true},
+		},
+	}, nil
+}
+
+// ---- Files ----
+
+// fileName turns file:///b%3A/song.muse into B:/song.muse. For a text that was never saved
+// it returns its title and false.
+func fileName(uri string) (name string, saved bool) {
+	u, err := url.Parse(uri)
+	if err != nil || u.Scheme != "file" {
+		_, name, _ := strings.Cut(uri, ":")
+		return strings.TrimLeft(name, "/"), false
+	}
+	name = u.Path
+	if u.Host != "" {
+		name = "//" + u.Host + name
+	}
+	if runtime.GOOS == "windows" && len(name) > 2 && name[0] == '/' && name[2] == ':' {
+		name = strings.ToUpper(name[1:2]) + name[2:]
+	}
+	return filepath.ToSlash(filepath.Clean(filepath.FromSlash(name))), true
+}
+
+// address is the opposite of fileName. An open file keeps the address that the editor gave.
+func (s *server) address(name string) string {
+	if f := s.open(name); f != nil {
+		return f.uri
+	}
+	u := url.URL{Scheme: "file", Path: name}
+	if rest, ok := strings.CutPrefix(name, "//"); ok {
+		host, share, _ := strings.Cut(rest, "/")
+		u.Host, u.Path = host, "/"+share
+	} else if !strings.HasPrefix(name, "/") {
+		u.Path = "/" + name
+	}
+	return u.String()
+}
+
+func (s *server) open(name string) *file {
+	for _, f := range s.files {
+		if f.name == name || f.saved && runtime.GOOS == "windows" && strings.EqualFold(f.name, name) {
+			return f
+		}
+	}
+	return nil
+}
+
+func (s *server) openText(name string) (string, bool) {
+	if f := s.open(name); f != nil && f.saved {
+		return f.text, true
+	}
+	return "", false
+}
+
+// load reads the files that a piece uses, first from the editor.
+func (s *server) load(f *file, open studio.Open) sema.Load {
+	if !f.saved {
+		return func(string) (string, error) { return "", errors.New("the piece has no folder yet") }
+	}
+	return studio.Loader(f.name, open)
+}
+
+func (s *server) check(f *file) *studio.Checked {
+	if f.checked == nil {
+		f.checked = studio.Compile(f.name, f.text, s.load(f, s.openText))
+	}
+	return f.checked
+}
+
+// ---- Places ----
+
+// offset is the byte that a position of the editor means. Places outside the text become
+// the nearest one inside.
+func offset(f *source.File, p position) int {
+	if p.Line < 0 {
+		return 0
+	}
+	start, ok := f.LineStart(p.Line + 1)
+	if !ok {
+		return len(f.Text)
+	}
+	units := 0
+	line := f.LineText(p.Line + 1)
+	for i, r := range line {
+		if units >= p.Character {
+			return start + i
+		}
+		units += max(utf16.RuneLen(r), 1)
+	}
+	return start + len(line)
+}
+
+func where(f *source.File, at int) position {
+	line := f.Line(at)
+	start, _ := f.LineStart(line)
+	units := 0
+	for text := f.Text[start:at]; text != ""; {
+		r, size := utf8.DecodeRuneInString(text)
+		units += max(utf16.RuneLen(r), 1)
+		text = text[size:]
+	}
+	return position{line - 1, units}
+}
+
+func rangeOf(f *source.File, s source.Span) textRange {
+	return textRange{where(f, s.Start), where(f, s.End)}
+}
+
+// ---- Mistakes ----
+
+func (s *server) showMistakes() {
+	for _, uri := range sortedKeys(s.files) {
+		f := s.files[uri]
+		if f.shown {
+			continue
+		}
+		f.shown = true
+		s.notify("textDocument/publishDiagnostics", object{"uri": uri, "version": f.version, "diagnostics": s.mistakes(f)})
+	}
+}
+
+// mistakes are those that muse check and muse lint find.
+func (s *server) mistakes(f *file) []diagnostic {
+	c := s.check(f)
+	all := &diag.List{}
+	for _, d := range c.Diags.Sorted() {
+		all.Add(d)
+	}
+	out := []diagnostic{}
+	if f.saved {
+		set, err := project.Find(filepath.Dir(f.name))
+		if err != nil {
+			out = append(out, diagnostic{Severity: 1, Source: "muse", Message: diag.Clean(err.Error())})
+		} else if c.Fine() && s.playability {
+			studio.Lint(c.Music, set, all)
+		}
+	} else if c.Fine() && s.playability {
+		studio.Lint(c.Music, &project.Project{}, all)
+	}
+	for _, d := range all.Sorted() {
+		out = append(out, s.diagnostic(c, d))
+	}
+	return out
+}
+
+func (s *server) diagnostic(c *studio.Checked, d diag.Diagnostic) diagnostic {
+	here := c.File.Source
+	x := diagnostic{Severity: map[diag.Severity]int{diag.Error: 1, diag.Warning: 2, diag.Info: 3}[d.Severity], Code: d.Code, Source: "muse"}
+	lines := []string{d.Message}
+	for _, more := range []string{d.Where, d.Why} {
+		if more != "" {
+			lines = append(lines, more)
+		}
+	}
+	if d.Help != "" {
+		lines = append(lines, "Try: "+d.Help)
+	}
+	if d.File == here {
+		x.Range = rangeOf(here, d.Span)
+		if d.Help != "" {
+			x.Data = &fixData{d.Help}
+		}
+		if d.From != nil && d.From.File == here && here.Line(d.From.Span.Start) != here.Line(d.Span.Start) {
+			x.Related = []related{{s.location(here, d.From.Span), "Used here"}}
+		}
+	} else {
+		// The mistake is in a file that this one uses. Show it where that file is used.
+		x.Range = rangeOf(here, s.wayTo(c, d))
+		lines[0] = fmt.Sprintf("In %s, line %d: %s", filepath.Base(d.File.Name), d.Line(), d.Message)
+		x.Related = []related{{s.location(d.File, d.Span), d.Message}}
+	}
+	for i := range lines {
+		lines[i] = diag.Clean(lines[i])
+	}
+	x.Message = strings.Join(lines, "\n")
+	return x
+}
+
+func (s *server) location(f *source.File, at source.Span) location {
+	return location{s.address(f.Name), rangeOf(f, at)}
+}
+
+// wayTo is the place in a file that leads to a mistake in another one: the pattern that was
+// used, or the line that uses the file, perhaps by way of others.
+func (s *server) wayTo(c *studio.Checked, d diag.Diagnostic) source.Span {
+	if d.From != nil && d.From.File == c.File.Source {
+		return d.From.Span
+	}
+	first := source.Span{}
+	for _, x := range c.File.Decls {
+		if u, ok := x.(*syntax.Use); ok && u.File {
+			if first == (source.Span{}) {
+				first = u.What.Span
+			}
+			if strings.HasSuffix(d.File.Name, "/"+strings.TrimPrefix(u.What.Text, "./")+".muse") {
+				return u.What.Span
+			}
+		}
+	}
+	return first
+}
+
+// tidy is muse fmt. A file with mistakes in its words stays as it is.
+func (s *server) tidy(f *file) []textEdit {
+	diags := &diag.List{}
+	src := source.New(f.name, f.text)
+	tree := syntax.Parse(src, diags)
+	if diags.Errors() > 0 {
+		return []textEdit{}
+	}
+	text := format.File(tree)
+	if text == strings.ReplaceAll(src.Text, "\r\n", "\n") {
+		return []textEdit{}
+	}
+	return []textEdit{{rangeOf(src, source.Span{End: len(src.Text)}), text}}
+}
+
+// read gives the tree of a file for its names: from the editor, or from the disk.
+func (s *server) tree(name string) *syntax.File {
+	if f := s.open(name); f != nil {
+		return s.check(f).File
+	}
+	text, ok := readFile(name)
+	if !ok {
+		return nil
+	}
+	return syntax.Parse(source.New(name, text), &diag.List{})
+}
+
+// maxFile is the most bytes of a file that is only read for its names.
+const maxFile = 8 << 20
+
+func readFile(name string) (string, bool) {
+	info, err := os.Lstat(name) // a link could lead anywhere
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxFile {
+		return "", false
+	}
+	text, err := os.ReadFile(name)
+	return string(text), err == nil
+}

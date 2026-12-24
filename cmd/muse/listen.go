@@ -19,10 +19,9 @@ import (
 
 	"muselang/internal/engine"
 	"muselang/internal/export/midi"
-	"muselang/internal/ir"
-	"muselang/internal/perform"
 	"muselang/internal/plan"
 	"muselang/internal/sounds"
+	"muselang/internal/studio"
 	"muselang/internal/timing"
 )
 
@@ -112,7 +111,7 @@ func (r *request) perform(stderr io.Writer) (*plan.Plan, bool) {
 	if !ok {
 		return nil, false
 	}
-	p, err := r.plan(music)
+	p, err := studio.Plan(music, r.song, r.piece)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return nil, false
@@ -120,36 +119,6 @@ func (r *request) perform(stderr io.Writer) (*plan.Plan, bool) {
 	p.Credits = set.Credits(p.Credits)
 	p.Gain *= r.volume
 	return p, true
-}
-
-// plan makes what is heard: main if the file has one, unless the user chose a piece.
-func (r *request) plan(music *ir.Music) (*plan.Plan, error) {
-	if music.Main != nil && r.piece == "" {
-		return perform.Main(music.Main, strings.TrimSuffix(filepath.Base(r.song), ".muse"))
-	}
-	piece, err := choose(music, r.piece)
-	if err != nil {
-		return nil, err
-	}
-	return perform.Piece(piece)
-}
-
-func choose(music *ir.Music, name string) (*ir.Piece, error) {
-	var names []string
-	for _, p := range music.Pieces {
-		title := strings.Trim(p.Name, `"`)
-		if title == strings.Trim(name, `"`) || name == "" && len(music.Pieces) == 1 {
-			return p, nil
-		}
-		names = append(names, title)
-	}
-	switch {
-	case len(names) == 0:
-		return nil, errors.New("there is no composition in this file")
-	case name == "":
-		return nil, fmt.Errorf("this file has several pieces. Choose one of them: --piece \"%s\"", strings.Join(names, `" or --piece "`))
-	}
-	return nil, fmt.Errorf("there is no piece called %s. This file has: %s", name, strings.Join(names, ", "))
 }
 
 // place finds where to start: "bar 12", "measure 12" or just "12".
@@ -173,87 +142,23 @@ func place(p *plan.Plan, text string) (timing.Flicks, error) {
 	return 0, fmt.Errorf("there is no measure %d. The last one is %d", number, p.Measures[len(p.Measures)-1].Number)
 }
 
-// ownSounds reads the sound files that the piece brings itself. See sounds.ReadSFZ.
-func (r *request) ownSounds(p *plan.Plan) error {
+// useSounds finds the sounds of the players, and says how to get recordings that are missing.
+func (r *request) useSounds(p *plan.Plan, stdout io.Writer) error {
 	if r.simple {
 		return nil
 	}
-	folder := filepath.Dir(r.song)
-	texts := map[string]string{}
-	names := map[string]string{} // in texts, by file
-	find := func(file string, t *plan.Track) (string, error) {
-		font := !strings.EqualFold(filepath.Ext(file), ".sfz")
-		as := file
-		if font { // one file has many instruments
-			as = fmt.Sprint(file, " ", t.Program, t.Drums)
-		}
-		if name := names[as]; name != "" {
-			return name, nil
-		}
-		// The engine never opens this name. It counts the recordings from its folder.
-		name, err := filepath.Abs(filepath.Join(folder, fmt.Sprintf("sound-%d.sfz", len(names)+1)))
-		if err != nil {
-			return "", err
-		}
-		inside, err := filepath.Rel(folder, filepath.FromSlash(file))
-		if err != nil {
-			return "", err
-		}
-		root, err := os.OpenRoot(folder)
-		if err != nil {
-			return "", err
-		}
-		defer func() { _ = root.Close() }()
-		var text string
-		if font {
-			name, text, err = sounds.ReadFont(root, inside, t.Program, t.Drums)
-		} else {
-			text, err = sounds.ReadSFZ(root, inside)
-		}
-		texts[name], names[as] = text, name
-		return name, err
-	}
-	for i := range p.Tracks {
-		t := &p.Tracks[i]
-		var err error
-		if t.Own != "" {
-			if t.Own, err = find(t.Own, t); err != nil {
-				return err
-			}
-		}
-		for style, file := range t.Techniques {
-			if t.Techniques[style], err = find(file, t); err != nil {
-				return err
-			}
-		}
-	}
-	p.Texts = texts
-	return nil
-}
-
-// useSounds chooses the recorded sounds that are on this computer, and says how to get the others.
-func (r *request) useSounds(p *plan.Plan, stdout io.Writer) {
-	if r.simple {
-		return
-	}
-	catalog := sounds.Load()
-	folder, err := sounds.Folder()
+	missing, err := studio.Sounds(p, filepath.Dir(r.song))
 	if err != nil {
-		return
+		return err
 	}
-	missing := catalog.Use(p, folder)
 	for _, w := range p.Warnings {
 		fmt.Fprintln(stdout, "Warning:", w)
 	}
-	if len(missing) == 0 {
-		return
+	if len(missing.Files) > 0 {
+		fmt.Fprintf(stdout, "Simple built-in sounds are used for: %s.\nTo hear recorded ones (%s), run: muse sounds get %s\n",
+			missing.Instruments(), studio.Megabytes(missing.Size), quoted(r.song))
 	}
-	var size int64
-	for _, files := range missing {
-		size += sounds.Size(files)
-	}
-	fmt.Fprintf(stdout, "Simple built-in sounds are used for: %s.\nTo hear recorded ones (%s), run: muse sounds get %s\n",
-		strings.Join(slices.Sorted(maps.Keys(missing)), ", "), megabytes(size), quoted(r.song))
+	return nil
 }
 
 // quoted puts a file name in quotes if a command line would read it as two.
@@ -262,13 +167,6 @@ func quoted(name string) string {
 		return `"` + name + `"`
 	}
 	return name
-}
-
-func megabytes(size int64) string {
-	if size > 0 && size < 1_000_000 {
-		return "less than 1 MB"
-	}
-	return fmt.Sprintf("%.0f MB", float64(size)/1e6)
 }
 
 func clock(t timing.Flicks) string {
@@ -353,16 +251,10 @@ func (r *request) prepare(stdout, stderr io.Writer) (e *engine.Engine, p *plan.P
 	}
 	from, err := place(p, r.from)
 	if err == nil {
-		if err := r.ownSounds(p); err != nil {
-			fmt.Fprintln(stderr, err)
-			return nil, nil, 0, false
-		}
-		r.useSounds(p, stdout)
-		room := r.room
-		if room == "" {
-			room = plan.RoomFor(p)
-		}
-		p.Room = plan.Rooms[room]
+		err = r.useSounds(p, stdout)
+	}
+	if err == nil {
+		studio.SetRoom(p, r.room)
 		var path string
 		if path, err = engine.Find(); err == nil {
 			e, err = engine.Start(path)
@@ -534,7 +426,7 @@ func soundsCommand(args []string, stdout, stderr io.Writer) int {
 		for _, name := range catalog.Names() {
 			state := "ready"
 			if missing := catalog.Missing(folder, name); len(missing) > 0 {
-				state = megabytes(sounds.Size(missing)) + " to download"
+				state = studio.Megabytes(sounds.Size(missing)) + " to download"
 			}
 			s := catalog.Sources[catalog.Instruments[name].Source]
 			fmt.Fprintf(stdout, "  %-20s  %-18s  %s, %s\n", name, state, s.Name, s.Licence)
@@ -580,20 +472,13 @@ func getSounds(catalog *sounds.Catalog, folder string, args []string, stdout, st
 		if !ok {
 			return 1
 		}
-		for _, piece := range music.Pieces {
-			p, err := perform.Piece(piece)
-			if err != nil {
-				fmt.Fprintln(stderr, err)
-				return 1
-			}
-			for _, t := range p.Tracks {
-				if _, ok := catalog.Instruments[t.Instrument]; ok {
-					add(t.Instrument, nil)
-				}
-			}
-			for name, files := range catalog.Use(p, folder) {
-				add(name, files)
-			}
+		files, err := studio.Needed(music, folder)
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		for name, list := range files {
+			add(name, list)
 		}
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -605,12 +490,12 @@ func getSounds(catalog *sounds.Catalog, folder string, args []string, stdout, st
 			fmt.Fprintf(stdout, "%s: ready\n", name)
 			continue
 		}
-		fmt.Fprintf(stdout, "%s: downloading %s", name, megabytes(total))
+		fmt.Fprintf(stdout, "%s: downloading %s", name, studio.Megabytes(total))
 		got, screen, shown := int64(0), isTerminal(stdout), time.Time{}
 		err := catalog.Get(ctx, folder, name, files, func(size int64) {
 			got += size
 			if screen && time.Since(shown) > 200*time.Millisecond {
-				fmt.Fprintf(stdout, "\r%s: downloading %s, %d%% ", name, megabytes(total), 100*got/total)
+				fmt.Fprintf(stdout, "\r%s: downloading %s, %d%% ", name, studio.Megabytes(total), 100*got/total)
 				shown = time.Now()
 			}
 		})

@@ -4,7 +4,8 @@
 //	go run ./tools/package
 //
 // The archive appears in dist. For another system, give -os, -arch and the folder -engine
-// with an engine that was built there.
+// with an engine that was built there. With -folder, the files go into that folder, without an
+// archive; the VS Code extension takes them from there.
 package main
 
 import (
@@ -88,15 +89,19 @@ func main() {
 	arch := flag.String("arch", runtime.GOARCH, "processor: amd64 or arm64")
 	engine := flag.String("engine", "engine/build/release", "folder with muse-engine")
 	deps := flag.String("deps", "engine/build/release/_deps", "folder with the C++ libraries, for their licences")
+	folder := flag.String("folder", "", "write only the files, into this folder; what is there is removed")
 	flag.Parse()
-	if err := pack(*goos, *arch, *engine, *deps); err != nil {
+	if err := pack(*goos, *arch, *engine, *deps, *folder); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func pack(goos, arch, engine, deps string) error {
+func pack(goos, arch, engine, deps, only string) error {
 	name := fmt.Sprintf("muse-%s-%s", goos, arch)
 	folder := filepath.Join("dist", name)
+	if only != "" {
+		folder = only
+	}
 	if err := os.RemoveAll(folder); err != nil { // made by an earlier run
 		return err
 	}
@@ -145,6 +150,9 @@ func pack(goos, arch, engine, deps string) error {
 	}
 	if err := os.WriteFile(filepath.Join(folder, "README.txt"), fmt.Appendf(nil, readme, command, warning), 0o644); err != nil {
 		return err
+	}
+	if only != "" {
+		return nil
 	}
 	archive := folder + ".tar.gz"
 	if goos == "windows" {

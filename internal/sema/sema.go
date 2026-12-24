@@ -224,15 +224,15 @@ func nickname(u *syntax.Use) string {
 	return path.Base(u.What.Text)
 }
 
-// inFolder reports whether a file name stays inside the folder it starts from. People share
+// InFolder reports whether a file name stays inside the folder it starts from. People share
 // pieces, so a name must not reach other folders, drives or computers: on Windows, only
 // opening \\server\file already sends that server a login. The rule is the same everywhere.
-func inFolder(name string) bool {
+func InFolder(name string) bool {
 	return !strings.ContainsAny(name, `\:`) && filepath.IsLocal(filepath.FromSlash(name))
 }
 
 func (c *compiler) useFile(s *scope, u *syntax.Use) {
-	if !inFolder(u.What.Text) {
+	if !InFolder(u.What.Text) {
 		s.files[nickname(u)] = nil
 		s.fail(c, u.What.Span, "E209", "Muse only uses files in the folder of this piece, or in folders inside it.", "Copy the file there, then write its name: use \"patterns/basic\"")
 		return

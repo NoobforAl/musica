@@ -1,0 +1,47 @@
+# Help in Editors
+
+`muse lsp` helps an editor: it checks while you type, completes words, explains them and plays music. It speaks the Language Server Protocol over standard input and output, so any editor with that protocol can use it. The [VS Code extension](../../editors/vscode/README.md) contains no musical logic of its own.
+
+## What it offers
+
+| Feature | Notes |
+|---|---|
+| Mistakes and playability warnings | The same as `muse check` and `muse lint`, about the text as it is now, saved or not |
+| Help under the mouse | For a word: its meaning and an example, from [help](help.md). For an instrument: its range and an example. For a pattern: the comment above it and its notes. For a file after `use`: what is in it. For a note: when it sounds and how it is printed |
+| Completion | Words, players, instruments, patterns, drums, files |
+| Go to definition, find uses, outline | Also across files |
+| Rename | Across files. It is refused if the music would change |
+| Quick fixes | "Did you mean", a missing `use` or `}`, move a note by an octave, accept a warning |
+| Format | The same as `muse fmt` |
+
+To document your own pattern or instrument, write a comment on the lines just above it.
+
+## What the server adds
+
+If the server has these, `capabilities.experimental` has `museMusic` and `musePlay` as `true`.
+
+| Request | Parameters | Answer |
+|---|---|---|
+| `muse/music` | `{textDocument}` | `{music}`: the same JSON as `muse ir`, or `null` if there are mistakes |
+| `muse/play` | `{textDocument, position, fromCursor}` | When the music starts: `{title, length, version, warnings, missing}`. `missing` has the `instruments` without recordings on this computer, and the download `size` |
+| `muse/stop` | `{}` | `null` |
+| `muse/getSounds` | `{textDocument}` | `null` when the recordings are there. It can be cancelled |
+
+| Message from the server | Contents |
+|---|---|
+| `muse/playback` | `{uri, state, title, measure, seconds, length, notes, problem}`. `state` is `playing` or `stopped`; `notes` are the places in the text that sound now |
+| `muse/download` | `{instrument, percent}` |
+
+The setting `playability` (true or false) comes in `initializationOptions`, or later as `muse.playability` in `workspace/didChangeConfiguration`.
+
+With `MUSE_SILENT=1`, everything works but nothing is heard. Tests use it.
+
+## Neovim
+
+For Neovim 0.11 or later, with `muse` on the path. Nobody has tried this setup yet.
+
+```lua
+vim.filetype.add({ extension = { muse = "muse" } })
+vim.lsp.config("muse", { cmd = { "muse", "lsp" }, filetypes = { "muse" }, root_markers = { "muse.toml", ".git" } })
+vim.lsp.enable("muse")
+```

@@ -5,10 +5,17 @@ import * as vscode from 'vscode';
 import { LanguageClient, State } from 'vscode-languageclient/node';
 import type { Program } from './program.ts';
 import {
-	type MuseCapabilities,
-	type MusicParams,
+	type Download,
+	downloadNote,
+	getSoundsRequest,
 	type MusicResult,
 	musicRequest,
+	type Playback,
+	type PlayParams,
+	type PlayResult,
+	playbackNote,
+	playRequest,
+	stopRequest,
 } from './protocol.ts';
 import type { Music } from './result/music.ts';
 
@@ -18,6 +25,10 @@ export class Server implements vscode.Disposable {
 	readonly #changed = new vscode.EventEmitter<void>();
 	/** Fires when the server starts or stops. */
 	readonly onDidChange = this.#changed.event;
+	readonly #playback = new vscode.EventEmitter<Playback>();
+	readonly onPlayback = this.#playback.event;
+	readonly #download = new vscode.EventEmitter<Download>();
+	readonly onDownload = this.#download.event;
 
 	constructor(log: vscode.LogOutputChannel) {
 		this.#log = log;
@@ -25,14 +36,6 @@ export class Server implements vscode.Disposable {
 
 	get running(): boolean {
 		return this.#client?.state === State.Running;
-	}
-
-	/** True if the server can compile text that is not saved. */
-	get givesMusic(): boolean {
-		const extra = this.#client?.initializeResult?.capabilities.experimental as
-			| MuseCapabilities
-			| undefined;
-		return this.running && extra?.museMusic === true;
 	}
 
 	async start(program: Program): Promise<void> {
@@ -47,12 +50,18 @@ export class Server implements vscode.Disposable {
 					{ language: 'muse', scheme: 'untitled' },
 				],
 				outputChannel: this.#log,
+				initializationOptions: {
+					playability: vscode.workspace.getConfiguration('muse').get('playability', true),
+				},
+				synchronize: { configurationSection: 'muse' },
 				// After a crash the client starts the server again, and gives up if it keeps crashing.
 				connectionOptions: { maxRestartCount: 4 },
 			}
 		);
 		this.#client = client;
 		client.onDidChangeState(() => this.#changed.fire());
+		client.onNotification(playbackNote, (p: Playback) => this.#playback.fire(p));
+		client.onNotification(downloadNote, (d: Download) => this.#download.fire(d));
 		await client.start();
 	}
 
@@ -66,18 +75,59 @@ export class Server implements vscode.Disposable {
 		}
 	}
 
-	async music(uri: vscode.Uri): Promise<Music | null> {
-		if (!this.#client) {
-			return null;
-		}
-		const params: MusicParams = {
-			textDocument: { uri: this.#client.code2ProtocolConverter.asUri(uri) },
+	async music(document: vscode.TextDocument): Promise<Music | null> {
+		return (await this.#ask<MusicResult>(musicRequest, document)).music;
+	}
+
+	play(
+		document: vscode.TextDocument,
+		at: vscode.Position,
+		fromCursor: boolean
+	): Promise<PlayResult> {
+		const rest: Omit<PlayParams, 'textDocument'> = {
+			position: { line: at.line, character: at.character },
+			fromCursor,
 		};
-		return (await this.#client.sendRequest<MusicResult>(musicRequest, params)).music;
+		return this.#ask(playRequest, document, rest);
+	}
+
+	async stopMusic(): Promise<void> {
+		if (this.running) {
+			await this.#client?.sendRequest(stopRequest, {});
+		}
+	}
+
+	async getSounds(document: vscode.TextDocument, cancel: vscode.CancellationToken): Promise<void> {
+		await this.#ask(getSoundsRequest, document, {}, cancel);
+	}
+
+	#ask<T>(
+		request: string,
+		document: vscode.TextDocument,
+		rest: object = {},
+		cancel?: vscode.CancellationToken
+	): Promise<T> {
+		if (!this.#client || !this.running) {
+			return Promise.reject(new Error('Muse is not running. See Muse: Show Log.'));
+		}
+		const uri = this.#client.code2ProtocolConverter.asUri(document.uri);
+		const params = { textDocument: { uri }, ...rest };
+		if (cancel) {
+			return this.#client.sendRequest<T>(request, params, cancel);
+		}
+		// With an undefined third value, the client would send a list.
+		return this.#client.sendRequest<T>(request, params);
+	}
+
+	/** Turns an address from the server into one of VS Code. */
+	uri(address: string): vscode.Uri {
+		return this.#client?.protocol2CodeConverter.asUri(address) ?? vscode.Uri.parse(address);
 	}
 
 	dispose(): void {
 		void this.stop();
 		this.#changed.dispose();
+		this.#playback.dispose();
+		this.#download.dispose();
 	}
 }

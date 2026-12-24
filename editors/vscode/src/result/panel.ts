@@ -12,8 +12,6 @@ export type Compiled = { music: Music } | { problem: string };
 
 export interface Compiler {
 	compile(document: vscode.TextDocument): Promise<Compiled>;
-	/** True if it can read changes that are not saved. */
-	readonly live: boolean;
 }
 
 const typingPause = 250; // milliseconds
@@ -94,7 +92,7 @@ export class ResultPanel implements vscode.Disposable {
 		let note = 'This file has no composition, so there is nothing to show.';
 		if (compiled.music.pieces?.length) {
 			svg = draw(compiled.music);
-			note = this.#staleNote();
+			note = '';
 		}
 		this.#shown = [];
 		this.#send({ type: 'picture', svg, note });
@@ -147,28 +145,11 @@ export class ResultPanel implements vscode.Disposable {
 
 	/** VS Code also calls this without new text, when the file becomes unsaved. */
 	#edited(newText: boolean): void {
-		if (!this.#panel) {
+		if (!this.#panel || !newText) {
 			return;
 		}
-		if (this.#compiler.live) {
-			if (!newText) {
-				return;
-			}
-			clearTimeout(this.#timer);
-			this.#timer = setTimeout(() => void this.refresh(), typingPause);
-			return;
-		}
-		const picture = this.#shown.find((m) => m.type === 'picture');
-		if (picture && picture.note !== this.#staleNote()) {
-			this.#send({ ...picture, note: this.#staleNote() });
-		}
-	}
-
-	#staleNote(): string {
-		if (this.#document?.isDirty && !this.#compiler.live) {
-			return 'Save the file to update the picture.';
-		}
-		return '';
+		clearTimeout(this.#timer);
+		this.#timer = setTimeout(() => void this.refresh(), typingPause);
 	}
 
 	#cursor(editor: vscode.TextEditor): void {

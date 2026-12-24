@@ -5,6 +5,8 @@ const vscode = require('vscode');
 
 const examples = process.env.MUSE_TEST_EXAMPLES;
 
+let panel = () => [];
+
 async function until(what, check) {
 	for (let i = 0; i < 100; i++) {
 		const found = await check();
@@ -13,7 +15,9 @@ async function until(what, check) {
 		}
 		await new Promise((resolve) => setTimeout(resolve, 100));
 	}
-	throw new Error(`Waited too long for: ${what}`);
+	throw new Error(
+		`Waited too long for: ${what}. The panel shows: ${JSON.stringify(panel()).slice(0, 600)}`
+	);
 }
 
 async function open(name) {
@@ -35,30 +39,97 @@ exports.run = async () => {
 			const editor = await open('02-nocturne.muse');
 			assert.equal(editor.document.languageId, 'muse');
 			muse = await extension.activate();
+			panel = () => muse.panel.shown;
 			const commands = await vscode.commands.getCommands(true);
 			for (const { command } of extension.packageJSON.contributes.commands) {
 				assert.ok(commands.includes(command), command);
 			}
 		},
-		"today's muse: the result is a picture": async () => {
-			assert.equal(muse.server.running, false);
+		'the real muse: the result is a picture': async () => {
+			assert.equal(muse.server.running, true);
 			await vscode.commands.executeCommand('muse.showResult');
-			assert.match(shown('picture').svg, /Nocturne.*F5/s);
+			await until('the picture', () => /Nocturne.*F5/s.test(shown('picture')?.svg));
 			assert.equal(shown('problem'), undefined);
 		},
-		'the picture follows the cursor and waits for a save': async () => {
+		'the picture follows the cursor and the typing': async () => {
 			const editor = vscode.window.visibleTextEditors[0];
 			editor.selection = new vscode.Selection(12, 0, 12, 0);
 			await until('the cursor', () => shown('cursor')?.line === 13);
+			const before = shown('picture').svg;
 			await editor.edit((e) => e.insert(new vscode.Position(0, 0), '// more\n'));
-			await until('the note about saving', () => /Save/.test(shown('picture').note));
-			await editor.document.save();
-			await until('a fresh picture', () => shown('picture').note === '');
+			await until('a fresh picture', () => shown('picture').svg !== before);
+		},
+		'music plays, and the sounding notes are known': async () => {
+			if (!process.env.MUSE_ENGINE) {
+				console.log('  (no engine, so nothing was played)');
+				return;
+			}
+			await vscode.commands.executeCommand('muse.play');
+			const now = await until(
+				'the notes',
+				() => muse.player.now?.notes?.length > 0 && muse.player.now
+			);
+			assert.equal(now.title, 'Nocturne');
+			await vscode.commands.executeCommand('muse.stop');
+			assert.equal(muse.player.now, undefined);
+		},
+		'help while writing': async () => {
+			const editor = await open('05-parts.muse');
+			const { uri } = editor.document;
+			const text = editor.document.getText();
+			const at = editor.document.positionAt(text.indexOf('part ') + 6);
+			const rename = await vscode.commands.executeCommand(
+				'vscode.executeDocumentRenameProvider',
+				uri,
+				at,
+				'zebra'
+			);
+			assert.ok(rename.get(uri).length > 1);
+			const hover = await vscode.commands.executeCommand('vscode.executeHoverProvider', uri, at);
+			assert.ok(hover.length > 0);
+			const measure = editor.document.positionAt(text.indexOf('measure ') + 2);
+			const [help] = await vscode.commands.executeCommand(
+				'vscode.executeHoverProvider',
+				uri,
+				measure
+			);
+			assert.match(help.contents[0].value, /called a bar.*```muse\nmeasure 1/s);
+			const words = await vscode.commands.executeCommand(
+				'vscode.executeCompletionItemProvider',
+				uri,
+				editor.document.positionAt(text.length)
+			);
+			assert.ok(words.items.some((i) => i.label === 'composition'));
+		},
+		'a quick fix corrects a real mistake': async () => {
+			const editor = await open('03-patterns.muse');
+			const text = editor.document.getText();
+			await replace(editor, text.replace('measure', 'mesure'));
+			const [found] = await until(
+				'the mistake',
+				() => mistakes(editor).length > 0 && mistakes(editor)
+			);
+			assert.equal(found.code, 'E105');
+			const actions = await vscode.commands.executeCommand(
+				'vscode.executeCodeActionProvider',
+				editor.document.uri,
+				found.range
+			);
+			const fix = actions.find((a) => a.title === 'Change to measure');
+			await vscode.workspace.applyEdit(fix.edit);
+			await until('no mistakes', () => mistakes(editor).length === 0);
+			assert.equal(editor.document.getText(), text);
 		},
 		'mistakes are shown in the panel': async () => {
 			await open('mistakes/two-lines.muse');
 			const problem = await until('the problem', () => shown('problem'));
-			assert.match(problem.text, /E401.*two lines/s);
+			assert.match(problem.text, /They are underlined/);
+			const editor = vscode.window.activeTextEditor;
+			const [found] = await until(
+				'the mistake',
+				() => mistakes(editor).length > 0 && mistakes(editor)
+			);
+			assert.match(found.message, /two lines/);
 		},
 		'a missing program gives a clear message': async () => {
 			const settings = vscode.workspace.getConfiguration('muse');
@@ -71,10 +142,10 @@ exports.run = async () => {
 			await settings.update('path', 'muse', vscode.ConfigurationTarget.Global);
 			await until('the message', () => /must be a full path/.test(shown('problem')?.text));
 		},
-		'a muse with a server: it starts': async () => {
+		'another muse is used at once': async () => {
 			const settings = vscode.workspace.getConfiguration('muse');
 			await settings.update('path', process.env.MUSE_TEST_FAKE, vscode.ConfigurationTarget.Global);
-			await until('the server', () => muse.server.running && muse.live);
+			await until('the server', () => muse.server.running);
 		},
 		'a mistake appears while typing, and goes away': async () => {
 			const editor = await open('01-first-song.muse');

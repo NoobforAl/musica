@@ -36,6 +36,14 @@ func (f *File) Line(offset int) int {
 	return sort.Search(len(f.lines), func(i int) bool { return f.lines[i] > offset })
 }
 
+// LineStart returns the offset where a line starts. It reports false after the last line.
+func (f *File) LineStart(line int) (int, bool) {
+	if line < 1 || line > len(f.lines) {
+		return 0, false
+	}
+	return f.lines[line-1], true
+}
+
 // LineText returns a line without its line break.
 func (f *File) LineText(line int) string {
 	start, end := f.lines[line-1], len(f.Text)

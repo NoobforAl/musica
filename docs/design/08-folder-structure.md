@@ -43,6 +43,7 @@ MuseLang/
 │   ├── project/                  muse.toml, muse.lock
 │   ├── pkgmgr/                   fetching, cache, registry
 │   ├── sounds/                   recorded instruments: list and downloads
+│   ├── studio/                   what the command line and the editor both do: compile, lint, sounds
 │   └── lsp/                      language server
 │
 ├── engine/                       C++ audio engine

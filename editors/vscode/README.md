@@ -2,9 +2,31 @@
 
 For writing `.muse` files. Muse is a text language for composing music.
 
-- **Colours** show what each word is.
+- **Play:** press the play button at the top right, or F5. The notes that sound are marked in the text. Ctrl+F5 plays from the cursor, Shift+F5 stops.
+- **Help under the mouse:** hold the mouse over a word to see what it means, with an example. It works for keywords, instruments, patterns, files and notes.
+- **Mistakes** are underlined while you type. Press Ctrl+. on one to see how to correct it.
+- **Suggestions** appear while you type, or press Ctrl+Space.
+- **Rename** a player or a pattern everywhere with F2. Go to where it is made with F12.
 - **Snippets:** type `composition`, `measure`, `part` or `pattern` and press Tab.
-- **Result:** press the preview button at the top right to see the music as a picture. Click a note to go to its line. Save the file to update the picture.
+- **Result:** press the preview button at the top right to see the music as a picture. Click a note to go to its line.
+
+The first time, you hear simple sounds. Muse offers to download recorded instruments, which sound much better.
+
+To add help to your own pattern, write a comment just above it:
+
+```muse
+// Goes up a chord.
+pattern Climb(root) {
+    root quarter  root + majorThird quarter  root + perfectFifth half
+}
+```
+
+## Settings
+
+| Setting | Meaning |
+|---|---|
+| `muse.playability` | Warn about music that people cannot play. On at first |
+| `muse.path` | Use another copy of `muse` |
 
 ## What the colours mean
 
@@ -22,7 +44,5 @@ The colours of VS Code's dark theme. Other themes use their own.
 | Pale green | A number or a distance | `4/4`, `80%`, `perfectFifth` |
 | Orange | Text, or one of a few choices | `"Violin I"`, `minor`, `left` |
 | Green | A comment | `// first theme` |
-
-This version does not play the music, or check it while you type.
 
 If something does not work, run `Muse: Show Log`.

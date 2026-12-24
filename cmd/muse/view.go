@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"muselang/internal/diag"
+	"muselang/internal/studio"
 	"muselang/internal/syntax"
 	"muselang/internal/view"
 )
@@ -71,9 +72,8 @@ func viewFile(args []string, stdout, stderr io.Writer) int {
 
 // turnFile writes a file in the other view.
 func turnFile(name, by string, stdout, stderr io.Writer) bool {
-	old, err := os.ReadFile(name)
-	if err != nil {
-		fmt.Fprintf(stderr, "Muse cannot read %s: %v\n", name, err)
+	old, ok := read(name, stderr)
+	if !ok {
 		return false
 	}
 	text, ok := turn(name, by, nil, stderr)
@@ -81,7 +81,7 @@ func turnFile(name, by string, stdout, stderr io.Writer) bool {
 		fmt.Fprintf(stderr, "%s was not changed.\n", name)
 		return false
 	}
-	if text == string(old) {
+	if text == old {
 		return true
 	}
 	if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
@@ -93,23 +93,21 @@ func turnFile(name, by string, stdout, stderr io.Writer) bool {
 }
 
 func turn(name, by string, only []string, stderr io.Writer) (string, bool) {
-	if _, ok := compile(name, stderr); !ok {
+	text, ok := read(name, stderr)
+	if !ok {
 		return "", false
 	}
-	text, err := os.ReadFile(name)
-	if err != nil {
-		fmt.Fprintf(stderr, "Muse cannot read %s: %v\n", name, err)
+	load := studio.Loader(name, nil)
+	c := studio.Compile(name, text, load)
+	printAll(stderr, c.Diags)
+	if !c.Fine() {
 		return "", false
 	}
 	o := view.Options{ByPart: by == "part", Only: only}
 	if by == "" { // as the file is written
-		f, _, ok := parse(name, stderr)
-		if !ok {
-			return "", false
-		}
-		o.ByPart = hasParts(f)
+		o.ByPart = hasParts(c.File)
 	}
-	out, err := view.Turn(filepath.ToSlash(name), string(text), func(other string) (string, error) { return readUsed(name, other) }, o)
+	out, err := view.Turn(filepath.ToSlash(name), text, load, o)
 	if err != nil {
 		fmt.Fprintf(stderr, "%s: %s\n", name, diag.Clean(err.Error()))
 		return "", false

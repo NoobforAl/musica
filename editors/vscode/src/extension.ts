@@ -1,16 +1,16 @@
-import * as path from 'node:path';
 import * as vscode from 'vscode';
-import { findProgram, type Program, run } from './program.ts';
-import type { Music } from './result/music.ts';
+import { Player } from './player.ts';
+import { findProgram, type Program } from './program.ts';
 import { type Compiled, type Compiler, ResultPanel } from './result/panel.ts';
 import { Server } from './server.ts';
 
-/** Joins the parts: one program, one server and one result panel. */
+/** Joins the parts: one program, one server, one player and one result panel. */
 class Muse implements vscode.Disposable, Compiler {
 	readonly #context: vscode.ExtensionContext;
 	readonly #log = vscode.window.createOutputChannel('Muse', { log: true });
 	readonly #status = vscode.languages.createLanguageStatusItem('muse', { language: 'muse' });
 	readonly server = new Server(this.#log);
+	readonly player = new Player(this.server, this.#log);
 	readonly panel: ResultPanel;
 	#program: Program | string = 'Muse is starting.';
 	#starting: Promise<void> = Promise.resolve();
@@ -20,10 +20,6 @@ class Muse implements vscode.Disposable, Compiler {
 		this.panel = new ResultPanel(context.extensionUri, this);
 		this.#status.name = 'Muse';
 		this.server.onDidChange(() => this.#showStatus());
-	}
-
-	get live(): boolean {
-		return this.server.givesMusic;
 	}
 
 	/** Finds the program and starts the server, one start at a time. */
@@ -40,9 +36,7 @@ class Muse implements vscode.Disposable, Compiler {
 		} else {
 			this.#log.info(`Using ${this.#program.command}, version ${this.#program.version}`);
 			try {
-				if (this.#program.hasServer) {
-					await this.server.start(this.#program);
-				}
+				await this.server.start(this.#program);
 			} catch (error) {
 				this.#log.error(`The language server did not start: ${error}`);
 			}
@@ -52,42 +46,21 @@ class Muse implements vscode.Disposable, Compiler {
 	}
 
 	async compile(document: vscode.TextDocument): Promise<Compiled> {
-		if (this.live) {
-			try {
-				const music = await this.server.music(document.uri);
-				if (music) {
-					return { music };
-				}
-				return { problem: 'There are mistakes in the music. They are underlined in the text.' };
-			} catch (error) {
-				this.#log.error(`The language server gave no music: ${error}`);
-				return {
-					problem: 'The language server stopped while reading this file. See Muse: Show Log.',
-				};
-			}
-		}
 		if (typeof this.#program === 'string') {
 			return { problem: this.#program };
 		}
-		if (document.uri.scheme !== 'file') {
-			return { problem: 'Save the file first to see the result.' };
-		}
-		const file = document.uri.fsPath;
-		const output = await run(this.#program.command, ['ir', file], path.dirname(file));
-		if (output.code === 0) {
-			try {
-				return { music: JSON.parse(output.stdout) as Music };
-			} catch (error) {
-				this.#log.error(`muse ir did not write JSON: ${error}`);
+		try {
+			const music = await this.server.music(document);
+			if (music) {
+				return { music };
 			}
+			return { problem: 'There are mistakes in the music. They are underlined in the text.' };
+		} catch (error) {
+			this.#log.error(`The language server gave no music: ${error}`);
+			return {
+				problem: 'The language server stopped while reading this file. See Muse: Show Log.',
+			};
 		}
-		if (output.code === 1) {
-			return { problem: output.stderr.trim() };
-		}
-		this.#log.error(`muse ir failed (${output.code}): ${output.stderr}`);
-		return {
-			problem: 'This copy of Muse cannot show results. It may be too old. See Muse: Show Log.',
-		};
 	}
 
 	showLog(): void {
@@ -112,17 +85,16 @@ class Muse implements vscode.Disposable, Compiler {
 		this.#status.text = `Muse ${program.version}`;
 		if (this.server.running) {
 			this.#status.detail = 'Checking while you type';
-		} else if (program.hasServer) {
+		} else {
 			this.#status.detail = 'The language server stopped';
 			this.#status.severity = vscode.LanguageStatusSeverity.Warning;
 			this.#status.command = { command: 'muse.restartServer', title: 'Restart' };
-		} else {
-			this.#status.detail = 'This version cannot check while you type yet';
 		}
 	}
 
 	dispose(): void {
 		this.panel.dispose();
+		this.player.dispose();
 		this.server.dispose();
 		this.#status.dispose();
 		this.#log.dispose();
@@ -141,6 +113,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<Muse> 
 				void vscode.window.showInformationMessage('Open a .muse file first.');
 			}
 		}),
+		vscode.commands.registerCommand('muse.play', () => muse.player.play(false)),
+		vscode.commands.registerCommand('muse.playFromCursor', () => muse.player.play(true)),
+		vscode.commands.registerCommand('muse.stop', () => muse.player.stop()),
 		vscode.commands.registerCommand('muse.saveResult', () => muse.panel.save()),
 		vscode.commands.registerCommand('muse.restartServer', () => muse.restart()),
 		vscode.commands.registerCommand('muse.showLog', () => muse.showLog()),

@@ -83,6 +83,10 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | SF2 and SF3 files are read in Go and played by sfizz; FluidSynth is not used | No LGPL library to ship, and Go checks the tables of files from strangers. Modulators and LFOs of a font are left out |
 | 2026-12-24 | `muse sounds get song.muse` downloads only the ways of playing and the loudness that a piece uses, for every key | 409 MB instead of 1,085 MB for the Requiem, and changing a note needs no new download |
 | 2026-12-24 | The package manifest waits for phase 9 | Nothing reads it before; folders can already be shared by copying them |
+| 2026-12-24 | The language server has its own small protocol layer, not `glsp` | It is about 200 lines, and leaves the control of threads and cancelling to us |
+| 2026-12-24 | The server checks the whole text again after each pause in typing | 10,000 notes take about 60 ms. Checking only changes would be harder and could be wrong |
+| 2026-12-24 | The help for each word is one page, [help](../spec/help.md), which the program contains | Tests compile every example in it, and no word can be missing |
+| 2026-12-24 | The extension includes `muse`, `muse-engine` and FFmpeg | A musician installs one thing |
 
 ## Decisions the project owner must make
 

@@ -2,7 +2,7 @@
 
 Muse is a text language for composing music. One source file can be played, exported, printed as sheet music, and checked for whether people can actually perform it.
 
-**Status:** phases 1 to 4 are built: Muse checks music, plays it, warns about what nobody can play, and saves it as sound or MIDI. To try it, see the [tutorial](tutorial.md). Some [checks](open-checks.md) are still open, above all the [musician test](phase1/README.md). Research date: December 2026.
+**Status:** phases 1 to 5 and 8 are built: Muse checks music, plays it, warns about what nobody can play, saves it as sound or MIDI, and helps in VS Code. To try it, see the [tutorial](tutorial.md). Some [checks](open-checks.md) are still open, above all the [musician test](phase1/README.md). Research date: December 2026.
 
 ## Summary
 
@@ -41,7 +41,7 @@ composition Hello {
 | 5. Instruments (built) | User-defined instruments, 43 recorded ones, SF2 and SFZ files | High | 2–3 |
 | [6. Playability](phase6-plan.md) | Fingering and theory analysis | Very High | 4 |
 | [7. Notation](phase7-plan.md) | Sheet music, MusicXML, import | High | 3 |
-| [8. Editor](phase8-plan.md) | Language server, [VS Code extension](phase8-vscode-plan.md) | Medium | 2 |
+| 8. Editor (built, except the score panel) | [Language server](spec/editor.md), [VS Code extension](../editors/vscode/README.md) | Medium | 2 |
 | [9. Packages](phase9-plan.md) | Sharing instruments and sounds | High | 2–3 |
 | [10. Production](phase10-plan.md) | Mixing, expression, plugins, live, singing | Very High | 5+ |
 
@@ -88,6 +88,8 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 | Document | Contents |
 |---|---|
 | [Keywords](spec/keywords.md) | Every word and symbol, with examples |
+| [Help](spec/help.md) | The meaning and an example of every word, as shown in editors |
+| [Editors](spec/editor.md) | What `muse lsp` offers, and how to set it up |
 | [Instruments](spec/instruments.md) | Planned instruments, ranges and sound sources |
 | [Grammar](spec/grammar.md) | Diagrams, common patterns and formal rules |
 | [Meaning](spec/meaning.md) | Exact rules for notes, measures, repeats and time |

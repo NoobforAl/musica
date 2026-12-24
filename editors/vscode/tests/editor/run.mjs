@@ -20,6 +20,12 @@ const build = (name, source) => {
 	return file;
 };
 
+let engine =
+	process.env.MUSE_ENGINE ?? path.join(root, 'engine', 'build', 'release', `muse-engine${exe}`);
+if (!fs.existsSync(engine)) {
+	engine = '';
+}
+
 try {
 	const settings = path.join(temporary, 'data', 'User');
 	fs.mkdirSync(settings, { recursive: true });
@@ -41,6 +47,9 @@ try {
 		extensionTestsPath: path.join(here, 'inside.cjs'),
 		extensionTestsEnv: {
 			MUSE_TEST_EXAMPLES: path.join(temporary, 'examples'),
+			MUSE_ENGINE: engine,
+			MUSE_SILENT: '1',
+			MUSE_SOUNDS: path.join(temporary, 'sounds'),
 			MUSE_TEST_FAKE: build('fake-muse', './editors/vscode/tests/fake-muse'),
 		},
 		launchArgs: [
