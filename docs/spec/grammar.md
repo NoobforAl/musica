@@ -199,7 +199,7 @@ instrumentitem = "family" name
              | "clef" name
              | "written" ( "up" | "down" ) INTERVAL
              | "range" PITCH ".." PITCH
-             | "mechanism" name "{" { property } "}"
+             | "mechanism" ( name | "voice" ) "{" { property } "}"
              | "articulation" name "{" { property } "}"
              | sound
              | "layer" name "{" sound "}" ;
@@ -207,7 +207,8 @@ sound        = "sound" ( ( "sfz" | "sf2" ) string
                        | "synth" name [ "{" { property } "}" ] )
                [ "gain" decibels ]
                [ "when" "velocity" integer ".." integer ] ;
-property     = name value { value } ;
+property     = name literal { literal } ;
+literal      = PITCH | INTERVAL | abstime | number | string | percent | decibels ;
 ensemble     = "ensemble" name "{" { name ":" name } "}" ;
 
 (* Arrangements *)
@@ -251,7 +252,9 @@ CODE         = ( "P" | "T" | "A" ) DIGIT DIGIT DIGIT ;
 2. In a chord, the duration, articulations and options after `]` apply to every note.
 3. Inside `degrees`, notes are `do re mi fa sol la ti`, written in lowercase without an octave.
 4. A `CODE` is recognised only directly after `allow`.
-5. A duration carries on until changed, within one block. The first note in each block must state its own.
+5. In a part for untuned percussion, a name in place of a pitch is a drum, such as `kick` or `snare`. See [instruments](instruments.md).
+6. A duration carries on until changed, within one block. The first note in each block must state its own.
+7. A name alone, such as `riff`, `kick` or `root`, is read as one plain word. Its meaning is decided once names are known: a phrase is called, while a drum or pitch parameter is played as a note. One name cannot be two of these in the same place.
 
 ### Checked after parsing
 
@@ -272,4 +275,5 @@ The grammar allows these, but the compiler rejects them:
 | Choosing the octave in `degrees` | Not designed |
 | Several staves for piano | Voices only; staff syntax comes with phase 7 |
 | Lyrics | Phase 7 |
+| Assigning a part to a member of an `ensemble` | Not designed: an ensemble can be defined but not used yet |
 | Seventh note of the scale | `Si` in fixed do, `ti` in movable do; to be tested with users |

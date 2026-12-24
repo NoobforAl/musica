@@ -153,7 +153,7 @@ instrument Guitar {
   family plucked
   clef treble
   written up P8                      // written an octave above sounding
-  range E2..E6
+  range E2..D6
   mechanism fretted {
     strings E2 A2 D3 G3 B3 E4
     frets 22

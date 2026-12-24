@@ -53,7 +53,7 @@ FluidSynth 2.6 (LGPL-2.1, dynamic), sfizz, `stb_vorbis` or libvorbis.
 ## Deliverables
 
 - Instrument reference and authoring guide.
-- Official library: strings, woodwind, brass, piano, guitar, bass, drum kit.
+- Official library: every phase 5 instrument and ensemble in the [instrument list](spec/instruments.md), about 50 instruments. An instrument without a good free sound still ships for notation.
 - A licence record for every sound.
 
 ## Testing strategy

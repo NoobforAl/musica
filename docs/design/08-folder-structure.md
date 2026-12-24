@@ -58,8 +58,12 @@ MuseLang/
 │   └── plan.fbs                  the only contract between Go and C++
 │
 ├── library/                      official packages written in Muse
-│   ├── orchestra/
-│   └── band/
+│   ├── orchestra/                strings, winds, brass, percussion
+│   ├── band/                     guitars, saxophones, drums
+│   ├── keys/
+│   ├── voices/
+│   ├── world/
+│   └── synth/
 │
 ├── examples/                     compiled in CI
 ├── testdata/

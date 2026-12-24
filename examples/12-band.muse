@@ -1,0 +1,28 @@
+// Saxophone, guitar, bass and drums. Drums use names in place of pitches.
+import TenorSax, ElectricGuitar, BassGuitar, DrumKit from "muse/band"
+
+piece Groove {
+  key G minor
+  time 4/4
+  tempo 104
+
+  part sax: TenorSax {
+    mf G4:q. A4:e Bb4:h | A4:q F#4 D4:h |
+  }
+
+  part guitar: ElectricGuitar {
+    [G3 Bb3 D4]:q-stacc r [G3 Bb3 D4]-stacc r |
+    [F#3 A3 D4]:q-stacc r [F#3 A3 D4]-stacc r |
+  }
+
+  part bass: BassGuitar {
+    G1:q D2 G2 D2 | D2 A2 D3 A2 |
+  }
+
+  part drums: DrumKit {
+    repeat 2 {
+      voice hands { hihat:e hihat [hihat snare] hihat hihat hihat [hihat snare] hihat | }
+      voice feet  { kick:q r kick r | }
+    }
+  }
+}

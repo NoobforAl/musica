@@ -1,0 +1,25 @@
+// One idea, changed in different ways.
+phrase motif { D4:q F4 A4:h | }
+
+phrase bounce(root: pitch) {
+  root:e (root + P5) (root + P8) (root + P5)
+}
+
+piece Variations {
+  key D minor
+  time 4/4
+  tempo 96
+
+  part oboe: Oboe {
+    motif
+    transpose up P5 { motif }
+    transpose down 2 semitones { motif }
+    reverse { motif }
+    invert around D4 { D4:q F4 D4:h | }
+    stretch 2 { motif }                  // twice as long: two bars
+  }
+
+  part bassoon: Bassoon {
+    repeat for 7 bars { bounce(D2) }     // stops after the last complete one
+  }
+}

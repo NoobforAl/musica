@@ -1,0 +1,7 @@
+// Expected: error. The chord is never closed.
+piece MissingBracket {
+  time 4/4
+  part piano: Piano {
+    [C4 E4 G4:w |
+  }
+}

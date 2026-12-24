@@ -1,0 +1,11 @@
+// Expected: warning P201 on the first chord. E2 and F2 need the same string.
+// The second chord is an ordinary E minor and is fine.
+import Guitar from "muse/band"
+
+piece Impossible {
+  time 4/4
+  tempo 100
+  part guitar: Guitar {
+    [E2 F2 B3]:h [E2 B2 E3 G3 B3 E4]:h |
+  }
+}

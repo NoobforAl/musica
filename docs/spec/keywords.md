@@ -66,6 +66,7 @@ All keywords are lowercase. Names of pieces, instruments and ensembles start wit
 | <code>&#124;</code> | Bar check | <code>C4:w &#124;</code> |
 | `-` | Adds an articulation | `C4:q-stacc` |
 | `( )` | Note options | `C4:q(gate: 60%)` |
+| Drum name | Replaces the pitch on untuned percussion | `snare:q` |
 
 ### Durations
 
@@ -141,7 +142,7 @@ Instruments may define more.
 | `instrument` | `Guitar` |
 | `phrase` | `riff` |
 
-**Intervals:** `m2` `M2` `m3` `M3` `P4` `aug4` `dim5` `P5` `m6` `M6` `m7` `M7` `P8`
+**Intervals:** `m2` `M2` `m3` `M3` `P4` `aug4` `dim5` `P5` `m6` `M6` `m7` `M7` `P8`, and larger ones such as `M9`
 
 | Word | Meaning | Phase |
 |---|---|---|
@@ -157,7 +158,7 @@ Instruments may define more.
 | `family` | Instrument family | `family plucked` |
 | `clef` | Clef | `clef treble` |
 | `written` | Written pitch relative to sound | `written up P8` |
-| `range` | Lowest and highest sounding notes | `range E2..E6` |
+| `range` | Lowest and highest sounding notes | `range E2..D6` |
 | `mechanism` | How it is played: `fretted`, `keyboard`, `bowed`, `wind`, `limbs`, `voice` | `mechanism fretted { … }` |
 | `strings`, `frets` | Details of a mechanism | `strings E2 A2 D3 G3 B3 E4` |
 | `articulation` | How an articulation sounds | `articulation stacc { gate 45% }` |

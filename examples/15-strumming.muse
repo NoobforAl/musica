@@ -1,0 +1,21 @@
+// A phrase that adapts to the instrument playing it (planned for phase 6).
+import Guitar, Ukulele from "muse/band"
+
+phrase strum(shape: chord, len: duration = h, spread: time = 18ms) needs strings {
+  roll up spread { voicing(shape, on: player):len }
+}
+
+piece Campfire {
+  key G major
+  time 4/4
+  tempo 92
+
+  part guitar: Guitar {
+    strum("G") strum("D") | strum("Em") strum("C", spread: 30ms) |
+  }
+
+  part ukulele: Ukulele {
+    repeat 2 { strum("G", len: q) strum("G", len: q) } |
+    strum("Em") strum("C") |
+  }
+}

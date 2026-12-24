@@ -19,7 +19,7 @@ One piece at a time. Fixed built-in instruments. A minimal engine.
 
 - `muse export midi`, `muse play`, `muse play --from "bar 12"`, `muse render out.wav`.
 - Built-in test synth, which needs no downloads.
-- SFZ playback for piano, violin, cello, flute and guitar.
+- SFZ playback for the 17 core instruments: piano, strings, harp, woodwinds, brass, timpani, guitar and bass guitar ([list](spec/instruments.md)). One sustained sound each; articulation samples come in phase 5.
 - Track gain and pan, master level, clipping warning.
 
 ## Technical tasks
@@ -55,7 +55,7 @@ miniaudio, sfizz (pinned commit), CMake, and `gomidi/midi` or a small writer of 
 
 - `muse` and `muse-engine` for three platforms.
 - Protocol and plan format documents.
-- Starter sounds: VSCO 2 CE and Salamander, with licences recorded.
+- Starter sounds: VSCO 2 CE, Salamander, and FreePats guitar and bass, with licences recorded.
 - Third-party notices file.
 
 ## Testing strategy

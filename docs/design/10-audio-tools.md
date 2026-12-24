@@ -100,9 +100,11 @@ Store and distribute samples as **FLAC**: lossless and smaller than WAV.
 
 ### Default choice
 
-- VSCO 2 CE for violin, cello and flute.
+- VSCO 2 CE for orchestral strings, woodwinds, brass, harp and timpani.
 - Salamander for piano, credited in `muse package licenses` and the documentation.
-- Guitar: **[Open]** VCSL is the first place to look. No candidate was verified.
+- FreePats for guitar and bass guitar (CC0). VSCO 2 and VCSL contain neither.
+- Virtuosity Drums (CC0) for drum kit, and MTG SoloSax (CC BY 4.0) for saxophones, in phase 5.
+- The full mapping is in the [instrument list](../spec/instruments.md).
 - Test synth when nothing has been downloaded.
 
 A CC BY sample library requires credit when the *samples* are redistributed. How this applies to finished recordings depends on the licence text, so Muse should always offer users a ready-made credits list.

@@ -10,7 +10,7 @@ The MVP is the result of **phases 1 to 4**. It answers one question: *will a mus
 - Metre, key and tempo changes, including ramps.
 - `phrase` with parameters, `repeat` with endings, and transposition.
 - Pieces, and arrangements with start, pan, gain and repeat.
-- Built-in instruments: piano, violin, cello, flute, guitar and a test synth.
+- 17 core instruments: piano, strings, harp, woodwinds, brass, timpani, guitar and bass guitar ([list](../spec/instruments.md)), and a test synth.
 - Commands: `init`, `check`, `fmt`, `lint`, `play`, `render` (WAV) and `export midi`.
 - Proven playability checks: range, too many notes, and guitar string conflicts.
 

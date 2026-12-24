@@ -1,0 +1,23 @@
+// "Frere Jacques" as a round: one piece, played three times, two bars apart.
+piece Jacques {
+  title "Frere Jacques"
+  key C major
+  time 4/4
+  tempo 110
+
+  part violin: Violin {
+    repeat 2 { C4:q D4 E4 C4 | }
+    repeat 2 { E4:q F4 G4:h | }
+    repeat 2 { G4:e A4 G4 F4 E4:q C4 | }
+    repeat 2 { C4:q G3 C4:h | }
+  }
+}
+
+arrangement Round {
+  time 4/4
+  tempo 110
+
+  play Jacques as first  { at bar 1  pan left 60% }
+  play Jacques as second { at bar 3  pan center        gain -2dB }
+  play Jacques as third  { at bar 5  pan right 60%     gain -4dB }
+}

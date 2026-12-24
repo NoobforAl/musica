@@ -1,0 +1,7 @@
+// Expected: error. A phrase cannot call itself; it would never end.
+phrase endless { C4:q endless }
+
+piece Loop {
+  time 4/4
+  part flute: Flute { endless }
+}

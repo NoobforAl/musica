@@ -1,0 +1,216 @@
+# Instruments
+
+The instruments planned for Muse's official library. **Draft.**
+
+- **Range** is sounding pitch, for an experienced player. The figures are common reference values from general knowledge, not measured. Players must review them before phase 6 uses them for warnings.
+- **Written** shows how the part is printed compared with how it sounds.
+- **Sound** is a free source that contains the instrument, checked in December 2026. "None yet" means it works for notation and analysis, and plays with the test synth.
+- **Phase** is when it arrives. Until phase 5, instruments are built in and need no import.
+
+**The first set (phase 3) has 17 instruments:** piano, violin, viola, cello, contrabass, harp, flute, oboe, clarinet, bassoon, horn, trumpet, trombone, tuba, timpani, guitar and bass guitar. That covers a small orchestra and most of a band.
+
+## Strings: `muse/orchestra`
+
+| Name | Range | Written | Mechanism | Sound | Phase |
+|---|---|---|---|---|---|
+| `Violin` | G3 to A7 | As sounding | `bowed` G3 D4 A4 E5 | VSCO 2 | 3 |
+| `Viola` | C3 to E6 | As sounding | `bowed` C3 G3 D4 A4 | VSCO 2 (section) | 3 |
+| `Cello` | C2 to C6 | As sounding | `bowed` C2 G2 D3 A3 | VSCO 2 (section) | 3 |
+| `Contrabass` | E1 to G4 | Up P8 | `bowed` E1 A1 D2 G2 | VSCO 2 | 3 |
+| `Harp` | C1 to G7 | As sounding | Range only | VSCO 2, VCSL | 3 |
+
+## Woodwinds: `muse/orchestra`
+
+| Name | Range | Written | Sound | Phase |
+|---|---|---|---|---|
+| `Piccolo` | D5 to C8 | Down P8 | VSCO 2 | 5 |
+| `Flute` | C4 to C7 | As sounding | VSCO 2 | 3 |
+| `Oboe` | Bb3 to G6 | As sounding | VSCO 2 | 3 |
+| `EnglishHorn` | E3 to A5 | Up P5 | None yet | 5 |
+| `Clarinet` (B♭) | D3 to Bb6 | Up M2 | VSCO 2 | 3 |
+| `BassClarinet` (B♭) | Db2 to F5 | Up M9 | None yet | 5 |
+| `Bassoon` | Bb1 to Eb5 | As sounding | VSCO 2 | 3 |
+| `Contrabassoon` | Bb0 to Bb3 | Up P8 | None yet | 5 |
+| `SopranoRecorder` | C5 to D7 | Down P8 | VCSL | 5 |
+| `AltoRecorder` | F4 to G6 | As sounding | VCSL | 5 |
+
+All use the `wind` mechanism.
+
+## Brass: `muse/orchestra`
+
+| Name | Range | Written | Sound | Phase |
+|---|---|---|---|---|
+| `Horn` (F) | B1 to F5 | Up P5 | VSCO 2 | 3 |
+| `Trumpet` (B♭) | E3 to Bb5 | Up M2 | VSCO 2 | 3 |
+| `Trombone` | E2 to Bb4 | As sounding | VSCO 2 | 3 |
+| `BassTrombone` | Bb1 to Bb4 | As sounding | None yet | 5 |
+| `Euphonium` | E2 to Bb4 | As sounding | None yet | 5 |
+| `Tuba` | D1 to F4 | As sounding | VSCO 2 | 3 |
+
+All use the `wind` mechanism.
+
+## Saxophones: `muse/band`
+
+| Name | Range | Written | Sound | Phase |
+|---|---|---|---|---|
+| `SopranoSax` (B♭) | Ab3 to Eb6 | Up M2 | MTG SoloSax | 5 |
+| `AltoSax` (E♭) | Db3 to Ab5 | Up M6 | MTG SoloSax | 5 |
+| `TenorSax` (B♭) | Ab2 to Eb5 | Up M9 | MTG SoloSax, VCSL | 5 |
+| `BaritoneSax` (E♭) | Db2 to Ab4 | Up M13 | MTG SoloSax | 5 |
+
+All use the `wind` mechanism.
+
+## Guitars and other fretted instruments: `muse/band`
+
+| Name | Range | Written | Strings, frets | Sound | Phase |
+|---|---|---|---|---|---|
+| `Guitar` (classical) | E2 to B5 | Up P8 | E2 A2 D3 G3 B3 E4, 19 | FreePats Spanish guitar | 3 |
+| `ElectricGuitar` | E2 to D6 | Up P8 | E2 A2 D3 G3 B3 E4, 22 | FreePats FSBS, Karoryfer | 5 |
+| `BassGuitar` | E1 to D#4 | Up P8 | E1 A1 D2 G2, 20 | FreePats YR, Karoryfer | 3 |
+| `Ukulele` | C4 to A5 | As sounding | G4 C4 E4 A4, 12 | FreePats | 5 |
+| `Mandolin` | G3 to A6 | As sounding | G3 D4 A4 E5, 17 | None yet: licence unclear | 5 |
+| `Banjo` (5-string) | D3 to C6 | Up P8 | G4 D3 G3 B3 D4, 22 | None yet: licence unclear | 5 |
+
+All use the `fretted` mechanism. The mandolin has pairs of strings, modelled as four. The banjo's short G4 string starts at the fifth fret, so its top note comes from the D4 string. A steel-string acoustic guitar still needs a sound source.
+
+## Keyboards: `muse/keys`
+
+| Name | Range | Written | Sound | Phase |
+|---|---|---|---|---|
+| `Piano` | A0 to C8 | As sounding | Salamander, VCSL | 3 |
+| `UprightPiano` | A0 to C8 | As sounding | VSCO 2, VCSL | 5 |
+| `ElectricPiano` | E1 to E7 | As sounding | None yet; VCSL has an FM piano | 5 |
+| `Harpsichord` | F1 to F6 | As sounding | VCSL | 5 |
+| `Organ` | C2 to C7, pedals C2 to G4 | As sounding | VSCO 2, VCSL | 5 |
+| `Celesta` | C4 to C8 | Down P8 | None yet | 5 |
+| `Accordion` | F3 to A6 | As sounding | FreePats button accordion | 5 |
+
+All use the `keyboard` mechanism.
+
+## Tuned percussion: `muse/orchestra`
+
+| Name | Range | Written | Sound | Phase |
+|---|---|---|---|---|
+| `Timpani` | D2 to C4 | As sounding | VSCO 2, VCSL | 3 |
+| `Marimba` | C2 to C7 | As sounding | VSCO 2, VCSL | 5 |
+| `Vibraphone` | F3 to F6 | As sounding | VCSL | 5 |
+| `Xylophone` | F4 to C8 | Down P8 | VSCO 2, VCSL | 5 |
+| `Glockenspiel` | G5 to C8 | Down two octaves | VSCO 2, VCSL | 5 |
+| `TubularBells` | C4 to F5 | As sounding | VSCO 2, VCSL | 5 |
+| `SteelDrum` | C4 to F6 | As sounding | jlearman SteelDrum | 5 |
+
+These use `limbs`, with two or four mallets.
+
+## Untuned percussion (phase 5)
+
+| Name | Package | Contents | Sound |
+|---|---|---|---|
+| `DrumKit` | `muse/band` | Kick, snare, toms, hi-hat, ride, crash | Virtuosity Drums |
+| `OrchestralPercussion` | `muse/orchestra` | Snare, bass drum, clash and suspended cymbals, gong, triangle, tambourine, sleigh bells, whip | VCSL |
+| `LatinPercussion` | `muse/band` | Congas, bongos, claves, guiro, cowbell, cabasa, shaker, agogo | VCSL |
+| `HandDrums` | `muse/world` | Cajon, darbuka, frame drum | VCSL |
+
+Untuned instruments use the **names of the drums** in place of pitches. The instrument definition lists the names.
+
+| Kit name | Drum | Kit name | Drum |
+|---|---|---|---|
+| `kick` | Bass drum | `hihat` | Closed hi-hat |
+| `snare` | Snare | `openhat` | Open hi-hat |
+| `tom1` `tom2` `tom3` | High to low toms | `ride` | Ride cymbal |
+| `rim` | Rim click | `crash` | Crash cymbal |
+
+## Voices: `muse/voices`
+
+| Name | Range | Written | Phase |
+|---|---|---|---|
+| `Soprano` | C4 to C6 | As sounding | 5 |
+| `MezzoSoprano` | A3 to A5 | As sounding | 5 |
+| `Alto` | F3 to F5 | As sounding | 5 |
+| `Tenor` | C3 to C5 | Up P8 | 5 |
+| `Baritone` | G2 to G4 | As sounding | 5 |
+| `Bass` | E2 to E4 | As sounding | 5 |
+
+All use the `voice` mechanism. No free choir recording has been verified, only a synthetic choir pad (FreePats). Lyrics arrive in phase 7, and singing actual words is not planned.
+
+## World instruments: `muse/world`
+
+| Group | Instruments | State |
+|---|---|---|
+| Sound available | Kalimba, mbira, balafon, đàn tranh, didgeridoo, darbuka, ocarina, harmonica, psaltery | VCSL; from phase 5 |
+| Need tuning support first | Oud, tar, setar, santur, ney, sitar, erhu | No sound source verified |
+
+Many of these use notes between the piano's keys. Muse cannot write those yet, and forcing them into twelve notes would be wrong. Microtonal pitch must be designed with musicians from each tradition before this group is added.
+
+## Synthesizers: `muse/synth` (phase 5)
+
+| Name | Use | Sound |
+|---|---|---|
+| `SynthLead` | Melody | Built-in synth |
+| `SynthBass` | Bass | Built-in synth, FreePats |
+| `SynthPad` | Sustained chords | Built-in synth, FreePats |
+| `SynthPluck` | Short notes | Built-in synth |
+
+They have no mechanism, so playability is not checked.
+
+## Ensembles (phase 5)
+
+| Name | Members |
+|---|---|
+| `StringQuartet` | 2 violins, viola, cello |
+| `StringOrchestra` | 2 violin sections, violas, cellos, contrabasses |
+| `WindQuintet` | Flute, oboe, clarinet, horn, bassoon |
+| `BrassQuintet` | 2 trumpets, horn, trombone, tuba |
+| `SaxQuartet` | Soprano, alto, tenor, baritone sax |
+| `Choir` | Soprano, alto, tenor, bass |
+| `RockBand` | Voice, 2 electric guitars, bass guitar, drum kit |
+| `JazzCombo` | Trumpet, tenor sax, piano, contrabass, drum kit |
+| `Orchestra` | Woodwinds, brass, percussion, harp, strings |
+
+## Example: a small band
+
+```muse
+import TenorSax, ElectricGuitar, BassGuitar, DrumKit from "muse/band"
+
+piece Groove {
+  key G minor
+  time 4/4
+  tempo 104
+
+  part sax: TenorSax {
+    mf G4:q. A4:e Bb4:h |
+    A4:q F#4 D4:h |
+  }
+
+  part guitar: ElectricGuitar {
+    [G3 Bb3 D4]:q-stacc r [G3 Bb3 D4]-stacc r |
+    [F#3 A3 D4]:q-stacc r [F#3 A3 D4]-stacc r |
+  }
+
+  part bass: BassGuitar {
+    G1:q D2 G2 D2 |
+    D2:q A2 D3 A2 |
+  }
+
+  part drums: DrumKit {
+    repeat 2 {
+      voice hands { hihat:e hihat [hihat snare] hihat hihat hihat [hihat snare] hihat | }
+      voice feet  { kick:q r kick r | }
+    }
+  }
+}
+```
+
+The sax part is written at sounding pitch. Muse transposes it for the player when printing.
+
+## Sound sources
+
+| Source | Licence |
+|---|---|
+| [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL) | CC0 |
+| [FreePats Spanish guitar](https://github.com/freepats/spanish-classical-guitar), [electric guitar](https://github.com/freepats/electric-guitar-FSBS-clean), [electric bass](https://github.com/freepats/electric-bass-YR), [ukulele](https://github.com/freepats/ukulele1), [accordion](https://github.com/freepats/button-accordion-HN) | CC0 |
+| [Karoryfer guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars), [Karoryfer basses](https://github.com/sfzinstruments/karoryfer.black-and-blue-basses), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) | CC0 |
+| [jlearman SteelDrum](https://github.com/sfzinstruments/jlearman.SteelDrum) | Unlicense |
+| [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) | CC BY 3.0: credit required |
+| [MTG SoloSax](https://github.com/sfzinstruments/MTG.SoloSax) | CC BY 4.0: credit required |
+
+Licences are those stated by each repository. The recordings have not been listened to yet, and their real sampled ranges may be narrower than the tables above.

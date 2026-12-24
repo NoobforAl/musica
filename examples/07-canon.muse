@@ -1,0 +1,21 @@
+// After Pachelbel. A phrase is music with a name; use it as often as you like.
+phrase ground {
+  D3:h A2 | B2 F#2 | G2 D2 | G2 A2 |
+}
+
+piece Canon {
+  title "Canon in D"
+  key D major
+  time 4/4
+  tempo 60
+
+  part cello: Cello {
+    repeat 3 { ground }
+  }
+
+  part violin: Violin {
+    repeat 4 { r:w | }
+    slur { F#5:h E5 | D5 C#5 | B4 A4 | B4 C#5 | }
+    slur { D5:h C#5 | B4 A4 | G4 F#4 | G4 E4 | }
+  }
+}

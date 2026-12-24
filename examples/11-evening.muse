@@ -1,0 +1,43 @@
+// Two independent pieces and a sound recording, combined.
+import Violin, Cello from "muse/orchestra"
+
+phrase pulse(root: pitch) {
+  root:e (root + P5) (root + P8) (root + P5)
+}
+
+piece Theme {
+  title "Evening Theme"
+  key D minor
+  time 4/4
+  tempo 84
+
+  part violin: Violin {
+    p D5:q. E5:e F5:q A5 | G5:q F5:e E5 D5:h |
+    cresc to f { Bb5:q A5 G5 F5 | }
+    E5:h D5 |
+  }
+
+  part cello: Cello {
+    p repeat 2 { pulse(D2) } |
+    repeat 2 { pulse(G2) } |
+    repeat 2 { pulse(Bb2) } |
+    pulse(A2) pulse(D2) |
+  }
+}
+
+piece Drone {
+  time 4/4
+  tempo 60
+  part low: Cello { pp [D2 A2]:w~ | [D2 A2]:w | }
+}
+
+arrangement Evening {
+  time 4/4
+  tempo 84
+
+  play Theme as first { at bar 1  pan left 40%   gain -2dB }
+  play Theme as echo  { at bar 3 + 20ms  pan right 40%  gain -8dB }
+  play Drone          { at 2.5s  tempo own  repeat 2 }
+
+  track rain { audio "assets/rain.wav" at 0s gain -18dB fade in 3s }
+}

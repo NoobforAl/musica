@@ -80,7 +80,9 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 | Document | Contents |
 |---|---|
 | [Keywords](spec/keywords.md) | Every word and symbol, with examples |
+| [Instruments](spec/instruments.md) | Planned instruments, ranges and sound sources |
 | [Grammar](spec/grammar.md) | Diagrams, common patterns and formal rules |
+| [Examples](../examples/README.md) | 15 pieces to read, and 6 deliberate mistakes |
 
 ## Before phase 1
 
