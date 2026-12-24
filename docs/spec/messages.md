@@ -126,7 +126,7 @@ error E301: Measure 1 has 5 beats for the piano, but 4/4 has 4.
 | Code | Message | Suggestion |
 |---|---|---|
 | E601 | String 6 is not played in a D chord. | A D chord uses strings 4, 3, 2 and 1. |
-| E602 | Muse has no guitar shape for the chord G#m7. | Write the notes instead: chord G#2 B3 D#4 F#4 |
+| E602 | Muse does not know the chord G#m9. | It knows chords such as D, Dm, D7, Dm7, Dmaj7, Ddim and Dsus4. For others, write the notes. |
 | E603 | Only a guitar can pluck a chord shape. | Write the notes instead: D4 A4 D5 |
 
 ## Settings and repeats
@@ -165,6 +165,23 @@ Muse also gives notes, which never stop the music:
 | P201 | Notes need the same string |
 | P202 | Several notes at once on an instrument that plays one |
 | P203 | Too many notes at once for one person: hands, fingers, or a drummer's sticks |
+| P204 | The notes are too far apart for the hand |
+| P205 | There is no time to move the hand |
+| P206 | The notes follow each other too quickly |
+| P207 | There is no place to breathe |
+| P208 | The pedal is needed (a note, not a warning) |
+
+P204 to P207 depend on the player. Muse thinks of an advanced one, unless you choose another: `muse lint --profile beginner`.
+
+These are about taste. They are off until [muse.toml](../design/06-linter-playability.md#controlling-the-linter) asks for them:
+
+| Code | About |
+|---|---|
+| A101 | Low notes are close together |
+| T101 | Two parts move in parallel fifths or octaves |
+| T102 | A note does not belong to the key |
+| T103 | A wide leap for a singer |
+| T104 | A high voice is below a lower one |
 
 To accept one, write `allow P201 "two players"` before the measure. To change a rule for a whole project, use [muse.toml](../design/06-linter-playability.md#controlling-the-linter).
 

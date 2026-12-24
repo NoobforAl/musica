@@ -39,7 +39,7 @@ composition Hello {
 | 3. First sound (built) | Plays, renders, exports MIDI | High | 3 |
 | 4. Reuse and MVP (built) | **v0.1:** patterns, `main`, first warnings | High | 3 |
 | 5. Instruments (built) | User-defined instruments, 43 recorded ones, SF2 and SFZ files | High | 2–3 |
-| [6. Playability](phase6-plan.md) | Fingering and theory analysis | Very High | 4 |
+| 6. Playability (built) | [Fingering and theory analysis](design/06-linter-playability.md), chords by name | Very High | 4 |
 | 7. Notation (built) | [Sheet music, printed or handwritten, MusicXML, import](design/11-musicxml.md) | High | 3 |
 | 8. Editor (built) | [Language server](spec/editor.md), [VS Code extension](../editors/vscode/README.md) | Medium | 2 |
 | [9. Packages](phase9-plan.md) | Sharing instruments and sounds | High | 2–3 |

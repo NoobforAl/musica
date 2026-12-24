@@ -79,7 +79,7 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | A `tempo` in `main` is for all its pieces, and the measures of `main` are those of its first piece | Simple for the usual case; `own tempo` and `meter` change it |
 | 2026-12-24 | `muse view` and `muse fmt --by` compare the music of both versions, sound included, and refuse if anything differs | Changing the layout must never change a piece |
 | 2026-12-24 | What stands below parts comes after them | A `key` or `tempo` there used to count from the start of the parts |
-| 2026-12-24 | `muse lint` only warns about what is certain, or nearly so; fingering waits for phase 6 | A false warning costs more trust than a missing one |
+| 2026-12-24 | `muse lint` only warns about what is certain, or nearly so; fingering came with phase 6 | A false warning costs more trust than a missing one |
 | 2026-12-24 | SF2 and SF3 files are read in Go and played by sfizz; FluidSynth is not used | No LGPL library to ship, and Go checks the tables of files from strangers. Modulators and LFOs of a font are left out |
 | 2026-12-24 | `muse sounds get song.muse` downloads only the ways of playing and the loudness that a piece uses, for every key | 409 MB instead of 1,085 MB for the Requiem, and changing a note needs no new download |
 | 2026-12-24 | The package manifest waits for phase 9 | Nothing reads it before; folders can already be shared by copying them |
@@ -94,6 +94,9 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | `muse score` makes a page for a browser, which prints it or saves it as PDF | No PDF library to ship |
 | 2026-12-24 | The editor first shows a handwritten page; printed notes and blocks are a choice | The owner's wish: like notes that someone wrote on paper |
 | 2026-12-24 | The unevenness of the handwriting is made from the shapes themselves, not by chance | The page must not tremble while someone types |
+| 2026-12-24 | The fingering search keeps all possible ways instead of the cheapest one | It cannot miss a fingering, and needs no invented costs |
+| 2026-12-24 | The usual player is advanced; hints about taste are off | Few false alarms on published music |
+| 2026-12-24 | A chord by name is `pluck Em half`, not `chord Em` | `chord A7` already means the note A7, and `pluck` always has a chord name after it |
 
 ## Decisions the project owner must make
 

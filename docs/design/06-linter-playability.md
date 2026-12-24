@@ -42,17 +42,25 @@ All checks give the same output for the same input. The difference is whether th
 
 ## Player profiles
 
-Example starting values. **[Assumption]** They must be calibrated with teachers and real repertoire.
+**[Assumption]** These values were tested with real music, but no teacher has reviewed them.
 
-| Limit | Beginner | Intermediate | Advanced | Professional |
+| Limit | Beginner | Intermediate | Advanced (usual) | Professional |
 |---|---|---|---|---|
 | Piano span, one hand | 7th | Octave | 9th | 10th |
-| Guitar stretch, low frets | 3 frets | 4 | 5 | 5 to 6 |
-| Wind phrase before a breath | 4 s | 8 s | 12 s | 15 s |
+| Guitar, neighbouring frets | 4 | 4 | 5 | 6 |
+| Sound without a breath | 5 s | 8 s | 12 s | 16 s |
+| Speed, compared with a professional | 3 times slower | 2 times | 1.3 times | 1 |
 
 A custom profile overrides any value, so a pianist can enter their own span.
 
 ## Algorithms by family
+
+**Built** on 2026-12-24, in `internal/lint/playability`. The search keeps every way that is still possible, instead of choosing the best one, and warns only when none is left. This is simpler than a shortest path, cannot miss a fingering, and always warns about the move that is really too hard. The paragraphs below are the original design; these parts differ:
+
+- Between two notes that are not joined there is always time to breathe, so only a long note, a tie or a `legato` counts.
+- Up to eight notes can be faster than the limit, as in an ornament.
+- If a piano chord needs the pedal, that is only a note (P208).
+- Organ and accordion are left out: feet and buttons help. Harp and mallets have no check but their range.
 
 **Fretted.** For each chord, list all string and fret assignments and remove those that reuse a string or exceed the stretch or finger count. If none remain **before** applying the stretch limit, the result is `proven`; if none remain after, `likely`. Then find the best route through the piece, treating hand movement as cost, as in Sayegh's shortest-path model. Following Hori and Sagayama, report the **hardest single move**, because one impossible shift matters more than a good average.
 
@@ -76,13 +84,15 @@ A custom profile overrides any value, so a pianist can enter their own span.
 | Several parts crowded into one register | `hint` |
 | Possible frequency masking, judged from written notes | `hint` |
 
+Built: low notes that are close together (A101). The first two wait until Muse knows which *person* plays: a piece now names instruments, not people.
+
 Real masking analysis needs rendered audio and is not planned before phase 10.
 
 A piece is checked once. An arrangement adds only the problems created by combining pieces.
 
 ## Theory checks
 
-Opt-in rule sets, such as `theory.common-practice`: parallel fifths and octaves, unresolved leading notes, notes outside the key, large leaps and voice crossing. All are suggestions at most.
+Off by default: parallel fifths and octaves (T101), notes outside the key (T102), large leaps for singers (T103) and voice crossing (T104). All are notes, never warnings.
 
 ## Diagnostic contents
 
@@ -95,13 +105,18 @@ Problems inside a pattern show both the pattern and the call that made it a prob
 ```toml
 [lint]
 profile = "advanced"
-rules = ["playability", "theory.common-practice"]
+rules = ["playability", "arrangement", "theory"]
 
 [lint.severity]
 P201 = "error"
+
+[lint.limits]       # your own hands, in place of the profile
+piano = 12          # semitones for one hand
+frets = 4
+breath = 10         # seconds
 ```
 
-Today Muse reads `[lint.severity]` with `"error"`, `"warning"` or `"off"`. `profile` and `rules` come with phase 6.
+Everything is optional. A severity is `"error"`, `"warning"` or `"off"`. For one run, `muse lint --profile beginner` is quicker, and `muse lint --json` writes each warning as one line for other programs.
 
 In source, `allow P201 "played by two guitarists"` silences a rule for the next measure. The reason is required.
 
@@ -113,3 +128,19 @@ The linter is useful only if musicians trust it.
 - **Deliberately impossible passages**, written by players, should all be found.
 - **Target:** zero false `proven` findings on the reference set, and under 5% of bars with a false `likely` finding at the professional level.
 - A rule that misses its target is lowered to `hint` or removed.
+
+### Results
+
+Measured on 2026-12-24. What real people played, or published music, should give no warning, so each one counts as a false alarm.
+
+| Music | Advanced | Professional |
+|---|---|---|
+| Guitar: 360 recordings of real players, 37,292 moments ([GuitarSet](https://zenodo.org/records/3371780)) | 135 (0.4%) | 83 (0.2%) |
+| Piano: 11 pieces and songs by Chopin, Joplin, Mozart, Schoenberg, Clara and Robert Schumann | 8, all tenths in one piece by Clara Schumann | 0 |
+| Strings: quartets by Beethoven and Robert Schumann, 18 different movements or whole quartets | 3 | 2, one of them a mistake in the file |
+
+- The 40 [passages](../../testdata/playability/passages.toml), playable and impossible, all give what was expected.
+- On thousands of short made-up passages, the search agrees with trying every fingering.
+- 10,000 notes take 0.25 seconds.
+
+**Not measured:** winds, voices and drums. Their limits are guesses. The speeds and tempos in the files are those of the editors, and some files have none.

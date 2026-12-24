@@ -1,6 +1,6 @@
 # Open Checks
 
-Phases 1 to 5, 7 and 8 are built. This page keeps what is still to be checked, and what was measured. The old plans are in the git history.
+Phases 1 to 8 are built. This page keeps what is still to be checked, and what was measured. The old plans are in the git history.
 
 ## Still to check
 
@@ -13,6 +13,8 @@ Needs musicians or other people:
 - [ ] A musician who has never used a code editor installs the VS Code extension and hears a piece within five minutes.
 - [ ] Someone looks at the extension in dark, light and high-contrast themes.
 - [ ] Musicians agree with the ranges behind the P101 warnings.
+- [ ] Two players or teachers for each family (guitar, piano, strings, winds, voice, drums) agree with the warnings P204 to P207, and with the [profiles](design/06-linter-playability.md#player-profiles).
+- [ ] Guitarists agree with the chord shapes that `pluck` finds, and find `pluck Em half` natural.
 - [ ] Someone listens to each recorded instrument.
 - [ ] A musician reads the sheet music test pages.
 - [ ] Players of a string quartet, and a choir, can read a page from `muse score`, printed and handwritten.
@@ -48,6 +50,12 @@ Needs other programs or computers:
 - Repeats inside repeats are written out when they are imported.
 - Quarter tones, guitar tablature and figured bass.
 - The handwritten font has only Western letters. A page with others, such as Persian or Russian, uses an ordinary font for them.
+
+## Left for later in playability
+
+- The number of players, and the time to change an instrument. Muse does not know yet which person plays what.
+- Harp pedals, mallets, organ pedals, and wide leaps for winds.
+- The speed of winds, voices and drums was not compared with real music.
 
 ## Known limits of the sound
 

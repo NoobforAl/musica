@@ -944,10 +944,7 @@ func (p *parser) item() (it Item, ok bool) {
 			it.Numbers = append(it.Numbers, s)
 			it.Span = it.Span.To(n.Span)
 		}
-		if len(it.Numbers) == 0 {
-			p.missing(t, "strings after the chord", "pluck D 4 3 2 1")
-			return it, false
-		}
+		it.Span = it.Span.To(p.toks[p.i-1].Span) // without strings, all of them together
 	case t.Text == "same":
 		it.Kind = SameItem
 		if p.tok().Is("as") {

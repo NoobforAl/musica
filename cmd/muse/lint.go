@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -22,11 +23,41 @@ func settings(song string, stderr io.Writer) (*project.Project, bool) {
 	return p, err == nil
 }
 
+// lintFiles reads the options of muse lint, and checks each file.
+func lintFiles(args []string, stdout, stderr io.Writer) int {
+	var files []string
+	profile, machine := "", false
+	for i := 0; i < len(args); i++ {
+		name, value, joined := strings.Cut(args[i], "=")
+		switch name {
+		case "--json":
+			machine = true
+		case "--profile":
+			if !joined {
+				if i++; i < len(args) {
+					value = args[i]
+				}
+			}
+			if err := (&project.Project{}).Profile(value); err != nil {
+				fmt.Fprintln(stderr, err)
+				return 2
+			}
+			profile = value
+		default:
+			files = append(files, args[i])
+		}
+	}
+	return each(files, stderr, func(name string) bool { return lintFile(name, profile, machine, stdout, stderr) })
+}
+
 // lintFile warns about music that people cannot play.
-func lintFile(name string, stdout, stderr io.Writer) bool {
+func lintFile(name, profile string, machine bool, stdout, stderr io.Writer) bool {
 	set, ok := settings(name, stderr)
 	if !ok {
 		return false
+	}
+	if profile != "" {
+		_ = set.Profile(profile) // it was checked
 	}
 	music, ok := compile(name, stderr)
 	if !ok {
@@ -34,6 +65,16 @@ func lintFile(name string, stdout, stderr io.Writer) bool {
 	}
 	diags := &diag.List{}
 	studio.Lint(music, set, diags)
+	if machine {
+		out := json.NewEncoder(stdout)
+		for _, d := range diags.Sorted() {
+			_ = out.Encode(map[string]any{
+				"file": d.File.Name, "line": d.File.Line(d.Span.Start), "start": d.Span.Start, "end": d.Span.End, "code": d.Code,
+				"severity": d.Severity.String(), "message": d.Message, "where": d.Where, "why": d.Why, "help": d.Help,
+			})
+		}
+		return diags.Errors() == 0
+	}
 	printAll(stdout, diags)
 	switch n := len(diags.Sorted()); n {
 	case 0:

@@ -423,10 +423,10 @@ measure 2 { same as measure 1 }
 
 ## pluck
 
-For guitar: hold a chord and play these strings, one after the other. String 1 is the thinnest.
+For guitar: hold a chord, and play these strings one after the other. String 1 is the thinnest. Without strings, the whole chord sounds together. Muse finds the frets.
 
 ```muse
-gt. pluck D 4 3 2 1 2 3 2 1 each eighth
+gt. pluck Em half strum  pluck D 4 3 2 1 each eighth
 ```
 
 ## with

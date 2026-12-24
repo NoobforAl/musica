@@ -11,7 +11,7 @@ MuseLang/
 ├── go.mod
 ├── docs/
 │   ├── README.md                 start here
-│   ├── phase6-plan.md … phase10-plan.md  only phases that are not finished
+│   ├── phase9-plan.md, phase10-plan.md  only phases that are not finished
 │   ├── open-checks.md            what is left from finished phases
 │   ├── design/                   these documents
 │   └── spec/                     language specification (phase 1)
@@ -33,7 +33,7 @@ MuseLang/
 │   ├── plan/                     plan types and encoding
 │   ├── engine/                   starts and talks to muse-engine
 │   ├── lint/                     rule runner, theory and arrangement rules
-│   │   └── playability/          fretted, keyboard, bowed, wind, limbs, voice
+│   │   └── playability/          the search for a fingering: strings, hands, speed
 │   ├── export/
 │   │   ├── midi/
 │   │   └── musicxml/

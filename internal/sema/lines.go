@@ -566,6 +566,9 @@ func (pl *place) units(items []syntax.Item) (out []unit, ok bool) {
 			for range it.Times {
 				for _, n := range notes {
 					u := unit{at: it.Span, text: n.Pitches[0].String()}
+					if len(n.Pitches) > 1 {
+						u.text = pl.written(it.Span)
+					}
 					if it.Length != nil {
 						r, _ := pl.b.length(it.Length)
 						r = r.Div(timing.R(int64(len(notes)), 1))
@@ -943,25 +946,72 @@ func columnBytes(f *source.File, at int) int {
 
 // ---- Guitar chords ----
 
+// pluck finds the notes of a chord by its name: one for each string in the order written, or
+// all of them together.
 func (pl *place) pluck(it *syntax.Item) ([]ir.Note, bool) {
 	chord := it.Name.Text
-	if !pl.inst.ChordShapes() {
+	if pl.inst.Kind != instrument.Fretted {
 		pl.fail(it.Span, "E603", "Only a guitar can pluck a chord shape.", "Write the notes instead: D4 A4 D5")
 		return nil, false
 	}
-	shape := instrument.Shapes[chord]
-	if shape == "" {
-		pl.fail(it.Name.Span, "E602", "Muse has no guitar shape for the chord "+chord+".", chordHelp(chord))
+	m := chordForm.FindStringSubmatch(chord)
+	if m == nil {
+		pl.fail(it.Name.Span, "E602", "Muse does not know the chord "+chord+".", "It knows chords such as D, Dm, D7, Dm7, Dmaj7, Ddim and Dsus4. For others, write the notes.")
 		return nil, false
 	}
-	root, _, _ := theory.ParsePitch(strings.TrimRight(chord, "m7"))
-	key := theory.NewKey(root, strings.Contains(chord, "m"))
+	root, _, _ := theory.ParsePitch(m[1])
+	names := []theory.Pitch{root}
+	for _, d := range chordNotes[m[2]] {
+		by, _ := theory.ParseInterval(d)
+		names = append(names, root.Up(by, false, theory.Key{}))
+	}
+	var open, keys []int
+	for _, o := range pl.inst.Open {
+		p, _, _ := theory.ParsePitch(o)
+		open = append(open, p.MIDI())
+	}
+	for _, n := range names {
+		keys = append(keys, n.MIDI())
+	}
+	var shape []int
+	if known := instrument.Shapes[chord]; known != "" && pl.inst.ChordShapes() {
+		for _, f := range known {
+			if f == 'x' {
+				shape = append(shape, -1)
+			} else {
+				shape = append(shape, int(f-'0'))
+			}
+		}
+	} else if shape = instrument.Shape(open, pl.inst.Frets, keys); shape == nil {
+		pl.fail(it.Name.Span, "E602", "Muse finds no way to hold the chord "+chord+" on this instrument.", chordHelp(chord))
+		return nil, false
+	}
+	on := func(s int) theory.Pitch { // the pitch of a place in shape, spelled as in the chord
+		key := open[s] + shape[s]
+		for _, n := range names {
+			if d := key - n.MIDI(); d%12 == 0 {
+				n.Octave += d / 12
+				return n
+			}
+		}
+		return theory.Pitch{}
+	}
+	count := len(shape)
+	if len(it.Numbers) == 0 {
+		var all ir.Note
+		for s, f := range shape {
+			if f >= 0 {
+				all.Pitches = append(all.Pitches, on(s))
+			}
+		}
+		return []ir.Note{all}, true
+	}
 	var out []ir.Note
 	for _, s := range it.Numbers {
-		if s < 1 || s > 6 || shape[6-s] == 'x' {
+		if s < 1 || s > count || shape[count-s] < 0 {
 			var played []string
-			for k := 6; k >= 1; k-- {
-				if shape[6-k] != 'x' {
+			for k := count; k >= 1; k-- {
+				if shape[count-k] >= 0 {
 					played = append(played, strconv.Itoa(k))
 				}
 			}
@@ -974,8 +1024,7 @@ func (pl *place) pluck(it *syntax.Item) ([]ir.Note, bool) {
 				fmt.Sprintf("%s %s chord uses strings %s and %s.", article, chord, strings.Join(played[:n-1], ", "), played[n-1]))
 			return nil, false
 		}
-		open, _, _ := theory.ParsePitch(pl.inst.Open[6-s])
-		out = append(out, ir.Note{Pitches: []theory.Pitch{key.Spell(open.MIDI() + int(shape[6-s]-'0'))}, String: s})
+		out = append(out, ir.Note{Pitches: []theory.Pitch{on(count - s)}, String: s})
 	}
 	return out, true
 }
@@ -988,17 +1037,9 @@ var (
 	}
 )
 
-// chordHelp writes out a chord that has no shape: the root low, the rest an octave higher.
+// chordHelp writes out a chord that Muse knows: the root low, the rest an octave higher.
 func chordHelp(chord string) string {
 	m := chordForm.FindStringSubmatch(chord)
-	if m == nil {
-		var known []string
-		for n := range instrument.Shapes {
-			known = append(known, n)
-		}
-		sort.Strings(known)
-		return "Write the notes instead. Muse knows: " + strings.Join(known, ", ") + "."
-	}
 	root, _, _ := theory.ParsePitch(m[1])
 	root.Octave = 2
 	if root.MIDI() < 40 { // below the lowest string

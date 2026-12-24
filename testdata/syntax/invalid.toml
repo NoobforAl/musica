@@ -551,12 +551,12 @@ composition Song {
 [[case]]
 code = "E602"
 line = 3
-message = "Muse has no guitar shape for the chord G#m7."
-help = "Write the notes instead: chord G#2 B3 D#4 F#4"
+message = "Muse does not know the chord G#m9."
+help = "It knows chords such as D, Dm, D7, Dm7, Dmaj7, Ddim and Dsus4. For others, write the notes."
 source = '''
 composition Song {
     instrument Guitar
-    measure 1 { pluck G#m7 6 4 3 2 }
+    measure 1 { pluck G#m9 6 4 3 2 }
 }
 '''
 

@@ -25,7 +25,7 @@ pattern Climb(root) {
 
 | Setting | Meaning |
 |---|---|
-| `muse.playability` | Warn about music that people cannot play. On at first |
+| `muse.playability` | Warn about music that people cannot play. On at first. To say how good the player is, write a file `muse.toml` beside the music, with `[lint]` and `profile = "beginner"` |
 | `muse.path` | Use another copy of `muse` |
 
 ## What the colours mean

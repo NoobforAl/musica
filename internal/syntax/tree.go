@@ -212,7 +212,7 @@ type Item struct {
 	Args    []Value  // CallItem
 	Changes []Change // CallItem
 	Items   []Item   // GroupItem, RepeatItem
-	Numbers []int    // PluckItem: strings
+	Numbers []int    // PluckItem: strings; none means the whole chord
 	Count   int      // RepeatItem: times. SameItem: measure, or 0 for the last one
 	Length  *Length
 	Marks   []Name

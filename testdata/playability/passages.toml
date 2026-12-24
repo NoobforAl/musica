@@ -2,6 +2,7 @@
 #
 # expect = "ok"      people can play it: no warning
 #          "proven"  nobody can play it on this instrument
+#          "hint"    possible, with something to know
 #          "likely"  too hard for an advanced player
 # measures: one string for each measure. The tempo is 90 and the meter 4/4 unless stated.
 
@@ -246,7 +247,7 @@ measures = ["chord C2 D#2 F#2 A2 C3 D#3 F#3 A3 C4 D#4 F#4 A4 C5 whole"]
 [[passage]]
 name = "Bass held under two far hands"
 instrument = "Piano"
-expect = "likely"
+expect = "hint"
 why = "the held C1 needs a hand of its own, unless the pedal holds it"
 measures = ["rest half  chord C4 C7 half\nalso C1 whole"]
 

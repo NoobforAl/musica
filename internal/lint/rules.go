@@ -9,6 +9,7 @@ import (
 
 	"muselang/internal/instrument"
 	"muselang/internal/ir"
+	"muselang/internal/lint/playability"
 	"muselang/internal/theory"
 	"muselang/internal/timing"
 )
@@ -18,7 +19,8 @@ type Certainty int
 
 const (
 	Certain Certainty = iota // nobody can play it on this instrument
-	Likely                   // beyond most players
+	Likely                   // beyond the player of the chosen profile
+	Hint                     // a rule of thumb
 )
 
 // Rule is one check.
@@ -40,7 +42,47 @@ var Rules = []Rule{
 	{"P203", "Too many notes at once for one person",
 		"A pianist has two hands and ten fingers. Muse warns if the notes that start together need three hands, even if each hand spans 21 semitones, or more than ten fingers, even if one finger takes two neighbouring keys. A drummer has two hands for the drums, and two feet for the kick and the hi-hat.",
 		"chord C1 C4 C7 on a piano"},
+	{"P204", "The notes are too far apart for the hand",
+		"Muse tries every way to share the notes among the strings, or between two hands on a piano, and warns if the hand is too small for all of them, or has too few fingers. How far a hand reaches depends on the player: choose a profile in muse.toml, or with muse lint --profile.",
+		"chord F2 E5 on a guitar: the hand would cover eleven frets"},
+	{"P205", "There is no time to move the hand",
+		"The hand needs time to jump along a neck or a keyboard. Muse follows every fingering and warns if the hand is late with all of them.",
+		"from the first fret to the seventeenth within a sixteenth"},
+	{"P206", "The notes follow each other too quickly",
+		"Fingers, tongues, bows and sticks have a highest speed. The tempo of the piece counts.",
+		"a snare that is struck forty times a second"},
+	{"P207", "There is no place to breathe",
+		"Winds, brass and voices need air. Between two notes there is time for a quick breath, but not inside a long note, a tie or a legato.",
+		"a note of thirty seconds on a flute"},
+	{"P208", "The pedal is needed",
+		"Some notes on a piano must still sound while the hands play far away from them. That is common and beautiful, with the pedal. It is only a note, because an organ or a harpsichord has no such pedal.",
+		"C1 for a whole measure, and after it chord C4 C7"},
+	{"A101", "Low notes are close together",
+		"Below C3, notes closer than a fourth blur into each other. It is only a hint, and is off until muse.toml has rules = [\"playability\", \"arrangement\"].",
+		"chord C2 E2 G2 for a piano, or for a cello and a contrabass together"},
+	{"T101", "Two parts move in parallel fifths or octaves",
+		"In classical harmony each part should be independent, so two of them do not move in fifths or octaves. When they do so for longer, one doubles the other on purpose, and Muse says nothing. It is off until muse.toml has rules = [\"playability\", \"theory\"].",
+		"C4 D4 in one voice, and G4 A4 in another"},
+	{"T102", "A note does not belong to the key",
+		"Such notes are often wanted; this helps to find those that are not. In minor, the raised sixth and seventh belong to the key. It needs a key, such as key D minor, and is off until muse.toml has rules = [\"playability\", \"theory\"].",
+		"F4 in D major"},
+	{"T103", "A wide leap for a singer",
+		"A leap of more than an octave is hard to sing in tune. It is off until muse.toml has rules = [\"playability\", \"theory\"].",
+		"C4 E5 for a soprano"},
+	{"T104", "A high voice is below a lower one",
+		"When voices cross, listeners can lose the melody. It is off until muse.toml has rules = [\"playability\", \"theory\"].",
+		"an alto on C5 while the soprano sings A4"},
 }
+
+// Options are how strict the checks are.
+type Options struct {
+	Profile string // a name from playability.Profiles, or "custom"; "" is the usual one
+	Limits  playability.Limits
+	Sets    []string // which rules, from Sets; none means playability
+}
+
+// Sets are the groups of rules that a project can choose.
+var Sets = []string{"playability", "arrangement", "theory"}
 
 // Known reports whether there is a rule with this code.
 func Known(code string) bool {
@@ -62,27 +104,53 @@ type Finding struct {
 }
 
 // Piece checks whether people can play a piece.
-func Piece(p *ir.Piece) []*Finding {
+func Piece(p *ir.Piece, o Options) []*Finding {
 	var out []*Finding
+	if o.Profile == "" {
+		o.Profile = playability.Usual
+	}
+	if o.Profile != "custom" {
+		o.Limits = playability.Profiles[o.Profile]
+	}
+	if o.Sets == nil {
+		o.Sets = Sets[:1]
+	}
+	time := clock(p)
+	var all []*checker
 	for _, x := range p.Players {
 		inst := x.Plays()
 		if inst == nil {
 			continue
 		}
-		c := &checker{p: p, player: x, inst: inst, found: map[string]*Finding{}}
-		c.run()
+		c := &checker{p: p, player: x, inst: inst, profile: o.Profile, limits: o.Limits, found: map[string]*Finding{}}
+		c.read()
+		if slices.Contains(o.Sets, "playability") {
+			c.run(time)
+		}
+		all = append(all, c)
+	}
+	if slices.Contains(o.Sets, "arrangement") {
+		crowded(all)
+	}
+	if slices.Contains(o.Sets, "theory") {
+		theoryRules(p, all)
+	}
+	for _, c := range all {
 		out = append(out, c.out...)
 	}
 	return out
 }
 
 type checker struct {
-	p      *ir.Piece
-	player *ir.Player
-	inst   *instrument.Instrument
-	found  map[string]*Finding
-	out    []*Finding
-	allows map[string]map[int]bool // measures by code
+	p       *ir.Piece
+	player  *ir.Player
+	events  []ir.Event // its notes, in the order of time
+	inst    *instrument.Instrument
+	profile string
+	limits  playability.Limits
+	found   map[string]*Finding
+	out     []*Finding
+	allows  map[string]map[int]bool // measures by code
 }
 
 // tone is one sounding pitch.
@@ -94,7 +162,8 @@ type tone struct {
 	from  ir.Event
 }
 
-func (c *checker) run() {
+// read collects the notes of the player, and the warnings that the composer accepted.
+func (c *checker) read() {
 	c.allows = map[string]map[int]bool{}
 	for _, a := range c.p.Allows {
 		if c.allows[a.Code] == nil {
@@ -102,17 +171,30 @@ func (c *checker) run() {
 		}
 		c.allows[a.Code][a.Measure] = true
 	}
-	var events []ir.Event
 	c.p.Events(c.player.ID, timing.Rat{}, c.p.End(), func(e ir.Event) bool {
 		if e.Note != nil {
-			events = append(events, e)
+			c.events = append(c.events, e)
 		}
 		return true
 	})
-	sort.SliceStable(events, func(i, j int) bool { return events[i].At.Less(events[j].At) })
+	sort.SliceStable(c.events, func(i, j int) bool { return c.events[i].At.Less(c.events[j].At) })
+}
+
+func (c *checker) run(time func(timing.Rat) float64) {
+	events := c.events
 	low, _, ranged := theory.ParsePitch(c.inst.Low)
 	high, _, _ := theory.ParsePitch(c.inst.High)
+	if n := len(c.inst.Open); c.inst.Kind == instrument.Bowed && n > 0 {
+		// The range is where the instrument sounds well. Players go two and a half octaves up
+		// the highest string, as cellists do in Beethoven's quartets.
+		top, _, _ := theory.ParsePitch(c.inst.Open[n-1])
+		if up := theory.NewKey(top, false).Spell(top.MIDI() + 30); up.MIDI() > high.MIDI() {
+			high = up
+		}
+	}
 	var held []tone // sounding, but struck earlier
+	var moments []moment
+	tied := map[int]timing.Rat{} // keys that go on, and until when
 	for i := 0; i < len(events); {
 		at := events[i].At
 		held = slices.DeleteFunc(held, func(t tone) bool { return !at.Less(t.until) })
@@ -134,6 +216,23 @@ func (c *checker) run() {
 				}
 			}
 		}
+		if m := (moment{at: at, time: time(at), held: slices.Clone(held), drums: drums}); len(now) > 0 || len(drums) > 0 {
+			for _, t := range now {
+				if end, ok := tied[t.key]; ok && end.Cmp(at) == 0 {
+					m.held = append(m.held, t)
+				} else {
+					m.now = append(m.now, t)
+				}
+				delete(tied, t.key)
+				if t.from.Note.Tie {
+					tied[t.key] = t.until
+				}
+			}
+			m.held = slices.DeleteFunc(m.held, func(t tone) bool {
+				return slices.ContainsFunc(m.now, func(o tone) bool { return o.key == t.key })
+			})
+			moments = append(moments, m)
+		}
 		if len(now) > 0 {
 			held = slices.DeleteFunc(held, func(t tone) bool {
 				return slices.ContainsFunc(now, func(o tone) bool { return o.key == t.key })
@@ -145,6 +244,8 @@ func (c *checker) run() {
 			c.drums(drums)
 		}
 	}
+	c.hard(moments)
+	c.breath(events, time)
 }
 
 func (c *checker) together(now, held []tone) {
@@ -258,7 +359,8 @@ func (c *checker) fits(tones []tone) bool {
 // widest is more semitones than any hand reaches: a thirteenth.
 const widest = 21
 
-func (c *checker) hands(now []tone) {
+// together counts the hands and fingers that notes on a keyboard need at least.
+func together(now []tone) (hands, fingers int) {
 	var keys []int
 	for _, t := range now {
 		if !slices.Contains(t.from.Note.Marks, "strum") { // rolled, so the hand can move
@@ -266,7 +368,6 @@ func (c *checker) hands(now []tone) {
 		}
 	}
 	slices.Sort(keys)
-	hands, fingers := 0, 0
 	reach, finger := -1, -1
 	for _, k := range keys {
 		if k > reach {
@@ -278,12 +379,17 @@ func (c *checker) hands(now []tone) {
 			finger = k + 2
 		}
 	}
+	return hands, fingers
+}
+
+func (c *checker) hands(now []tone) {
+	hands, fingers := together(now)
 	const help = "Leave out some notes, or write strum to play them one after the other."
 	switch {
 	case hands > 2:
 		c.report("P203", now[0].from, Certain, fmt.Sprintf("These notes are too far apart for two hands: %s.", list(names(now))), help, "Certain: no hand reaches further than 21 semitones.")
 	case fingers > 10:
-		c.report("P203", now[0].from, Certain, fmt.Sprintf("These %d notes need more than ten fingers.", len(keys)), help, "Certain, even if one finger plays two neighbouring keys.")
+		c.report("P203", now[0].from, Certain, fmt.Sprintf("These %d notes need more than ten fingers.", len(now)), help, "Certain, even if one finger plays two neighbouring keys.")
 	}
 }
 

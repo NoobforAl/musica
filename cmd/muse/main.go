@@ -29,7 +29,9 @@ Usage:
   muse check [files]    Look for mistakes
   muse fmt [files]      Tidy the layout of the files
   muse view [file]      Show a piece by measure or by part
-  muse lint [files]     Warn about music that people cannot play
+  muse lint [files]     Warn about music that people cannot play.
+                        --profile beginner, intermediate, advanced or professional;
+                        --json writes each warning on a line for other programs
   muse explain P201     Explain a warning or a mistake
   muse play [file]      Play a piece
   muse render [file] [out.wav]
@@ -108,7 +110,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "check":
 		return each(rest, stderr, func(name string) bool { return check(name, stdout, stderr) })
 	case "lint":
-		return each(rest, stderr, func(name string) bool { return lintFile(name, stdout, stderr) })
+		return lintFiles(rest, stdout, stderr)
 	case "explain":
 		return explain(rest, stdout, stderr)
 	case "fmt":

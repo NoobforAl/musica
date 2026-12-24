@@ -511,7 +511,7 @@ func (w *writer) loose(e sema.Entry, l *syntax.Line) {
 		}
 		if it.Kind == syntax.PluckItem {
 			var all timing.Rat
-			for range len(it.Numbers) * it.Times {
+			for range max(1, len(it.Numbers)) * it.Times {
 				all = all.Add(e.Lengths[unit])
 				unit++
 			}

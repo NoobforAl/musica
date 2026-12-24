@@ -2,7 +2,7 @@
 
 The instruments of Muse's official library. **Draft.** They are written in Muse, in the folder [library](../../library). `muse instruments` lists them.
 
-- **Range** is sounding pitch, for an experienced player. The figures are common reference values from general knowledge, not measured. Players must review them before phase 6 uses them for warnings.
+- **Range** is sounding pitch, for an experienced player. The figures are common reference values from general knowledge, not measured. Players have not reviewed them yet, though Muse uses them for warnings.
 - **Written** shows how the part is printed compared with how it sounds.
 - **Sound** is a free source that contains the instrument, checked in December 2026. "None yet" means it works for notation and analysis, and plays with the test synth.
 - **Phase** is when it arrives. `use` gives an instrument a short name.
@@ -194,7 +194,9 @@ The sax part is written at sounding pitch. Muse transposes it for the player whe
 
 ## Guitar chord shapes
 
-Used by `pluck`, for `Guitar` and `ElectricGuitar` in standard tuning. Each number is a fret, `0` is an open string, and `–` is a string that is not played.
+`pluck` knows major, `m`, `7`, `m7`, `maj7`, `dim` and `sus4` chords on every note, for each fretted instrument in any tuning. It looks for the shape that is easiest to hold: low on the neck, with few fingers and the root in the bass.
+
+For a guitar in standard tuning, these shapes come first, because every guitarist knows them. Each number is a fret, `0` is an open string, and `–` is a string that is not played.
 
 | Chord | 6 (E2) | 5 (A2) | 4 (D3) | 3 (G3) | 2 (B3) | 1 (E4) |
 |---|---|---|---|---|---|---|

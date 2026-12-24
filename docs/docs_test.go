@@ -45,7 +45,7 @@ func pieces(t *testing.T, name string, least int) {
 			t.Errorf("not tidy:\n%s\nshould be\n%s", text, tidy)
 		}
 		for _, p := range music.Pieces {
-			for _, w := range lint.Piece(p) {
+			for _, w := range lint.Piece(p, lint.Options{}) {
 				t.Errorf("%s %s\n%s", w.Code, w.Message, text)
 			}
 		}

@@ -62,6 +62,7 @@ func TestNotes(t *testing.T) {
 		{"nested tuplets", "meter 1/4\nmeasure 1 { vi.{ C5 { D5 E5 F5 G5 A5 } E5 } quarter }", "vi",
 			"0:1/12:C5 1/12:1/60:D5 1/10:1/60:E5 7/60:1/60:F5 2/15:1/60:G5 3/20:1/60:A5 1/6:1/12:E5"},
 		{"octave carries", "measure 1 { vi.D5 F A D }", "vi", "0:1/4:D5 1/4:1/4:F5 1/2:1/4:A5 3/4:1/4:D5"},
+		{"chord by name", "instrument Guitar\nmeasure 1 { pluck Em half strum  pluck F#m7 half }", "Guitar", "0:1/2:E2+B2+E3+G3+B3+E4 1/2:1/2:F#2+C#3+E3+A3+C#4+E4"},
 		{"low instrument", "measure 1 { vc.D whole }", "vc", "0:1:D3"},
 		{"key does not change notes", "key G major\nmeasure 1 { vi.F4 whole }", "vi", "0:1:F4"},
 		{"then and also", "measure 1 {\npf.C4 half\nthen pf.D4 half\nalso pf.C3 whole\n}", "pf", "0:1/2:C4 1/2:1/2:D4 0:1:C3"},

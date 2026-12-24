@@ -106,8 +106,11 @@ func Lint(music *ir.Music, set *project.Project, to *diag.List) {
 		}
 	}
 	for _, p := range pieces {
-		for _, f := range lint.Piece(p) {
+		for _, f := range lint.Piece(p, set.Rules()) {
 			severity := diag.Warning
+			if f.Certainty == lint.Hint {
+				severity = diag.Info
+			}
 			switch set.Lint.Severity[f.Code] {
 			case "error":
 				severity = diag.Error

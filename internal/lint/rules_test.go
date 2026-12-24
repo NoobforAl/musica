@@ -5,6 +5,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -33,8 +34,7 @@ func compile(t *testing.T, name, text string) *ir.Music {
 }
 
 // Passages that people can play give nothing, and those that nobody can play are found.
-// Those marked "likely" need fingering, which comes in phase 6, so they may not be called
-// certain.
+// Those marked "likely" are too hard for most, which is never called certain.
 func TestPassages(t *testing.T) {
 	var file struct {
 		Passage []struct {
@@ -54,13 +54,14 @@ func TestPassages(t *testing.T) {
 			if p.Meter == "" {
 				p.Meter = "4/4"
 			}
-			text := "composition X {\n    instrument " + p.Instrument + "\n    meter " + p.Meter + "\n"
+			text := "composition X {\n    instrument " + p.Instrument + "\n    meter " + p.Meter + "\n    tempo " + strconv.Itoa(max(p.Tempo, 90*(1-min(p.Tempo, 1)))) + "\n"
 			for _, m := range p.Measures {
 				text += "    measure {\n" + m + "\n}\n"
 			}
-			found := Piece(compile(t, "x.muse", text+"}\n").Pieces[0])
+			found := Piece(compile(t, "x.muse", text+"}\n").Pieces[0], Options{})
 			certain := len(found) > 0 && found[0].Certainty == Certain
-			if certain != (p.Expect == "proven") || p.Expect == "ok" && len(found) > 0 {
+			if certain != (p.Expect == "proven") || (p.Expect == "ok") != (len(found) == 0) ||
+				(p.Expect == "hint") != (len(found) > 0 && found[0].Certainty == Hint) {
 				t.Errorf("want %s, got %d findings", p.Expect, len(found))
 			}
 			for _, f := range found {
@@ -79,7 +80,7 @@ func TestExamplesArePlayable(t *testing.T) {
 	for _, f := range files {
 		text, _ := os.ReadFile(f)
 		for _, p := range compile(t, path.Join("examples", filepath.Base(f)), string(text)).Pieces {
-			for _, x := range Piece(p) {
+			for _, x := range Piece(p, Options{}) {
 				t.Errorf("%s measure %d %s: %s %s", filepath.Base(f), x.Measure, x.Player, x.Code, x.Message)
 			}
 		}
@@ -106,7 +107,7 @@ func TestRules(t *testing.T) {
 		{"instrument Banjo\nmeasure 1 { chord G4 D3 G3 B3 D4 whole }", ""},
 	} {
 		var got []string
-		for _, f := range Piece(compile(t, "x.muse", patterns+"composition X {\n"+c.body+"\n}\n").Pieces[0]) {
+		for _, f := range Piece(compile(t, "x.muse", patterns+"composition X {\n"+c.body+"\n}\n").Pieces[0], Options{}) {
 			s := fmt.Sprintf("%s m%d b%s x%d %s", f.Code, f.Measure, f.Beat, f.Count, f.Message)
 			if f.Certainty == Likely {
 				s += " (likely)"
@@ -118,6 +119,41 @@ func TestRules(t *testing.T) {
 		}
 		if s := strings.Join(got, "\n"); s != c.want {
 			t.Errorf("%s\ngot  %s\nwant %s", c.body, s, c.want)
+		}
+	}
+}
+
+// Rules that look at time, at several players, or at taste.
+func TestMoreRules(t *testing.T) {
+	voices := "use Soprano as so\nuse Alto as al\n"
+	for _, c := range []struct{ sets, body, want string }{
+		{"playability", "instrument Flute\ntempo 60\nmeasure 1 { C5 whole tie }\nmeasure 2 { C5 whole tie }\nmeasure 3 { C5 whole tie }\nmeasure 4 { C5 whole }", "P207"},
+		{"playability", "instrument Flute\ntempo 60\nmeasure 1 { C5 half D5 half }\nmeasure 2 { C5 half D5 half }\nmeasure 3 { C5 half D5 half }\nmeasure 4 { C5 half D5 half }", ""},
+		{"playability", "instrument Flute\ntempo 200\nmeasure 1 { { C5 D5 E5 F5 } eighth  { C5 D5 E5 F5 } eighth  { C5 D5 E5 F5 } eighth  { C5 D5 E5 F5 } eighth  rest half }", "P206"},
+		{"playability", "instrument DrumKit\ntempo 60\nmeasure 1 { snare x16 each sixteenth }", ""},
+		{"playability", "instrument DrumKit\ntempo 240\nmeasure 1 { snare x32 each thirtysecond }", "P206"},
+		{"playability", "instrument Violin\nmeasure 1 { chord G#3 D#6 whole }", "P204"},
+		{"playability", "instrument Piano\nmeasure 1 {\nrest half chord C4 C7 half\nalso C1 whole\n}", "P208"},
+		{"theory", "instrument Piano\nkey D major\nmeasure 1 { D4 F#4 A4 F4 }", "T102"},
+		{"theory", "instrument Piano\nkey A minor\nmeasure 1 { E4 F#4 G#4 A4 }", ""},
+		{"theory", "instrument Soprano\nmeasure 1 { C4 half E5 half }", "T103"},
+		{"theory", voices + "measure 1 {\nso. G4 half A4 half\nal. C4 half D4 half\n}", "T101"},
+		{"theory", voices + "measure 1 {\nso. G4 A4 B4 C5\nal. C4 D4 E4 F4\n}", ""},
+		{"theory", voices + "measure 1 {\nso. A4 half G4 half\nal. F4 half C5 half\n}", "T104"},
+		{"arrangement", "instrument Piano\nmeasure 1 { chord C2 E2 G2 whole }", "A101"},
+		{"arrangement", "instrument Piano\nmeasure 1 { chord C2 G2 C4 E4 whole }", ""},
+	} {
+		head, body := "", c.body
+		if rest, ok := strings.CutPrefix(body, voices); ok {
+			head, body = voices, rest
+		}
+		var got []string
+		for _, f := range Piece(compile(t, "x.muse", head+"composition X {\n"+body+"\n}\n").Pieces[0], Options{Sets: []string{c.sets}}) {
+			t.Log(f.Code, f.Message)
+			got = append(got, f.Code)
+		}
+		if s := strings.Join(got, " "); s != c.want {
+			t.Errorf("%s\ngot %q, want %q", c.body, s, c.want)
 		}
 	}
 }

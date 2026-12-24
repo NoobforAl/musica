@@ -29,7 +29,10 @@ func TestLint(t *testing.T) {
 		{"", 0, []string{"warning P101: D2 is too low for a guitar.", "C9 is too high", "A8 is too high", "Used here: hard.muse, line 4", "A flute plays one note", "An oboe plays one note", "5 warnings"}},
 		{"[lint.severity]\nP101 = \"off\"\n", 0, []string{"2 warnings"}},
 		{"[lint.severity]\nP202 = \"error\"\n", 1, []string{"error P202"}},
-		{"[lint]\nprofile = \"advanced\"\n", 1, []string{`does not know "lint.profile"`}},
+		{"[lint]\nprofile = \"advanced\"\n", 0, []string{"5 warnings"}},
+		{"[lint]\nprofile = \"expert\"\n", 1, []string{"beginner, intermediate, advanced or professional"}},
+		{"[lint]\nrules = [\"taste\"]\n", 1, []string{"playability, arrangement, theory"}},
+		{"[lint.limits]\npiano = 99\n", 1, []string{"1 to 24 semitones"}},
 	} {
 		write("muse.toml", c.toml)
 		code, out := muse("lint hard.muse")
@@ -40,6 +43,18 @@ func TestLint(t *testing.T) {
 			if !strings.Contains(out, w) {
 				t.Errorf("%q: no %q in\n%s", c.toml, w, out)
 			}
+		}
+	}
+	write("muse.toml", "[lint]\nprofile = \"professional\"\n")
+	write("wide.muse", "composition X {\n    instrument Piano\n    measure 1 { chord C2 E3 C5 E6 whole }\n}\n")
+	for args, want := range map[string]string{
+		"lint wide.muse":                           "no warnings",
+		"lint --profile intermediate wide.muse":    "Likely, for an intermediate player",
+		"lint --profile=beginner --json wide.muse": `"code":"P204"`,
+		"lint --profile expert wide.muse":          "the profile can be",
+	} {
+		if _, out := muse(args); !strings.Contains(out, want) {
+			t.Errorf("muse %s: %s", args, out)
 		}
 	}
 	for args, want := range map[string]string{

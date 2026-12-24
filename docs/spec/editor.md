@@ -35,7 +35,7 @@ If the server has these, `capabilities.experimental` has `museMusic`, `museScore
 
 In the pictures, the `id` of a note begins with `m`, then the first and last byte of its place in the text: `m120-125-3-1`. This is how a click finds the text, and how sounding notes are marked.
 
-The setting `playability` (true or false) comes in `initializationOptions`, or later as `muse.playability` in `workspace/didChangeConfiguration`.
+How strict the warnings are comes from [muse.toml](../design/06-linter-playability.md#controlling-the-linter). The setting `playability` (true or false) comes in `initializationOptions`, or later as `muse.playability` in `workspace/didChangeConfiguration`.
 
 With `MUSE_SILENT=1`, everything works but nothing is heard. Tests use it.
 
