@@ -21,6 +21,7 @@ Six mechanism families, player profiles, arrangement checks and optional theory 
 - Profiles: beginner, intermediate, advanced, professional, custom.
 - Arrangement checks: number of players, instrument changes, crowded registers.
 - Optional rules: voice leading, key consistency, large leaps.
+- `pluck` for any chord, tuning and fretted instrument, not only the built-in shapes.
 - Chords by name, such as `gt."Em" strum`: Muse picks a playable shape for the instrument. The exact syntax must not clash with sung text.
 - `muse lint --profile`, and machine-readable output.
 

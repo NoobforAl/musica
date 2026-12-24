@@ -20,6 +20,7 @@ Multiple files in one project. No remote packages.
 - `pattern` with inputs and defaults; patterns using patterns.
 - `up`, `down`, `stretched`, `reversed`, `mirrored`.
 - `repeat` with endings; `section` and `order`.
+- `pluck` for guitar, with the [built-in chord shapes](spec/instruments.md#guitar-chord-shapes).
 - `use` for other files, and `muse.toml` with authors and licence.
 - `muse view`, and `muse fmt --by part` or `--by measure`.
 - `main` and `play`: start by measure, second or relative position; volume, pan, repeat, `for` with `cut`; shared or own tempo.

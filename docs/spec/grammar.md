@@ -166,6 +166,7 @@ Both forms mean the same, and both can have a short name: `use Soprano as so`.
 | Goal | Write |
 |---|---|
 | Chord | `chord D4 F4 A4 half` |
+| Guitar chord, string by string | `guitar.pluck D 4 3 2 1 2 3` |
 | Rest | `rest quarter` |
 | Repeat | `repeat 4 { measure { … } }` or `repeat 4 { D4 eighth }` |
 | Different endings | `repeat 2 { … ending 1 { … } ending 2 { … } }` |
@@ -219,6 +220,7 @@ line         = [ "then" | "also" ] item { item } | sings ;
 sings        = "sings" [ "verse" integer ] string ;
 item         = { PREFIX } ( sound [ length ] { mark } [ TIMES ]
                           | group [ TIMES ] | repeatnotes
+                          | "pluck" CHORDNAME integer { integer } [ TIMES ]
                           | "same" [ "as" "measure" integer ]
                           | dynamic | "cresc" | "dim" )
              | "each" length { mark } ;
@@ -275,6 +277,7 @@ name         = CAPNAME | LOWNAME ;
 | `LENGTH` | `whole half quarter eighth sixteenth thirtysecond` or `w h q e s t`, with an optional dot | `quarter`, `q.` |
 | `INTERVAL` | A word or its short form | `perfectFifth`, `P5` |
 | `PREFIX` | A name and a dot; spaces may follow, to line up columns | `vi.` |
+| `CHORDNAME` | `A` to `G`, optional `#` or `b`, optional `m`, `7`, `m7`, `maj7` | `D`, `Em`, `B7` |
 | `TIMES` | `x` and a number | `x8` |
 | `CAPNAME` | Starts with a capital | `Arpeggio` |
 | `LOWNAME` | Starts with a small letter | `root`, `kick` |
@@ -293,7 +296,8 @@ name         = CAPNAME | LOWNAME ;
 9. A loudness word alone on a line covers a block (`wide` in the grammar). In a measure it must come before the notes.
 10. A `tie` must lead to the same note, by the same player, straight after it.
 11. A short name cannot look like a length, such as `q`.
-12. A pattern that is longer than a measure must be the only thing its instrument plays there. It continues into the next measures, where that instrument must have nothing written.
+12. After `pluck` and a chord name, numbers are strings, not beats: 1 is the thinnest, 6 the thickest. For lengths use `each eighth`, or let the notes share the measure.
+13. A pattern that is longer than a measure must be the only thing its instrument plays there. It continues into the next measures, where that instrument must have nothing written.
 
 ## Open points
 
@@ -301,4 +305,6 @@ name         = CAPNAME | LOWNAME ;
 |---|---|
 | What is one beat in 6/8 or 12/8? | The lower number: an eighth. Musicians usually feel a dotted quarter |
 | One word line for several singers | Not allowed; each singer has their own |
+| Two strings plucked at once | Not designed; use `chord` for now |
+| Guitar chords beyond the [built-in shapes](instruments.md#guitar-chord-shapes) | Not designed |
 | Curved slur lines | `legato` only |

@@ -1,0 +1,8 @@
+// Expected: error in measure 1. String 6 is not played in a D chord.
+// Muse suggests: string 4, the lowest string of this chord.
+use Guitar as guitar
+
+composition WrongString {
+    meter 6/8
+    measure 1 { guitar.pluck D  6 3 2 1 2 3 }
+}

@@ -69,6 +69,7 @@ Each of these is followed by `{ }`.
 | `rest` | Silence |
 | `chord D4 F4 A4 half` | Notes together |
 | `D4 x3` | The same note three times |
+| `pluck D 4 3 2 1 2 3` | Guitar: hold a D chord and play these strings in this order |
 | `{ C5 D5 E5 } quarter` | Three notes in the time of one quarter |
 
 ## Lengths

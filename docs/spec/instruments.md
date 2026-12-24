@@ -191,6 +191,31 @@ composition Groove {
 
 The sax part is written at sounding pitch. Muse transposes it for the player when printing.
 
+## Guitar chord shapes
+
+Used by `pluck`, for `Guitar` and `ElectricGuitar` in standard tuning. Each number is a fret, `0` is an open string, and `–` is a string that is not played.
+
+| Chord | 6 (E2) | 5 (A2) | 4 (D3) | 3 (G3) | 2 (B3) | 1 (E4) |
+|---|---|---|---|---|---|---|
+| `A` | – | 0 | 2 | 2 | 2 | 0 |
+| `Am` | – | 0 | 2 | 2 | 1 | 0 |
+| `A7` | – | 0 | 2 | 0 | 2 | 0 |
+| `B7` | – | 2 | 1 | 2 | 0 | 2 |
+| `Bm` | – | 2 | 4 | 4 | 3 | 2 |
+| `C` | – | 3 | 2 | 0 | 1 | 0 |
+| `C7` | – | 3 | 2 | 3 | 1 | 0 |
+| `D` | – | – | 0 | 2 | 3 | 2 |
+| `Dm` | – | – | 0 | 2 | 3 | 1 |
+| `D7` | – | – | 0 | 2 | 1 | 2 |
+| `E` | 0 | 2 | 2 | 1 | 0 | 0 |
+| `Em` | 0 | 2 | 2 | 0 | 0 | 0 |
+| `E7` | 0 | 2 | 0 | 1 | 0 | 0 |
+| `F` | 1 | 3 | 3 | 2 | 1 | 1 |
+| `G` | 3 | 2 | 0 | 0 | 0 | 3 |
+| `G7` | 3 | 2 | 0 | 0 | 0 | 1 |
+
+Each string rings until it is plucked again or the chord changes. The printed lengths stay as written.
+
 ## Sound sources
 
 | Source | Licence |

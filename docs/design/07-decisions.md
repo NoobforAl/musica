@@ -56,6 +56,7 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | Words are syllables attached to notes | They must be checked, printed and later sung |
 | 2026-12-24 | No sung Latin is promised. Phase 10E tests an Italian voice first | No Latin support was found in OpenUtau |
 | 2026-12-24 | Credits and licences are part of the piece, the project and every export | Owner's request; the Requiem's source gives two different licence statements |
+| 2026-12-24 | `pluck D 4 3 2 1 2 3`: a guitar chord and the order of its strings | Requested by the owner; it is how guitarists learn finger-picking |
 
 ## Decisions the project owner must make
 
