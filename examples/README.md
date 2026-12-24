@@ -13,7 +13,7 @@ Pieces to read, to judge the language. **Muse cannot play them yet.**
 | [07 Requiem](07-requiem.muse) | **Hard:** 21 measures of Mozart's "Dies irae", written by measure, for 4 singers, strings, organ and timpani |
 | [08 Singing](08-singing.muse) | Voices and sung words |
 | [09 Loudness](09-loudness.muse) | Who a loudness word covers; two hands on one piano |
-| [10 Guitar frets](10-guitar-frets.muse) | Strings and fret numbers, like guitar tab |
+| [10 Guitar fingers](10-guitar-fingers.muse) | A finger-picking exercise with the A and D chords |
 
 The notes of the Requiem come from the [Mutopia Project](https://www.mutopiaproject.org) edition; its `credits` give the details. Winds and brass are left out.
 

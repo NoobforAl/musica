@@ -69,7 +69,6 @@ Each of these is followed by `{ }`.
 | `rest` | Silence |
 | `chord D4 F4 A4 half` | Notes together |
 | `D4 x3` | The same note three times |
-| `string D3 4 3 2` | Frets 4, 3 and 2 on the D string; `0` is the open string |
 | `{ C5 D5 E5 } quarter` | Three notes in the time of one quarter |
 
 ## Lengths

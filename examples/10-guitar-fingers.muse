@@ -1,0 +1,26 @@
+// Classical guitar exercise: a calm melody with two chords, A and D.
+// Pluck one string at a time: P i m a m i.
+//   P = thumb, i = index, m = middle, a = ring finger
+use Guitar as guitarClassic
+
+pattern Fingers(thumb, index, middle, ring) {
+    thumb index middle ring middle index each eighth
+}
+
+composition "Calm A and D" {
+    tempo quarter. = 50    // slow: two beats in each measure
+    meter 6/8
+    key A major
+
+    p    // soft
+
+    repeat 4 {
+        // A chord, strings 5 3 2 1 2 3
+        measure { guitarClassic. Fingers(A2, A3, C#4, E4) }
+        measure { guitarClassic. Fingers(A2, A3, C#4, E4) }
+
+        // D chord, strings 4 3 2 1 2 3
+        measure { guitarClassic. Fingers(D3, A3, D4, F#4) }
+        measure { guitarClassic. Fingers(D3, A3, D4, F#4) }
+    }
+}
