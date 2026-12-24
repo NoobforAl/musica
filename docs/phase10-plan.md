@@ -17,7 +17,7 @@ Five independent releases. Choose the order from user demand; the order below is
 
 | Release | Contents | Effort |
 |---|---|---|
-| **10A: Mixing** | Audio tracks and clips, fades, buses, automation, reverb, EQ, compressor, limiter, loudness report, FLAC and separate track export | 2 |
+| **10A: Mixing** | Audio tracks and clips, fades, buses, automation, reverb, EQ, compressor, limiter, loudness report and separate track export | 2 |
 | **10B: Expression** | Swing, seeded humanisation, phrase shaping, better legato | 1 to 2 |
 | **10C: Plugins** | CLAP instruments and effects, then VST3 | 2 to 3 |
 | **10D: Live** | Re-evaluating while playing, endless repeats, MIDI input | 2 to 3 |
@@ -30,7 +30,7 @@ Five independent releases. Choose the order from user demand; the order below is
 2. Buses, sends and automation in the plan and engine.
 3. Effects, each behind one interface.
 4. Loudness and peak measurement.
-5. FLAC writing and separate track export.
+5. Separate track export.
 
 **10B**
 1. Seeded timing and velocity variation in the performer.
@@ -65,7 +65,7 @@ Five independent releases. Choose the order from user demand; the order below is
 
 ## Recommended libraries
 
-FFTConvolver, DaisySP or cycfi/q, libebur128, libFLAC, Signalsmith Stretch, CLAP, VST3 SDK 3.8 or later (MIT), libremidi. See [audio tools](design/10-audio-tools.md).
+FFTConvolver, DaisySP or cycfi/q, libebur128, Signalsmith Stretch, CLAP, VST3 SDK 3.8 or later (MIT), libremidi. See [audio tools](design/10-audio-tools.md).
 
 ## Deliverables
 

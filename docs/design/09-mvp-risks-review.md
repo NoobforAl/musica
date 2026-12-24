@@ -21,7 +21,7 @@ The MVP is the result of **phases 1 to 4**. It answers one question: *will a mus
 - Fingering-based playability and theory rules (phase 6).
 - Language server (phase 8).
 - Remote packages and registry (phase 9).
-- Effects, automation, plugins, FLAC and live mode (phase 10).
+- Effects, automation, plugins and live mode (phase 10).
 - A GUI, audio recording, machine-learned generation, physical modelling and native code generation: not planned.
 
 ## Developer experience
@@ -90,6 +90,7 @@ Messages use musical terms: "bar 5 has 3½ beats but 4/4 needs 4", never "unexpe
 |---|---|---|
 | miniaudio | Public domain / MIT-0 | None |
 | sfizz | BSD-2-Clause, with several bundled dependencies | Include all notices |
+| FFmpeg | LGPL-3.0 build | Separate, replaceable files; notices; offer the source. [Rules](../dependencies.md#ffmpeg-rules) |
 | FlatBuffers | Apache-2.0 | Include notice |
 | FluidSynth | LGPL-2.1 | Dynamic linking, replaceable library, notices |
 | Verovio | LGPL-3.0 | Keep as a separate program |

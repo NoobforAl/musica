@@ -58,6 +58,8 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-24 | Credits and licences are part of the piece, the project and every export | Owner's request; the Requiem's source gives two different licence statements |
 | 2026-12-24 | `pluck D 4 3 2 1 2 3`: a guitar chord and the order of its strings | Requested by the owner; it is how guitarists learn finger-picking |
 | 2026-12-24 | nlohmann/json reads the plan in the engine; `gomidi/midi` and `BurntSushi/toml` in Go | JSON comes before FlatBuffers (row 19), so the engine needs a reader. [Packages](../dependencies.md) |
+| 2026-12-24 | FFmpeg reads and writes sound files, as LGPL shared libraries. Replaces miniaudio's readers and the planned libFLAC | Requested by the owner; covers far more formats. [Rules](../dependencies.md#ffmpeg-rules) |
+| 2026-12-24 | Catch2 for C++ tests | Tolerances, many inputs for one test, and speed measurement |
 
 ## Decisions the project owner must make
 

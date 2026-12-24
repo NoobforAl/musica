@@ -9,13 +9,21 @@ option(MUSE_TESTS "Build the engine tests" ON)
 
 include(cmake/dependencies.cmake)
 
+add_library(muse_media STATIC src/media/audio_file.cpp)
+target_include_directories(muse_media PUBLIC src)
+target_link_libraries(muse_media PRIVATE muse_ffmpeg)
+
 add_executable(muse-engine src/main.cpp)
 target_compile_definitions(muse-engine PRIVATE MUSE_ENGINE_VERSION="${PROJECT_VERSION}-dev")
+target_link_libraries(muse-engine PRIVATE muse_media)
+muse_copy_ffmpeg(muse-engine)
 
 if(MUSE_TESTS)
     enable_testing()
-    add_executable(muse-deps-test tests/deps_test.cpp)
-    target_link_libraries(muse-deps-test PRIVATE
-        muse_miniaudio sfizz::static nlohmann_json::nlohmann_json muse_doctest)
-    add_test(NAME deps COMMAND muse-deps-test)
+    include(Catch)
+    add_executable(muse-tests tests/libraries_test.cpp tests/audio_file_test.cpp)
+    target_link_libraries(muse-tests PRIVATE
+        muse_media muse_miniaudio sfizz::static nlohmann_json::nlohmann_json Catch2::Catch2WithMain)
+    muse_copy_ffmpeg(muse-tests)
+    catch_discover_tests(muse-tests)
 endif()

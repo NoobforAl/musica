@@ -1,6 +1,6 @@
 # Packages Muse Uses
 
-Every third-party package in the project, checked on 2026-12-24. None of them needs payment, and none is GPL, LGPL or AGPL.
+Every third-party package in the project, checked on 2026-12-24. None of them needs payment, and none is GPL or AGPL. One, **FFmpeg, is LGPL** and has [rules to follow](#ffmpeg-rules).
 
 Each package has a small test that uses it for its real job, so an update that breaks something is noticed.
 
@@ -18,12 +18,54 @@ Everything else in Go uses the standard library: the parser, the checker, JSON a
 
 | Package | Version | Licence | Used for | Phase |
 |---|---|---|---|---|
-| [miniaudio](https://github.com/mackron/miniaudio) | 0.11.26 | MIT-0 or public domain | Speakers; reading and writing audio files | 3 |
+| [miniaudio](https://github.com/mackron/miniaudio) | 0.11.26 | MIT-0 or public domain | Speakers, and plain WAV files | 3 |
+| [FFmpeg](https://ffmpeg.org) | 9.1, [LGPL shared build](https://github.com/FFmpeg-Builds/FFmpeg-Builds) of 2026-11-30 | LGPL-3.0 | Reading and writing MP3, AAC, Opus, Ogg, FLAC; sound from video files; changing the sample rate | 3 |
 | [sfizz](https://github.com/sfztools/sfizz) | Commit `d55c538`, 2026-12-23 | BSD-2-Clause | Playing instruments from recorded sounds (SFZ) | 3 |
 | [nlohmann/json](https://github.com/nlohmann/json) | 3.12.0 | MIT | Reading the music sent by the Go program | 3 |
-| [doctest](https://github.com/doctest/doctest) | 2.5.3 | MIT | Tests only | 3 |
+| [Catch2](https://github.com/catchorg/Catch2) | 3.16.1 | BSL-1.0 | Tests only | 3 |
 
 **sfizz is pinned to a commit** because its last release is from January 2024.
+
+**Why Catch2** and not doctest or GoogleTest: it compares numbers within a tolerance, runs one test over many notes or formats, and measures speed. Sound tests need all three. sfizz uses it too.
+
+### Who does what
+
+| Job | Package |
+|---|---|
+| Turn notes into sound | sfizz |
+| Send sound to the speakers | miniaudio |
+| Read or write a sound file | FFmpeg, through `engine/src/media` |
+
+Only `engine/src/media` may use FFmpeg directly.
+
+### Are the sound packages good enough?
+
+Measured on one Windows PC. The tests repeat these checks, except the last three rows.
+
+| Check | Result |
+|---|---|
+| sfizz: pitch, from E2 to E6 | Within 0.5 cents. People notice about 5 **[Background]** |
+| sfizz: a recording moved up a fifth or down a fourth | Same accuracy; unwanted sound at least 60 dB quieter |
+| sfizz: same music twice | Exactly the same sound |
+| FFmpeg: MP3, M4A, Opus, Ogg, FLAC and WAV, written and read back | Right pitch, length, channels and tags |
+| sfizz: 64 notes at once | About 10 times faster than needed |
+| miniaudio: real output | Opened the PC's headphones |
+| All together: the [guitar exercise](../examples/10-guitar-fingers.muse) on a recorded guitar, saved as MP3 | All 96 notes found at the right pitch |
+
+Numbers cannot say whether an instrument sounds *beautiful*. That depends on the recordings, and people must listen. Linux and macOS are not tested yet.
+
+### FFmpeg rules
+
+FFmpeg's licence depends on how it was built. For Muse:
+
+1. **Only an LGPL build**, never one made with `--enable-gpl`. A test fails if the licence is wrong. Many ready-made copies, including the common Windows download and probably Homebrew's, are GPL.
+2. **Keep it as separate files** (`.dll`, `.so`), so that people can replace it.
+3. **When releasing Muse:** include its licence, say that Muse uses it, and offer the source code of that exact build.
+4. AAC (`.m4a`) may need a patent licence in some countries for a commercial product **[Background]**. Ask a specialist, or leave AAC out.
+
+FFmpeg opens files from strangers, so Muse lets it read local files only. A playlist cannot make it open an internet address; a test checks this.
+
+This build also contains video features that Muse does not need, which makes it large. Before the first release, make a smaller sound-only build. The download used here is kept by its publisher for about two years, so that must happen before late 2028.
 
 ### Brought in by sfizz
 
@@ -60,11 +102,19 @@ You need Go 1.27, CMake 3.28, Ninja and a C++20 compiler.
 # Go
 go test ./internal/deps/
 
-# C++ (the first run takes a few minutes and uses about 200 MB of disk space)
-cmake -S engine -B engine/build/deps -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
-ninja -C engine/build/deps
-engine/build/deps/muse-deps-test
+# C++ (the first build takes about 4 minutes and uses about 0.6 GB of disk space)
+cmake -S engine -B engine/build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+ninja -C engine/build/release
+
+engine/build/release/muse-tests              # all tests
+engine/build/release/muse-tests "[speakers]" # opens your speakers, plays silence
+engine/build/release/muse-tests "[speed]"    # measures speed
+
+# Convert a sound file
+engine/build/release/muse-engine convert song.wav song.mp3
 ```
+
+On macOS, also give `-DMUSE_FFMPEG_ROOT=` with the folder of your own LGPL build.
 
 Every C++ download, including the ones for sfizz, is fixed to an exact commit and checked against a SHA-256 sum. If a file changes, the build stops.
 

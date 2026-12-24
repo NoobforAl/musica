@@ -7,19 +7,18 @@ Which C++ libraries and sound libraries Muse can use. Licences and activity were
 | Job | Choice | Licence | Phase |
 |---|---|---|---|
 | Speakers, device access | **miniaudio** | Public domain / MIT-0 | 3 |
-| Read WAV, FLAC, MP3 | **miniaudio** (built in) | Same | 3 |
+| Read and write MP3, AAC, Opus, Ogg, FLAC; change sample rate | **FFmpeg**, LGPL shared build | LGPL-3.0 | 3 |
 | Write WAV | **miniaudio** | Same | 3 |
 | Play SFZ instruments | **sfizz** | BSD-2-Clause | 3 |
 | Play SF2/SF3 | **FluidSynth** | LGPL-2.1 | 5 |
 | Reverb | **FFTConvolver** (convolution) or **DaisySP** (algorithmic) | MIT / MIT | 10 |
 | Filters, EQ, compressor, delay | **DaisySP** or **cycfi/q** | MIT / MIT | 10 |
 | Loudness measurement | **libebur128** | MIT | 10 |
-| Write FLAC | **libFLAC** | BSD-style, library only | 10 |
 | Time stretching | **Signalsmith Stretch** | MIT | 10 |
 | Plugin hosting | **CLAP** headers | MIT | 10 |
 | Live MIDI input | **libremidi** or **RtMidi** | BSD-2-Clause / MIT-style | 10 |
 
-Phase 3 needs only **two** audio libraries: miniaudio and sfizz. Add the rest when their phase needs them.
+Phase 3 needs **three** audio libraries: miniaudio, sfizz and FFmpeg. All are set up and [tested](../dependencies.md). Add the rest when their phase needs them.
 
 ## Why no single "perfect" library
 
@@ -123,7 +122,7 @@ A CC BY sample library requires credit when the *samples* are redistributed. How
 | **Audacity** | Trimming and inspecting samples |
 | **Sforzando** | A second SFZ player to compare with sfizz |
 | **REAPER** | Checking exported MIDI and audio |
-| **ffmpeg / ffprobe** | Converting and inspecting files in development scripts |
+| **ffmpeg / ffprobe** programs | Inspecting files by hand |
 
 These are development aids, not dependencies. **[Background]**
 

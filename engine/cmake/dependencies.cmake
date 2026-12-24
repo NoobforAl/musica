@@ -70,13 +70,55 @@ if(UNIX)
     target_link_libraries(muse_miniaudio PUBLIC Threads::Threads ${CMAKE_DL_LIBS} m)
 endif()
 
+# Reads and writes MP3, AAC, Opus, FLAC and other formats.
+# LGPL: use it only as separate shared libraries, never linked statically, and
+# never use a build made with --enable-gpl. A test checks this.
+set(MUSE_FFMPEG_ROOT "" CACHE PATH "Folder of an LGPL shared FFmpeg build (include, lib, bin)")
+if(NOT MUSE_FFMPEG_ROOT)
+    set(build https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55)
+    if(WIN32 AND CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64")
+        set(file winarm64-lgpl-shared-9.1.zip)
+        set(sum 91171f33f07b04caa67289f8b84f95f67f33ced6a508def30188d635eb081a8e)
+    elseif(WIN32)
+        set(file win64-lgpl-shared-9.1.zip)
+        set(sum 6a8af335105d39a89a4314b03d913e5e2d37a54301ba3c88e9d4a02b04fdced7)
+    elseif(LINUX AND CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+        set(file linuxarm64-lgpl-shared-9.1.tar.xz)
+        set(sum db3966c106193787308e1fcbdd3d5357f837c1fc51c3d48c2275fcc912ea9f59)
+    elseif(LINUX)
+        set(file linux64-lgpl-shared-9.1.tar.xz)
+        set(sum aa4a7da5ba80ffa819dd4eed785a40a5b3e28b513d72e48670208ec8f2afbbfc)
+    else()
+        message(FATAL_ERROR "Set MUSE_FFMPEG_ROOT to an LGPL shared build of FFmpeg 9.1")
+    endif()
+    FetchContent_Declare(ffmpeg URL ${build}-${file} URL_HASH SHA256=${sum})
+    FetchContent_MakeAvailable(ffmpeg)
+    set(MUSE_FFMPEG_ROOT ${ffmpeg_SOURCE_DIR})
+endif()
+
+add_library(muse_ffmpeg INTERFACE)
+target_include_directories(muse_ffmpeg SYSTEM INTERFACE ${MUSE_FFMPEG_ROOT}/include)
+foreach(part avformat avcodec swresample avutil)
+    find_library(MUSE_${part} ${part} PATHS ${MUSE_FFMPEG_ROOT}/lib NO_DEFAULT_PATH REQUIRED)
+    target_link_libraries(muse_ffmpeg INTERFACE ${MUSE_${part}})
+endforeach()
+
+# On Windows the DLL files must sit beside the program.
+function(muse_copy_ffmpeg target)
+    if(WIN32)
+        file(GLOB dlls ${MUSE_FFMPEG_ROOT}/bin/avformat-*.dll ${MUSE_FFMPEG_ROOT}/bin/avcodec-*.dll
+            ${MUSE_FFMPEG_ROOT}/bin/swresample-*.dll ${MUSE_FFMPEG_ROOT}/bin/avutil-*.dll)
+        add_custom_command(TARGET ${target} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${dlls} $<TARGET_FILE_DIR:${target}>)
+    endif()
+endfunction()
+
 if(MUSE_TESTS)
-    # Test runner. MIT.
-    FetchContent_Declare(doctest
-        URL https://github.com/doctest/doctest/archive/2d0a9359a60c51affe2a9bebb1be1dca47868151.tar.gz # 2.5.3
-        URL_HASH SHA256=e64542c4ea68e9f381ccf6eae924cfdd652567c87c142d76fe92644fb4608149
-        SOURCE_SUBDIR do-not-use-its-cmake)
-    FetchContent_MakeAvailable(doctest)
-    add_library(muse_doctest INTERFACE)
-    target_include_directories(muse_doctest SYSTEM INTERFACE ${doctest_SOURCE_DIR})
+    # Test runner, with sound-friendly comparisons and speed measurements. Boost 1.0.
+    FetchContent_Declare(Catch2
+        URL https://github.com/catchorg/Catch2/archive/08092139210881f01a34e60c5f2fd6afa0ea4024.tar.gz # 3.16.1
+        URL_HASH SHA256=c66daf9f31712f673ebdffb074c90b5d7e61ea50adc6a1d2db95e798af027940
+        EXCLUDE_FROM_ALL)
+    FetchContent_MakeAvailable(Catch2)
+    list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 endif()

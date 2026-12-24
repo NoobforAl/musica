@@ -49,7 +49,7 @@ Do task 3 before the engine. MIDI makes the performer testable in any existing p
 
 ## Recommended libraries
 
-miniaudio, sfizz (pinned commit), nlohmann/json, doctest and `gomidi/midi`. All are set up and tested; see [packages](dependencies.md).
+miniaudio, sfizz (pinned commit), FFmpeg, nlohmann/json, Catch2 and `gomidi/midi`. All are set up and tested; see [packages](dependencies.md).
 
 ## Deliverables
 
@@ -95,4 +95,4 @@ After task 2 fixes the plan format, Go (1, 3) and C++ (4, 6 to 9) proceed separa
 
 ## Deferred
 
-Effects, FLAC writing, SF2, streaming samples, clips, arrangements, live MIDI input.
+Effects, SF2, streaming samples, clips, arrangements, live MIDI input.

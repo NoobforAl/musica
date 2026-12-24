@@ -13,8 +13,8 @@ Needs Go 1.27+. The audio engine also needs CMake 3.28+, Ninja and a C++20 compi
 go test ./...
 go run ./cmd/muse version
 
-cmake -S engine -B engine/build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build engine/build
+cmake -S engine -B engine/build/release -G Ninja -DCMAKE_BUILD_TYPE=Release
+ninja -C engine/build/release
 ```
 
 ## Layout
