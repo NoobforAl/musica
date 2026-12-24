@@ -37,4 +37,4 @@ What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engi
 
 **Rounding:** a note begins at the sample nearest to `start` and ends at the one nearest to `start + length`. It lasts at least one sample. At the same sample, notes end before others begin.
 
-**Why JSON and not FlatBuffers:** loading is fast enough; see the [measurements](../phase3-plan.md#results). FlatBuffers stays possible.
+**Why JSON and not FlatBuffers:** loading is fast enough; see the [measurements](../open-checks.md#measurements). FlatBuffers stays possible.

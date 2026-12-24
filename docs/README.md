@@ -2,7 +2,7 @@
 
 Muse is a text language for composing music. One source file can be played, exported, printed as sheet music, and checked for whether people can actually perform it.
 
-**Status:** phase 1. The technical [experiments](phase1/experiments.md) passed; the [musician test](phase1/README.md) is ready to run. No language features are implemented. Research date: December 2026.
+**Status:** phases 1 to 3 are built: Muse checks music, plays it and saves it as sound or MIDI. Phase 4 is next. Some [checks](open-checks.md) are still open, above all the [musician test](phase1/README.md). Research date: December 2026.
 
 ## Summary
 
@@ -34,9 +34,9 @@ composition Hello {
 
 | Phase | Result | Complexity | Effort |
 |---|---|---|---|
-| [1. Validation](phase1-plan.md) | Tested ideas, frozen specification | Medium | 1 |
-| [2. Compiler core](phase2-plan.md) | Checks and formats music | High | 3 |
-| [3. First sound](phase3-plan.md) | Plays, renders, exports MIDI | High | 3 |
+| 1. Validation (built) | Tested ideas, frozen specification | Medium | 1 |
+| 2. Compiler core (built) | Checks and formats music | High | 3 |
+| 3. First sound (built) | Plays, renders, exports MIDI | High | 3 |
 | [4. Reuse and MVP](phase4-plan.md) | **v0.1:** patterns, `main`, first warnings | High | 3 |
 | [5. Instruments](phase5-plan.md) | User-defined instruments | High | 2–3 |
 | [6. Playability](phase6-plan.md) | Fingering and theory analysis | Very High | 4 |
@@ -97,7 +97,7 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 
 ## What the owner needs to do
 
-1. Find 5 to 8 musicians for the [first test](phase1/README.md). Phase 2 waits for it.
+1. Find 5 to 8 musicians for the [first test](phase1/README.md). The language can still change until then.
 2. Choose a new name before public release and check its trademarks. "Muse" is a working title that overlaps with Muse Group, which owns MuseScore, and with several existing music projects.
 
 ## Where each requested report section is
