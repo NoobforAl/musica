@@ -191,7 +191,11 @@ OVERTONES = {"Timpani": 1}  # the other tones of a drum are not multiples of its
 # How far a tone must have grown, next to its full loudness, where Muse begins to play it.
 # Singers and string sections grow slowly, and would seem late.
 GROWN = {"Soprano": 0.6, "Alto": 0.6, "Tenor": 0.6, "Bass": 0.6,
-         "Violins": 0.35, "Viola": 0.35, "Cello": 0.35, "Contrabass": 0.35}
+         "Organ": 0.5, "Violins": 0.35, "Viola": 0.35, "Cello": 0.35, "Contrabass": 0.35}
+
+
+# Struck and plucked strings die away by themselves. The pipes of an organ stop at once.
+RING = {"Harp": 12, "Timpani": 12, "Organ": 0.3, "pluck": 2}
 
 
 def measure(source, path, key, overtones, short, grown):
@@ -247,15 +251,19 @@ def choir(part, vowel):
                 loud, letter, sharp, octave = found.groups()
                 key = 12 * (int(octave) + 1) + "C D EF G A B".index(letter) + len(sharp)
                 out.append((path, key, *{"p": (0, 55), "mf": (56, 84), "f": (85, 127)}[loud], 1))
-    return out, "0.55"
+    return out, "0.3"
 
 
-def even(name, source, regions, release, short=False):
-    """A new SFZ file in which all recordings are equally loud, in tune and on time."""
+def even(name, source, regions, release, short=False, ring=0.5):
+    """A new SFZ file in which all recordings are equally loud, in tune and on time.
+
+    ring is the longest time in seconds that a note may sound after its end. More would cover
+    the next notes."""
     with ThreadPoolExecutor(6) as pool:
         grown = GROWN.get(name, 0.2 if short else 0.1)
         found = dict(zip([r[0] for r in regions], pool.map(
             lambda r: measure(source, r[0], r[1], OVERTONES.get(name, 3), short, grown), regions), strict=True))
+    release = min(float(release), ring)
     about = SOURCES[source][2]
     out = [f"// {name}: {about['name']}, {about['licence']}, {about['page']}",
            "// SFZ file made for Muse.",
@@ -299,9 +307,9 @@ def texts(name, source, sfz):
         regions, release = regions_of(sfz, False if sfz in SOFT else None)
         if sfz in SOFT:
             regions += regions_of(SOFT[sfz], True)[0]
-        out = {"": even(name, source, regions, release)}
+        out = {"": even(name, source, regions, release, ring=RING.get(name, 0.5))}
         for style, other in STYLES.get(name, {}).items():
-            out[style] = even(name, source, *regions_of(other), style != "tremolo")
+            out[style] = even(name, source, *regions_of(other), style != "tremolo", RING.get(style, 0.5))
         return out
     if source == "choir":
         out = {vowel: even(name, source, *choir(sfz, vowel)) for vowel in VOWELS}

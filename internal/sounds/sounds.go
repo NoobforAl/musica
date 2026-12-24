@@ -116,15 +116,34 @@ func (i Instrument) place(folder, path string) string {
 // SFZ returns the instrument's sound file if everything it needs is there.
 func (c *Catalog) SFZ(folder, name string) (string, bool) {
 	i, ok := c.Instruments[name]
-	if !ok || len(i.missing(folder)) > 0 {
+	if !ok {
 		return "", false
+	}
+	missing := i.missing(folder)
+	for _, f := range missing {
+		if f.Text == "" {
+			return "", false
+		}
+	}
+	// Muse brings these itself. After an update of Muse, they may be new.
+	for _, f := range missing {
+		if fetch(context.Background(), "", f, i.place(folder, f.Path)) != nil {
+			return "", false
+		}
 	}
 	return i.place(folder, i.SFZ), true
 }
 
 func (i Instrument) missing(folder string) (out []File) {
 	for _, f := range i.Files {
-		if info, err := os.Stat(i.place(folder, f.Path)); err != nil || info.Size() != f.Size {
+		place := i.place(folder, f.Path)
+		info, err := os.Stat(place)
+		same := err == nil && info.Size() == f.Size
+		if same && f.Text != "" { // a small change may keep the size
+			text, err := os.ReadFile(place)
+			same = err == nil && string(text) == f.Text
+		}
+		if !same {
 			out = append(out, f)
 		}
 	}

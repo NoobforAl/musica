@@ -100,3 +100,23 @@ func TestGet(t *testing.T) {
 		t.Error("went on after a stop")
 	}
 }
+
+// After an update of Muse, its own small files are renewed without a download.
+func TestOwnFilesAreRenewed(t *testing.T) {
+	folder := t.TempDir()
+	c := &Catalog{Instruments: map[string]Instrument{"X": {Source: "s", SFZ: "x.sfz",
+		Files: []File{{Path: "x.sfz", Size: 3, SHA256: sum("new"), Text: "new"}}}}}
+	place := filepath.Join(folder, "s", "x.sfz")
+	if err := os.MkdirAll(filepath.Dir(place), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(place, []byte("old"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := c.SFZ(folder, "X"); !ok {
+		t.Fatal("not ready")
+	}
+	if text, err := os.ReadFile(place); err != nil || string(text) != "new" {
+		t.Errorf("%q %v", text, err)
+	}
+}

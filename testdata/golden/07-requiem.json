@@ -183,8 +183,8 @@
     "tempos": [
      {
       "at": "0",
-      "from": "180",
-      "to": "180",
+      "from": "144",
+      "to": "144",
       "length": "0"
      }
     ],
@@ -247,21 +247,26 @@
      "id": "violin1",
      "instrument": "Violins",
      "label": "Violin I",
+     "volume": "70",
      "pan": "left 30"
     },
     {
      "id": "violin2",
      "instrument": "Violins",
      "label": "Violin II",
+     "volume": "70",
      "pan": "left 10"
     },
     {
      "id": "viola",
-     "instrument": "Viola"
+     "instrument": "Viola",
+     "volume": "80",
+     "pan": "right 30"
     },
     {
      "id": "organ",
-     "instrument": "Organ"
+     "instrument": "Organ",
+     "volume": "80"
     },
     {
      "id": "timpani",

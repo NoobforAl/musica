@@ -31,6 +31,8 @@ private:
     std::vector<float> before_; // the short silence before the first echo
     size_t beforeAt_ = 0;
     float soften_;
+    float deep_;                  // how fast lows_ follows the sound
+    std::array<float, 2> lows_{}; // what is kept out of the room, because deep echoes blur the music
     float level_ = 0;
 };
 

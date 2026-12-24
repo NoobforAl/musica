@@ -8,7 +8,7 @@ What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engi
   "title": "Song",
   "length": 3386880000,
   "gain": 2.5,
-  "room": {"seconds": 1.8, "amount": 0.3},
+  "room": {"seconds": 1.6, "amount": 0.2},
   "tracks": [
     {"name": "Violin", "instrument": "Violin", "synth": "bowed", "sfz": "/sounds/vsco/muse/Violin.sfz", "sfzGain": 2, "gain": 1, "pan": -0.3}
   ],
@@ -23,7 +23,7 @@ What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engi
 | `version` | The engine refuses any other version |
 | `length`, `start` | Time in units of 1/705,600,000 second. They fit every usual sample rate exactly |
 | `gain` | Size of the sound wave; 1 changes nothing |
-| `room` | Optional echo around all tracks: `seconds` until it has died away (60 dB; 0 to 10), and `amount`, its size next to a held sound (0 to 1) |
+| `room` | Optional echo around all tracks: `seconds` until it has died away (60 dB; 0 to 10), and `amount`, its size next to a held sound (0 to 1). Sounds below about 250 Hz get little echo |
 | `pan` | −1 is left, 1 is right |
 | `fade` | Optional, in a track: a list of `at` (time) and `gain`. Between two points the gain changes evenly |
 | `synth` | Built-in sound: `struck` `plucked` `bowed` `blown` `reed` `brass` `organ` `voice` `drums` |

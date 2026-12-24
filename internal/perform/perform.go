@@ -163,7 +163,9 @@ type sound struct {
 	plan.Note
 	note *ir.Note
 	key  theory.Key
-	i    int // place in its chord, from the lowest string or key as written
+	sung bool // starts a syllable
+	held bool // the next note goes on with the same syllable
+	i    int  // place in its chord, from the lowest string or key as written
 	of   int
 }
 
@@ -182,6 +184,7 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played) ([]plan.Note, error) 
 	type place struct{ voice, key int }
 	tied := map[place]int{} // sounds that go on, by place in the list
 	var sounds []sound
+	sings := map[int]int{} // the last sung note of each voice, by place in the list
 	for _, m := range played {
 		w := measures[m.Measure]
 		key := p.Timeline.KeyAt(w.Start)
@@ -208,7 +211,13 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played) ([]plan.Note, error) 
 				if e.Note.Tie {
 					tied[here] = len(sounds)
 				}
-				sounds = append(sounds, sound{n, e.Note, key, i, len(keys)})
+				if e.Syllable != nil {
+					if last, ok := sings[e.Voice]; ok && e.Syllable.Kind == "hold" && sounds[last].Until.Cmp(at) == 0 {
+						sounds[last].held = true
+					}
+					sings[e.Voice] = len(sounds)
+				}
+				sounds = append(sounds, sound{Note: n, note: e.Note, key: key, sung: e.Syllable != nil, i: i, of: len(keys)})
 			}
 			if len(sounds) > maxNotes {
 				return nil, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
@@ -338,6 +347,13 @@ func (s sound) marked() []plan.Note {
 	case marks["staccato"] || marks["muted"]:
 		n.Until = n.At.Add(length.Mul(timing.R(1, 2)))
 	case marks["tenuto"] || marks["legato"]:
+	case s.held: // one syllable on several notes has no gaps
+	case s.sung: // a breath of time, where a singer would say the next consonant
+		gap := length.Div(timing.R(6, 1))
+		if most := timing.R(1, 32); most.Less(gap) {
+			gap = most
+		}
+		n.Until = n.Until.Sub(gap)
 	default: // a small gap, so that repeated notes are heard as two
 		n.Until = n.At.Add(length.Mul(timing.R(19, 20)))
 	}

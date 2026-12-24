@@ -17,6 +17,7 @@ How Muse turns written music into sound. It plays like a careful but plain playe
 | Written | Sounds for |
 |---|---|
 | No mark | 95% of its length, so that two equal notes are heard as two |
+| A sung syllable | All but a 1/32 note, and at least 5/6 of its length, so that the next syllable is heard. Notes of one syllable are joined |
 | `staccato`, `muted` | Half |
 | `tenuto`, `legato` | All of it |
 

@@ -36,8 +36,8 @@ type Room struct {
 var Rooms = map[string]*Room{
 	"none":   nil,
 	"small":  {Seconds: 0.7, Amount: 0.15},
-	"hall":   {Seconds: 1.8, Amount: 0.3},
-	"church": {Seconds: 3.5, Amount: 0.45},
+	"hall":   {Seconds: 1.6, Amount: 0.2},
+	"church": {Seconds: 3.2, Amount: 0.35},
 }
 
 // RoomFor chooses a room when the user did not: a few players sit in a small one.

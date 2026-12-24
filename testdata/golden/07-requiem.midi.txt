@@ -5,7 +5,7 @@ track 0
 0 MetaText text: "words: Traditional Latin"
 0 MetaText text: "based on: Mutopia-2014/03/24-364"
 0 MetaText text: "changes: Measures 1 to 21 only. Winds and brass left out. Spelling solvet corrected."
-0 MetaTempo bpm: 180.00
+0 MetaTempo bpm: 144.00
 0 MetaTimeSig meter: 4/4
 0 MetaKeySig key: DMin
 80640 MetaEndOfTrack
@@ -17,148 +17,148 @@ track 1
 0 ControlChange channel: 0 controller: 10 value: 64
 0 MetaLyric text: "Di-"
 0 NoteOn channel: 0 key: 74 velocity: 92
-1824 NoteOff channel: 0 key: 74
+1800 NoteOff channel: 0 key: 74
 1920 MetaLyric text: "es"
 1920 NoteOn channel: 0 key: 69 velocity: 92
-3744 NoteOff channel: 0 key: 69
+3720 NoteOff channel: 0 key: 69
 3840 MetaLyric text: "i-"
 3840 NoteOn channel: 0 key: 76 velocity: 92
-4752 NoteOff channel: 0 key: 76
+4680 NoteOff channel: 0 key: 76
 4800 MetaLyric text: "rae,"
 4800 NoteOn channel: 0 key: 69 velocity: 92
-5712 NoteOff channel: 0 key: 69
+5640 NoteOff channel: 0 key: 69
 7680 MetaLyric text: "di-"
 7680 NoteOn channel: 0 key: 76 velocity: 92
-9504 NoteOff channel: 0 key: 76
+9480 NoteOff channel: 0 key: 76
 9600 MetaLyric text: "es"
 9600 NoteOn channel: 0 key: 69 velocity: 92
-11424 NoteOff channel: 0 key: 69
+11400 NoteOff channel: 0 key: 69
 11520 MetaLyric text: "il-"
 11520 NoteOn channel: 0 key: 77 velocity: 92
-12432 NoteOff channel: 0 key: 77
+12360 NoteOff channel: 0 key: 77
 12480 MetaLyric text: "la,"
 12480 NoteOn channel: 0 key: 74 velocity: 92
-13392 NoteOff channel: 0 key: 74
+13320 NoteOff channel: 0 key: 74
 14400 MetaLyric text: "sol-"
 14400 NoteOn channel: 0 key: 74 velocity: 92
-14856 NoteOff channel: 0 key: 74
+14800 NoteOff channel: 0 key: 74
 14880 MetaLyric text: "vet"
 14880 NoteOn channel: 0 key: 74 velocity: 92
-15336 NoteOff channel: 0 key: 74
+15280 NoteOff channel: 0 key: 74
 15360 MetaLyric text: "sae-"
 15360 NoteOn channel: 0 key: 73 velocity: 92
-16272 NoteOff channel: 0 key: 73
+16200 NoteOff channel: 0 key: 73
 16320 MetaLyric text: "clum"
 16320 NoteOn channel: 0 key: 74 velocity: 92
-17232 NoteOff channel: 0 key: 74
+17160 NoteOff channel: 0 key: 74
 18240 MetaLyric text: "in"
 18240 NoteOn channel: 0 key: 74 velocity: 92
-18696 NoteOff channel: 0 key: 74
+18640 NoteOff channel: 0 key: 74
 18720 MetaLyric text: "fa-"
 18720 NoteOn channel: 0 key: 74 velocity: 92
-19176 NoteOff channel: 0 key: 74
+19120 NoteOff channel: 0 key: 74
 19200 MetaLyric text: "vil-"
 19200 NoteOn channel: 0 key: 76 velocity: 92
-20112 NoteOff channel: 0 key: 76
+20040 NoteOff channel: 0 key: 76
 20160 MetaLyric text: "la:"
 20160 NoteOn channel: 0 key: 77 velocity: 92
-21072 NoteOff channel: 0 key: 77
+21000 NoteOff channel: 0 key: 77
 21120 MetaLyric text: "te-"
 21120 NoteOn channel: 0 key: 74 velocity: 92
-22488 NoteOff channel: 0 key: 74
+22440 NoteOff channel: 0 key: 74
 22560 MetaLyric text: "ste"
 22560 NoteOn channel: 0 key: 74 velocity: 92
-23016 NoteOff channel: 0 key: 74
+22960 NoteOff channel: 0 key: 74
 23040 MetaLyric text: "Da-"
 23040 NoteOn channel: 0 key: 79 velocity: 92
-23952 NoteOff channel: 0 key: 79
+23880 NoteOff channel: 0 key: 79
 24000 MetaLyric text: "vid"
 24000 NoteOn channel: 0 key: 77 velocity: 92
-24912 NoteOff channel: 0 key: 77
+24840 NoteOff channel: 0 key: 77
 24960 MetaLyric text: "cum"
 24960 NoteOn channel: 0 key: 76 velocity: 92
-25872 NoteOff channel: 0 key: 76
+25800 NoteOff channel: 0 key: 76
 25920 MetaLyric text: "Si-"
 25920 NoteOn channel: 0 key: 74 velocity: 92
-26832 NoteOff channel: 0 key: 74
+26760 NoteOff channel: 0 key: 74
 26880 MetaLyric text: "byl-"
 26880 NoteOn channel: 0 key: 74 velocity: 92
-27792 NoteOff channel: 0 key: 74
+27720 NoteOff channel: 0 key: 74
 27840 MetaLyric text: "la."
 27840 NoteOn channel: 0 key: 73 velocity: 92
-28752 NoteOff channel: 0 key: 73
+28680 NoteOff channel: 0 key: 73
 34560 MetaLyric text: "Quan-"
 34560 NoteOn channel: 0 key: 77 velocity: 92
-37296 NoteOff channel: 0 key: 77
+37320 NoteOff channel: 0 key: 77
 37440 MetaLyric text: "tus"
 37440 NoteOn channel: 0 key: 72 velocity: 92
-38352 NoteOff channel: 0 key: 72
+38280 NoteOff channel: 0 key: 72
 38400 MetaLyric text: "tre-"
 38400 NoteOn channel: 0 key: 69 velocity: 92
-39312 NoteOff channel: 0 key: 69
+39240 NoteOff channel: 0 key: 69
 39360 MetaLyric text: "mor"
 39360 NoteOn channel: 0 key: 65 velocity: 92
-40272 NoteOff channel: 0 key: 65
+40200 NoteOff channel: 0 key: 65
 40320 MetaLyric text: "est"
 40320 NoteOn channel: 0 key: 69 velocity: 92
-41232 NoteOff channel: 0 key: 69
+41160 NoteOff channel: 0 key: 69
 41280 MetaLyric text: "fu-"
 41280 NoteOn channel: 0 key: 72 velocity: 92
-42192 NoteOff channel: 0 key: 72
+42120 NoteOff channel: 0 key: 72
 42240 MetaLyric text: "tu-"
 42240 NoteOn channel: 0 key: 75 velocity: 92
-44064 NoteOff channel: 0 key: 75
+44040 NoteOff channel: 0 key: 75
 44160 MetaLyric text: "rus,"
 44160 NoteOn channel: 0 key: 74 velocity: 92
-45984 NoteOff channel: 0 key: 74
+45960 NoteOff channel: 0 key: 74
 46080 MetaLyric text: "quan-"
 46080 NoteOn channel: 0 key: 79 velocity: 92
-48816 NoteOff channel: 0 key: 79
+48840 NoteOff channel: 0 key: 79
 48960 MetaLyric text: "do"
 48960 NoteOn channel: 0 key: 74 velocity: 92
-49872 NoteOff channel: 0 key: 74
+49800 NoteOff channel: 0 key: 74
 49920 MetaLyric text: "ju-"
 49920 NoteOn channel: 0 key: 71 velocity: 92
-50832 NoteOff channel: 0 key: 71
+50760 NoteOff channel: 0 key: 71
 50880 MetaLyric text: "dex"
 50880 NoteOn channel: 0 key: 67 velocity: 92
-51792 NoteOff channel: 0 key: 67
+51720 NoteOff channel: 0 key: 67
 51840 MetaLyric text: "est"
 51840 NoteOn channel: 0 key: 71 velocity: 92
-52752 NoteOff channel: 0 key: 71
+52680 NoteOff channel: 0 key: 71
 52800 MetaLyric text: "ven-"
 52800 NoteOn channel: 0 key: 74 velocity: 92
-53712 NoteOff channel: 0 key: 74
+53640 NoteOff channel: 0 key: 74
 53760 MetaLyric text: "tu-"
 53760 NoteOn channel: 0 key: 77 velocity: 92
-55584 NoteOff channel: 0 key: 77
+55560 NoteOff channel: 0 key: 77
 55680 MetaLyric text: "rus,"
 55680 NoteOn channel: 0 key: 76 velocity: 92
-57504 NoteOff channel: 0 key: 76
+57480 NoteOff channel: 0 key: 76
 57600 MetaLyric text: "cun-"
 57600 NoteOn channel: 0 key: 76 velocity: 92
-59424 NoteOff channel: 0 key: 76
+59400 NoteOff channel: 0 key: 76
 59520 MetaLyric text: "cta"
 59520 NoteOn channel: 0 key: 76 velocity: 92
-61344 NoteOff channel: 0 key: 76
+61320 NoteOff channel: 0 key: 76
 61440 MetaLyric text: "stri-"
 61440 NoteOn channel: 0 key: 76 velocity: 92
-63264 NoteOff channel: 0 key: 76
+63240 NoteOff channel: 0 key: 76
 63360 MetaLyric text: "cte"
 63360 NoteOn channel: 0 key: 74 velocity: 92
-65184 NoteOff channel: 0 key: 74
+65160 NoteOff channel: 0 key: 74
 65280 MetaLyric text: "dis-"
 65280 NoteOn channel: 0 key: 74 velocity: 92
-66192 NoteOff channel: 0 key: 74
+66120 NoteOff channel: 0 key: 74
 66240 MetaLyric text: "cus-"
 66240 NoteOn channel: 0 key: 72 velocity: 92
-67152 NoteOff channel: 0 key: 72
+67080 NoteOff channel: 0 key: 72
 67200 MetaLyric text: "su-"
 67200 NoteOn channel: 0 key: 71 velocity: 92
-69024 NoteOff channel: 0 key: 71
+69000 NoteOff channel: 0 key: 71
 69120 MetaLyric text: "rus!"
 69120 NoteOn channel: 0 key: 69 velocity: 92
-70032 NoteOff channel: 0 key: 69
+69960 NoteOff channel: 0 key: 69
 80640 MetaEndOfTrack
 track 2
 0 MetaTrackName text: "alto"
@@ -168,154 +168,154 @@ track 2
 0 ControlChange channel: 1 controller: 10 value: 64
 0 MetaLyric text: "Di-"
 0 NoteOn channel: 1 key: 69 velocity: 92
-1824 NoteOff channel: 1 key: 69
+1800 NoteOff channel: 1 key: 69
 1920 MetaLyric text: "es"
 1920 NoteOn channel: 1 key: 69 velocity: 92
-3744 NoteOff channel: 1 key: 69
+3720 NoteOff channel: 1 key: 69
 3840 MetaLyric text: "i-"
 3840 NoteOn channel: 1 key: 69 velocity: 92
-4752 NoteOff channel: 1 key: 69
+4680 NoteOff channel: 1 key: 69
 4800 MetaLyric text: "rae,"
 4800 NoteOn channel: 1 key: 69 velocity: 92
-5712 NoteOff channel: 1 key: 69
+5640 NoteOff channel: 1 key: 69
 7680 MetaLyric text: "di-"
 7680 NoteOn channel: 1 key: 69 velocity: 92
-9504 NoteOff channel: 1 key: 69
+9480 NoteOff channel: 1 key: 69
 9600 MetaLyric text: "es"
 9600 NoteOn channel: 1 key: 69 velocity: 92
-11424 NoteOff channel: 1 key: 69
+11400 NoteOff channel: 1 key: 69
 11520 MetaLyric text: "il-"
 11520 NoteOn channel: 1 key: 69 velocity: 92
-12432 NoteOff channel: 1 key: 69
+12360 NoteOff channel: 1 key: 69
 12480 MetaLyric text: "la,"
 12480 NoteOn channel: 1 key: 69 velocity: 92
-13392 NoteOff channel: 1 key: 69
+13320 NoteOff channel: 1 key: 69
 14400 MetaLyric text: "sol-"
 14400 NoteOn channel: 1 key: 69 velocity: 92
-14856 NoteOff channel: 1 key: 69
+14800 NoteOff channel: 1 key: 69
 14880 MetaLyric text: "vet"
 14880 NoteOn channel: 1 key: 69 velocity: 92
-15336 NoteOff channel: 1 key: 69
+15280 NoteOff channel: 1 key: 69
 15360 MetaLyric text: "sae-"
 15360 NoteOn channel: 1 key: 67 velocity: 92
-16272 NoteOff channel: 1 key: 67
+16200 NoteOff channel: 1 key: 67
 16320 MetaLyric text: "clum"
 16320 NoteOn channel: 1 key: 69 velocity: 92
-17232 NoteOff channel: 1 key: 69
+17160 NoteOff channel: 1 key: 69
 18240 MetaLyric text: "in"
 18240 NoteOn channel: 1 key: 69 velocity: 92
-18696 NoteOff channel: 1 key: 69
+18640 NoteOff channel: 1 key: 69
 18720 MetaLyric text: "fa-"
 18720 NoteOn channel: 1 key: 69 velocity: 92
-19176 NoteOff channel: 1 key: 69
+19120 NoteOff channel: 1 key: 69
 19200 MetaLyric text: "vil-"
 19200 NoteOn channel: 1 key: 69 velocity: 92
-20112 NoteOff channel: 1 key: 69
+20040 NoteOff channel: 1 key: 69
 20160 MetaLyric text: "la:"
 20160 NoteOn channel: 1 key: 69 velocity: 92
-21072 NoteOff channel: 1 key: 69
+21000 NoteOff channel: 1 key: 69
 22080 MetaLyric text: "te-"
 22080 NoteOn channel: 1 key: 69 velocity: 92
-22536 NoteOff channel: 1 key: 69
+22480 NoteOff channel: 1 key: 69
 22560 MetaLyric text: "ste"
 22560 NoteOn channel: 1 key: 69 velocity: 92
-23016 NoteOff channel: 1 key: 69
+22960 NoteOff channel: 1 key: 69
 23040 MetaLyric text: "Da-"
 23040 NoteOn channel: 1 key: 67 velocity: 92
-23952 NoteOff channel: 1 key: 67
+23880 NoteOff channel: 1 key: 67
 24000 MetaLyric text: "vid"
 24000 NoteOn channel: 1 key: 69 velocity: 92
-24912 NoteOff channel: 1 key: 69
+24840 NoteOff channel: 1 key: 69
 24960 MetaLyric text: "cum"
 24960 NoteOn channel: 1 key: 70 velocity: 92
-25872 NoteOff channel: 1 key: 70
+25800 NoteOff channel: 1 key: 70
 25920 MetaLyric text: "Si-"
 25920 NoteOn channel: 1 key: 69 velocity: 92
-26832 NoteOff channel: 1 key: 69
+26760 NoteOff channel: 1 key: 69
 26880 MetaLyric text: "byl-"
 26880 NoteOn channel: 1 key: 69 velocity: 92
-27792 NoteOff channel: 1 key: 69
+27720 NoteOff channel: 1 key: 69
 27840 MetaLyric text: "la."
 27840 NoteOn channel: 1 key: 69 velocity: 92
-28752 NoteOff channel: 1 key: 69
+28680 NoteOff channel: 1 key: 69
 34560 MetaLyric text: "Quan-"
 34560 NoteOn channel: 1 key: 69 velocity: 92
-37296 NoteOff channel: 1 key: 69
+37320 NoteOff channel: 1 key: 69
 37440 MetaLyric text: "tus"
 37440 NoteOn channel: 1 key: 69 velocity: 92
-38352 NoteOff channel: 1 key: 69
+38280 NoteOff channel: 1 key: 69
 38400 MetaLyric text: "tre-"
 38400 NoteOn channel: 1 key: 65 velocity: 92
-39312 NoteOff channel: 1 key: 65
+39240 NoteOff channel: 1 key: 65
 39360 MetaLyric text: "mor"
 39360 NoteOn channel: 1 key: 60 velocity: 92
-40272 NoteOff channel: 1 key: 60
+40200 NoteOff channel: 1 key: 60
 40320 MetaLyric text: "est"
 40320 NoteOn channel: 1 key: 65 velocity: 92
-41232 NoteOff channel: 1 key: 65
+41160 NoteOff channel: 1 key: 65
 41280 MetaLyric text: "fu-"
 41280 NoteOn channel: 1 key: 69 velocity: 92
-42192 NoteOff channel: 1 key: 69
+42120 NoteOff channel: 1 key: 69
 42240 MetaLyric text: "tu-"
 42240 NoteOn channel: 1 key: 72 velocity: 92
-44064 NoteOff channel: 1 key: 72
+44040 NoteOff channel: 1 key: 72
 44160 MetaLyric text: "rus,"
 44160 NoteOn channel: 1 key: 69 velocity: 92
-45984 NoteOff channel: 1 key: 69
+45960 NoteOff channel: 1 key: 69
 46080 MetaLyric text: "quan-"
 46080 NoteOn channel: 1 key: 62 velocity: 92
-48816 NoteOff channel: 1 key: 62
+48840 NoteOff channel: 1 key: 62
 48960 MetaLyric text: "do"
 48960 NoteOn channel: 1 key: 67 velocity: 92
-49872 NoteOff channel: 1 key: 67
+49800 NoteOff channel: 1 key: 67
 49920 MetaLyric text: "ju-"
 49920 NoteOn channel: 1 key: 62 velocity: 92
-50832 NoteOff channel: 1 key: 62
+50760 NoteOff channel: 1 key: 62
 50880 MetaLyric text: "dex"
 50880 NoteOn channel: 1 key: 62 velocity: 92
-51792 NoteOff channel: 1 key: 62
+51720 NoteOff channel: 1 key: 62
 51840 MetaLyric text: "est"
 51840 NoteOn channel: 1 key: 67 velocity: 92
-52752 NoteOff channel: 1 key: 67
+52680 NoteOff channel: 1 key: 67
 52800 MetaLyric text: "ven-"
 52800 NoteOn channel: 1 key: 71 velocity: 92
-53712 NoteOff channel: 1 key: 71
+53640 NoteOff channel: 1 key: 71
 53760 MetaLyric text: "tu-"
 53760 NoteOn channel: 1 key: 74 velocity: 92
-55584 NoteOff channel: 1 key: 74
+55560 NoteOff channel: 1 key: 74
 55680 MetaLyric text: "rus,"
 55680 NoteOn channel: 1 key: 71 velocity: 92
-57504 NoteOff channel: 1 key: 71
+57480 NoteOff channel: 1 key: 71
 57600 MetaLyric text: "cun-"
 57600 NoteOn channel: 1 key: 69 velocity: 92
-59424 NoteOff channel: 1 key: 69
+59400 NoteOff channel: 1 key: 69
 59520 MetaLyric text: "cta"
 59520 NoteOn channel: 1 key: 68 velocity: 92
-61344 NoteOff channel: 1 key: 68
+61320 NoteOff channel: 1 key: 68
 61440 MetaLyric text: "stri-"
 61440 NoteOn channel: 1 key: 69 velocity: 92
-62352 NoteOff channel: 1 key: 69
+62400 NoteOff channel: 1 key: 69
 62400 NoteOn channel: 1 key: 72 velocity: 92
-64224 NoteOff channel: 1 key: 72
+64200 NoteOff channel: 1 key: 72
 64320 MetaLyric text: "cte"
 64320 NoteOn channel: 1 key: 71 velocity: 92
-64776 NoteOff channel: 1 key: 71
+64800 NoteOff channel: 1 key: 71
 64800 NoteOn channel: 1 key: 69 velocity: 92
-65256 NoteOff channel: 1 key: 69
+65200 NoteOff channel: 1 key: 69
 65280 MetaLyric text: "dis-"
 65280 NoteOn channel: 1 key: 68 velocity: 92
-66192 NoteOff channel: 1 key: 68
+66120 NoteOff channel: 1 key: 68
 66240 MetaLyric text: "cus-"
 66240 NoteOn channel: 1 key: 69 velocity: 92
-67152 NoteOff channel: 1 key: 69
+67080 NoteOff channel: 1 key: 69
 67200 MetaLyric text: "su-"
 67200 NoteOn channel: 1 key: 69 velocity: 92
-68112 NoteOff channel: 1 key: 69
+68160 NoteOff channel: 1 key: 69
 68160 NoteOn channel: 1 key: 68 velocity: 92
-69072 NoteOff channel: 1 key: 68
+69000 NoteOff channel: 1 key: 68
 69120 MetaLyric text: "rus!"
 69120 NoteOn channel: 1 key: 69 velocity: 92
-70032 NoteOff channel: 1 key: 69
+69960 NoteOff channel: 1 key: 69
 80640 MetaEndOfTrack
 track 3
 0 MetaTrackName text: "tenor"
@@ -325,160 +325,160 @@ track 3
 0 ControlChange channel: 2 controller: 10 value: 64
 0 MetaLyric text: "Di-"
 0 NoteOn channel: 2 key: 65 velocity: 92
-1824 NoteOff channel: 2 key: 65
+1800 NoteOff channel: 2 key: 65
 1920 MetaLyric text: "es"
 1920 NoteOn channel: 2 key: 65 velocity: 92
-3744 NoteOff channel: 2 key: 65
+3720 NoteOff channel: 2 key: 65
 3840 MetaLyric text: "i-"
 3840 NoteOn channel: 2 key: 67 velocity: 92
-4752 NoteOff channel: 2 key: 67
+4680 NoteOff channel: 2 key: 67
 4800 MetaLyric text: "rae,"
 4800 NoteOn channel: 2 key: 67 velocity: 92
-5712 NoteOff channel: 2 key: 67
+5640 NoteOff channel: 2 key: 67
 7680 MetaLyric text: "di-"
 7680 NoteOn channel: 2 key: 67 velocity: 92
-9504 NoteOff channel: 2 key: 67
+9480 NoteOff channel: 2 key: 67
 9600 MetaLyric text: "es"
 9600 NoteOn channel: 2 key: 67 velocity: 92
-11424 NoteOff channel: 2 key: 67
+11400 NoteOff channel: 2 key: 67
 11520 MetaLyric text: "il-"
 11520 NoteOn channel: 2 key: 65 velocity: 92
-12432 NoteOff channel: 2 key: 65
+12360 NoteOff channel: 2 key: 65
 12480 MetaLyric text: "la,"
 12480 NoteOn channel: 2 key: 65 velocity: 92
-13392 NoteOff channel: 2 key: 65
+13320 NoteOff channel: 2 key: 65
 14400 MetaLyric text: "sol-"
 14400 NoteOn channel: 2 key: 65 velocity: 92
-14856 NoteOff channel: 2 key: 65
+14800 NoteOff channel: 2 key: 65
 14880 MetaLyric text: "vet"
 14880 NoteOn channel: 2 key: 65 velocity: 92
-15336 NoteOff channel: 2 key: 65
+15280 NoteOff channel: 2 key: 65
 15360 MetaLyric text: "sae-"
 15360 NoteOn channel: 2 key: 64 velocity: 92
-16272 NoteOff channel: 2 key: 64
+16200 NoteOff channel: 2 key: 64
 16320 MetaLyric text: "clum"
 16320 NoteOn channel: 2 key: 62 velocity: 92
-17232 NoteOff channel: 2 key: 62
+17160 NoteOff channel: 2 key: 62
 18240 MetaLyric text: "in"
 18240 NoteOn channel: 2 key: 57 velocity: 92
-18696 NoteOff channel: 2 key: 57
+18640 NoteOff channel: 2 key: 57
 18720 MetaLyric text: "fa-"
 18720 NoteOn channel: 2 key: 57 velocity: 92
-19176 NoteOff channel: 2 key: 57
+19120 NoteOff channel: 2 key: 57
 19200 MetaLyric text: "vil-"
 19200 NoteOn channel: 2 key: 64 velocity: 92
-20112 NoteOff channel: 2 key: 64
+20040 NoteOff channel: 2 key: 64
 20160 MetaLyric text: "la:"
 20160 NoteOn channel: 2 key: 62 velocity: 92
-21072 NoteOff channel: 2 key: 62
+21000 NoteOff channel: 2 key: 62
 22080 MetaLyric text: "te-"
 22080 NoteOn channel: 2 key: 65 velocity: 92
-22536 NoteOff channel: 2 key: 65
+22480 NoteOff channel: 2 key: 65
 22560 MetaLyric text: "ste"
 22560 NoteOn channel: 2 key: 65 velocity: 92
-23016 NoteOff channel: 2 key: 65
+22960 NoteOff channel: 2 key: 65
 23040 MetaLyric text: "Da-"
 23040 NoteOn channel: 2 key: 62 velocity: 92
-23952 NoteOff channel: 2 key: 62
+23880 NoteOff channel: 2 key: 62
 24000 MetaLyric text: "vid"
 24000 NoteOn channel: 2 key: 62 velocity: 92
-24912 NoteOff channel: 2 key: 62
+24840 NoteOff channel: 2 key: 62
 24960 MetaLyric text: "cum"
 24960 NoteOn channel: 2 key: 61 velocity: 92
-25872 NoteOff channel: 2 key: 61
+25800 NoteOff channel: 2 key: 61
 25920 MetaLyric text: "Si-"
 25920 NoteOn channel: 2 key: 65 velocity: 92
-26832 NoteOff channel: 2 key: 65
+26760 NoteOff channel: 2 key: 65
 26880 MetaLyric text: "byl-"
 26880 NoteOn channel: 2 key: 65 velocity: 92
-27792 NoteOff channel: 2 key: 65
+27720 NoteOff channel: 2 key: 65
 27840 MetaLyric text: "la."
 27840 NoteOn channel: 2 key: 64 velocity: 92
-28752 NoteOff channel: 2 key: 64
+28680 NoteOff channel: 2 key: 64
 34560 MetaLyric text: "Quan-"
 34560 NoteOn channel: 2 key: 60 velocity: 92
-37296 NoteOff channel: 2 key: 60
+37320 NoteOff channel: 2 key: 60
 37440 MetaLyric text: "tus,"
 37440 NoteOn channel: 2 key: 53 velocity: 92
-38352 NoteOff channel: 2 key: 53
+38280 NoteOff channel: 2 key: 53
 38400 MetaLyric text: "quan-"
 38400 NoteOn channel: 2 key: 65 velocity: 92
-41136 NoteOff channel: 2 key: 65
+41160 NoteOff channel: 2 key: 65
 41280 MetaLyric text: "tus"
 41280 NoteOn channel: 2 key: 60 velocity: 92
-42192 NoteOff channel: 2 key: 60
+42120 NoteOff channel: 2 key: 60
 42240 MetaLyric text: "tre-"
 42240 NoteOn channel: 2 key: 57 velocity: 92
-43152 NoteOff channel: 2 key: 57
+43080 NoteOff channel: 2 key: 57
 43200 MetaLyric text: "mor"
 43200 NoteOn channel: 2 key: 54 velocity: 92
-44112 NoteOff channel: 2 key: 54
+44040 NoteOff channel: 2 key: 54
 44160 MetaLyric text: "est"
 44160 NoteOn channel: 2 key: 57 velocity: 92
-45072 NoteOff channel: 2 key: 57
+45000 NoteOff channel: 2 key: 57
 45120 MetaLyric text: "fu-"
 45120 NoteOn channel: 2 key: 60 velocity: 92
-46032 NoteOff channel: 2 key: 60
+45960 NoteOff channel: 2 key: 60
 46080 MetaLyric text: "tu-"
 46080 NoteOn channel: 2 key: 60 velocity: 92
-47904 NoteOff channel: 2 key: 60
+47880 NoteOff channel: 2 key: 60
 48000 MetaLyric text: "rus,"
 48000 NoteOn channel: 2 key: 59 velocity: 92
-49824 NoteOff channel: 2 key: 59
+49800 NoteOff channel: 2 key: 59
 49920 MetaLyric text: "quan-"
 49920 NoteOn channel: 2 key: 67 velocity: 92
-52656 NoteOff channel: 2 key: 67
+52680 NoteOff channel: 2 key: 67
 52800 MetaLyric text: "do"
 52800 NoteOn channel: 2 key: 62 velocity: 92
-53712 NoteOff channel: 2 key: 62
+53640 NoteOff channel: 2 key: 62
 53760 MetaLyric text: "ju-"
 53760 NoteOn channel: 2 key: 59 velocity: 92
-54672 NoteOff channel: 2 key: 59
+54600 NoteOff channel: 2 key: 59
 54720 MetaLyric text: "dex"
 54720 NoteOn channel: 2 key: 56 velocity: 92
-55632 NoteOff channel: 2 key: 56
+55560 NoteOff channel: 2 key: 56
 55680 MetaLyric text: "est"
 55680 NoteOn channel: 2 key: 59 velocity: 92
-56592 NoteOff channel: 2 key: 59
+56520 NoteOff channel: 2 key: 59
 56640 MetaLyric text: "ven-"
 56640 NoteOn channel: 2 key: 62 velocity: 92
-57552 NoteOff channel: 2 key: 62
+57480 NoteOff channel: 2 key: 62
 57600 MetaLyric text: "tu-"
 57600 NoteOn channel: 2 key: 60 velocity: 92
-58968 NoteOff channel: 2 key: 60
+58920 NoteOff channel: 2 key: 60
 59040 MetaLyric text: "rus,"
 59040 NoteOn channel: 2 key: 57 velocity: 92
-59496 NoteOff channel: 2 key: 57
+59440 NoteOff channel: 2 key: 57
 59520 MetaLyric text: "cun-"
 59520 NoteOn channel: 2 key: 62 velocity: 92
-60888 NoteOff channel: 2 key: 62
+60840 NoteOff channel: 2 key: 62
 60960 MetaLyric text: "cta"
 60960 NoteOn channel: 2 key: 59 velocity: 92
-61416 NoteOff channel: 2 key: 59
+61360 NoteOff channel: 2 key: 59
 61440 MetaLyric text: "stri-"
 61440 NoteOn channel: 2 key: 64 velocity: 92
-62352 NoteOff channel: 2 key: 64
+62280 NoteOff channel: 2 key: 64
 62400 MetaLyric text: "cte,"
 62400 NoteOn channel: 2 key: 57 velocity: 92
-63312 NoteOff channel: 2 key: 57
+63240 NoteOff channel: 2 key: 57
 64320 MetaLyric text: "stri-"
 64320 NoteOn channel: 2 key: 65 velocity: 92
-64776 NoteOff channel: 2 key: 65
+64720 NoteOff channel: 2 key: 65
 64800 MetaLyric text: "cte"
 64800 NoteOn channel: 2 key: 65 velocity: 92
-65256 NoteOff channel: 2 key: 65
+65200 NoteOff channel: 2 key: 65
 65280 MetaLyric text: "dis-"
 65280 NoteOn channel: 2 key: 64 velocity: 92
-66192 NoteOff channel: 2 key: 64
+66120 NoteOff channel: 2 key: 64
 66240 MetaLyric text: "cus-"
 66240 NoteOn channel: 2 key: 64 velocity: 92
-67152 NoteOff channel: 2 key: 64
+67080 NoteOff channel: 2 key: 64
 67200 MetaLyric text: "su-"
 67200 NoteOn channel: 2 key: 64 velocity: 92
-69024 NoteOff channel: 2 key: 64
+69000 NoteOff channel: 2 key: 64
 69120 MetaLyric text: "rus!"
 69120 NoteOn channel: 2 key: 64 velocity: 92
-70032 NoteOff channel: 2 key: 64
+69960 NoteOff channel: 2 key: 64
 80640 MetaEndOfTrack
 track 4
 0 MetaTrackName text: "bass"
@@ -488,154 +488,154 @@ track 4
 0 ControlChange channel: 3 controller: 10 value: 64
 0 MetaLyric text: "Di-"
 0 NoteOn channel: 3 key: 62 velocity: 92
-1824 NoteOff channel: 3 key: 62
+1800 NoteOff channel: 3 key: 62
 1920 MetaLyric text: "es"
 1920 NoteOn channel: 3 key: 62 velocity: 92
-3744 NoteOff channel: 3 key: 62
+3720 NoteOff channel: 3 key: 62
 3840 MetaLyric text: "i-"
 3840 NoteOn channel: 3 key: 62 velocity: 92
-4752 NoteOff channel: 3 key: 62
+4680 NoteOff channel: 3 key: 62
 4800 MetaLyric text: "rae,"
 4800 NoteOn channel: 3 key: 62 velocity: 92
-5712 NoteOff channel: 3 key: 62
+5640 NoteOff channel: 3 key: 62
 7680 MetaLyric text: "di-"
 7680 NoteOn channel: 3 key: 61 velocity: 92
-9504 NoteOff channel: 3 key: 61
+9480 NoteOff channel: 3 key: 61
 9600 MetaLyric text: "es"
 9600 NoteOn channel: 3 key: 61 velocity: 92
-11424 NoteOff channel: 3 key: 61
+11400 NoteOff channel: 3 key: 61
 11520 MetaLyric text: "il-"
 11520 NoteOn channel: 3 key: 62 velocity: 92
-12432 NoteOff channel: 3 key: 62
+12360 NoteOff channel: 3 key: 62
 12480 MetaLyric text: "la,"
 12480 NoteOn channel: 3 key: 62 velocity: 92
-13392 NoteOff channel: 3 key: 62
+13320 NoteOff channel: 3 key: 62
 14400 MetaLyric text: "sol-"
 14400 NoteOn channel: 3 key: 50 velocity: 92
-14856 NoteOff channel: 3 key: 50
+14800 NoteOff channel: 3 key: 50
 14880 MetaLyric text: "vet"
 14880 NoteOn channel: 3 key: 50 velocity: 92
-15336 NoteOff channel: 3 key: 50
+15280 NoteOff channel: 3 key: 50
 15360 MetaLyric text: "sae-"
 15360 NoteOn channel: 3 key: 52 velocity: 92
-16272 NoteOff channel: 3 key: 52
+16200 NoteOff channel: 3 key: 52
 16320 MetaLyric text: "clum"
 16320 NoteOn channel: 3 key: 53 velocity: 92
-17232 NoteOff channel: 3 key: 53
+17160 NoteOff channel: 3 key: 53
 18240 MetaLyric text: "in"
 18240 NoteOn channel: 3 key: 53 velocity: 92
-18696 NoteOff channel: 3 key: 53
+18640 NoteOff channel: 3 key: 53
 18720 MetaLyric text: "fa-"
 18720 NoteOn channel: 3 key: 53 velocity: 92
-19176 NoteOff channel: 3 key: 53
+19120 NoteOff channel: 3 key: 53
 19200 MetaLyric text: "vil-"
 19200 NoteOn channel: 3 key: 49 velocity: 92
-20112 NoteOff channel: 3 key: 49
+20040 NoteOff channel: 3 key: 49
 20160 MetaLyric text: "la:"
 20160 NoteOn channel: 3 key: 50 velocity: 92
-21072 NoteOff channel: 3 key: 50
+21000 NoteOff channel: 3 key: 50
 22080 MetaLyric text: "te-"
 22080 NoteOn channel: 3 key: 62 velocity: 92
-22536 NoteOff channel: 3 key: 62
+22480 NoteOff channel: 3 key: 62
 22560 MetaLyric text: "ste"
 22560 NoteOn channel: 3 key: 60 velocity: 92
-23016 NoteOff channel: 3 key: 60
+22960 NoteOff channel: 3 key: 60
 23040 MetaLyric text: "Da-"
 23040 NoteOn channel: 3 key: 58 velocity: 92
-23952 NoteOff channel: 3 key: 58
+23880 NoteOff channel: 3 key: 58
 24000 MetaLyric text: "vid"
 24000 NoteOn channel: 3 key: 57 velocity: 92
-24912 NoteOff channel: 3 key: 57
+24840 NoteOff channel: 3 key: 57
 24960 MetaLyric text: "cum"
 24960 NoteOn channel: 3 key: 55 velocity: 92
-25872 NoteOff channel: 3 key: 55
+25800 NoteOff channel: 3 key: 55
 25920 MetaLyric text: "Si-"
 25920 NoteOn channel: 3 key: 50 velocity: 92
-26832 NoteOff channel: 3 key: 50
+26760 NoteOff channel: 3 key: 50
 26880 MetaLyric text: "byl-"
 26880 NoteOn channel: 3 key: 57 velocity: 92
-27792 NoteOff channel: 3 key: 57
+27720 NoteOff channel: 3 key: 57
 27840 MetaLyric text: "la."
 27840 NoteOn channel: 3 key: 57 velocity: 92
-28752 NoteOff channel: 3 key: 57
+28680 NoteOff channel: 3 key: 57
 34560 MetaLyric text: "Quan-"
 34560 NoteOn channel: 3 key: 53 velocity: 92
-37296 NoteOff channel: 3 key: 53
+37320 NoteOff channel: 3 key: 53
 37440 MetaLyric text: "tus"
 37440 NoteOn channel: 3 key: 53 velocity: 92
-38352 NoteOff channel: 3 key: 53
+38280 NoteOff channel: 3 key: 53
 38400 MetaLyric text: "tre-"
 38400 NoteOn channel: 3 key: 53 velocity: 92
-39312 NoteOff channel: 3 key: 53
+39240 NoteOff channel: 3 key: 53
 39360 MetaLyric text: "mor"
 39360 NoteOn channel: 3 key: 53 velocity: 92
-40272 NoteOff channel: 3 key: 53
+40200 NoteOff channel: 3 key: 53
 40320 MetaLyric text: "est"
 40320 NoteOn channel: 3 key: 53 velocity: 92
-41232 NoteOff channel: 3 key: 53
+41160 NoteOff channel: 3 key: 53
 41280 MetaLyric text: "fu-"
 41280 NoteOn channel: 3 key: 53 velocity: 92
-42192 NoteOff channel: 3 key: 53
+42120 NoteOff channel: 3 key: 53
 42240 MetaLyric text: "tu-"
 42240 NoteOn channel: 3 key: 54 velocity: 92
-44064 NoteOff channel: 3 key: 54
+44040 NoteOff channel: 3 key: 54
 44160 MetaLyric text: "rus,"
 44160 NoteOn channel: 3 key: 54 velocity: 92
-45984 NoteOff channel: 3 key: 54
+45960 NoteOff channel: 3 key: 54
 46080 MetaLyric text: "quan-"
 46080 NoteOn channel: 3 key: 55 velocity: 92
-48816 NoteOff channel: 3 key: 55
+48840 NoteOff channel: 3 key: 55
 48960 MetaLyric text: "do"
 48960 NoteOn channel: 3 key: 55 velocity: 92
-49872 NoteOff channel: 3 key: 55
+49800 NoteOff channel: 3 key: 55
 49920 MetaLyric text: "ju-"
 49920 NoteOn channel: 3 key: 55 velocity: 92
-50832 NoteOff channel: 3 key: 55
+50760 NoteOff channel: 3 key: 55
 50880 MetaLyric text: "dex"
 50880 NoteOn channel: 3 key: 55 velocity: 92
-51792 NoteOff channel: 3 key: 55
+51720 NoteOff channel: 3 key: 55
 51840 MetaLyric text: "est"
 51840 NoteOn channel: 3 key: 55 velocity: 92
-52752 NoteOff channel: 3 key: 55
+52680 NoteOff channel: 3 key: 55
 52800 MetaLyric text: "ven-"
 52800 NoteOn channel: 3 key: 55 velocity: 92
-53712 NoteOff channel: 3 key: 55
+53640 NoteOff channel: 3 key: 55
 53760 MetaLyric text: "tu-"
 53760 NoteOn channel: 3 key: 56 velocity: 92
-55584 NoteOff channel: 3 key: 56
+55560 NoteOff channel: 3 key: 56
 55680 MetaLyric text: "rus,"
 55680 NoteOn channel: 3 key: 56 velocity: 92
-57504 NoteOff channel: 3 key: 56
+57480 NoteOff channel: 3 key: 56
 57600 MetaLyric text: "cun-"
 57600 NoteOn channel: 3 key: 57 velocity: 92
-59424 NoteOff channel: 3 key: 57
+59400 NoteOff channel: 3 key: 57
 59520 MetaLyric text: "cta"
 59520 NoteOn channel: 3 key: 59 velocity: 92
-61344 NoteOff channel: 3 key: 59
+61320 NoteOff channel: 3 key: 59
 61440 MetaLyric text: "stri-"
 61440 NoteOn channel: 3 key: 60 velocity: 92
-63264 NoteOff channel: 3 key: 60
+63240 NoteOff channel: 3 key: 60
 63360 MetaLyric text: "cte"
 63360 NoteOn channel: 3 key: 62 velocity: 92
-65184 NoteOff channel: 3 key: 62
+65160 NoteOff channel: 3 key: 62
 65280 MetaLyric text: "dis-"
 65280 NoteOn channel: 3 key: 64 velocity: 92
-66192 NoteOff channel: 3 key: 64
+66120 NoteOff channel: 3 key: 64
 66240 MetaLyric text: "cus-"
 66240 NoteOn channel: 3 key: 57 velocity: 92
-67152 NoteOff channel: 3 key: 57
+67080 NoteOff channel: 3 key: 57
 67200 MetaLyric text: "su-"
 67200 NoteOn channel: 3 key: 52 velocity: 92
-69024 NoteOff channel: 3 key: 52
+69000 NoteOff channel: 3 key: 52
 69120 MetaLyric text: "rus!"
 69120 NoteOn channel: 3 key: 57 velocity: 92
-70032 NoteOff channel: 3 key: 57
+69960 NoteOff channel: 3 key: 57
 80640 MetaEndOfTrack
 track 5
 0 MetaTrackName text: "Violin I"
 0 MetaInstrument text: "Violins"
 0 ProgramChange channel: 4 program: 48
-0 ControlChange channel: 4 controller: 7 value: 100
+0 ControlChange channel: 4 controller: 7 value: 84
 0 ControlChange channel: 4 controller: 10 value: 45
 0 NoteOn channel: 4 key: 74 velocity: 92
 228 NoteOff channel: 4 key: 74
@@ -1224,7 +1224,7 @@ track 6
 0 MetaTrackName text: "Violin II"
 0 MetaInstrument text: "Violins"
 0 ProgramChange channel: 5 program: 48
-0 ControlChange channel: 5 controller: 7 value: 100
+0 ControlChange channel: 5 controller: 7 value: 84
 0 ControlChange channel: 5 controller: 10 value: 58
 0 NoteOn channel: 5 key: 65 velocity: 92
 240 NoteOff channel: 5 key: 65
@@ -1801,8 +1801,8 @@ track 7
 0 MetaTrackName text: "viola"
 0 MetaInstrument text: "Viola"
 0 ProgramChange channel: 6 program: 41
-0 ControlChange channel: 6 controller: 7 value: 100
-0 ControlChange channel: 6 controller: 10 value: 64
+0 ControlChange channel: 6 controller: 7 value: 89
+0 ControlChange channel: 6 controller: 10 value: 83
 0 NoteOn channel: 6 key: 57 velocity: 92
 228 NoteOff channel: 6 key: 57
 240 NoteOn channel: 6 key: 62 velocity: 92
@@ -2292,7 +2292,7 @@ track 8
 0 MetaTrackName text: "organ"
 0 MetaInstrument text: "Organ"
 0 ProgramChange channel: 7 program: 19
-0 ControlChange channel: 7 controller: 7 value: 100
+0 ControlChange channel: 7 controller: 7 value: 89
 0 ControlChange channel: 7 controller: 10 value: 64
 0 NoteOn channel: 7 key: 50 velocity: 92
 456 NoteOff channel: 7 key: 50

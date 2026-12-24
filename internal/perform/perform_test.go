@@ -39,6 +39,7 @@ func TestPlaying(t *testing.T) {
 		{"trill in the key", "key G major\nmeasure 1 { vi.E4 eighth trill rest eighth rest half. }", "0-1/32:64:76 1/32-1/16:66:76 1/16-3/32:64:76 3/32-1/8:66:76"},
 		{"strum", "measure 1 { gt.chord E3 A3 C4 whole strum tenuto }", "0-1:52:76 1/128-1:57:76 1/64-1:60:76"},
 		{"crescendo to a word", "measure 1 { vi.p C4 tenuto cresc C4 tenuto C4 tenuto f C4 tenuto }", "0-1/4:60:48 1/4-1/2:60:48 1/2-3/4:60:70 3/4-1:60:92"},
+		{"sung", "measure 1 {\nvi. C4 D4 E4 half\nsings \"A-men _\"\n}", "0-7/32:60:76 1/4-1/2:62:76 1/2-31/32:64:76"},
 		{"one loud note", "p\nmeasure 1 { vi.C4 tenuto C4 tenuto with ff C4 tenuto C4 tenuto }", "0-1/4:60:48 1/4-1/2:60:108 1/2-3/4:60:48 3/4-1:60:48"},
 	} {
 		t.Run(c.name, func(t *testing.T) {

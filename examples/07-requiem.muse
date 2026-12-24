@@ -7,10 +7,10 @@ use human(woman, low)  as alto
 use human(man, high)   as tenor
 use human(man, low)    as bass
 
-use Violins as violin1 { label "Violin I"   pan left 30% }
-use Violins as violin2 { label "Violin II"  pan left 10% }
-use Viola   as viola
-use Organ   as organ
+use Violins as violin1 { label "Violin I"   pan left 30%  volume 70% }
+use Violins as violin2 { label "Violin II"  pan left 10%  volume 70% }
+use Viola   as viola { pan right 30%  volume 80% }
+use Organ   as organ { volume 80% }
 use Timpani as timpani
 
 // The strings' "hammer": one note, then a lower or higher note shaking.
@@ -34,7 +34,7 @@ composition "Dies irae" {
         changes "Measures 1 to 21 only. Winds and brass left out. Spelling solvet corrected."
     }
 
-    tempo half = 90
+    tempo half = 72
     meter 4/4
     key D minor
     language Latin
