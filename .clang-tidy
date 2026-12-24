@@ -1,0 +1,21 @@
+# C++ checks for the audio engine. Run them with: make lint
+#
+# Turned off because they are wrong for this code:
+#   signed-bitwise                  FFmpeg's own flags are signed
+#   exception-escape                Microsoft's std::map may throw when moved
+#   throwing-static-initialization  reports plain C calls into FFmpeg
+#   easily-swappable-parameters     reports most functions that take two numbers
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-exception-escape,
+  -bugprone-signed-bitwise,
+  -bugprone-throwing-static-initialization,
+  clang-analyzer-*,
+  performance-*,
+  modernize-use-nullptr,
+  modernize-use-override,
+  misc-unused-using-decls
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'engine[/\\](src|tests)[/\\]'

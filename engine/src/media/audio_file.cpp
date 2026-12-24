@@ -184,8 +184,8 @@ Audio readAudio(const std::filesystem::path& file, int rate) {
             if (!swr || frame->format != fromFormat || frame->sample_rate != fromRate ||
                 av_channel_layout_compare(&frame->ch_layout, &from) != 0) {
                 if (swr) append(swr.get(), out, nullptr, 0);
-                swr = makeResampler(layout, AV_SAMPLE_FMT_FLT, rate, frame->ch_layout,
-                                    AVSampleFormat(frame->format), frame->sample_rate);
+                swr = makeResampler(layout, AV_SAMPLE_FMT_FLT, rate, frame->ch_layout, AVSampleFormat(frame->format),
+                                    frame->sample_rate);
                 from.copy(frame->ch_layout);
                 fromFormat = frame->format;
                 fromRate = frame->sample_rate;

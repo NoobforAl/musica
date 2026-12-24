@@ -44,14 +44,15 @@ std::vector<float> middle(const Audio& audio, int channel) {
 
 } // namespace
 
-TEST_CASE("FFmpeg is an LGPL build", "[ffmpeg]") {
-    CHECK_THAT(ffmpegLicense(), Catch::Matchers::StartsWith("LGPL"));
-}
+TEST_CASE("FFmpeg is an LGPL build", "[ffmpeg]") { CHECK_THAT(ffmpegLicense(), Catch::Matchers::StartsWith("LGPL")); }
 
 TEST_CASE("sound survives being written and read", "[ffmpeg]") {
-    struct Format { const char* ending; double noise; };
-    const auto format = GENERATE(Format{"wav", -80}, Format{"flac", -100}, Format{"mp3", -40},
-                                 Format{"m4a", -40}, Format{"opus", -30}, Format{"ogg", -30});
+    struct Format {
+        const char* ending;
+        double noise;
+    };
+    const auto format = GENERATE(Format{"wav", -80}, Format{"flac", -100}, Format{"mp3", -40}, Format{"m4a", -40},
+                                 Format{"opus", -30}, Format{"ogg", -30});
     const int rate = GENERATE(44100, 48000);
     CAPTURE(format.ending, rate);
 
@@ -136,9 +137,9 @@ TEST_CASE("a playlist cannot open other files or the internet", "[ffmpeg]") {
     const auto sound = temp("tone.mp3"), list = temp("list.m3u8");
     writeAudio(sound, twoNotes());
     const std::string hls = "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:2,\n";
-    const std::string text = GENERATE_COPY(hls + "http://127.0.0.1:9/a.ts\n#EXT-X-ENDLIST\n",
-                                           hls + "tone.mp3\n#EXT-X-ENDLIST\n",
-                                           std::string("ffconcat version 1.0\nfile tone.mp3\n"));
+    const std::string text =
+        GENERATE_COPY(hls + "http://127.0.0.1:9/a.ts\n#EXT-X-ENDLIST\n", hls + "tone.mp3\n#EXT-X-ENDLIST\n",
+                      std::string("ffconcat version 1.0\nfile tone.mp3\n"));
     CAPTURE(text);
     std::ofstream(list) << text;
     CHECK_THROWS_MATCHES(readAudio(list, 48000), std::runtime_error, MessageMatches(ContainsSubstring("cannot open")));

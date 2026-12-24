@@ -152,9 +152,7 @@ TEST_CASE("miniaudio runs an output device", "[miniaudio]") {
 }
 
 // Hidden: run with  muse-tests [speakers]
-TEST_CASE("miniaudio opens the real speakers", "[.speakers]") {
-    CHECK(playSilence(nullptr) > 0);
-}
+TEST_CASE("miniaudio opens the real speakers", "[.speakers]") { CHECK(playSilence(nullptr) > 0); }
 
 // Hidden: run with  muse-tests [speed]
 TEST_CASE("sfizz speed", "[.speed]") {

@@ -1,0 +1,21 @@
+# Go checks. Run them with: make lint
+version: "2"
+linters:
+  # In addition to the standard set: errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - misspell
+    - unconvert
+  settings:
+    errcheck:
+      # Printing to the terminal; there is nothing useful to do if it fails.
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+formatters:
+  enable:
+    - gofmt
+issues:
+  # Show everything, not only the first few of each kind.
+  max-issues-per-linter: 0
+  max-same-issues: 0

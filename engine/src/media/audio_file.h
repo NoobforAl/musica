@@ -10,7 +10,7 @@
 namespace muse::media {
 
 struct Audio {
-    int rate = 48000;                        // samples per second
+    int rate = 48000; // samples per second
     int channels = 2;
     std::vector<float> samples;              // interleaved: left, right, left, right
     std::map<std::string, std::string> tags; // title, artist, copyright, ...

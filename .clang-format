@@ -1,0 +1,14 @@
+# C++ style for the audio engine. Apply it with: make fix
+BasedOnStyle: Google
+IndentWidth: 4
+AccessModifierOffset: -4
+ColumnLimit: 120
+DerivePointerAlignment: false
+PointerAlignment: Left
+SpacesBeforeTrailingComments: 1
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+BreakTemplateDeclarations: Leave
+IncludeBlocks: Preserve
+IncludeCategories:
+  - Regex: '.*'
+    Priority: 1
