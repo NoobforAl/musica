@@ -1,0 +1,25 @@
+track 0
+0 MetaTrackName text: "Hymn"
+0 MetaTempo bpm: 120.00
+0 MetaTimeSig meter: 4/4
+0 MetaKeySig key: CMaj
+3840 MetaEndOfTrack
+track 1
+0 MetaTrackName text: "StringEnsemble"
+0 MetaInstrument text: "StringEnsemble"
+0 ProgramChange channel: 0 program: 0
+0 ControlChange channel: 0 controller: 7 value: 100
+0 ControlChange channel: 0 controller: 10 value: 64
+0 NoteOn channel: 0 key: 62 velocity: 76
+0 NoteOn channel: 0 key: 65 velocity: 76
+0 NoteOn channel: 0 key: 69 velocity: 76
+1824 NoteOff channel: 0 key: 62
+1824 NoteOff channel: 0 key: 65
+1824 NoteOff channel: 0 key: 69
+1920 NoteOn channel: 0 key: 60 velocity: 76
+1920 NoteOn channel: 0 key: 64 velocity: 76
+1920 NoteOn channel: 0 key: 67 velocity: 76
+3744 NoteOff channel: 0 key: 60
+3744 NoteOff channel: 0 key: 64
+3744 NoteOff channel: 0 key: 67
+3840 MetaEndOfTrack

@@ -98,6 +98,7 @@ type Ending struct {
 type Player struct {
 	ID         string `json:"id"`
 	Instrument string `json:"instrument"`
+	Like       string `json:"like,omitempty"` // the built-in instrument it was made from
 	Label      string `json:"label,omitempty"`
 	Volume     string `json:"volume,omitempty"`
 	Pan        string `json:"pan,omitempty"`

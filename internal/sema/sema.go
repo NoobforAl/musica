@@ -84,7 +84,7 @@ func (c *compiler) scope(f *syntax.File) *scope {
 			made := &instrument.Instrument{Name: d.Name.Text}
 			if like := instrument.Built[d.Like.Text]; like != nil {
 				*made = *like
-				made.Name = d.Name.Text
+				made.Name, made.Like = d.Name.Text, like.Name
 			}
 			s.made[d.Name.Text] = made
 		case *syntax.Ensemble:

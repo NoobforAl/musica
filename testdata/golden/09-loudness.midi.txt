@@ -1,0 +1,93 @@
+track 0
+0 MetaTrackName text: "Loudness"
+0 MetaTempo bpm: 120.00
+0 MetaTimeSig meter: 4/4
+0 MetaKeySig key: CMaj
+23040 MetaEndOfTrack
+track 1
+0 MetaTrackName text: "violin"
+0 MetaInstrument text: "Violin"
+0 ProgramChange channel: 0 program: 40
+0 ControlChange channel: 0 controller: 7 value: 100
+0 ControlChange channel: 0 controller: 10 value: 64
+0 NoteOn channel: 0 key: 74 velocity: 48
+912 NoteOff channel: 0 key: 74
+960 NoteOn channel: 0 key: 77 velocity: 48
+1872 NoteOff channel: 0 key: 77
+1920 NoteOn channel: 0 key: 81 velocity: 48
+2832 NoteOff channel: 0 key: 81
+2880 NoteOn channel: 0 key: 77 velocity: 48
+3792 NoteOff channel: 0 key: 77
+3840 NoteOn channel: 0 key: 74 velocity: 108
+4752 NoteOff channel: 0 key: 74
+4800 NoteOn channel: 0 key: 77 velocity: 108
+5712 NoteOff channel: 0 key: 77
+5760 NoteOn channel: 0 key: 81 velocity: 108
+6672 NoteOff channel: 0 key: 81
+6720 NoteOn channel: 0 key: 77 velocity: 108
+7632 NoteOff channel: 0 key: 77
+7680 NoteOn channel: 0 key: 74 velocity: 48
+8592 NoteOff channel: 0 key: 74
+8640 NoteOn channel: 0 key: 77 velocity: 48
+9552 NoteOff channel: 0 key: 77
+9600 NoteOn channel: 0 key: 81 velocity: 92
+10512 NoteOff channel: 0 key: 81
+10560 NoteOn channel: 0 key: 77 velocity: 48
+11472 NoteOff channel: 0 key: 77
+11520 NoteOn channel: 0 key: 74 velocity: 92
+12432 NoteOff channel: 0 key: 74
+12480 NoteOn channel: 0 key: 77 velocity: 92
+13392 NoteOff channel: 0 key: 77
+13440 NoteOn channel: 0 key: 81 velocity: 62
+14352 NoteOff channel: 0 key: 81
+14400 NoteOn channel: 0 key: 77 velocity: 62
+15312 NoteOff channel: 0 key: 77
+15360 NoteOn channel: 0 key: 74 velocity: 62
+16272 NoteOff channel: 0 key: 74
+16320 NoteOn channel: 0 key: 77 velocity: 62
+17232 NoteOff channel: 0 key: 77
+17280 NoteOn channel: 0 key: 81 velocity: 62
+18192 NoteOff channel: 0 key: 81
+18240 NoteOn channel: 0 key: 77 velocity: 62
+19152 NoteOff channel: 0 key: 77
+19200 NoteOn channel: 0 key: 74 velocity: 48
+22848 NoteOff channel: 0 key: 74
+23040 MetaEndOfTrack
+track 2
+0 MetaTrackName text: "cello"
+0 MetaInstrument text: "Cello"
+0 ProgramChange channel: 1 program: 42
+0 ControlChange channel: 1 controller: 7 value: 100
+0 ControlChange channel: 1 controller: 10 value: 64
+0 NoteOn channel: 1 key: 50 velocity: 48
+3648 NoteOff channel: 1 key: 50
+3840 NoteOn channel: 1 key: 50 velocity: 108
+7488 NoteOff channel: 1 key: 50
+7680 NoteOn channel: 1 key: 50 velocity: 48
+11328 NoteOff channel: 1 key: 50
+11520 NoteOn channel: 1 key: 50 velocity: 92
+15168 NoteOff channel: 1 key: 50
+15360 NoteOn channel: 1 key: 50 velocity: 92
+19008 NoteOff channel: 1 key: 50
+19200 NoteOn channel: 1 key: 50 velocity: 48
+22848 NoteOff channel: 1 key: 50
+23040 MetaEndOfTrack
+track 3
+0 MetaTrackName text: "piano"
+0 MetaInstrument text: "Piano"
+0 ProgramChange channel: 2 program: 0
+0 ControlChange channel: 2 controller: 7 value: 100
+0 ControlChange channel: 2 controller: 10 value: 64
+19200 NoteOn channel: 2 key: 69 velocity: 48
+19200 NoteOn channel: 2 key: 50 velocity: 48
+20112 NoteOff channel: 2 key: 50
+20160 NoteOn channel: 2 key: 57 velocity: 48
+21024 NoteOff channel: 2 key: 69
+21072 NoteOff channel: 2 key: 57
+21120 NoteOn channel: 2 key: 65 velocity: 48
+21120 NoteOn channel: 2 key: 50 velocity: 48
+22032 NoteOff channel: 2 key: 50
+22080 NoteOn channel: 2 key: 57 velocity: 48
+22944 NoteOff channel: 2 key: 65
+22992 NoteOff channel: 2 key: 57
+23040 MetaEndOfTrack

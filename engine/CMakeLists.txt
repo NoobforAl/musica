@@ -8,23 +8,46 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF) # not used, and needs an extra tool on Linux
 
 option(MUSE_TESTS "Build the engine tests" ON)
 
+set(MUSE_SANITIZE "" CACHE STRING "Look for memory mistakes or races: address or thread")
+if(MUSE_SANITIZE)
+    add_compile_options(-fsanitize=${MUSE_SANITIZE} -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=${MUSE_SANITIZE})
+endif()
+
 include(cmake/dependencies.cmake)
+
+# Windows reads file names in an old alphabet unless the program asks for UTF-8.
+function(muse_utf8 target)
+    if(WIN32)
+        target_sources(${target} PRIVATE src/utf8.manifest)
+    endif()
+endfunction()
 
 add_library(muse_media STATIC src/media/audio_file.cpp)
 target_include_directories(muse_media PUBLIC src)
 target_link_libraries(muse_media PRIVATE muse_ffmpeg)
 
+add_library(muse_engine STATIC
+    src/plan/plan.cpp src/voices/synth.cpp src/voices/sampler.cpp src/schedule/renderer.cpp
+    src/output/file.cpp src/output/player.cpp src/protocol/session.cpp)
+target_link_libraries(muse_engine
+    PUBLIC muse_media nlohmann_json::nlohmann_json
+    PRIVATE muse_miniaudio sfizz::static)
+
 add_executable(muse-engine src/main.cpp)
 target_compile_definitions(muse-engine PRIVATE MUSE_ENGINE_VERSION="${PROJECT_VERSION}-dev")
-target_link_libraries(muse-engine PRIVATE muse_media)
+target_link_libraries(muse-engine PRIVATE muse_engine)
+muse_utf8(muse-engine)
 muse_copy_ffmpeg(muse-engine)
 
 if(MUSE_TESTS)
     enable_testing()
     include(Catch)
-    add_executable(muse-tests tests/libraries_test.cpp tests/audio_file_test.cpp)
+    add_executable(muse-tests tests/libraries_test.cpp tests/audio_file_test.cpp
+        tests/engine_test.cpp tests/protocol_test.cpp)
     target_link_libraries(muse-tests PRIVATE
-        muse_media muse_miniaudio sfizz::static nlohmann_json::nlohmann_json Catch2::Catch2WithMain)
+        muse_engine muse_miniaudio sfizz::static nlohmann_json::nlohmann_json Catch2::Catch2WithMain)
+    muse_utf8(muse-tests)
     muse_copy_ffmpeg(muse-tests)
     catch_discover_tests(muse-tests)
 endif()

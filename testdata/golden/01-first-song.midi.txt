@@ -1,0 +1,41 @@
+track 0
+0 MetaTrackName text: "Twinkle"
+0 MetaTempo bpm: 100.00
+0 MetaTimeSig meter: 4/4
+0 MetaKeySig key: CMaj
+15360 MetaEndOfTrack
+track 1
+0 MetaTrackName text: "Piano"
+0 MetaInstrument text: "Piano"
+0 ProgramChange channel: 0 program: 0
+0 ControlChange channel: 0 controller: 7 value: 100
+0 ControlChange channel: 0 controller: 10 value: 64
+0 NoteOn channel: 0 key: 60 velocity: 76
+912 NoteOff channel: 0 key: 60
+960 NoteOn channel: 0 key: 60 velocity: 76
+1872 NoteOff channel: 0 key: 60
+1920 NoteOn channel: 0 key: 67 velocity: 76
+2832 NoteOff channel: 0 key: 67
+2880 NoteOn channel: 0 key: 67 velocity: 76
+3792 NoteOff channel: 0 key: 67
+3840 NoteOn channel: 0 key: 69 velocity: 76
+4752 NoteOff channel: 0 key: 69
+4800 NoteOn channel: 0 key: 69 velocity: 76
+5712 NoteOff channel: 0 key: 69
+5760 NoteOn channel: 0 key: 67 velocity: 76
+7584 NoteOff channel: 0 key: 67
+7680 NoteOn channel: 0 key: 65 velocity: 76
+8592 NoteOff channel: 0 key: 65
+8640 NoteOn channel: 0 key: 65 velocity: 76
+9552 NoteOff channel: 0 key: 65
+9600 NoteOn channel: 0 key: 64 velocity: 76
+10512 NoteOff channel: 0 key: 64
+10560 NoteOn channel: 0 key: 64 velocity: 76
+11472 NoteOff channel: 0 key: 64
+11520 NoteOn channel: 0 key: 62 velocity: 76
+12432 NoteOff channel: 0 key: 62
+12480 NoteOn channel: 0 key: 62 velocity: 76
+13392 NoteOff channel: 0 key: 62
+13440 NoteOn channel: 0 key: 60 velocity: 76
+15264 NoteOff channel: 0 key: 60
+15360 MetaEndOfTrack

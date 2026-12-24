@@ -1,0 +1,23 @@
+track 0
+0 MetaTrackName text: "Melody"
+0 MetaTempo bpm: 120.00
+0 MetaTimeSig meter: 4/4
+0 MetaKeySig key: CMaj
+7680 MetaEndOfTrack
+track 1
+0 MetaTrackName text: "Violin"
+0 MetaInstrument text: "Violin"
+0 ProgramChange channel: 0 program: 40
+0 ControlChange channel: 0 controller: 7 value: 100
+0 ControlChange channel: 0 controller: 10 value: 64
+0 NoteOn channel: 0 key: 74 velocity: 76
+912 NoteOff channel: 0 key: 74
+960 NoteOn channel: 0 key: 77 velocity: 76
+1872 NoteOff channel: 0 key: 77
+1920 NoteOn channel: 0 key: 81 velocity: 76
+3744 NoteOff channel: 0 key: 81
+3840 NoteOn channel: 0 key: 79 velocity: 76
+5664 NoteOff channel: 0 key: 79
+5760 NoteOn channel: 0 key: 74 velocity: 76
+7584 NoteOff channel: 0 key: 74
+7680 MetaEndOfTrack

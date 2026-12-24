@@ -27,14 +27,26 @@ Usage:
   muse init [folder]    Start a new piece: writes song.muse
   muse check [files]    Look for mistakes
   muse fmt [files]      Tidy the layout of the files
+  muse play [file]      Play a piece
+  muse render [file] [out.wav]
+                        Save a piece as sound: .wav .flac .mp3 .ogg .opus .m4a
+  muse export midi [file] [out.mid]
+                        Save a piece as MIDI, for other music programs
+  muse sounds           List the recorded instruments and get them
   muse version          Print the version
   muse help             Show this message
 
 Without files, check and fmt use every .muse file in this folder.
+
+For play and render:
+  --from "bar 12"       Start at this measure
+  --piece Name          Choose one of several pieces in the file
+  --volume 70%          Make everything softer or louder
+  --simple              Use only the built-in sounds
 `
 
 // firstSong is what muse init writes.
-const firstSong = `// Your first piece. Change the notes, then run: muse check
+const firstSong = `// Your first piece. Change the notes, then run: muse play
 composition Song {
     instrument Piano
     tempo 100
@@ -70,6 +82,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return each(rest, stderr, func(name string) bool { return check(name, stdout, stderr) })
 	case "fmt":
 		return each(rest, stderr, func(name string) bool { return tidy(name, stdout, stderr) })
+	case "play":
+		return play(rest, os.Stdin, stdout, stderr)
+	case "render":
+		return render(rest, stdout, stderr)
+	case "export":
+		return export(rest, stdout, stderr)
+	case "sounds":
+		return soundsCommand(rest, stdout, stderr)
 	case "ir": // for people who work on Muse
 		if len(rest) != 1 {
 			fmt.Fprintln(stderr, "muse ir needs one file.")
@@ -132,7 +152,7 @@ func initialize(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
-	fmt.Fprintf(stdout, "Wrote %s. To look for mistakes, run: muse check %s\n", name, name)
+	fmt.Fprintf(stdout, "Wrote %s. To hear it, run: muse play %s\n", name, name)
 	return 0
 }
 

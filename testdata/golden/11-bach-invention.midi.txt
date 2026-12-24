@@ -1,0 +1,929 @@
+track 0
+0 MetaTrackName text: "Invention No. 1"
+0 MetaText text: "composer: Johann Sebastian Bach"
+0 MetaText text: "remark: The notes are in the public domain. Ornaments left out."
+0 MetaTempo bpm: 72.00
+0 MetaTimeSig meter: 4/4
+0 MetaKeySig key: CMaj
+84480 MetaEndOfTrack
+track 1
+0 MetaTrackName text: "piano"
+0 MetaInstrument text: "Piano"
+0 ProgramChange channel: 0 program: 0
+0 ControlChange channel: 0 controller: 7 value: 100
+0 ControlChange channel: 0 controller: 10 value: 64
+240 NoteOn channel: 0 key: 60 velocity: 76
+468 NoteOff channel: 0 key: 60
+480 NoteOn channel: 0 key: 62 velocity: 76
+708 NoteOff channel: 0 key: 62
+720 NoteOn channel: 0 key: 64 velocity: 76
+948 NoteOff channel: 0 key: 64
+960 NoteOn channel: 0 key: 65 velocity: 76
+1188 NoteOff channel: 0 key: 65
+1200 NoteOn channel: 0 key: 62 velocity: 76
+1428 NoteOff channel: 0 key: 62
+1440 NoteOn channel: 0 key: 64 velocity: 76
+1668 NoteOff channel: 0 key: 64
+1680 NoteOn channel: 0 key: 60 velocity: 76
+1908 NoteOff channel: 0 key: 60
+1920 NoteOn channel: 0 key: 67 velocity: 76
+2160 NoteOn channel: 0 key: 48 velocity: 76
+2376 NoteOff channel: 0 key: 67
+2388 NoteOff channel: 0 key: 48
+2400 NoteOn channel: 0 key: 72 velocity: 76
+2400 NoteOn channel: 0 key: 50 velocity: 76
+2628 NoteOff channel: 0 key: 50
+2640 NoteOn channel: 0 key: 52 velocity: 76
+2856 NoteOff channel: 0 key: 72
+2868 NoteOff channel: 0 key: 52
+2880 NoteOn channel: 0 key: 71 velocity: 76
+2880 NoteOn channel: 0 key: 53 velocity: 76
+3108 NoteOff channel: 0 key: 53
+3120 NoteOn channel: 0 key: 50 velocity: 76
+3336 NoteOff channel: 0 key: 71
+3348 NoteOff channel: 0 key: 50
+3360 NoteOn channel: 0 key: 72 velocity: 76
+3360 NoteOn channel: 0 key: 52 velocity: 76
+3588 NoteOff channel: 0 key: 52
+3600 NoteOn channel: 0 key: 48 velocity: 76
+3816 NoteOff channel: 0 key: 72
+3828 NoteOff channel: 0 key: 48
+3840 NoteOn channel: 0 key: 74 velocity: 76
+3840 NoteOn channel: 0 key: 55 velocity: 76
+4068 NoteOff channel: 0 key: 74
+4080 NoteOn channel: 0 key: 67 velocity: 76
+4296 NoteOff channel: 0 key: 55
+4308 NoteOff channel: 0 key: 67
+4320 NoteOn channel: 0 key: 69 velocity: 76
+4320 NoteOn channel: 0 key: 43 velocity: 76
+4548 NoteOff channel: 0 key: 69
+4560 NoteOn channel: 0 key: 71 velocity: 76
+4776 NoteOff channel: 0 key: 43
+4788 NoteOff channel: 0 key: 71
+4800 NoteOn channel: 0 key: 72 velocity: 76
+5028 NoteOff channel: 0 key: 72
+5040 NoteOn channel: 0 key: 69 velocity: 76
+5268 NoteOff channel: 0 key: 69
+5280 NoteOn channel: 0 key: 71 velocity: 76
+5508 NoteOff channel: 0 key: 71
+5520 NoteOn channel: 0 key: 67 velocity: 76
+5748 NoteOff channel: 0 key: 67
+5760 NoteOn channel: 0 key: 74 velocity: 76
+6000 NoteOn channel: 0 key: 55 velocity: 76
+6216 NoteOff channel: 0 key: 74
+6228 NoteOff channel: 0 key: 55
+6240 NoteOn channel: 0 key: 79 velocity: 76
+6240 NoteOn channel: 0 key: 57 velocity: 76
+6468 NoteOff channel: 0 key: 57
+6480 NoteOn channel: 0 key: 59 velocity: 76
+6696 NoteOff channel: 0 key: 79
+6708 NoteOff channel: 0 key: 59
+6720 NoteOn channel: 0 key: 77 velocity: 76
+6720 NoteOn channel: 0 key: 60 velocity: 76
+6948 NoteOff channel: 0 key: 60
+6960 NoteOn channel: 0 key: 57 velocity: 76
+7176 NoteOff channel: 0 key: 77
+7188 NoteOff channel: 0 key: 57
+7200 NoteOn channel: 0 key: 79 velocity: 76
+7200 NoteOn channel: 0 key: 59 velocity: 76
+7428 NoteOff channel: 0 key: 59
+7440 NoteOn channel: 0 key: 55 velocity: 76
+7656 NoteOff channel: 0 key: 79
+7668 NoteOff channel: 0 key: 55
+7680 NoteOn channel: 0 key: 76 velocity: 76
+7680 NoteOn channel: 0 key: 60 velocity: 76
+7908 NoteOff channel: 0 key: 76
+7920 NoteOn channel: 0 key: 81 velocity: 76
+8136 NoteOff channel: 0 key: 60
+8148 NoteOff channel: 0 key: 81
+8160 NoteOn channel: 0 key: 79 velocity: 76
+8160 NoteOn channel: 0 key: 59 velocity: 76
+8388 NoteOff channel: 0 key: 79
+8400 NoteOn channel: 0 key: 77 velocity: 76
+8616 NoteOff channel: 0 key: 59
+8628 NoteOff channel: 0 key: 77
+8640 NoteOn channel: 0 key: 76 velocity: 76
+8640 NoteOn channel: 0 key: 60 velocity: 76
+8868 NoteOff channel: 0 key: 76
+8880 NoteOn channel: 0 key: 79 velocity: 76
+9096 NoteOff channel: 0 key: 60
+9108 NoteOff channel: 0 key: 79
+9120 NoteOn channel: 0 key: 77 velocity: 76
+9120 NoteOn channel: 0 key: 62 velocity: 76
+9348 NoteOff channel: 0 key: 77
+9360 NoteOn channel: 0 key: 81 velocity: 76
+9576 NoteOff channel: 0 key: 62
+9588 NoteOff channel: 0 key: 81
+9600 NoteOn channel: 0 key: 79 velocity: 76
+9600 NoteOn channel: 0 key: 64 velocity: 76
+9828 NoteOff channel: 0 key: 79
+9840 NoteOn channel: 0 key: 77 velocity: 76
+10056 NoteOff channel: 0 key: 64
+10068 NoteOff channel: 0 key: 77
+10080 NoteOn channel: 0 key: 76 velocity: 76
+10080 NoteOn channel: 0 key: 55 velocity: 76
+10308 NoteOff channel: 0 key: 76
+10320 NoteOn channel: 0 key: 74 velocity: 76
+10536 NoteOff channel: 0 key: 55
+10548 NoteOff channel: 0 key: 74
+10560 NoteOn channel: 0 key: 72 velocity: 76
+10560 NoteOn channel: 0 key: 57 velocity: 76
+10788 NoteOff channel: 0 key: 72
+10800 NoteOn channel: 0 key: 76 velocity: 76
+11016 NoteOff channel: 0 key: 57
+11028 NoteOff channel: 0 key: 76
+11040 NoteOn channel: 0 key: 74 velocity: 76
+11040 NoteOn channel: 0 key: 59 velocity: 76
+11268 NoteOff channel: 0 key: 74
+11280 NoteOn channel: 0 key: 77 velocity: 76
+11496 NoteOff channel: 0 key: 59
+11508 NoteOff channel: 0 key: 77
+11520 NoteOn channel: 0 key: 76 velocity: 76
+11520 NoteOn channel: 0 key: 60 velocity: 76
+11748 NoteOff channel: 0 key: 76
+11760 NoteOn channel: 0 key: 74 velocity: 76
+11976 NoteOff channel: 0 key: 60
+11988 NoteOff channel: 0 key: 74
+12000 NoteOn channel: 0 key: 72 velocity: 76
+12000 NoteOn channel: 0 key: 52 velocity: 76
+12228 NoteOff channel: 0 key: 72
+12240 NoteOn channel: 0 key: 71 velocity: 76
+12456 NoteOff channel: 0 key: 52
+12468 NoteOff channel: 0 key: 71
+12480 NoteOn channel: 0 key: 69 velocity: 76
+12480 NoteOn channel: 0 key: 54 velocity: 76
+12708 NoteOff channel: 0 key: 69
+12720 NoteOn channel: 0 key: 72 velocity: 76
+12936 NoteOff channel: 0 key: 54
+12948 NoteOff channel: 0 key: 72
+12960 NoteOn channel: 0 key: 71 velocity: 76
+12960 NoteOn channel: 0 key: 55 velocity: 76
+13188 NoteOff channel: 0 key: 71
+13200 NoteOn channel: 0 key: 74 velocity: 76
+13416 NoteOff channel: 0 key: 55
+13428 NoteOff channel: 0 key: 74
+13440 NoteOn channel: 0 key: 72 velocity: 76
+13440 NoteOn channel: 0 key: 57 velocity: 76
+13668 NoteOff channel: 0 key: 72
+13680 NoteOn channel: 0 key: 71 velocity: 76
+13896 NoteOff channel: 0 key: 57
+13908 NoteOff channel: 0 key: 71
+13920 NoteOn channel: 0 key: 69 velocity: 76
+13920 NoteOn channel: 0 key: 59 velocity: 76
+14148 NoteOff channel: 0 key: 69
+14160 NoteOn channel: 0 key: 67 velocity: 76
+14376 NoteOff channel: 0 key: 59
+14388 NoteOff channel: 0 key: 67
+14400 NoteOn channel: 0 key: 66 velocity: 76
+14400 NoteOn channel: 0 key: 60 velocity: 76
+14628 NoteOff channel: 0 key: 66
+14640 NoteOn channel: 0 key: 69 velocity: 76
+14868 NoteOff channel: 0 key: 69
+14880 NoteOn channel: 0 key: 67 velocity: 76
+15108 NoteOff channel: 0 key: 67
+15120 NoteOn channel: 0 key: 71 velocity: 76
+15348 NoteOff channel: 0 key: 71
+15360 NoteOn channel: 0 key: 69 velocity: 76
+15540 NoteOff channel: 0 key: 60
+15600 NoteOn channel: 0 key: 50 velocity: 76
+15816 NoteOff channel: 0 key: 69
+15828 NoteOff channel: 0 key: 50
+15840 NoteOn channel: 0 key: 62 velocity: 76
+15840 NoteOn channel: 0 key: 52 velocity: 76
+16068 NoteOff channel: 0 key: 52
+16080 NoteOn channel: 0 key: 54 velocity: 76
+16296 NoteOff channel: 0 key: 62
+16308 NoteOff channel: 0 key: 54
+16320 NoteOn channel: 0 key: 72 velocity: 76
+16320 NoteOn channel: 0 key: 55 velocity: 76
+16548 NoteOff channel: 0 key: 55
+16560 NoteOn channel: 0 key: 52 velocity: 76
+16788 NoteOff channel: 0 key: 52
+16800 NoteOn channel: 0 key: 54 velocity: 76
+17004 NoteOff channel: 0 key: 72
+17028 NoteOff channel: 0 key: 54
+17040 NoteOn channel: 0 key: 74 velocity: 76
+17040 NoteOn channel: 0 key: 50 velocity: 76
+17268 NoteOff channel: 0 key: 74
+17268 NoteOff channel: 0 key: 50
+17280 NoteOn channel: 0 key: 71 velocity: 76
+17280 NoteOn channel: 0 key: 55 velocity: 76
+17508 NoteOff channel: 0 key: 71
+17520 NoteOn channel: 0 key: 69 velocity: 76
+17736 NoteOff channel: 0 key: 55
+17748 NoteOff channel: 0 key: 69
+17760 NoteOn channel: 0 key: 67 velocity: 76
+17760 NoteOn channel: 0 key: 47 velocity: 76
+17988 NoteOff channel: 0 key: 67
+18000 NoteOn channel: 0 key: 66 velocity: 76
+18216 NoteOff channel: 0 key: 47
+18228 NoteOff channel: 0 key: 66
+18240 NoteOn channel: 0 key: 64 velocity: 76
+18240 NoteOn channel: 0 key: 48 velocity: 76
+18468 NoteOff channel: 0 key: 64
+18480 NoteOn channel: 0 key: 67 velocity: 76
+18696 NoteOff channel: 0 key: 48
+18708 NoteOff channel: 0 key: 67
+18720 NoteOn channel: 0 key: 66 velocity: 76
+18720 NoteOn channel: 0 key: 50 velocity: 76
+18948 NoteOff channel: 0 key: 66
+18960 NoteOn channel: 0 key: 69 velocity: 76
+19176 NoteOff channel: 0 key: 50
+19188 NoteOff channel: 0 key: 69
+19200 NoteOn channel: 0 key: 67 velocity: 76
+19200 NoteOn channel: 0 key: 52 velocity: 76
+19428 NoteOff channel: 0 key: 67
+19440 NoteOn channel: 0 key: 71 velocity: 76
+19656 NoteOff channel: 0 key: 52
+19668 NoteOff channel: 0 key: 71
+19680 NoteOn channel: 0 key: 69 velocity: 76
+19680 NoteOn channel: 0 key: 54 velocity: 76
+19908 NoteOff channel: 0 key: 69
+19920 NoteOn channel: 0 key: 72 velocity: 76
+20136 NoteOff channel: 0 key: 54
+20148 NoteOff channel: 0 key: 72
+20160 NoteOn channel: 0 key: 71 velocity: 76
+20160 NoteOn channel: 0 key: 55 velocity: 76
+20388 NoteOff channel: 0 key: 71
+20400 NoteOn channel: 0 key: 74 velocity: 76
+20616 NoteOff channel: 0 key: 55
+20628 NoteOff channel: 0 key: 74
+20640 NoteOn channel: 0 key: 72 velocity: 76
+20640 NoteOn channel: 0 key: 52 velocity: 76
+20868 NoteOff channel: 0 key: 72
+20880 NoteOn channel: 0 key: 76 velocity: 76
+21096 NoteOff channel: 0 key: 52
+21108 NoteOff channel: 0 key: 76
+21120 NoteOn channel: 0 key: 74 velocity: 76
+21120 NoteOn channel: 0 key: 47 velocity: 76
+21348 NoteOff channel: 0 key: 74
+21360 NoteOn channel: 0 key: 71 velocity: 76
+21474 NoteOff channel: 0 key: 71
+21480 NoteOn channel: 0 key: 72 velocity: 76
+21594 NoteOff channel: 0 key: 72
+21600 NoteOn channel: 0 key: 74 velocity: 76
+21804 NoteOff channel: 0 key: 47
+21828 NoteOff channel: 0 key: 74
+21840 NoteOn channel: 0 key: 79 velocity: 76
+21840 NoteOn channel: 0 key: 48 velocity: 76
+22068 NoteOff channel: 0 key: 79
+22068 NoteOff channel: 0 key: 48
+22080 NoteOn channel: 0 key: 71 velocity: 76
+22080 NoteOn channel: 0 key: 50 velocity: 76
+22536 NoteOff channel: 0 key: 71
+22536 NoteOff channel: 0 key: 50
+22560 NoteOn channel: 0 key: 69 velocity: 76
+22560 NoteOn channel: 0 key: 38 velocity: 76
+22788 NoteOff channel: 0 key: 69
+22800 NoteOn channel: 0 key: 67 velocity: 76
+23016 NoteOff channel: 0 key: 38
+23028 NoteOff channel: 0 key: 67
+23040 NoteOn channel: 0 key: 67 velocity: 76
+23280 NoteOn channel: 0 key: 43 velocity: 76
+23496 NoteOff channel: 0 key: 67
+23508 NoteOff channel: 0 key: 43
+23520 NoteOn channel: 0 key: 45 velocity: 76
+23748 NoteOff channel: 0 key: 45
+23760 NoteOn channel: 0 key: 47 velocity: 76
+23988 NoteOff channel: 0 key: 47
+24000 NoteOn channel: 0 key: 48 velocity: 76
+24228 NoteOff channel: 0 key: 48
+24240 NoteOn channel: 0 key: 45 velocity: 76
+24468 NoteOff channel: 0 key: 45
+24480 NoteOn channel: 0 key: 47 velocity: 76
+24708 NoteOff channel: 0 key: 47
+24720 NoteOn channel: 0 key: 43 velocity: 76
+24948 NoteOff channel: 0 key: 43
+24960 NoteOn channel: 0 key: 50 velocity: 76
+25200 NoteOn channel: 0 key: 67 velocity: 76
+25416 NoteOff channel: 0 key: 50
+25428 NoteOff channel: 0 key: 67
+25440 NoteOn channel: 0 key: 69 velocity: 76
+25440 NoteOn channel: 0 key: 55 velocity: 76
+25668 NoteOff channel: 0 key: 69
+25680 NoteOn channel: 0 key: 71 velocity: 76
+25896 NoteOff channel: 0 key: 55
+25908 NoteOff channel: 0 key: 71
+25920 NoteOn channel: 0 key: 72 velocity: 76
+25920 NoteOn channel: 0 key: 54 velocity: 76
+26148 NoteOff channel: 0 key: 72
+26160 NoteOn channel: 0 key: 69 velocity: 76
+26376 NoteOff channel: 0 key: 54
+26388 NoteOff channel: 0 key: 69
+26400 NoteOn channel: 0 key: 71 velocity: 76
+26400 NoteOn channel: 0 key: 55 velocity: 76
+26628 NoteOff channel: 0 key: 71
+26640 NoteOn channel: 0 key: 67 velocity: 76
+26856 NoteOff channel: 0 key: 55
+26868 NoteOff channel: 0 key: 67
+26880 NoteOn channel: 0 key: 66 velocity: 76
+26880 NoteOn channel: 0 key: 57 velocity: 76
+27108 NoteOff channel: 0 key: 57
+27120 NoteOn channel: 0 key: 50 velocity: 76
+27336 NoteOff channel: 0 key: 66
+27348 NoteOff channel: 0 key: 50
+27360 NoteOn channel: 0 key: 52 velocity: 76
+27588 NoteOff channel: 0 key: 52
+27600 NoteOn channel: 0 key: 54 velocity: 76
+27828 NoteOff channel: 0 key: 54
+27840 NoteOn channel: 0 key: 55 velocity: 76
+28068 NoteOff channel: 0 key: 55
+28080 NoteOn channel: 0 key: 52 velocity: 76
+28308 NoteOff channel: 0 key: 52
+28320 NoteOn channel: 0 key: 54 velocity: 76
+28548 NoteOff channel: 0 key: 54
+28560 NoteOn channel: 0 key: 50 velocity: 76
+28788 NoteOff channel: 0 key: 50
+28800 NoteOn channel: 0 key: 57 velocity: 76
+29040 NoteOn channel: 0 key: 69 velocity: 76
+29256 NoteOff channel: 0 key: 57
+29268 NoteOff channel: 0 key: 69
+29280 NoteOn channel: 0 key: 71 velocity: 76
+29280 NoteOn channel: 0 key: 62 velocity: 76
+29508 NoteOff channel: 0 key: 71
+29520 NoteOn channel: 0 key: 72 velocity: 76
+29736 NoteOff channel: 0 key: 62
+29748 NoteOff channel: 0 key: 72
+29760 NoteOn channel: 0 key: 74 velocity: 76
+29760 NoteOn channel: 0 key: 60 velocity: 76
+29988 NoteOff channel: 0 key: 74
+30000 NoteOn channel: 0 key: 71 velocity: 76
+30216 NoteOff channel: 0 key: 60
+30228 NoteOff channel: 0 key: 71
+30240 NoteOn channel: 0 key: 72 velocity: 76
+30240 NoteOn channel: 0 key: 62 velocity: 76
+30468 NoteOff channel: 0 key: 72
+30480 NoteOn channel: 0 key: 69 velocity: 76
+30696 NoteOff channel: 0 key: 62
+30708 NoteOff channel: 0 key: 69
+30720 NoteOn channel: 0 key: 71 velocity: 76
+30720 NoteOn channel: 0 key: 55 velocity: 76
+30948 NoteOff channel: 0 key: 55
+30960 NoteOn channel: 0 key: 67 velocity: 76
+31176 NoteOff channel: 0 key: 71
+31188 NoteOff channel: 0 key: 67
+31200 NoteOn channel: 0 key: 65 velocity: 76
+31428 NoteOff channel: 0 key: 65
+31440 NoteOn channel: 0 key: 64 velocity: 76
+31668 NoteOff channel: 0 key: 64
+31680 NoteOn channel: 0 key: 62 velocity: 76
+31908 NoteOff channel: 0 key: 62
+31920 NoteOn channel: 0 key: 65 velocity: 76
+32148 NoteOff channel: 0 key: 65
+32160 NoteOn channel: 0 key: 64 velocity: 76
+32388 NoteOff channel: 0 key: 64
+32400 NoteOn channel: 0 key: 67 velocity: 76
+32628 NoteOff channel: 0 key: 67
+32640 NoteOn channel: 0 key: 65 velocity: 76
+32880 NoteOn channel: 0 key: 74 velocity: 76
+33096 NoteOff channel: 0 key: 65
+33108 NoteOff channel: 0 key: 74
+33120 NoteOn channel: 0 key: 72 velocity: 76
+33120 NoteOn channel: 0 key: 64 velocity: 76
+33348 NoteOff channel: 0 key: 72
+33360 NoteOn channel: 0 key: 71 velocity: 76
+33576 NoteOff channel: 0 key: 64
+33588 NoteOff channel: 0 key: 71
+33600 NoteOn channel: 0 key: 69 velocity: 76
+33600 NoteOn channel: 0 key: 65 velocity: 76
+33828 NoteOff channel: 0 key: 69
+33840 NoteOn channel: 0 key: 72 velocity: 76
+34056 NoteOff channel: 0 key: 65
+34068 NoteOff channel: 0 key: 72
+34080 NoteOn channel: 0 key: 71 velocity: 76
+34080 NoteOn channel: 0 key: 62 velocity: 76
+34308 NoteOff channel: 0 key: 71
+34320 NoteOn channel: 0 key: 74 velocity: 76
+34536 NoteOff channel: 0 key: 62
+34548 NoteOff channel: 0 key: 74
+34560 NoteOn channel: 0 key: 72 velocity: 76
+34560 NoteOn channel: 0 key: 64 velocity: 76
+34788 NoteOff channel: 0 key: 64
+34800 NoteOn channel: 0 key: 69 velocity: 76
+35016 NoteOff channel: 0 key: 72
+35028 NoteOff channel: 0 key: 69
+35040 NoteOn channel: 0 key: 67 velocity: 76
+35268 NoteOff channel: 0 key: 67
+35280 NoteOn channel: 0 key: 65 velocity: 76
+35508 NoteOff channel: 0 key: 65
+35520 NoteOn channel: 0 key: 64 velocity: 76
+35748 NoteOff channel: 0 key: 64
+35760 NoteOn channel: 0 key: 67 velocity: 76
+35988 NoteOff channel: 0 key: 67
+36000 NoteOn channel: 0 key: 65 velocity: 76
+36228 NoteOff channel: 0 key: 65
+36240 NoteOn channel: 0 key: 69 velocity: 76
+36468 NoteOff channel: 0 key: 69
+36480 NoteOn channel: 0 key: 67 velocity: 76
+36720 NoteOn channel: 0 key: 76 velocity: 76
+36936 NoteOff channel: 0 key: 67
+36948 NoteOff channel: 0 key: 76
+36960 NoteOn channel: 0 key: 74 velocity: 76
+36960 NoteOn channel: 0 key: 65 velocity: 76
+37188 NoteOff channel: 0 key: 74
+37200 NoteOn channel: 0 key: 72 velocity: 76
+37416 NoteOff channel: 0 key: 65
+37428 NoteOff channel: 0 key: 72
+37440 NoteOn channel: 0 key: 71 velocity: 76
+37440 NoteOn channel: 0 key: 67 velocity: 76
+37668 NoteOff channel: 0 key: 71
+37680 NoteOn channel: 0 key: 74 velocity: 76
+37896 NoteOff channel: 0 key: 67
+37908 NoteOff channel: 0 key: 74
+37920 NoteOn channel: 0 key: 73 velocity: 76
+37920 NoteOn channel: 0 key: 64 velocity: 76
+38148 NoteOff channel: 0 key: 73
+38160 NoteOn channel: 0 key: 76 velocity: 76
+38376 NoteOff channel: 0 key: 64
+38388 NoteOff channel: 0 key: 76
+38400 NoteOn channel: 0 key: 74 velocity: 76
+38400 NoteOn channel: 0 key: 65 velocity: 76
+38628 NoteOff channel: 0 key: 65
+38640 NoteOn channel: 0 key: 70 velocity: 76
+38856 NoteOff channel: 0 key: 74
+38868 NoteOff channel: 0 key: 70
+38880 NoteOn channel: 0 key: 73 velocity: 76
+38880 NoteOn channel: 0 key: 69 velocity: 76
+39108 NoteOff channel: 0 key: 69
+39120 NoteOn channel: 0 key: 67 velocity: 76
+39336 NoteOff channel: 0 key: 73
+39348 NoteOff channel: 0 key: 67
+39360 NoteOn channel: 0 key: 74 velocity: 76
+39360 NoteOn channel: 0 key: 65 velocity: 76
+39588 NoteOff channel: 0 key: 65
+39600 NoteOn channel: 0 key: 69 velocity: 76
+39816 NoteOff channel: 0 key: 74
+39828 NoteOff channel: 0 key: 69
+39840 NoteOn channel: 0 key: 76 velocity: 76
+39840 NoteOn channel: 0 key: 67 velocity: 76
+40068 NoteOff channel: 0 key: 67
+40080 NoteOn channel: 0 key: 70 velocity: 76
+40296 NoteOff channel: 0 key: 76
+40308 NoteOff channel: 0 key: 70
+40320 NoteOn channel: 0 key: 77 velocity: 76
+40320 NoteOn channel: 0 key: 69 velocity: 76
+40548 NoteOff channel: 0 key: 69
+40560 NoteOn channel: 0 key: 67 velocity: 76
+40776 NoteOff channel: 0 key: 77
+40788 NoteOff channel: 0 key: 67
+40800 NoteOn channel: 0 key: 69 velocity: 76
+40800 NoteOn channel: 0 key: 65 velocity: 76
+41028 NoteOff channel: 0 key: 65
+41040 NoteOn channel: 0 key: 64 velocity: 76
+41256 NoteOff channel: 0 key: 69
+41268 NoteOff channel: 0 key: 64
+41280 NoteOn channel: 0 key: 71 velocity: 76
+41280 NoteOn channel: 0 key: 62 velocity: 76
+41508 NoteOff channel: 0 key: 62
+41520 NoteOn channel: 0 key: 65 velocity: 76
+41736 NoteOff channel: 0 key: 71
+41748 NoteOff channel: 0 key: 65
+41760 NoteOn channel: 0 key: 73 velocity: 76
+41760 NoteOn channel: 0 key: 64 velocity: 76
+41988 NoteOff channel: 0 key: 64
+42000 NoteOn channel: 0 key: 67 velocity: 76
+42216 NoteOff channel: 0 key: 73
+42228 NoteOff channel: 0 key: 67
+42240 NoteOn channel: 0 key: 74 velocity: 76
+42240 NoteOn channel: 0 key: 65 velocity: 76
+42468 NoteOff channel: 0 key: 65
+42480 NoteOn channel: 0 key: 64 velocity: 76
+42696 NoteOff channel: 0 key: 74
+42708 NoteOff channel: 0 key: 64
+42720 NoteOn channel: 0 key: 66 velocity: 76
+42720 NoteOn channel: 0 key: 62 velocity: 76
+42948 NoteOff channel: 0 key: 62
+42960 NoteOn channel: 0 key: 60 velocity: 76
+43176 NoteOff channel: 0 key: 66
+43188 NoteOff channel: 0 key: 60
+43200 NoteOn channel: 0 key: 68 velocity: 76
+43200 NoteOn channel: 0 key: 59 velocity: 76
+43428 NoteOff channel: 0 key: 59
+43440 NoteOn channel: 0 key: 62 velocity: 76
+43656 NoteOff channel: 0 key: 68
+43668 NoteOff channel: 0 key: 62
+43680 NoteOn channel: 0 key: 69 velocity: 76
+43680 NoteOn channel: 0 key: 60 velocity: 76
+43908 NoteOff channel: 0 key: 60
+43920 NoteOn channel: 0 key: 64 velocity: 76
+44136 NoteOff channel: 0 key: 69
+44148 NoteOff channel: 0 key: 64
+44160 NoteOn channel: 0 key: 71 velocity: 76
+44160 NoteOn channel: 0 key: 62 velocity: 76
+44388 NoteOff channel: 0 key: 62
+44400 NoteOn channel: 0 key: 60 velocity: 76
+44616 NoteOff channel: 0 key: 71
+44628 NoteOff channel: 0 key: 60
+44640 NoteOn channel: 0 key: 72 velocity: 76
+44640 NoteOn channel: 0 key: 59 velocity: 76
+44868 NoteOff channel: 0 key: 59
+44880 NoteOn channel: 0 key: 57 velocity: 76
+45096 NoteOff channel: 0 key: 72
+45108 NoteOff channel: 0 key: 57
+45120 NoteOn channel: 0 key: 74 velocity: 76
+45120 NoteOn channel: 0 key: 56 velocity: 76
+45348 NoteOff channel: 0 key: 56
+45360 NoteOn channel: 0 key: 59 velocity: 76
+45588 NoteOff channel: 0 key: 59
+45600 NoteOn channel: 0 key: 57 velocity: 76
+45828 NoteOff channel: 0 key: 57
+45840 NoteOn channel: 0 key: 60 velocity: 76
+46068 NoteOff channel: 0 key: 60
+46080 NoteOn channel: 0 key: 59 velocity: 76
+46260 NoteOff channel: 0 key: 74
+46320 NoteOn channel: 0 key: 64 velocity: 76
+46536 NoteOff channel: 0 key: 59
+46548 NoteOff channel: 0 key: 64
+46560 NoteOn channel: 0 key: 66 velocity: 76
+46560 NoteOn channel: 0 key: 52 velocity: 76
+46788 NoteOff channel: 0 key: 66
+46800 NoteOn channel: 0 key: 68 velocity: 76
+47016 NoteOff channel: 0 key: 52
+47028 NoteOff channel: 0 key: 68
+47040 NoteOn channel: 0 key: 69 velocity: 76
+47040 NoteOn channel: 0 key: 62 velocity: 76
+47268 NoteOff channel: 0 key: 69
+47280 NoteOn channel: 0 key: 66 velocity: 76
+47508 NoteOff channel: 0 key: 66
+47520 NoteOn channel: 0 key: 68 velocity: 76
+47724 NoteOff channel: 0 key: 62
+47748 NoteOff channel: 0 key: 68
+47760 NoteOn channel: 0 key: 64 velocity: 76
+47988 NoteOff channel: 0 key: 64
+48000 NoteOn channel: 0 key: 76 velocity: 76
+48000 NoteOn channel: 0 key: 60 velocity: 76
+48228 NoteOff channel: 0 key: 76
+48228 NoteOff channel: 0 key: 60
+48240 NoteOn channel: 0 key: 74 velocity: 76
+48240 NoteOn channel: 0 key: 59 velocity: 76
+48468 NoteOff channel: 0 key: 74
+48468 NoteOff channel: 0 key: 59
+48480 NoteOn channel: 0 key: 72 velocity: 76
+48480 NoteOn channel: 0 key: 57 velocity: 76
+48708 NoteOff channel: 0 key: 72
+48708 NoteOff channel: 0 key: 57
+48720 NoteOn channel: 0 key: 76 velocity: 76
+48720 NoteOn channel: 0 key: 55 velocity: 76
+48948 NoteOff channel: 0 key: 76
+48948 NoteOff channel: 0 key: 55
+48960 NoteOn channel: 0 key: 74 velocity: 76
+48960 NoteOn channel: 0 key: 54 velocity: 76
+49188 NoteOff channel: 0 key: 74
+49188 NoteOff channel: 0 key: 54
+49200 NoteOn channel: 0 key: 72 velocity: 76
+49200 NoteOn channel: 0 key: 57 velocity: 76
+49428 NoteOff channel: 0 key: 72
+49428 NoteOff channel: 0 key: 57
+49440 NoteOn channel: 0 key: 71 velocity: 76
+49440 NoteOn channel: 0 key: 56 velocity: 76
+49668 NoteOff channel: 0 key: 71
+49668 NoteOff channel: 0 key: 56
+49680 NoteOn channel: 0 key: 74 velocity: 76
+49680 NoteOn channel: 0 key: 59 velocity: 76
+49908 NoteOff channel: 0 key: 74
+49908 NoteOff channel: 0 key: 59
+49920 NoteOn channel: 0 key: 72 velocity: 76
+49920 NoteOn channel: 0 key: 57 velocity: 76
+50148 NoteOff channel: 0 key: 72
+50148 NoteOff channel: 0 key: 57
+50160 NoteOn channel: 0 key: 81 velocity: 76
+50160 NoteOn channel: 0 key: 60 velocity: 76
+50388 NoteOff channel: 0 key: 81
+50388 NoteOff channel: 0 key: 60
+50400 NoteOn channel: 0 key: 80 velocity: 76
+50400 NoteOn channel: 0 key: 59 velocity: 76
+50628 NoteOff channel: 0 key: 80
+50628 NoteOff channel: 0 key: 59
+50640 NoteOn channel: 0 key: 83 velocity: 76
+50640 NoteOn channel: 0 key: 62 velocity: 76
+50868 NoteOff channel: 0 key: 83
+50868 NoteOff channel: 0 key: 62
+50880 NoteOn channel: 0 key: 81 velocity: 76
+50880 NoteOn channel: 0 key: 60 velocity: 76
+51108 NoteOff channel: 0 key: 81
+51108 NoteOff channel: 0 key: 60
+51120 NoteOn channel: 0 key: 76 velocity: 76
+51120 NoteOn channel: 0 key: 64 velocity: 76
+51348 NoteOff channel: 0 key: 76
+51348 NoteOff channel: 0 key: 64
+51360 NoteOn channel: 0 key: 77 velocity: 76
+51360 NoteOn channel: 0 key: 62 velocity: 76
+51588 NoteOff channel: 0 key: 77
+51588 NoteOff channel: 0 key: 62
+51600 NoteOn channel: 0 key: 74 velocity: 76
+51600 NoteOn channel: 0 key: 65 velocity: 76
+51828 NoteOff channel: 0 key: 74
+51828 NoteOff channel: 0 key: 65
+51840 NoteOn channel: 0 key: 68 velocity: 76
+51840 NoteOn channel: 0 key: 64 velocity: 76
+52068 NoteOff channel: 0 key: 68
+52080 NoteOn channel: 0 key: 77 velocity: 76
+52296 NoteOff channel: 0 key: 64
+52308 NoteOff channel: 0 key: 77
+52320 NoteOn channel: 0 key: 76 velocity: 76
+52320 NoteOn channel: 0 key: 57 velocity: 76
+52548 NoteOff channel: 0 key: 76
+52560 NoteOn channel: 0 key: 74 velocity: 76
+52776 NoteOff channel: 0 key: 57
+52788 NoteOff channel: 0 key: 74
+52800 NoteOn channel: 0 key: 72 velocity: 76
+52800 NoteOn channel: 0 key: 64 velocity: 76
+53256 NoteOff channel: 0 key: 72
+53256 NoteOff channel: 0 key: 64
+53280 NoteOn channel: 0 key: 71 velocity: 76
+53280 NoteOn channel: 0 key: 52 velocity: 76
+53508 NoteOff channel: 0 key: 71
+53520 NoteOn channel: 0 key: 69 velocity: 76
+53736 NoteOff channel: 0 key: 52
+53748 NoteOff channel: 0 key: 69
+53760 NoteOn channel: 0 key: 69 velocity: 76
+53760 NoteOn channel: 0 key: 57 velocity: 76
+53988 NoteOff channel: 0 key: 69
+54000 NoteOn channel: 0 key: 81 velocity: 76
+54216 NoteOff channel: 0 key: 57
+54228 NoteOff channel: 0 key: 81
+54240 NoteOn channel: 0 key: 79 velocity: 76
+54240 NoteOn channel: 0 key: 45 velocity: 76
+54468 NoteOff channel: 0 key: 79
+54480 NoteOn channel: 0 key: 77 velocity: 76
+54696 NoteOff channel: 0 key: 45
+54708 NoteOff channel: 0 key: 77
+54720 NoteOn channel: 0 key: 76 velocity: 76
+54948 NoteOff channel: 0 key: 76
+54960 NoteOn channel: 0 key: 79 velocity: 76
+55188 NoteOff channel: 0 key: 79
+55200 NoteOn channel: 0 key: 77 velocity: 76
+55428 NoteOff channel: 0 key: 77
+55440 NoteOn channel: 0 key: 81 velocity: 76
+55668 NoteOff channel: 0 key: 81
+55680 NoteOn channel: 0 key: 79 velocity: 76
+55920 NoteOn channel: 0 key: 64 velocity: 76
+56148 NoteOff channel: 0 key: 64
+56160 NoteOn channel: 0 key: 62 velocity: 76
+56388 NoteOff channel: 0 key: 62
+56400 NoteOn channel: 0 key: 60 velocity: 76
+56628 NoteOff channel: 0 key: 60
+56640 NoteOn channel: 0 key: 59 velocity: 76
+56868 NoteOff channel: 0 key: 59
+56880 NoteOn channel: 0 key: 62 velocity: 76
+57108 NoteOff channel: 0 key: 62
+57120 NoteOn channel: 0 key: 61 velocity: 76
+57348 NoteOff channel: 0 key: 61
+57360 NoteOn channel: 0 key: 64 velocity: 76
+57588 NoteOff channel: 0 key: 64
+57600 NoteOn channel: 0 key: 62 velocity: 76
+57732 NoteOff channel: 0 key: 79
+57840 NoteOn channel: 0 key: 76 velocity: 76
+58068 NoteOff channel: 0 key: 76
+58080 NoteOn channel: 0 key: 77 velocity: 76
+58308 NoteOff channel: 0 key: 77
+58320 NoteOn channel: 0 key: 79 velocity: 76
+58548 NoteOff channel: 0 key: 79
+58560 NoteOn channel: 0 key: 81 velocity: 76
+58788 NoteOff channel: 0 key: 81
+58800 NoteOn channel: 0 key: 77 velocity: 76
+59028 NoteOff channel: 0 key: 77
+59040 NoteOn channel: 0 key: 79 velocity: 76
+59268 NoteOff channel: 0 key: 79
+59280 NoteOn channel: 0 key: 76 velocity: 76
+59508 NoteOff channel: 0 key: 76
+59520 NoteOn channel: 0 key: 77 velocity: 76
+59652 NoteOff channel: 0 key: 62
+59760 NoteOn channel: 0 key: 57 velocity: 76
+59988 NoteOff channel: 0 key: 57
+60000 NoteOn channel: 0 key: 59 velocity: 76
+60228 NoteOff channel: 0 key: 59
+60240 NoteOn channel: 0 key: 60 velocity: 76
+60468 NoteOff channel: 0 key: 60
+60480 NoteOn channel: 0 key: 62 velocity: 76
+60708 NoteOff channel: 0 key: 62
+60720 NoteOn channel: 0 key: 59 velocity: 76
+60948 NoteOff channel: 0 key: 59
+60960 NoteOn channel: 0 key: 60 velocity: 76
+61188 NoteOff channel: 0 key: 60
+61200 NoteOn channel: 0 key: 57 velocity: 76
+61428 NoteOff channel: 0 key: 57
+61440 NoteOn channel: 0 key: 59 velocity: 76
+61572 NoteOff channel: 0 key: 77
+61680 NoteOn channel: 0 key: 79 velocity: 76
+61908 NoteOff channel: 0 key: 79
+61920 NoteOn channel: 0 key: 77 velocity: 76
+62148 NoteOff channel: 0 key: 77
+62160 NoteOn channel: 0 key: 76 velocity: 76
+62388 NoteOff channel: 0 key: 76
+62400 NoteOn channel: 0 key: 74 velocity: 76
+62628 NoteOff channel: 0 key: 74
+62640 NoteOn channel: 0 key: 77 velocity: 76
+62868 NoteOff channel: 0 key: 77
+62880 NoteOn channel: 0 key: 76 velocity: 76
+63108 NoteOff channel: 0 key: 76
+63120 NoteOn channel: 0 key: 79 velocity: 76
+63348 NoteOff channel: 0 key: 79
+63360 NoteOn channel: 0 key: 77 velocity: 76
+63492 NoteOff channel: 0 key: 59
+63600 NoteOn channel: 0 key: 62 velocity: 76
+63828 NoteOff channel: 0 key: 62
+63840 NoteOn channel: 0 key: 60 velocity: 76
+64068 NoteOff channel: 0 key: 60
+64080 NoteOn channel: 0 key: 59 velocity: 76
+64308 NoteOff channel: 0 key: 59
+64320 NoteOn channel: 0 key: 57 velocity: 76
+64548 NoteOff channel: 0 key: 57
+64560 NoteOn channel: 0 key: 60 velocity: 76
+64788 NoteOff channel: 0 key: 60
+64800 NoteOn channel: 0 key: 59 velocity: 76
+65028 NoteOff channel: 0 key: 59
+65040 NoteOn channel: 0 key: 62 velocity: 76
+65268 NoteOff channel: 0 key: 62
+65280 NoteOn channel: 0 key: 60 velocity: 76
+65412 NoteOff channel: 0 key: 77
+65520 NoteOn channel: 0 key: 74 velocity: 76
+65748 NoteOff channel: 0 key: 74
+65760 NoteOn channel: 0 key: 76 velocity: 76
+65988 NoteOff channel: 0 key: 76
+66000 NoteOn channel: 0 key: 77 velocity: 76
+66228 NoteOff channel: 0 key: 77
+66240 NoteOn channel: 0 key: 79 velocity: 76
+66468 NoteOff channel: 0 key: 79
+66480 NoteOn channel: 0 key: 76 velocity: 76
+66708 NoteOff channel: 0 key: 76
+66720 NoteOn channel: 0 key: 77 velocity: 76
+66948 NoteOff channel: 0 key: 77
+66960 NoteOn channel: 0 key: 74 velocity: 76
+67188 NoteOff channel: 0 key: 74
+67200 NoteOn channel: 0 key: 76 velocity: 76
+67332 NoteOff channel: 0 key: 60
+67440 NoteOn channel: 0 key: 55 velocity: 76
+67668 NoteOff channel: 0 key: 55
+67680 NoteOn channel: 0 key: 57 velocity: 76
+67908 NoteOff channel: 0 key: 57
+67920 NoteOn channel: 0 key: 58 velocity: 76
+68148 NoteOff channel: 0 key: 58
+68160 NoteOn channel: 0 key: 60 velocity: 76
+68388 NoteOff channel: 0 key: 60
+68400 NoteOn channel: 0 key: 57 velocity: 76
+68628 NoteOff channel: 0 key: 57
+68640 NoteOn channel: 0 key: 58 velocity: 76
+68868 NoteOff channel: 0 key: 58
+68880 NoteOn channel: 0 key: 55 velocity: 76
+69108 NoteOff channel: 0 key: 55
+69120 NoteOn channel: 0 key: 57 velocity: 76
+69252 NoteOff channel: 0 key: 76
+69360 NoteOn channel: 0 key: 72 velocity: 76
+69576 NoteOff channel: 0 key: 57
+69588 NoteOff channel: 0 key: 72
+69600 NoteOn channel: 0 key: 74 velocity: 76
+69600 NoteOn channel: 0 key: 58 velocity: 76
+69828 NoteOff channel: 0 key: 74
+69840 NoteOn channel: 0 key: 76 velocity: 76
+70056 NoteOff channel: 0 key: 58
+70068 NoteOff channel: 0 key: 76
+70080 NoteOn channel: 0 key: 77 velocity: 76
+70080 NoteOn channel: 0 key: 57 velocity: 76
+70308 NoteOff channel: 0 key: 77
+70320 NoteOn channel: 0 key: 74 velocity: 76
+70536 NoteOff channel: 0 key: 57
+70548 NoteOff channel: 0 key: 74
+70560 NoteOn channel: 0 key: 76 velocity: 76
+70560 NoteOn channel: 0 key: 55 velocity: 76
+70788 NoteOff channel: 0 key: 76
+70800 NoteOn channel: 0 key: 72 velocity: 76
+71016 NoteOff channel: 0 key: 55
+71028 NoteOff channel: 0 key: 72
+71040 NoteOn channel: 0 key: 74 velocity: 76
+71040 NoteOn channel: 0 key: 53 velocity: 76
+71268 NoteOff channel: 0 key: 74
+71280 NoteOn channel: 0 key: 76 velocity: 76
+71496 NoteOff channel: 0 key: 53
+71508 NoteOff channel: 0 key: 76
+71520 NoteOn channel: 0 key: 77 velocity: 76
+71520 NoteOn channel: 0 key: 62 velocity: 76
+71748 NoteOff channel: 0 key: 77
+71760 NoteOn channel: 0 key: 79 velocity: 76
+71976 NoteOff channel: 0 key: 62
+71988 NoteOff channel: 0 key: 79
+72000 NoteOn channel: 0 key: 81 velocity: 76
+72000 NoteOn channel: 0 key: 60 velocity: 76
+72228 NoteOff channel: 0 key: 81
+72240 NoteOn channel: 0 key: 77 velocity: 76
+72456 NoteOff channel: 0 key: 60
+72468 NoteOff channel: 0 key: 77
+72480 NoteOn channel: 0 key: 79 velocity: 76
+72480 NoteOn channel: 0 key: 58 velocity: 76
+72708 NoteOff channel: 0 key: 79
+72720 NoteOn channel: 0 key: 76 velocity: 76
+72936 NoteOff channel: 0 key: 58
+72948 NoteOff channel: 0 key: 76
+72960 NoteOn channel: 0 key: 77 velocity: 76
+72960 NoteOn channel: 0 key: 57 velocity: 76
+73188 NoteOff channel: 0 key: 77
+73200 NoteOn channel: 0 key: 79 velocity: 76
+73416 NoteOff channel: 0 key: 57
+73428 NoteOff channel: 0 key: 79
+73440 NoteOn channel: 0 key: 81 velocity: 76
+73440 NoteOn channel: 0 key: 65 velocity: 76
+73668 NoteOff channel: 0 key: 81
+73680 NoteOn channel: 0 key: 83 velocity: 76
+73896 NoteOff channel: 0 key: 65
+73908 NoteOff channel: 0 key: 83
+73920 NoteOn channel: 0 key: 84 velocity: 76
+73920 NoteOn channel: 0 key: 64 velocity: 76
+74148 NoteOff channel: 0 key: 84
+74160 NoteOn channel: 0 key: 81 velocity: 76
+74376 NoteOff channel: 0 key: 64
+74388 NoteOff channel: 0 key: 81
+74400 NoteOn channel: 0 key: 83 velocity: 76
+74400 NoteOn channel: 0 key: 62 velocity: 76
+74628 NoteOff channel: 0 key: 83
+74640 NoteOn channel: 0 key: 79 velocity: 76
+74856 NoteOff channel: 0 key: 62
+74868 NoteOff channel: 0 key: 79
+74880 NoteOn channel: 0 key: 84 velocity: 76
+74880 NoteOn channel: 0 key: 64 velocity: 76
+75108 NoteOff channel: 0 key: 64
+75120 NoteOn channel: 0 key: 50 velocity: 76
+75336 NoteOff channel: 0 key: 84
+75348 NoteOff channel: 0 key: 50
+75360 NoteOn channel: 0 key: 79 velocity: 76
+75360 NoteOn channel: 0 key: 52 velocity: 76
+75588 NoteOff channel: 0 key: 52
+75600 NoteOn channel: 0 key: 53 velocity: 76
+75816 NoteOff channel: 0 key: 79
+75828 NoteOff channel: 0 key: 53
+75840 NoteOn channel: 0 key: 76 velocity: 76
+75840 NoteOn channel: 0 key: 55 velocity: 76
+76068 NoteOff channel: 0 key: 55
+76080 NoteOn channel: 0 key: 52 velocity: 76
+76296 NoteOff channel: 0 key: 76
+76308 NoteOff channel: 0 key: 52
+76320 NoteOn channel: 0 key: 74 velocity: 76
+76320 NoteOn channel: 0 key: 53 velocity: 76
+76548 NoteOff channel: 0 key: 74
+76548 NoteOff channel: 0 key: 53
+76560 NoteOn channel: 0 key: 72 velocity: 76
+76560 NoteOn channel: 0 key: 50 velocity: 76
+76788 NoteOff channel: 0 key: 72
+76788 NoteOff channel: 0 key: 50
+76800 NoteOn channel: 0 key: 72 velocity: 76
+76800 NoteOn channel: 0 key: 52 velocity: 76
+77028 NoteOff channel: 0 key: 72
+77040 NoteOn channel: 0 key: 70 velocity: 76
+77256 NoteOff channel: 0 key: 52
+77268 NoteOff channel: 0 key: 70
+77280 NoteOn channel: 0 key: 69 velocity: 76
+77280 NoteOn channel: 0 key: 48 velocity: 76
+77508 NoteOff channel: 0 key: 69
+77520 NoteOn channel: 0 key: 67 velocity: 76
+77736 NoteOff channel: 0 key: 48
+77748 NoteOff channel: 0 key: 67
+77760 NoteOn channel: 0 key: 65 velocity: 76
+77760 NoteOn channel: 0 key: 50 velocity: 76
+77988 NoteOff channel: 0 key: 65
+78000 NoteOn channel: 0 key: 69 velocity: 76
+78216 NoteOff channel: 0 key: 50
+78228 NoteOff channel: 0 key: 69
+78240 NoteOn channel: 0 key: 67 velocity: 76
+78240 NoteOn channel: 0 key: 52 velocity: 76
+78468 NoteOff channel: 0 key: 67
+78480 NoteOn channel: 0 key: 70 velocity: 76
+78696 NoteOff channel: 0 key: 52
+78708 NoteOff channel: 0 key: 70
+78720 NoteOn channel: 0 key: 69 velocity: 76
+78720 NoteOn channel: 0 key: 53 velocity: 76
+78948 NoteOff channel: 0 key: 69
+78948 NoteOff channel: 0 key: 53
+78960 NoteOn channel: 0 key: 71 velocity: 76
+78960 NoteOn channel: 0 key: 50 velocity: 76
+79188 NoteOff channel: 0 key: 71
+79188 NoteOff channel: 0 key: 50
+79200 NoteOn channel: 0 key: 72 velocity: 76
+79200 NoteOn channel: 0 key: 52 velocity: 76
+79428 NoteOff channel: 0 key: 72
+79428 NoteOff channel: 0 key: 52
+79440 NoteOn channel: 0 key: 64 velocity: 76
+79440 NoteOn channel: 0 key: 53 velocity: 76
+79668 NoteOff channel: 0 key: 64
+79668 NoteOff channel: 0 key: 53
+79680 NoteOn channel: 0 key: 62 velocity: 76
+79680 NoteOn channel: 0 key: 55 velocity: 76
+79908 NoteOff channel: 0 key: 62
+79920 NoteOn channel: 0 key: 72 velocity: 76
+80136 NoteOff channel: 0 key: 55
+80148 NoteOff channel: 0 key: 72
+80160 NoteOn channel: 0 key: 65 velocity: 76
+80160 NoteOn channel: 0 key: 43 velocity: 76
+80388 NoteOff channel: 0 key: 65
+80400 NoteOn channel: 0 key: 71 velocity: 76
+80616 NoteOff channel: 0 key: 43
+80628 NoteOff channel: 0 key: 71
+80640 NoteOn channel: 0 key: 64 velocity: 76
+80640 NoteOn channel: 0 key: 67 velocity: 76
+80640 NoteOn channel: 0 key: 72 velocity: 76
+80640 NoteOn channel: 0 key: 36 velocity: 76
+80640 NoteOn channel: 0 key: 48 velocity: 76
+84288 NoteOff channel: 0 key: 64
+84288 NoteOff channel: 0 key: 67
+84288 NoteOff channel: 0 key: 72
+84288 NoteOff channel: 0 key: 36
+84288 NoteOff channel: 0 key: 48
+84480 MetaEndOfTrack

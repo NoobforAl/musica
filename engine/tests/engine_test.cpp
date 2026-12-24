@@ -1,0 +1,234 @@
+// The route from a plan to sound: timing, tuning, loudness, files and playback.
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
+#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <mutex>
+#include <nlohmann/json.hpp>
+#include <thread>
+
+#include "media/audio_file.h"
+#include "output/file.h"
+#include "output/player.h"
+#include "plan/plan.h"
+#include "schedule/renderer.h"
+#include "signal.h"
+
+using Catch::Matchers::WithinAbs;
+using muse::plan::kPerSecond;
+using muse::plan::Plan;
+using muse::schedule::kBlock;
+using muse::schedule::Renderer;
+
+namespace {
+
+constexpr int kRate = 48000;
+
+Plan one(const std::string& synth, std::vector<muse::plan::Note> notes, double seconds) {
+    Plan plan;
+    plan.length = muse::plan::Flicks(seconds * double(kPerSecond));
+    plan.tracks.push_back({"", synth, ""});
+    plan.notes = std::move(notes);
+    return plan;
+}
+
+std::vector<float> all(Renderer& renderer) {
+    std::vector<float> out, block(size_t(kBlock) * 2);
+    while (renderer.block(block.data())) out.insert(out.end(), block.begin(), block.end());
+    return out;
+}
+
+std::vector<float> side(const std::vector<float>& both, int which) {
+    std::vector<float> out;
+    for (size_t i = size_t(which); i < both.size(); i += 2) out.push_back(both[i]);
+    return out;
+}
+
+std::vector<float> sound(const Plan& plan, int rate = kRate) {
+    Renderer renderer(plan, rate);
+    return all(renderer);
+}
+
+std::int64_t first(const std::vector<float>& wave) {
+    for (size_t i = 0; i < wave.size(); ++i)
+        if (wave[i] != 0) return std::int64_t(i);
+    return -1;
+}
+
+float peak(const std::vector<float>& wave) {
+    float most = 0;
+    for (const float s : wave) most = std::max(most, std::abs(s));
+    return most;
+}
+
+} // namespace
+
+TEST_CASE("a note begins within one sample of its time", "[schedule]") {
+    const auto synth = GENERATE("struck", "plucked", "bowed", "blown", "reed", "brass", "organ", "voice", "drums");
+    const int rate = GENERATE(44100, 48000, 96000);
+    // Places inside a block, at its edge, and one that falls between two samples.
+    const muse::plan::Flicks start = GENERATE(muse::plan::Flicks(0), kPerSecond / 48000 * 256, kPerSecond / 7);
+    const auto wave = side(sound(one(synth, {{start, kPerSecond / 4, 0, 60, 90}}, 1), rate), 0);
+    CAPTURE(synth, rate, start);
+    CHECK(std::abs(first(wave) - muse::plan::frame(start, rate)) <= 1);
+}
+
+TEST_CASE("the synth is in tune", "[synth]") {
+    const int key = GENERATE(33, 60, 81, 100);
+    const auto wave = side(sound(one("blown", {{0, kPerSecond, 0, key, 100}}, 1)), 0);
+    const std::vector<float> middle(wave.begin() + (kRate / 10), wave.begin() + (kRate * 9 / 10));
+    CAPTURE(key);
+    CHECK_THAT(test::cents(test::pitch(middle, kRate), 440 * std::pow(2, (key - 69) / 12.0)), WithinAbs(0, 0.5));
+}
+
+TEST_CASE("a note stops when it should", "[synth]") {
+    const auto tone = GENERATE("struck", "plucked", "bowed", "blown", "reed", "brass", "organ", "voice");
+    auto wave = side(sound(one(tone, {{0, kPerSecond / 2, 0, 60, 100}}, 2)), 0);
+    CAPTURE(tone);
+    CHECK(peak({wave.begin(), wave.begin() + (kRate / 2)}) > 0.02);
+    CHECK(peak({wave.begin() + kRate, wave.end()}) < 0.001);
+}
+
+TEST_CASE("the same music always sounds the same", "[schedule]") {
+    std::vector<muse::plan::Note> notes;
+    notes.reserve(300);
+    for (int i = 0; i < 40; ++i) notes.push_back({kPerSecond / 16 * i, kPerSecond / 5, 0, 40 + i, 40 + (2 * i)});
+    const auto plan = one(GENERATE("struck", "bowed", "drums"), notes, 3);
+    CHECK(sound(plan) == sound(plan));
+}
+
+TEST_CASE("one key twice in a row is two notes", "[schedule]") {
+    // The second begins exactly where the first ends.
+    const auto wave =
+        side(sound(one("organ", {{0, kPerSecond, 0, 60, 100}, {kPerSecond, kPerSecond, 0, 60, 100}}, 2)), 0);
+    CHECK(peak({wave.begin() + (kRate * 18 / 10), wave.begin() + (kRate * 19 / 10)}) > 0.02);
+    CHECK(double(wave.size()) / kRate < 2.5); // nothing is left sounding
+}
+
+TEST_CASE("gain and pan", "[mix]") {
+    auto plan = one("organ", {{0, kPerSecond, 0, 60, 100}}, 1);
+    const auto middle = sound(plan);
+    CHECK(side(middle, 0) == side(middle, 1));
+    plan.tracks[0].gain = 0.5;
+    CHECK_THAT(peak(sound(plan)) / peak(middle), WithinAbs(0.5, 0.001));
+    plan.tracks[0].pan = -1;
+    CHECK(peak(side(sound(plan), 1)) < 1e-6);
+    CHECK_THAT(peak(side(sound(plan), 0)) / peak(middle), WithinAbs(0.5 * std::sqrt(2), 0.001));
+}
+
+TEST_CASE("jumping gives the same sound as playing up to there", "[schedule]") {
+    const auto plan = one("bowed", {{0, kPerSecond / 4, 0, 60, 90}, {kPerSecond, kPerSecond, 0, 67, 90}}, 2);
+    Renderer renderer(plan, kRate);
+    renderer.seek(kPerSecond);
+    const auto jumped = all(renderer);
+    const auto whole = sound(plan);
+    REQUIRE(jumped.size() > size_t(kRate) * 2);
+    // Up to a block: silence is measured in whole blocks. The first note has died away by then.
+    double most = 0;
+    for (size_t i = 0; i < size_t(kRate) * 2; ++i)
+        most = std::max(most, std::abs(double(jumped[i]) - whole[i + (size_t(kRate) * 2)]));
+    CHECK(most < 0.0005);
+}
+
+TEST_CASE("sounds from files are played at the right time", "[sampler]") {
+    const auto folder = std::filesystem::temp_directory_path() / u8"muse-آزمایش";
+    std::filesystem::create_directories(folder);
+    muse::media::Audio tone{kRate, 1, test::sine(440, kRate, 2), {}};
+    muse::media::writeAudio(folder / "a4.wav", tone);
+    std::ofstream(folder / "test.sfz") << "<region> sample=a4.wav pitch_keycenter=69 ampeg_release=0.1\n";
+    const auto name = (folder / "test.sfz").u8string();
+    auto plan = one("", {{kPerSecond / 7, kPerSecond / 2, 0, 69, 127}}, 1);
+    plan.tracks[0].sfz = std::string(name.begin(), name.end());
+    const auto wave = side(sound(plan), 0);
+    CHECK(std::abs(first(wave) - muse::plan::frame(kPerSecond / 7, kRate)) <= 2);
+    CHECK(peak(wave) > 0.1);
+    CHECK(sound(plan) == sound(plan));
+    plan.tracks[0].sfz += 'x';
+    CHECK_THROWS(sound(plan));
+    std::filesystem::remove_all(folder);
+}
+
+TEST_CASE("a piece is saved as a file", "[file]") {
+    const std::string ending = GENERATE(".wav", ".flac", ".mp3");
+    const auto file =
+        std::filesystem::temp_directory_path() / (u8"muse-موسیقی" + std::u8string(ending.begin(), ending.end()));
+    auto plan = one("organ", {{0, kPerSecond, 0, 69, 127}}, 1);
+    Renderer renderer(plan, kRate);
+    const auto saved = muse::output::save(renderer, file, {{"title", "Test"}});
+    const auto back = muse::media::readAudio(file, kRate);
+    CAPTURE(ending);
+    CHECK_THAT(double(back.frames()) / kRate, WithinAbs(saved.seconds, 0.06));
+    CHECK_THAT(peak(back.samples), WithinAbs(saved.peak, 0.02));
+    std::filesystem::remove(file);
+}
+
+TEST_CASE("too loud is reported, and an old file survives a failure", "[file]") {
+    const auto file = std::filesystem::temp_directory_path() / "muse-loud.wav";
+    auto plan = one("organ", {{0, kPerSecond, 0, 69, 127}}, 1);
+    plan.gain = 10;
+    Renderer renderer(plan, kRate);
+    CHECK(muse::output::save(renderer, file, {}).peak > 1);
+    const auto size = std::filesystem::file_size(file);
+    renderer.seek(0);
+    CHECK_THROWS(muse::output::save(renderer, file.parent_path() / "no-such-folder" / "a.wav", {}));
+    CHECK(std::filesystem::file_size(file) == size);
+    std::filesystem::remove(file);
+}
+
+TEST_CASE("playing, pausing and jumping without dropouts", "[player]") {
+    std::vector<muse::plan::Note> notes;
+    notes.reserve(300);
+    for (int i = 0; i < 300; ++i) notes.push_back({kPerSecond / 10 * i, kPerSecond / 5, 0, 40 + (i % 40), 80});
+    const auto plan = one("struck", notes, 30);
+    std::mutex mutex;
+    muse::output::Player::Status last;
+    auto seen = [&] {
+        const std::scoped_lock lock(mutex);
+        return last;
+    };
+    const auto wait = [](int ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); };
+    muse::output::Player player(std::make_unique<Renderer>(plan, kRate), false, [&](const auto& status) {
+        const std::scoped_lock lock(mutex);
+        last = status;
+    });
+    wait(600);
+    CHECK(seen().position > kPerSecond / 4);
+    CHECK(seen().position < kPerSecond);
+    player.pause();
+    wait(250);
+    const auto paused = seen().position;
+    wait(250);
+    CHECK(seen().position == paused);
+    player.resume();
+    player.seek(kPerSecond * 10);
+    wait(500);
+    CHECK(seen().position > kPerSecond * 10);
+    CHECK(seen().position < kPerSecond * 11);
+    CHECK_FALSE(seen().ended);
+    player.seek(kPerSecond * 30);
+    wait(500);
+    CHECK(seen().ended);
+    player.seek(kPerSecond); // again after the end
+    wait(400);
+    CHECK_FALSE(seen().ended);
+    CHECK(seen().dropouts == 0);
+}
+
+TEST_CASE("wrong plans are refused", "[plan]") {
+    const auto good = nlohmann::json::parse(
+        R"({"version":1,"length":10,"tracks":[{"synth":"struck"}],"notes":[{"start":0,"length":1,"track":0,"key":60,"velocity":1}]})");
+    CHECK(muse::plan::read(good).notes.size() == 1);
+    const auto patch = GENERATE(R"({"version":2})", R"({"version":"1"})", R"({"length":-1})", R"({"length":9e18})",
+                                R"({"tracks":[]})", R"({"tracks":[{"gain":1e99}]})", R"({"tracks":[{"pan":2}]})",
+                                R"({"notes":[{"start":0,"length":0,"track":0,"key":60,"velocity":1}]})",
+                                R"({"notes":[{"start":0,"length":1,"track":0,"key":128,"velocity":1}]})",
+                                R"({"notes":[{"start":0,"length":1,"track":-1,"key":60,"velocity":1}]})",
+                                R"({"notes":[{"start":0,"length":1,"track":0,"key":60,"velocity":0}]})",
+                                R"({"notes":[{}]})", R"({"notes":null,"tracks":4})");
+    auto bad = good;
+    bad.merge_patch(nlohmann::json::parse(patch));
+    CAPTURE(patch);
+    CHECK_THROWS(muse::plan::read(bad));
+}

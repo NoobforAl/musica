@@ -1,0 +1,34 @@
+track 0
+0 MetaTrackName text: "Duet"
+0 MetaTempo bpm: 80.00
+0 MetaTimeSig meter: 3/4
+0 MetaKeySig key: GMaj
+5760 MetaEndOfTrack
+track 1
+0 MetaTrackName text: "vi"
+0 MetaInstrument text: "Violin"
+0 ProgramChange channel: 0 program: 40
+0 ControlChange channel: 0 controller: 7 value: 100
+0 ControlChange channel: 0 controller: 10 value: 64
+0 NoteOn channel: 0 key: 67 velocity: 76
+1824 NoteOff channel: 0 key: 67
+1920 NoteOn channel: 0 key: 71 velocity: 76
+2832 NoteOff channel: 0 key: 71
+2880 NoteOn channel: 0 key: 74 velocity: 76
+4704 NoteOff channel: 0 key: 74
+5760 MetaEndOfTrack
+track 2
+0 MetaTrackName text: "vc"
+0 MetaInstrument text: "Cello"
+0 ProgramChange channel: 1 program: 42
+0 ControlChange channel: 1 controller: 7 value: 100
+0 ControlChange channel: 1 controller: 10 value: 64
+0 NoteOn channel: 1 key: 43 velocity: 76
+1824 NoteOff channel: 1 key: 43
+1920 NoteOn channel: 1 key: 50 velocity: 76
+2832 NoteOff channel: 1 key: 50
+2880 NoteOn channel: 1 key: 43 velocity: 76
+4704 NoteOff channel: 1 key: 43
+4800 NoteOn channel: 1 key: 50 velocity: 76
+5712 NoteOff channel: 1 key: 50
+5760 MetaEndOfTrack

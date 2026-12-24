@@ -1,0 +1,38 @@
+track 0
+0 MetaTrackName text: "Chant"
+0 MetaTempo bpm: 72.00
+0 MetaTimeSig meter: 4/4
+0 MetaKeySig key: AMin
+7680 MetaEndOfTrack
+track 1
+0 MetaTrackName text: "Soprano"
+0 MetaInstrument text: "Soprano"
+0 ProgramChange channel: 0 program: 52
+0 ControlChange channel: 0 controller: 7 value: 100
+0 ControlChange channel: 0 controller: 10 value: 64
+0 MetaLyric text: "Haaa"
+0 NoteOn channel: 0 key: 69 velocity: 76
+1824 NoteOff channel: 0 key: 69
+1920 MetaLyric text: "Mi-"
+1920 NoteOn channel: 0 key: 72 velocity: 76
+2832 NoteOff channel: 0 key: 72
+2880 MetaLyric text: "o"
+2880 NoteOn channel: 0 key: 71 velocity: 76
+3792 NoteOff channel: 0 key: 71
+3840 MetaLyric text: "Haaa"
+3840 NoteOn channel: 0 key: 69 velocity: 76
+6576 NoteOff channel: 0 key: 69
+7680 MetaEndOfTrack
+track 2
+0 MetaTrackName text: "Bass"
+0 MetaInstrument text: "Bass"
+0 ProgramChange channel: 1 program: 52
+0 ControlChange channel: 1 controller: 7 value: 100
+0 ControlChange channel: 1 controller: 10 value: 64
+0 MetaLyric text: "Hooo"
+0 NoteOn channel: 1 key: 52 velocity: 76
+3648 NoteOff channel: 1 key: 52
+3840 MetaLyric text: "Hooo"
+3840 NoteOn channel: 1 key: 52 velocity: 76
+7488 NoteOff channel: 1 key: 52
+7680 MetaEndOfTrack

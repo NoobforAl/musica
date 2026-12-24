@@ -1,11 +1,20 @@
 // muse-engine: the audio process started by the muse command.
-#include "media/audio_file.h"
-
+#include <csignal>
+#include <cstdio>
 #include <exception>
 #include <filesystem>
 #include <iostream>
 #include <string_view>
 #include <vector>
+
+#include "media/audio_file.h"
+#include "protocol/session.h"
+
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#include <windows.h>
+#endif
 
 namespace {
 
@@ -23,7 +32,20 @@ int run(const std::vector<std::filesystem::path>& args) {
         muse::media::writeAudio(args[2], muse::media::readAudio(args[1], 48000));
         return 0;
     }
-    std::cerr << "Usage: muse-engine convert <from> <to>\n"
+    if (args[0] == "serve" && args.size() == 1) {
+        // Ctrl+C reaches both programs. muse decides what to do, then closes our input.
+#ifdef _WIN32
+        SetConsoleCtrlHandler(nullptr, TRUE);
+        _setmode(_fileno(stdin), _O_BINARY);
+        _setmode(_fileno(stdout), _O_BINARY);
+#else
+        std::signal(SIGINT, SIG_IGN);
+        std::signal(SIGPIPE, SIG_IGN);
+#endif
+        return muse::protocol::serve(std::cin, std::cout, MUSE_ENGINE_VERSION);
+    }
+    std::cerr << "Usage: muse-engine serve              (used by the muse command)\n"
+                 "       muse-engine convert <from> <to>\n"
                  "The name of <to> chooses the format: .mp3 .m4a .opus .ogg .flac .wav\n";
     return 2;
 }

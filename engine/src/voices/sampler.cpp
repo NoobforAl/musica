@@ -1,0 +1,45 @@
+#include <sfizz.h>
+
+#include <stdexcept>
+
+#include "voices/instrument.h"
+
+namespace muse::voices {
+
+namespace {
+
+constexpr int kVoices = 128;
+
+class Sampler final : public Instrument {
+public:
+    Sampler(const std::string& sfz, int rate) : synth_(sfizz_create_synth(), &sfizz_free) {
+        if (!synth_) throw std::runtime_error("the sampler did not start");
+        sfizz_set_sample_rate(synth_.get(), float(rate));
+        sfizz_set_samples_per_block(synth_.get(), kBlock);
+        sfizz_set_num_voices(synth_.get(), kVoices);
+        if (!sfizz_load_file(synth_.get(), sfz.c_str()) || sfizz_get_num_regions(synth_.get()) == 0)
+            throw std::runtime_error("the sound file cannot be used: " + sfz);
+        // Wait for samples instead of dropping them: the same music must always sound the same.
+        // Playback prepares its sound ahead, so waiting does not interrupt it.
+        sfizz_enable_freewheeling(synth_.get());
+    }
+
+    void noteOn(int offset, int key, int velocity) override { sfizz_send_note_on(synth_.get(), offset, key, velocity); }
+    void noteOff(int offset, int key) override { sfizz_send_note_off(synth_.get(), offset, key, 0); }
+    void render(float* left, float* right, int frames) override {
+        float* channels[] = {left, right};
+        sfizz_render_block(synth_.get(), channels, 2, frames);
+    }
+    void silence() override { sfizz_all_sound_off(synth_.get()); }
+
+private:
+    std::unique_ptr<sfizz_synth_t, decltype(&sfizz_free)> synth_;
+};
+
+} // namespace
+
+std::unique_ptr<Instrument> makeSampler(const std::string& sfz, int rate) {
+    return std::make_unique<Sampler>(sfz, rate);
+}
+
+} // namespace muse::voices

@@ -702,6 +702,9 @@ func (b *builder) player(id, inst string, u *syntax.Use) *ir.Player {
 		return p
 	}
 	p := &ir.Player{ID: id, Instrument: inst}
+	if i := b.s.instrument(inst); i != nil {
+		p.Like = i.Like
+	}
 	if u != nil {
 		p.Label, p.Volume, p.Pan = u.Setup.Label, u.Setup.Volume, strings.Join(u.Setup.Pan, " ")
 	}

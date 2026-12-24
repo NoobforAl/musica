@@ -1,0 +1,66 @@
+package perform
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	"muselang/internal/diag"
+	"muselang/internal/plan"
+	"muselang/internal/sema"
+	"muselang/internal/source"
+	"muselang/internal/syntax"
+	"muselang/internal/timing"
+)
+
+func piece(t *testing.T, body string) *plan.Plan {
+	t.Helper()
+	diags := &diag.List{}
+	text := "use Violin as vi { volume 50% pan left 30% }\nuse Guitar as gt\ncomposition Test {\n" + body + "\n}\n"
+	m := sema.Compile(syntax.Parse(source.New("test.muse", text), diags), nil, diags)
+	if diags.Errors() > 0 {
+		t.Fatal(diags.Sorted())
+	}
+	p, err := Piece(m.Pieces[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func TestPlaying(t *testing.T) {
+	for _, c := range []struct{ name, body, want string }{ // from-until:key:velocity, in whole notes
+		{"plain, short and full", "measure 1 { vi.C4 C4 staccato C4 tenuto C4 accent }", "0-19/80:60:76 1/4-3/8:60:76 1/2-3/4:60:76 3/4-79/80:60:92"},
+		{"tie over a measure", "measure 1 { vi.C4 half D4 half tie }\nmeasure 2 { vi.D4 half tie D4 half }", "0-19/40:60:76 1/2-77/40:62:76"},
+		{"tie of one chord note", "measure 1 { vi.chord C4 E4 half tie chord C4 F4 half }", "0-19/20:60:76 0-19/40:64:76 1/2-39/40:65:76"},
+		{"repeat", "repeat 2 {\nmeasure 1 { vi.C4 whole tenuto }\n}", "0-1:60:76 1-2:60:76"},
+		{"tremolo", "measure 1 { vi.C4 quarter tremolo rest half. }", "0-1/16:60:76 1/16-1/8:60:76 1/8-3/16:60:76 3/16-1/4:60:76"},
+		{"trill in the key", "key G major\nmeasure 1 { vi.E4 eighth trill rest eighth rest half. }", "0-1/32:64:76 1/32-1/16:66:76 1/16-3/32:64:76 3/32-1/8:66:76"},
+		{"strum", "measure 1 { gt.chord E3 A3 C4 whole strum tenuto }", "0-1:52:76 1/128-1:57:76 1/64-1:60:76"},
+		{"crescendo to a word", "measure 1 { vi.p C4 tenuto cresc C4 tenuto C4 tenuto f C4 tenuto }", "0-1/4:60:48 1/4-1/2:60:48 1/2-3/4:60:70 3/4-1:60:92"},
+		{"one loud note", "p\nmeasure 1 { vi.C4 tenuto C4 tenuto with ff C4 tenuto C4 tenuto }", "0-1/4:60:48 1/4-1/2:60:108 1/2-3/4:60:48 3/4-1:60:48"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			var got []string
+			for _, n := range piece(t, c.body).Notes {
+				got = append(got, fmt.Sprintf("%v-%v:%d:%d", n.At, n.Until, n.Key, n.Velocity))
+			}
+			if s := strings.Join(got, " "); s != c.want {
+				t.Errorf("got  %s\nwant %s", s, c.want)
+			}
+		})
+	}
+}
+
+func TestTimeAndTracks(t *testing.T) {
+	p := piece(t, "tempo 60\npickup quarter\nmeasure 0 { vi.C4 }\nrepeat 2 {\nmeasure 1 { vi.C4 whole }\n}")
+	if p.Length != 9*timing.PerSecond {
+		t.Errorf("length %v s", p.Length.Seconds())
+	}
+	if p.Notes[1].Start != timing.PerSecond || p.Measures[2].Time != 2 || p.Measures[2].Start != 5*timing.PerSecond {
+		t.Errorf("%+v", p.Measures)
+	}
+	if v := p.Tracks[0]; v.Gain != 0.5 || v.Pan != -0.3 || v.Synth != "bowed" {
+		t.Errorf("%+v", v)
+	}
+}

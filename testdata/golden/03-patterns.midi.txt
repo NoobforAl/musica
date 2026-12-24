@@ -1,0 +1,61 @@
+track 0
+0 MetaTrackName text: "Chords"
+0 MetaTempo bpm: 100.00
+0 MetaTimeSig meter: 12/8
+0 MetaKeySig key: CMaj
+11520 MetaEndOfTrack
+track 1
+0 MetaTrackName text: "Piano"
+0 MetaInstrument text: "Piano"
+0 ProgramChange channel: 0 program: 0
+0 ControlChange channel: 0 controller: 7 value: 100
+0 ControlChange channel: 0 controller: 10 value: 64
+0 NoteOn channel: 0 key: 60 velocity: 76
+456 NoteOff channel: 0 key: 60
+480 NoteOn channel: 0 key: 64 velocity: 76
+936 NoteOff channel: 0 key: 64
+960 NoteOn channel: 0 key: 67 velocity: 76
+1416 NoteOff channel: 0 key: 67
+1440 NoteOn channel: 0 key: 65 velocity: 76
+1896 NoteOff channel: 0 key: 65
+1920 NoteOn channel: 0 key: 69 velocity: 76
+2376 NoteOff channel: 0 key: 69
+2400 NoteOn channel: 0 key: 72 velocity: 76
+2856 NoteOff channel: 0 key: 72
+2880 NoteOn channel: 0 key: 67 velocity: 76
+3336 NoteOff channel: 0 key: 67
+3360 NoteOn channel: 0 key: 71 velocity: 76
+3816 NoteOff channel: 0 key: 71
+3840 NoteOn channel: 0 key: 74 velocity: 76
+4296 NoteOff channel: 0 key: 74
+4320 NoteOn channel: 0 key: 60 velocity: 76
+4776 NoteOff channel: 0 key: 60
+4800 NoteOn channel: 0 key: 64 velocity: 76
+5256 NoteOff channel: 0 key: 64
+5280 NoteOn channel: 0 key: 67 velocity: 76
+5736 NoteOff channel: 0 key: 67
+5760 NoteOn channel: 0 key: 60 velocity: 76
+6216 NoteOff channel: 0 key: 60
+6240 NoteOn channel: 0 key: 64 velocity: 76
+6696 NoteOff channel: 0 key: 64
+6720 NoteOn channel: 0 key: 67 velocity: 76
+7176 NoteOff channel: 0 key: 67
+7200 NoteOn channel: 0 key: 60 velocity: 76
+7656 NoteOff channel: 0 key: 60
+7680 NoteOn channel: 0 key: 64 velocity: 76
+8136 NoteOff channel: 0 key: 64
+8160 NoteOn channel: 0 key: 67 velocity: 76
+8616 NoteOff channel: 0 key: 67
+8640 NoteOn channel: 0 key: 60 velocity: 76
+9096 NoteOff channel: 0 key: 60
+9120 NoteOn channel: 0 key: 64 velocity: 76
+9576 NoteOff channel: 0 key: 64
+9600 NoteOn channel: 0 key: 67 velocity: 76
+10056 NoteOff channel: 0 key: 67
+10080 NoteOn channel: 0 key: 60 velocity: 76
+10536 NoteOff channel: 0 key: 60
+10560 NoteOn channel: 0 key: 64 velocity: 76
+11016 NoteOff channel: 0 key: 64
+11040 NoteOn channel: 0 key: 67 velocity: 76
+11496 NoteOff channel: 0 key: 67
+11520 MetaEndOfTrack

@@ -146,6 +146,19 @@ func (k Key) String() string {
 // MarshalText writes the key in JSON as "D minor".
 func (k Key) MarshalText() ([]byte, error) { return []byte(k.String()), nil }
 
+// Above is the next note up in the key: E in C major for D, and F# in G major for E.
+func (k Key) Above(p Pitch) Pitch {
+	q := Pitch{Step: (p.Step + 1) % 7, Octave: p.Octave + (p.Step+1)/7}
+	place := [7]int{1, 3, 5, 0, 2, 4, 6}[q.Step] // in the order F C G D A E B
+	if place < k.Fifths {
+		q.Alter = 1
+	}
+	if 6-place < -k.Fifths {
+		q.Alter = -1
+	}
+	return q
+}
+
 // Spell names a key number the usual way in this key.
 func (k Key) Spell(midi int) Pitch {
 	best, cost := Pitch{}, 1000

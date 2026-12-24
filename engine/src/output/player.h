@@ -1,0 +1,38 @@
+// Plays a piece through the speakers.
+#pragma once
+
+#include <functional>
+#include <memory>
+
+#include "schedule/renderer.h"
+
+namespace muse::output {
+
+class Player {
+public:
+    struct Status {
+        plan::Flicks position = 0; // what is heard now
+        bool ended = false;
+        long long dropouts = 0; // samples that were not ready in time
+        float peak = 0;         // above 1, the loudest moments were cut off
+    };
+
+    // report is called about ten times a second and once at the end, from another thread.
+    // With speakers false, everything runs in the same way but nothing is heard.
+    Player(std::unique_ptr<schedule::Renderer> renderer, bool speakers, std::function<void(const Status&)> report);
+    Player(const Player&) = delete;
+    Player& operator=(const Player&) = delete;
+    ~Player(); // stops at once
+
+    void pause();
+    void resume();
+    void seek(plan::Flicks time);
+
+    static int rate(); // samples per second that the player needs
+
+private:
+    struct State;
+    std::unique_ptr<State> state_;
+};
+
+} // namespace muse::output

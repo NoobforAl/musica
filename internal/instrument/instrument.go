@@ -7,6 +7,7 @@ import "strings"
 // Instrument is what the compiler needs to know about an instrument.
 type Instrument struct {
 	Name      string
+	Like      string   // the built-in instrument it was made from, if any
 	Low, High string   // sounding range; empty when it has no pitches
 	Strings   []string // for plucking chord shapes: lowest string first
 	Drums     []string // names used in place of pitches

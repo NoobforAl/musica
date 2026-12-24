@@ -1,0 +1,334 @@
+package perform
+
+import (
+	"fmt"
+	"sort"
+	"strconv"
+	"strings"
+
+	"muselang/internal/instrument"
+	"muselang/internal/ir"
+	"muselang/internal/plan"
+	"muselang/internal/theory"
+	"muselang/internal/timing"
+)
+
+// maxNotes is the most notes a plan may have, after tremolos and repeats.
+const maxNotes = 1_000_000
+
+// Piece turns written music into timed notes, the way a careful but plain player would:
+// tempo, loudness, ties, repeats and marks, and no expression of its own.
+func Piece(p *ir.Piece) (*plan.Plan, error) {
+	played, ok := p.Timeline.Play()
+	if !ok {
+		return nil, fmt.Errorf("%s plays too many measures", p.Name)
+	}
+	tempo := p.Timeline.TempoMap(played)
+	out := &plan.Plan{Version: plan.Version, Gain: 1, Title: strings.Trim(p.Name, `"`), Tempos: tempo.Steps()}
+	for _, c := range p.Credits {
+		out.Credits = append(out.Credits, c.Role+": "+c.Text)
+	}
+	times := map[int]int{}
+	for _, m := range played {
+		w := p.Timeline.Measures[m.Measure]
+		times[m.Measure]++
+		out.Measures = append(out.Measures, plan.Measure{
+			Number: w.Number, Time: times[m.Measure], At: m.Start, Start: tempo.Time(m.Start), Meter: w.Meter, Key: keyAt(p, w.Start),
+		})
+		out.End = m.Start.Add(w.Length)
+	}
+	out.Length = tempo.Time(out.End)
+	out.Tracks = make([]plan.Track, 0, len(p.Players))
+	out.Notes = []plan.Note{}
+	for i, x := range p.Players {
+		out.Tracks = append(out.Tracks, track(x))
+		notes, err := player(p, x, played)
+		if err != nil {
+			return nil, err
+		}
+		for _, n := range notes {
+			n.Track = i
+			n.Start = tempo.Time(n.At)
+			n.Length = max(1, tempo.Time(n.Until)-n.Start)
+			out.Notes = append(out.Notes, n)
+		}
+		if len(out.Notes) > maxNotes {
+			return nil, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
+		}
+	}
+	sort.SliceStable(out.Notes, func(i, j int) bool { return out.Notes[i].Start < out.Notes[j].Start })
+	return out, nil
+}
+
+func track(x *ir.Player) plan.Track {
+	i := &instrument.Instrument{Name: x.Instrument, Like: x.Like}
+	s := i.Sound()
+	t := plan.Track{Name: x.Label, Instrument: x.Instrument, Synth: s.Synth, Program: s.Program, Drums: s.Synth == "drums", Gain: 1}
+	if x.Like != "" {
+		t.Instrument = x.Like
+	}
+	if t.Name == "" {
+		t.Name = x.ID
+	}
+	if v, err := strconv.ParseFloat(x.Volume, 64); err == nil {
+		t.Gain = min(v, 100) / 100
+	}
+	side, amount, _ := strings.Cut(x.Pan, " ")
+	pan, err := strconv.ParseFloat(amount, 64)
+	if err != nil {
+		pan = 50 // just "left"
+	}
+	switch side {
+	case "left":
+		t.Pan = -min(pan, 100) / 100
+	case "right":
+		t.Pan = min(pan, 100) / 100
+	}
+	return t
+}
+
+func keyAt(p *ir.Piece, at timing.Rat) theory.Key {
+	k := theory.Key{}
+	for _, x := range p.Timeline.Keys {
+		if at.Less(x.At) {
+			break
+		}
+		k = x.Key
+	}
+	return k
+}
+
+// sound is a note that may still grow through ties.
+type sound struct {
+	plan.Note
+	note *ir.Note
+	key  theory.Key
+	i    int // place in its chord, from the lowest string or key as written
+	of   int
+}
+
+func player(p *ir.Piece, x *ir.Player, played []ir.Played) ([]plan.Note, error) {
+	// Sort what is written into measures once. Repeats then read it again without searching.
+	measures := p.Timeline.Measures
+	written := make([][]ir.Event, len(measures))
+	p.Events(x.ID, timing.Rat{}, p.End(), func(e ir.Event) bool {
+		if e.Note != nil {
+			i := sort.Search(len(measures), func(i int) bool { return e.At.Less(measures[i].Start) }) - 1
+			written[i] = append(written[i], e)
+		}
+		return true
+	})
+	loud := loudness(p, x.ID)
+	type place struct{ voice, key int }
+	tied := map[place]int{} // sounds that go on, by place in the list
+	var sounds []sound
+	for _, m := range played {
+		w := measures[m.Measure]
+		key := keyAt(p, w.Start)
+		for _, e := range written[m.Measure] {
+			at := m.Start.Add(e.At.Sub(w.Start))
+			end := at.Add(e.Length)
+			keys := pitches(e.Note)
+			for i, k := range keys {
+				here := place{e.Voice, k}
+				if s, ok := tied[here]; ok {
+					delete(tied, here)
+					if sounds[s].Until.Cmp(at) == 0 {
+						sounds[s].Until = end
+						if e.Note.Tie {
+							tied[here] = s
+						}
+						continue
+					}
+				}
+				n := plan.Note{Key: k, Velocity: loud.velocity(e), Line: e.Note.Origin.Line, At: at, Until: end}
+				if i == 0 {
+					n.Text = text(e)
+				}
+				if e.Note.Tie {
+					tied[here] = len(sounds)
+				}
+				sounds = append(sounds, sound{n, e.Note, key, i, len(keys)})
+			}
+			if len(sounds) > maxNotes {
+				return nil, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
+			}
+		}
+	}
+	var out []plan.Note
+	for _, s := range sounds {
+		out = append(out, s.marked()...)
+		if len(out) > maxNotes {
+			return nil, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
+		}
+	}
+	return single(out), nil
+}
+
+// single makes sure that each key sounds once at a time, since a real key cannot do more.
+// A key played again ends the earlier note. Struck twice at once, as in both hands of a
+// piano, it is one note.
+func single(notes []plan.Note) []plan.Note {
+	sort.SliceStable(notes, func(i, j int) bool { return notes[i].At.Less(notes[j].At) })
+	last := map[int]int{} // by key
+	out := notes[:0]
+	for _, n := range notes {
+		if i, ok := last[n.Key]; ok {
+			before := &out[i]
+			if before.At.Cmp(n.At) == 0 {
+				if before.Until.Less(n.Until) {
+					before.Until = n.Until
+				}
+				before.Velocity = max(before.Velocity, n.Velocity)
+				continue
+			}
+			if n.At.Less(before.Until) {
+				before.Until = n.At
+			}
+		}
+		last[n.Key] = len(out)
+		out = append(out, n)
+	}
+	return out
+}
+
+func pitches(n *ir.Note) []int {
+	if n.Drum != "" {
+		return []int{instrument.DrumKey(n.Drum)}
+	}
+	var out []int
+	for _, x := range n.Pitches {
+		out = append(out, x.MIDI())
+	}
+	return out
+}
+
+func text(e ir.Event) string {
+	if e.Note.Text != "" {
+		return e.Note.Text
+	}
+	if e.Syllable != nil && e.Syllable.Kind != "hold" {
+		if e.Syllable.Kind == "begin" || e.Syllable.Kind == "middle" {
+			return e.Syllable.Text + "-"
+		}
+		return e.Syllable.Text
+	}
+	return ""
+}
+
+// marked applies the marks of a note. docs/spec/playing.md lists what each one does.
+func (s sound) marked() []plan.Note {
+	marks := map[string]bool{}
+	for _, m := range s.note.Marks {
+		marks[m] = true
+	}
+	n := s.Note
+	length := n.Until.Sub(n.At)
+	if marks["accent"] {
+		n.Velocity += 16
+	}
+	if marks["muted"] {
+		n.Velocity -= 16
+	}
+	n.Velocity = min(max(n.Velocity, 1), 127)
+	if marks["strum"] && s.of > 1 {
+		// Each string a little later, but the chord takes at most half its length.
+		step := timing.R(1, 128)
+		if most := length.Div(timing.R(int64(2*s.of), 1)); most.Less(step) {
+			step = most
+		}
+		n.At = n.At.Add(step.Times(int64(s.i)))
+		length = n.Until.Sub(n.At)
+	}
+	step := timing.Rat{}
+	switch {
+	case marks["trill"]:
+		step = timing.R(1, 32)
+	case marks["tremolo"]:
+		step = timing.R(1, 16)
+	}
+	if !step.IsZero() && step.Less(length) {
+		other := n.Key
+		if marks["trill"] && s.i < len(s.note.Pitches) {
+			other = s.key.Above(s.note.Pitches[s.i]).MIDI()
+		}
+		var out []plan.Note
+		for at, k := n.At, 0; at.Less(n.Until); at, k = at.Add(step), k+1 {
+			x := n
+			x.At = at
+			if x.Until = at.Add(step); n.Until.Less(x.Until) {
+				x.Until = n.Until
+			}
+			if k%2 == 1 {
+				x.Key = other
+			}
+			if k > 0 {
+				x.Text = ""
+			}
+			out = append(out, x)
+			if len(out) > maxNotes {
+				break
+			}
+		}
+		return out
+	}
+	switch {
+	case marks["staccato"] || marks["muted"]:
+		n.Until = n.At.Add(length.Mul(timing.R(1, 2)))
+	case marks["tenuto"] || marks["legato"]:
+	default: // a small gap, so that repeated notes are heard as two
+		n.Until = n.At.Add(length.Mul(timing.R(19, 20)))
+	}
+	return []plan.Note{n}
+}
+
+// ---- Loudness ----
+
+var velocities = map[string]int{"ppp": 20, "pp": 34, "p": 48, "mp": 62, "mf": 76, "f": 92, "ff": 108, "fff": 122}
+
+// louds are the loudness words that reach one player, by start.
+type louds struct{ levels, changes []ir.Loudness }
+
+func loudness(p *ir.Piece, player string) (l louds) {
+	for _, x := range p.Loudness {
+		if x.Player != "" && x.Player != player {
+			continue
+		}
+		if x.Word == "cresc" || x.Word == "dim" {
+			l.changes = append(l.changes, x)
+		} else {
+			l.levels = append(l.levels, x)
+		}
+	}
+	return l
+}
+
+// velocity is how hard a note is struck. During cresc and dim it moves evenly towards the
+// next loudness word, or by two steps if that word is missing or does not fit.
+func (l louds) velocity(e ir.Event) int {
+	now := velocities[e.Loud]
+	after := func(list []ir.Loudness, at timing.Rat) int {
+		return sort.Search(len(list), func(i int) bool { return at.Less(list[i].From) })
+	}
+	i := after(l.changes, e.At) - 1
+	if e.Note.With != "" || i < 0 {
+		return now
+	}
+	c := l.changes[i]
+	next := after(l.levels, c.From)
+	end, target := c.To, now+30
+	if c.Word == "dim" {
+		target = now - 30
+	}
+	if next < len(l.levels) && l.levels[next].From.Less(end) {
+		end = l.levels[next].From
+		if v := velocities[l.levels[next].Word]; (v > now) == (c.Word == "cresc") && v != now {
+			target = v
+		}
+	}
+	if !e.At.Less(end) {
+		return now
+	}
+	part := e.At.Sub(c.From).Div(end.Sub(c.From))
+	return now + int(part.Times(int64(target-now)).Floor())
+}

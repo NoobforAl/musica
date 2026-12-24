@@ -55,6 +55,32 @@ func (t *TempoMap) Add(at, length, from, to Rat) {
 	}
 }
 
+// Step is a tempo from a position on, in quarter notes per minute.
+type Step struct {
+	At  Rat
+	QPM float64
+}
+
+// Steps lists the tempos for formats that cannot change evenly. A change becomes 16 steps
+// that take the same time.
+func (t *TempoMap) Steps() []Step {
+	var out []Step
+	for _, p := range t.pieces {
+		if p.from.Cmp(p.to) == 0 {
+			f, _ := toBig(p.from).Float64()
+			out = append(out, Step{p.at, f})
+			continue
+		}
+		part := p.length.Mul(R(1, 16))
+		for i := range int64(16) {
+			at := p.at.Add(part.Times(i))
+			quarters, _ := toBig(part.Times(4)).Float64()
+			out = append(out, Step{at, 60 * quarters / (t.Time(at.Add(part)) - t.Time(at)).Seconds()})
+		}
+	}
+	return out
+}
+
 func toBig(r Rat) *big.Rat { return big.NewRat(r.Num(), r.Den()) }
 
 // flicks is exact for constant tempo. Every position is worked out from the start of its
