@@ -47,7 +47,7 @@ Made on 2026-12-24 on one Windows PC, and in Linux containers on the same PC.
 | Recorded instruments: delay before a note is heard | Middle 0 to 14 ms, worst 44 ms |
 | Requiem passage, 9 recorded players, 28 seconds | Rendered in 1.9 seconds |
 | Loading a plan | 10,000 notes in 0.03 s, 1,000,000 in 2.4 s, so JSON stays |
-| Checks for memory mistakes and thread mistakes | None in 29 tests |
+| Checks for memory mistakes and thread mistakes | None in 30 tests |
 | Audio callback asks for memory or waits | Impossible: Clang refuses to compile it |
 | `main` with different tempos, read as MIDI by mido | Largest difference 0.44 ms |
 | Turning pieces by part and by measure and back | 5,393 made-up pieces and all examples: same music, no comment lost, and the same text the second time |
