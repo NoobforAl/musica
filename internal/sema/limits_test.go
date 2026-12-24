@@ -137,3 +137,24 @@ func TestOrdinarySigns(t *testing.T) {
 		t.Error(diags.Sorted())
 	}
 }
+
+// Messages quote what is written, so they must be clean as well.
+func TestMessagesAreClean(t *testing.T) {
+	for _, bad := range []string{"\x1b[2J", "\x9b2J", "\r", "\u009b2J"} {
+		for _, text := range []string{
+			"composition A {\n    measure 1 { \"x" + bad + "y }\n}\n",
+			"use \"x" + bad + "y\" as te\n",
+			"use \"../x" + bad + "y\" as te\n",
+			"composition A {\n    instrument \"x" + bad + "y\"\n    measure 1 { x" + bad + "y }\n}\n",
+		} {
+			_, diags := compile("a.muse", text)
+			var out strings.Builder
+			for _, d := range diags.Sorted() {
+				diag.Print(&out, d)
+			}
+			if out.Len() == 0 || strings.ContainsAny(out.String(), "\x1b\u009b\r") || !utf8.ValidString(out.String()) {
+				t.Errorf("%q printed %q", text, out.String())
+			}
+		}
+	}
+}

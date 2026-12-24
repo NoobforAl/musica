@@ -79,12 +79,7 @@ func (l *List) Errors() int {
 // Print shows a message with its place in the text.
 func Print(w io.Writer, d Diagnostic) {
 	line := d.Line()
-	text := strings.Map(func(r rune) rune {
-		if r == '\t' || r == '\r' || source.Hidden(r) {
-			return ' '
-		}
-		return r
-	}, d.File.LineText(line))
+	text := clean(d.File.LineText(line))
 	trimmed := strings.TrimLeft(text, " ")
 	before := d.File.Column(d.Span.Start) - (len(text) - len(trimmed))
 	before = max(before, 0)
@@ -94,9 +89,20 @@ func Print(w io.Writer, d Diagnostic) {
 	} else {
 		marks = max(1, utf8.RuneCountInString(strings.TrimRight(trimmed, " "))-before)
 	}
-	fmt.Fprintf(w, "%s %s: %s\n  %s, line %d\n\n", d.Severity, d.Code, d.Message, d.File.Name, line)
+	fmt.Fprintf(w, "%s %s: %s\n  %s, line %d\n\n", d.Severity, d.Code, clean(d.Message), clean(d.File.Name), line)
 	fmt.Fprintf(w, "    %s\n    %s%s\n\n", trimmed, strings.Repeat(" ", before), strings.Repeat("^", marks))
 	if d.Help != "" {
-		fmt.Fprintf(w, "  Try: %s\n\n", d.Help)
+		fmt.Fprintf(w, "  Try: %s\n\n", clean(d.Help))
 	}
+}
+
+// clean makes text safe to print. Messages often quote a piece, which may come from someone
+// else, and must not control the terminal. Damaged bytes become a visible replacement sign.
+func clean(text string) string {
+	return strings.Map(func(r rune) rune {
+		if r == '\t' || r == '\r' || r == '\n' || source.Hidden(r) {
+			return ' '
+		}
+		return r
+	}, text)
 }
