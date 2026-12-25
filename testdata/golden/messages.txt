@@ -1349,3 +1349,13 @@ help: Leave out as te. Each file keeps its own name, such as basic.
   = more: muse explain E230
 
 
+error[E231]: There is no rule P999.
+ --> test.muse:3:5
+  |
+3 |     allow P999 "two players"
+  |     ^^^^^^^^^^
+  |
+help: Write the code of the message that you accept, such as P201.
+  = more: muse explain E231
+
+

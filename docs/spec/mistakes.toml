@@ -2267,3 +2267,23 @@ composition Song {
     measure 1 { te.Arpeggio(C4) }
 }
 '''
+
+[[case]]
+code = "E231"
+line = 3
+message = "There is no rule P999."
+help = "Write the code of the message that you accept, such as P201."
+source = '''
+composition Song {
+    instrument Piano
+    allow P999 "two players"
+    measure 1 { C4 D4 E4 F4 }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    allow P201 "two players"
+    measure 1 { C4 D4 E4 F4 }
+}
+'''

@@ -337,18 +337,19 @@ name         = CAPNAME | LOWNAME ;
 1. Comments run from `//` to the end of the line, except inside quotes.
 2. A line break ends a line of notes. Elsewhere it is only a space.
 3. **Capitals matter** inside measures: `Arpeggio` is a pattern, while `root` or `kick` is a pattern's input or a drum.
-4. `chord` takes every note up to a length, `each`, a mark or the end of the line.
+4. `chord` takes every note up to a length, `each`, a mark, a loudness word or the end of the line.
 5. `each` reaches back to the start of the line or the previous `each`, and skips notes that already have a length.
 6. Measure numbers are optional. A skipped number means silence, and so does a part that ends early. Going backwards is an error.
 7. A pattern must state its lengths, unless it is written in measures.
 8. Text right after a note belongs to that note.
 9. `note`, `notes`, `rhythm` and `number` are words of Muse only at the start of a line outside every block. Elsewhere they can be names.
 10. Where the grammar asks for a number or a percentage after a setting, the name of a `number` can stand too.
-9. A loudness word alone on a line covers a block (`wide` in the grammar). In a measure it must come before the notes.
-10. A `tie` must lead to the same note, by the same player, straight after it.
-11. A short name cannot look like a length, such as `q`.
-12. After `pluck` and a chord name, numbers are strings, not beats: 1 is the thinnest, 6 the thickest. Without numbers, the whole chord sounds together. For lengths use `each eighth`, or let the notes share the measure.
-13. A pattern that is longer than a measure must be the only thing its instrument plays there. It continues into the next measures, where that instrument must have nothing written.
+11. A loudness word alone on a line covers a block (`wide` in the grammar). In a measure it must come before the notes.
+12. A `tie` must lead to the same note, by the same player, straight after it.
+13. A short name cannot look like a length, such as `q`.
+14. After `pluck` and a chord name, numbers are strings, not beats: 1 is the thinnest, 6 the thickest. Without numbers, the whole chord sounds together. For lengths use `each eighth`, or let the notes share the measure.
+15. A pattern that is longer than a measure must be the only thing its instrument plays there. It continues into the next measures, where that instrument must have nothing written.
+16. `tempo`, `meter`, `key`, `pickup`, `instrument` and `language` stand once before the music. After some music, they can come again.
 
 ## Layout
 

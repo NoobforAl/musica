@@ -82,6 +82,7 @@ help: Remove 1 beat.
 | E220 | "me/scales" is a file of yours and also a package. | Give your file another name, or write use "packages/me/scales/scales" for the package. |
 | E221 | lowpass cannot be 5 Hz. | Write a value from 20 Hz to 20000 Hz. |
 | E222 | pad has no effect called lowpass. | Write it where the player is made: use Piano as pad { effects { lowpass 300 Hz } } |
+| E231 | There is no rule P999. | Write the code of the message that you accept, such as P201. |
 | E230 | "patterns" is a folder, so it cannot have one short name. | Leave out as te. Each file keeps its own name, such as basic. |
 
 ## Values

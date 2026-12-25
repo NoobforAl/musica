@@ -103,15 +103,14 @@ func TestDeepStops(t *testing.T) {
 		e.c.write(&message{ID: id, Method: "muse/deep", Params: encode(object{"textDocument": object{"uri": long}})})
 		return id
 	}
+	early := map[string]*message{} // both are stopped, so the answers come in any order
 	answer := func(id json.RawMessage) *message {
-		for {
+		for early[string(id)] == nil {
 			if m := e.next("an answer"); m.Method == "" {
-				if string(m.ID) != string(id) {
-					t.Fatalf("an answer to %s, not %s", m.ID, id)
-				}
-				return m
+				early[string(m.ID)] = m
 			}
 		}
+		return early[string(id)]
 	}
 	first := send()
 	second := send()

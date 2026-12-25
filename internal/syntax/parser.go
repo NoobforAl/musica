@@ -2,6 +2,7 @@ package syntax
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -38,7 +39,8 @@ type parser struct {
 	diags *diag.List
 	toks  []Token
 	i     int
-	close map[int]int // index of { to index of its }
+	close map[int]int     // index of { to index of its }
+	short map[string]bool // short names from use that look like a length, such as q
 }
 
 const maxDepth = 100
@@ -129,12 +131,20 @@ func (p *parser) checkBraces() bool {
 			name, end = "Measure "+p.toks[start+1].Text, w.Span.To(p.toks[start+1].Span)
 		}
 	}
+	for _, t := range p.toks {
+		if t.Kind == Bad && strings.HasPrefix(t.Text, `"`) && strings.Contains(t.Text, "}") {
+			return false // the } is behind a missing quote, which was reported
+		}
+	}
 	p.fail(end, "E101", name+" is never closed.", "Add } at the end.").Mark("opened here")
 	return false
 }
 
 // block reads { … } and calls each for every line or block inside.
 func (p *parser) block(owner string, each func()) bool {
+	if p.tok().Kind == Bad && p.peek(1).Is("{") {
+		p.i++ // such as measure 1: {, which was reported
+	}
 	if !p.tok().Is("{") {
 		p.fail(p.tok().Span, "E109", fmt.Sprintf("%s needs { } here.", owner), "Write { after it, and } at the end.")
 		p.skipLine()
@@ -274,6 +284,12 @@ func (p *parser) use(t Token) *Use {
 		}
 		w := p.next()
 		u.As = Name{w.Text, w.Span}
+		if IsLength(w.Text) {
+			if p.short == nil {
+				p.short = map[string]bool{}
+			}
+			p.short[w.Text+"."] = true
+		}
 		u.Span = u.Span.To(w.Span)
 	}
 	if p.tok().Is("{") {
@@ -412,6 +428,9 @@ func (p *parser) pattern(t Token) *Pattern {
 				p.fail(w.Span, "E203", fmt.Sprintf("%q cannot be the name of an input.", w.Text), "Choose another, such as root.")
 				continue
 			}
+			if i := slices.IndexFunc(x.Params, func(old Param) bool { return old.Name.Text == w.Text }); i >= 0 {
+				p.fail(w.Span, "E202", fmt.Sprintf("%q is already an input of this pattern.", w.Text), "Choose another name.").Mark("the second").See(p.src, x.Params[i].Name.Span, "the first")
+			}
 			param := Param{Name: Name{w.Text, w.Span}}
 			if p.tok().Is("=") {
 				p.i++
@@ -465,6 +484,7 @@ func (p *parser) main(t Token) *Main {
 			p.unknownWord(w, settingWords, set("play effects"))
 		}
 	})
+	p.twice(m.Settings)
 	return m
 }
 
@@ -629,8 +649,34 @@ func (p *parser) body(owner string) (out []Stmt) {
 			out = append(out, s)
 		}
 	})
+	if owner != "part" { // there a setting is a mistake anyway
+		p.twice(out)
+	}
 	return out
 }
+
+// twice reports a setting that is written again before any music, so that the first one would
+// silently do nothing.
+func (p *parser) twice(body []Stmt) {
+	first := map[string]*Setting{}
+	for _, s := range body {
+		switch x := s.(type) {
+		case *Setting:
+			if x == nil || !onlyOnce[x.Word] {
+				continue
+			}
+			if old := first[x.Word]; old != nil {
+				p.fail(x.Span, "E214", x.Word+" is written twice.", "Keep one of them.").Mark("the second").See(p.src, old.Span, "the first")
+				continue
+			}
+			first[x.Word] = x
+		case *Measure, *Repeat, *Section, *Part, *Line:
+			clear(first)
+		}
+	}
+}
+
+var onlyOnce = set("tempo meter key pickup instrument language")
 
 func (p *parser) stmt(owner string) Stmt {
 	t := p.tok()
@@ -903,6 +949,11 @@ func (p *parser) tempo(s *Setting, t Token) Stmt {
 		return nil
 	}
 	s.Span = t.Span.To(s.Values[len(s.Values)-1].Span)
+	if w := p.tok(); w.Kind == Word && strings.EqualFold(w.Text, "bpm") {
+		p.fail(w.Span, "E110", fmt.Sprintf("%q does not belong here.", w.Text), "Leave it out. The number already counts quarter notes in a minute.").
+			Correct("Remove "+w.Text, source.Span{Start: s.Span.End, End: w.Span.End}, "")
+		p.i++
+	}
 	return s
 }
 
@@ -1063,6 +1114,9 @@ func badOctave(word string) bool {
 
 func (p *parser) item() (it Item, ok bool) {
 	it.Times = 1
+	if p.numberLength() {
+		return it, false
+	}
 	first := p.tok()
 	for p.tok().Kind == Prefix {
 		t := p.next()
@@ -1081,6 +1135,9 @@ func (p *parser) item() (it Item, ok bool) {
 	case t.Kind == String:
 		it.Kind, it.Text = NoteItem, &Name{t.Text, t.Span}
 	case t.Kind == Number || t.Kind == Word && IsLength(t.Text):
+		if p.short[t.Text] {
+			return it, false // the short name was reported
+		}
 		p.fail(t.Span, "E311", fmt.Sprintf("The length %s has no note before it.", t.Text), "Write the note first: C4 "+t.Text)
 		return it, false
 	case t.Kind == Bad:
@@ -1091,13 +1148,21 @@ func (p *parser) item() (it Item, ok bool) {
 			what = "The notes are missing here."
 			t = first
 		}
-		p.fail(t.Span, "E110", what, "Write notes, such as D5 quarter.")
+		help := "Write notes, such as D5 quarter."
+		switch t.Text {
+		case ",":
+			p.fail(t.Span, "E110", what, "Leave it out. A space between the notes is enough.").Correct("Remove the comma", t.Span, "")
+			return it, false
+		case "(":
+			help = "For several notes in one length, write { D5 E5 F5 } quarter."
+		}
+		p.fail(t.Span, "E110", what, help)
 		return it, false
 	case t.Text == "rest":
 		it.Kind = RestItem
 	case t.Text == "chord":
 		it.Kind = ChordItem
-		for w := p.tok(); w.Kind == Prefix && p.isName() || w.Kind == Word && !IsLength(w.Text) && !markWords[w.Text] && !lineWords[w.Text] && !timesForm.MatchString(w.Text); w = p.tok() {
+		for w := p.tok(); w.Kind == Prefix && p.isName() || w.Kind == Word && !IsLength(w.Text) && !markWords[w.Text] && !loudWords[w.Text] && !lineWords[w.Text] && !timesForm.MatchString(w.Text); w = p.tok() {
 			if r, _ := utf8.DecodeRuneInString(w.Text); unicode.IsUpper(r) && !p.isPitch(w) {
 				break
 			}
@@ -1109,6 +1174,11 @@ func (p *parser) item() (it Item, ok bool) {
 			it.Span = it.Span.To(x.Name.Span)
 		}
 		if len(it.Pitches) == 0 {
+			if w := p.tok(); w.Kind == Word && theory.WrittenChord(w.Text) != "" {
+				p.fail(w.Span, "E109", "chord needs notes, not the name "+w.Text+".", "Write chord "+theory.WrittenChord(w.Text)).
+					Correct("Write the notes", w.Span, theory.WrittenChord(w.Text))
+				return it, false
+			}
 			p.missing(t, "notes", "chord D4 F4 A4 half")
 			return it, false
 		}
@@ -1208,6 +1278,10 @@ func (p *parser) item() (it Item, ok bool) {
 			}
 			break
 		}
+		if s := p.tok(); s.Is("(") && !s.Space {
+			p.fail(t.Span, "E206", "There is no pattern called "+t.Text+".", "Did you mean "+strings.ToUpper(t.Text[:1])+t.Text[1:]+"?")
+			return it, false
+		}
 		p.i--
 		x, ok := p.pitch()
 		if !ok {
@@ -1224,11 +1298,14 @@ func (p *parser) item() (it Item, ok bool) {
 	}
 	it.Length = p.length()
 	p.marks(&it)
+	if i := slices.IndexFunc(it.Marks, func(m Name) bool { return m.Text == "tie" }); i >= 0 && it.Kind == RestItem {
+		p.fail(it.Marks[i].Span, "E310", "A rest cannot be tied.", "Leave out tie. A longer rest needs only a longer length.")
+	}
 	if w := p.tok(); w.Kind == Word && timesForm.MatchString(w.Text) {
 		p.i++
 		n, err := strconv.Atoi(w.Text[1:])
 		if n == 0 {
-			p.zeroTimes(w.Span)
+			p.fail(w.Span, "E701", "A repeat needs a number of times, 1 or more.", "Write x2 to play it twice.")
 			return it, false
 		}
 		if err != nil || n > 1000 {
@@ -1238,6 +1315,29 @@ func (p *parser) item() (it Item, ok bool) {
 		it.Times = n
 	}
 	return it, true
+}
+
+// numberLength reports a length written as on paper or as spoken: 1/4 or 8th.
+func (p *parser) numberLength() bool {
+	if p.i == 0 {
+		return false
+	}
+	before, t, part, end := p.toks[p.i-1], p.tok(), "", p.tok()
+	switch {
+	case before.Kind != Number:
+	case t.Is("/") && before.Text == "1" && p.peek(1).Kind == Number:
+		end = p.peek(1)
+		part = end.Text
+	case t.Kind == Word && !t.Space && (t.Text == "th" || t.Text == "nd"):
+		part = before.Text
+	}
+	long := map[string]string{"1": "whole", "2": "half", "4": "quarter", "8": "eighth", "16": "sixteenth", "32": "thirtysecond"}[part]
+	if long == "" {
+		return false
+	}
+	at := before.Span.To(end.Span)
+	p.fail(at, "E107", fmt.Sprintf("Muse does not know the length %q.", p.src.Text[at.Start:at.End]), "Did you mean "+long+"?")
+	return true
 }
 
 func (p *parser) zeroTimes(at source.Span) {
@@ -1294,6 +1394,11 @@ func (p *parser) call(it *Item) bool {
 			if p.tok().Is(",") {
 				p.i++
 				continue
+			}
+			if n := p.tok(); n.Kind == Word && p.peek(1).Is("=") {
+				p.fail(n.Span.To(p.peek(1).Span), "E110", "The name of an input does not belong here.", "Write only what it should be, such as "+it.Name.Text+"(C4).").
+					Correct("Remove "+n.Text+" =", source.Span{Start: n.Span.Start, End: p.peek(2).Span.Start}, "")
+				return false
 			}
 			v, ok := p.value()
 			if !ok {

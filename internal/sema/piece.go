@@ -373,6 +373,8 @@ func (b *builder) measureIndex(m *syntax.Measure, pos, shift int) (int, bool) {
 		if i < pos {
 			if m.Number < b.number(0) {
 				b.fail(m.Span, "E305", fmt.Sprintf("There is no measure %d. The first is measure %d.", m.Number, b.number(0)), "Correct the number.")
+			} else if last := b.number(pos-1) - shift; m.Number == last {
+				b.fail(m.Span, "E305", fmt.Sprintf("Measure %d is written twice.", last), "Put all its players in one block, or change the number.").Mark("the second").See(b.s.file, b.lastMeasure, "the first")
 			} else {
 				b.fail(m.Span, "E305", fmt.Sprintf("Measure %d comes after measure %d.", m.Number, b.number(pos-1)-shift), "Put the measures in order.").See(b.s.file, b.lastMeasure, "the measure before")
 			}
@@ -386,6 +388,10 @@ func (b *builder) measureIndex(m *syntax.Measure, pos, shift int) (int, bool) {
 
 // allow accepts a warning in the next measure that is written, whatever its number.
 func (b *builder) allow(s *syntax.Allow, pos int, player string) {
+	if !slices.Contains(Rules, s.Code) {
+		b.fail(s.Span, "E231", "There is no rule "+s.Code+".", "Write the code of the message that you accept, such as P201.")
+		return
+	}
 	n, entry := len(b.p.Allows), -1
 	b.p.Allows = append(b.p.Allows, ir.Allow{Code: s.Code, Reason: s.Reason, Measure: pos})
 	if player != "" && b.places != nil {
@@ -453,7 +459,7 @@ type partReader struct {
 }
 
 func (r *partReader) walk(body []syntax.Stmt, pos, shift int) int {
-	b := r.b
+	b, start := r.b, pos
 	for _, s := range body {
 		if _, loose := s.(*syntax.Line); !loose {
 			if _, words := s.(*syntax.Sings); !words {
@@ -522,7 +528,9 @@ func (r *partReader) walk(body []syntax.Stmt, pos, shift int) int {
 			b.entry(last)
 		}
 	}
-	for b.taken[r.p.ID][pos] != nil { // a long pattern lasts beyond the measure it is written in
+	// A long pattern lasts beyond the measure it is written in. Without a measure here, the notes
+	// are from another part of the same player, and that is a mistake.
+	for pos > start && b.taken[r.p.ID][pos] != nil {
 		pos++
 	}
 	return pos

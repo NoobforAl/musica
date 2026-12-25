@@ -81,16 +81,67 @@ func Inside(block string) []string { return slices.Sorted(maps.Keys(inside[block
 // OwnBlock reports whether a word has a block of its own inside another block, such as synth.
 func OwnBlock(word string) bool { return ownBlocks[word] != nil }
 
-// Closest returns the candidate most like a misspelled word, or "".
+// saidAs lists words that musicians or other programs use for a word of Muse.
+var saidAs = map[string]string{
+	"semibreve": "whole", "minim": "half", "crotchet": "quarter", "quaver": "eighth", "semiquaver": "sixteenth", "demisemiquaver": "thirtysecond",
+	"crescendo": "cresc", "decrescendo": "dim", "diminuendo": "dim", "decresc": "dim",
+	"pianissimo": "pp", "piano": "p", "mezzopiano": "mp", "mezzoforte": "mf", "forte": "f", "fortissimo": "ff",
+	"slur": "legato", "slurred": "legato", "tied": "tie", "fermata": "hold", "arco": "bowed", "pizz": "pizzicato", "stacc": "staccato", "trem": "tremolo",
+	"pause": "rest", "silence": "rest", "bar": "measure", "song": "composition", "piece": "composition", "import": "use", "include": "use",
+	"loop": "repeat", "verse": "section", "chorus": "section", "bpm": "tempo", "signature": "meter",
+}
+
+// Closest returns the candidate that means the same as an unknown word or is most like it, or "".
 func Closest(word string, candidates map[string]bool) string {
+	if same := saidAs[strings.ToLower(word)]; candidates[same] {
+		return same
+	}
 	best, cost := "", 1+len(word)/3
 	for c := range candidates {
 		d := distance(strings.ToLower(word), strings.ToLower(c))
-		if d < cost || d == cost && best != "" && c < best {
+		// Of two that are as close, the one with the same last letter is more likely: Violn is Violin, not Viola.
+		same, was := ending(word, c), best != "" && ending(word, best)
+		if d < cost || d == cost && best != "" && (same && !was || same == was && c < best) {
 			best, cost = c, d
 		}
 	}
 	return best
+}
+
+func ending(a, b string) bool {
+	return a != "" && b != "" && strings.EqualFold(a[len(a)-1:], b[len(b)-1:])
+}
+
+// NoteFor returns the note that a word with a small letter means, such as D5 for d5, or "".
+func NoteFor(word string) string {
+	if word == "" || word[0] < 'a' || word[0] > 'z' {
+		return ""
+	}
+	note := strings.ToUpper(word[:1]) + word[1:]
+	if _, octave, ok := theory.ParsePitch(note); !ok || len(octave) > 1 {
+		return ""
+	}
+	return note
+}
+
+// Split parts two words that were written without a space, such as D5quarter or D5F5.
+func Split(word string) (string, string, bool) {
+	for i := len(word) - 1; i > 0; i-- {
+		_, octave, ok := theory.ParsePitch(word[:i])
+		if _, _, note := theory.ParsePitch(word[i:]); ok && octave != "" && (note || IsLength(word[i:])) {
+			return word[:i], word[i:], true
+		}
+	}
+	return "", "", false
+}
+
+// SmallWord returns a word of a line that was written with a capital letter, such as Quarter, or "".
+func SmallWord(word string) string {
+	small := strings.ToLower(word)
+	if small != word && (lengthWords[small] || markWords[small] || lineWords[small]) {
+		return small
+	}
+	return ""
 }
 
 // IsLength reports whether a word is a length, such as quarter. or q.

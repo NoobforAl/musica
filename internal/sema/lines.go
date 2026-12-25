@@ -2,7 +2,7 @@ package sema
 
 import (
 	"fmt"
-	"regexp"
+	"maps"
 	"slices"
 	"sort"
 	"strconv"
@@ -219,6 +219,14 @@ func (b *builder) sameAs(p *ir.Player, it syntax.Item, i int) *ir.Cell {
 	}
 	if c := b.taken[p.ID][from]; c != nil && from < i && c.Measure == from {
 		return c
+	}
+	if it.Name.Text != "same" && from == i {
+		b.fail(it.Span, "E407", fmt.Sprintf("Measure %d cannot copy itself.", it.Count), "Write its notes, or the number of an earlier measure.")
+		return nil
+	}
+	if it.Name.Text != "same" && from > i {
+		b.fail(it.Span, "E407", fmt.Sprintf("Measure %d comes later, so it cannot be copied here.", it.Count), fmt.Sprintf("Write the notes here, and same as measure %d there.", b.number(i)))
+		return nil
 	}
 	message := fmt.Sprintf("%s plays nothing in measure %d, so there is nothing to copy.", upper(b.called(p)), it.Count)
 	if it.Name.Text == "same" {
@@ -460,6 +468,32 @@ func plain(r timing.Rat, dotted bool) bool {
 
 // ---- One line ----
 
+// strangeWord returns the first word of a line without a player, if it can mean nothing: no
+// note, no value and no drum.
+func (b *builder) strangeWord(l *syntax.Line) syntax.Name {
+	if it := l.Items[0]; it.Kind == syntax.NoteItem && len(it.Pitches) == 1 && it.Pitches[0].From.Text == "" {
+		name := it.Pitches[0].Name
+		_, _, note := theory.ParsePitch(name.Text)
+		if !note && b.s.values[name.Text] == nil && drumOwner(name.Text) == "" {
+			return name
+		}
+	}
+	return syntax.Name{}
+}
+
+// drumOwner returns the instrument that has a drum, the DrumKit first, or "".
+func drumOwner(drum string) string {
+	if drums := instrument.Built["DrumKit"]; drums != nil && slices.Contains(drums.Drums, drum) {
+		return "DrumKit"
+	}
+	for _, name := range slices.Sorted(maps.Keys(instrument.Built)) {
+		if slices.Contains(instrument.Built[name].Drums, drum) {
+			return name
+		}
+	}
+	return ""
+}
+
 // line reads a line. It returns the player even after a mistake, if it is known.
 func (b *builder) line(l *syntax.Line, only *ir.Player) (*ir.Player, []unit, bool) {
 	who, fine := b.whose(l.Items, only)
@@ -474,6 +508,14 @@ func (b *builder) line(l *syntax.Line, only *ir.Player) (*ir.Player, []unit, boo
 			help := "Add instrument Piano to the composition, or start the line with a short name."
 			if l.Join != "" {
 				help = "Write the short name of the player after " + l.Join + ", such as " + l.Join + " pf. C3 half"
+			}
+			if word := b.strangeWord(l); word.Text != "" {
+				help := "Start the line with who plays, then the notes, such as vi. D5 quarter"
+				if note := syntax.NoteFor(word.Text); note != "" {
+					help = "Did you mean " + note + "?"
+				}
+				b.fail(word.Span, "E105", fmt.Sprintf("Muse does not know the word %q.", word.Text), help)
+				return nil, nil, false
 			}
 			b.fail(l.Span, "E404", "Who plays this?", help)
 			return nil, nil, false
@@ -899,7 +941,7 @@ func (pl *place) note(it *syntax.Item) (ir.Note, bool) {
 	}
 	if it.Kind == syntax.ChordItem {
 		var ok bool
-		if !slices.ContainsFunc(it.Pitches, pl.isDrum) {
+		if !slices.ContainsFunc(it.Pitches, pl.isDrum) && (!pl.inst.Unpitched() || len(pl.inst.Drums) == 0) {
 			if n.Pitches, ok = pl.pitches(it.Pitches); ok {
 				pl.b.last[pl.who] = n.Pitches[len(n.Pitches)-1]
 			}
@@ -917,6 +959,10 @@ func (pl *place) note(it *syntax.Item) (ir.Note, bool) {
 		}
 		p, ok := pl.pitch(x)
 		if !ok {
+			return n, false
+		}
+		if pl.inst.Unpitched() && len(pl.inst.Drums) > 0 {
+			pl.fail(x.Name.Span, "E226", fmt.Sprintf("%s is a note, but a drum belongs here.", x.Name.Text), drumList(pl.inst))
 			return n, false
 		}
 		n.Pitches = append(n.Pitches, p)
@@ -982,6 +1028,12 @@ func (pl *place) pitch(x syntax.Pitch) (theory.Pitch, bool) {
 		}
 		by, ok := theory.ParseInterval(text)
 		if !ok {
+			if _, _, note := theory.ParsePitch(text); note && d.Down {
+				first, sign := x.Name.Span.End, d.Name.Span.Start
+				pl.fail(d.Name.Span, "E255", text+" is a note, not a distance.", "Leave a space between two notes: "+name+" "+text).
+					Correct("Write a space", source.Span{Start: first, End: sign}, " ")
+				return p, false
+			}
 			pl.fail(d.Name.Span, "E255", fmt.Sprintf("Muse does not know the distance %q.", text), "Write perfectFifth, P5 or a number of semitones.")
 			return p, false
 		}
@@ -1012,6 +1064,11 @@ func (pl *place) unknownWord(name syntax.Name) {
 		pl.fail(name.Span, "E107", fmt.Sprintf("Muse does not know the length %q.", text), "Did you mean "+c+"?")
 		return
 	}
+	owner := drumOwner(text)
+	if owner != "" && !pl.inst.Unpitched() {
+		pl.fail(name.Span, "E228", text+" is a drum, so only a drum instrument can play it.", fmt.Sprintf("Write use %s as dr at the top, and dr. %s here.", owner, text))
+		return
+	}
 	known := map[string]bool{}
 	for _, d := range pl.inst.Drums {
 		known[d] = true
@@ -1025,16 +1082,22 @@ func (pl *place) unknownWord(name syntax.Name) {
 			delete(known, n)
 		}
 	}
-	for w := range strings.FieldsSeq("rest chord each pluck same repeat staccato accent tenuto legato tremolo trill pizzicato") {
+	for w := range strings.FieldsSeq("rest chord each pluck same repeat staccato accent tenuto legato tremolo trill pizzicato tie bowed hold cresc dim ppp pp p mp mf f ff fff") {
 		known[w] = true
 	}
 	help := "Check the spelling."
-	if c := syntax.Closest(text, known); c != "" {
+	if note := syntax.NoteFor(text); note != "" && !pl.inst.Unpitched() {
+		help = "Did you mean " + note + "?"
+	} else if c := syntax.Closest(text, known); c != "" {
 		help = "Did you mean " + c + "?"
 	} else if len(pl.inst.Drums) > 0 {
-		help = "The drums are: " + strings.Join(pl.inst.Drums, ", ") + "."
+		help = drumList(pl.inst)
 	}
 	pl.fail(name.Span, "E105", fmt.Sprintf("Muse does not know the word %q.", text), help)
+}
+
+func drumList(i *instrument.Instrument) string {
+	return "The drums are: " + strings.Join(i.Drums, ", ") + "."
 }
 
 func columnBytes(f *source.File, at int) int {
@@ -1068,16 +1131,10 @@ func (pl *place) pluck(it *syntax.Item) ([]ir.Note, bool) {
 		pl.fail(it.Span, "E603", "Only a guitar can pluck a chord shape.", "Write the notes instead: D4 A4 D5")
 		return nil, false
 	}
-	m := chordForm.FindStringSubmatch(chord)
-	if m == nil {
+	names, ok := theory.ChordNotes(chord, 4)
+	if !ok {
 		pl.fail(it.Name.Span, "E602", "Muse does not know the chord "+chord+".", "It knows chords such as D, Dm, D7, Dm7, Dmaj7, Ddim and Dsus4. For others, write the notes.")
 		return nil, false
-	}
-	root, _, _ := theory.ParsePitch(m[1])
-	names := []theory.Pitch{root}
-	for _, d := range chordNotes[m[2]] {
-		by, _ := theory.ParseInterval(d)
-		names = append(names, root.Up(by, false, theory.Key{}))
 	}
 	var open, keys []int
 	for _, o := range pl.inst.Open {
@@ -1143,27 +1200,15 @@ func (pl *place) pluck(it *syntax.Item) ([]ir.Note, bool) {
 	return out, true
 }
 
-var (
-	chordForm  = regexp.MustCompile(`^([A-G](?:#|b)?)(m7|maj7|dim|sus4|m|7|)$`)
-	chordNotes = map[string][]string{
-		"": {"M3", "P5"}, "m": {"m3", "P5"}, "7": {"M3", "P5", "m7"}, "m7": {"m3", "P5", "m7"},
-		"maj7": {"M3", "P5", "M7"}, "dim": {"m3", "dim5"}, "sus4": {"P4", "P5"},
-	}
-)
-
 // chordHelp writes out a chord that Muse knows: the root low, the rest an octave higher.
 func chordHelp(chord string) string {
-	m := chordForm.FindStringSubmatch(chord)
-	root, _, _ := theory.ParsePitch(m[1])
-	root.Octave = 2
-	if root.MIDI() < 40 { // below the lowest string
-		root.Octave = 3
+	notes, _ := theory.ChordNotes(chord, 2)
+	if notes[0].MIDI() < 40 { // below the lowest string
+		notes, _ = theory.ChordNotes(chord, 3)
 	}
 	var out strings.Builder
-	out.WriteString("Write the notes instead: chord " + root.String())
-	for _, d := range chordNotes[m[2]] {
-		by, _ := theory.ParseInterval(d)
-		p := root.Up(by, false, theory.Key{})
+	out.WriteString("Write the notes instead: chord " + notes[0].String())
+	for _, p := range notes[1:] {
 		p.Octave++
 		out.WriteString(" " + p.String())
 	}
@@ -1190,10 +1235,23 @@ func (pl *place) call(it *syntax.Item, origin ir.Origin) (ir.Node, bool) {
 			known[n] = true
 		}
 		help := "Write pattern " + name + " { }, or check the spelling."
-		if n := syntax.Closest(name, known); n != "" {
+		first, second, joined := syntax.Split(name)
+		if small := syntax.SmallWord(name); small != "" {
+			help = "Did you mean " + small + "?"
+		} else if n := syntax.Closest(name, known); n != "" {
 			help = "Did you mean " + n + "?"
+		} else if joined {
+			help = "Leave a space: " + first + " " + second
+		} else if notes := theory.WrittenChord(name); notes != "" {
+			help = "Write the notes of this chord: chord " + notes
+			if pl.inst.Kind == instrument.Fretted {
+				help = "Write pluck " + name + " to play this chord."
+			}
 		}
-		pl.fail(it.Name.Span, "E206", "There is no pattern called "+name+".", help)
+		d := pl.fail(it.Name.Span, "E206", "There is no pattern called "+name+".", help)
+		if strings.HasPrefix(help, "Leave a space") {
+			d.Correct("Add a space", it.Name.Span, first+" "+second)
+		}
 		return nil, false
 	}
 	if p.lost {

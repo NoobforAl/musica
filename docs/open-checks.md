@@ -92,6 +92,7 @@ Task 1 comes first, and may change the order of the others.
 
 ## Left for later in sheet music
 
+- Muse accepts a way of playing on every instrument, also where it means nothing, such as `pizzicato` on a piano or `strum` on a violin. Which instrument may use which word is not decided.
 - Grace notes, ornaments other than the trill, fermatas, D.C., D.S. and coda. The language has no words for them yet.
 - Repeats inside repeats are written out when they are imported.
 - Quarter tones, guitar tablature and figured bass.

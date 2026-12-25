@@ -121,7 +121,7 @@ func Lex(f *source.File, diags *diag.List) []Token {
 			help := map[rune]string{
 				'|': "Give each measure its own { }.",
 				';': "Leave it out. A space or a new line is enough.",
-				':': "Leave it out. Write C4 quarter.",
+				':': "Leave it out. A space is enough.",
 				'[': "Write chord C4 E4 G4 for notes together.",
 				'“': `Use plain quotes: "text"`, '”': `Use plain quotes: "text"`,
 				'♯': "Write # for sharp: F#4", '♭': "Write b for flat: Bb4",
@@ -129,14 +129,30 @@ func Lex(f *source.File, diags *diag.List) []Token {
 			if help == "" {
 				help = "Leave it out."
 			}
+			line := strings.LastIndexByte(text[:i], '\n') + 1
 			// The same sign again on this line is the same mistake.
 			if strings.HasPrefix(text[i:], ":=") {
 				diags.Add(diag.Diagnostic{
 					Code: "E104", File: f, Span: source.Span{Start: i, End: i + 2}, Message: "Muse does not use the sign :=.", Help: "Write = alone.",
 					Fix: &diag.Fix{Title: "Change to =", Span: source.Span{Start: i, End: i + 2}, Text: "=", Best: true},
 				})
-			} else if !signSeen(out, r, strings.LastIndexByte(text[:i], '\n')+1) {
-				bad(i, i+size, "E104", "Muse does not use the sign "+string(r)+".", help)
+			} else if name := out; r == '.' && len(name) > 0 && name[len(name)-1].Kind == Word && space {
+				last := name[len(name)-1]
+				diags.Add(diag.Diagnostic{
+					Code: "E104", File: f, Span: source.Span{Start: i, End: i + 1}, Message: "This dot stands alone.", Help: "Write it right after the word: " + last.Text + ".",
+					Fix: &diag.Fix{Title: "Remove the space", Span: source.Span{Start: last.Span.End, End: i}, Best: true},
+				})
+			} else if r == '”' && signSeen(out, '“', line) {
+				// the end of the text that was reported
+			} else if !signSeen(out, r, line) {
+				d := diag.Diagnostic{Code: "E104", File: f, Span: source.Span{Start: i, End: i + size}, Message: "Muse does not use the sign " + string(r) + ".", Help: help}
+				if plain := map[rune]string{'♯': "#", '♭': "b"}[r]; plain != "" {
+					d.Fix = &diag.Fix{Title: "Change to " + plain, Span: d.Span, Text: plain, Best: true}
+				}
+				if n := strings.IndexRune(text[i:endOfLine(text, i)], '”'); r == '“' && n > 0 {
+					d.Fix = &diag.Fix{Title: "Use plain quotes", Span: source.Span{Start: i, End: i + n + len("”")}, Text: `"` + text[i+size:i+n] + `"`, Best: true}
+				}
+				diags.Add(d)
 			}
 			emit(Bad, i+size, string(r))
 		}
