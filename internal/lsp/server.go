@@ -54,7 +54,7 @@ type server struct {
 	due         time.Time
 	later       chan func() // work from other goroutines, done one at a time
 	player      playing
-	drawn       int               // counts the requests for sheet music
+	started     int               // counts the requests of which only the newest matters
 	turns       map[string]int    // the newest of them for each file
 	parsed      map[string]parsed // files beside the last piece, for their names
 	stops       map[string]func() // stop a request that is still working, by id
@@ -350,6 +350,11 @@ func (s *server) request(m *message, p params) (result any, waits bool, err erro
 		return object{"music": c.Music}, false, nil
 	case "muse/score":
 		return nil, true, s.score(f, m)
+	case "muse/styles":
+		r, err := s.styles(f)
+		return r, false, err
+	case "muse/deep":
+		return nil, true, s.deep(f, m)
 	case "muse/play":
 		return nil, true, s.play(f, m)
 	case "muse/soundReady":
@@ -414,7 +419,7 @@ func (s *server) initialize(raw json.RawMessage) (any, error) {
 			"documentSymbolProvider":     true,
 			"renameProvider":             object{"prepareProvider": true},
 			"codeActionProvider":         object{"codeActionKinds": []string{"quickfix"}},
-			"experimental":               object{"museMusic": true, "musePlay": true, "museScore": true, "museSave": true},
+			"experimental":               object{"museMusic": true, "musePlay": true, "museScore": true, "museSave": true, "museDeep": true},
 		},
 	}, nil
 }

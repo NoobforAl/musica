@@ -4,6 +4,7 @@ import type { PlayerName } from '../protocol.ts';
 import { describe, drawInstrument, stepAt, stepFromElsewhere } from '../result/instrument.ts';
 import type { FromPage, Layout, Mark, Problem, ToPage, View } from '../result/messages.ts';
 import type { Part } from '../result/part.ts';
+import { type DeepActions, listenToDeep, showDeep } from './deep.ts';
 
 const vscode = acquireVsCodeApi<{ zoom: number; list?: boolean }>();
 const send = (message: FromPage) => vscode.postMessage(message);
@@ -502,6 +503,14 @@ function markCursor(): void {
 	}
 }
 
+const deepActions: DeepActions = {
+	send,
+	toMeasure(measure, from) {
+		const first = printed.find((n) => n.measure === measure && n.from === from);
+		first?.g.scrollIntoView({ block: 'center', behavior: 'smooth' });
+	},
+};
+
 window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 	switch (data.type) {
 		case 'picture':
@@ -578,6 +587,9 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 				(png) => vscode.postMessage({ type: 'painted', id: data.id, png } satisfies FromPage),
 				(error) => send({ type: 'painted', id: data.id, problem: String(error?.message ?? error) })
 			);
+			break;
+		case 'deep':
+			showDeep(data.deep, data.fresh, deepActions);
 			break;
 		case 'cursor':
 			cursor = data;
@@ -661,4 +673,5 @@ count.addEventListener('click', () => {
 	count.setAttribute('aria-expanded', String(listOpen));
 });
 
+listenToDeep(deepActions);
 send({ type: 'ready' });

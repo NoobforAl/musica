@@ -86,6 +86,7 @@ Task 1 comes first, and may change the order of the others.
 - Exported PDF files hold pictures of the pages, so their words cannot be searched or copied.
 - Notes cannot be written by clicking on the paper.
 - Export and import of sheet music from the menu. Now they are commands: `muse export musicxml` and `muse import`.
+- The sound check, `muse check --sound`. Now it is only a command. The deep check of the written music is there.
 - An interactive tutorial.
 - Colours from the server for names, and listening to one pattern alone.
 

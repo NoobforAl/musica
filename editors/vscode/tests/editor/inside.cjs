@@ -427,6 +427,58 @@ exports.run = async () => {
 				);
 			}
 		},
+		'a deep check shows how the music is built': async () => {
+			const editor = await open('07-requiem.muse');
+			await until('the paper', () => muse.panel.document === editor.document && shown('score'));
+			let styles = [];
+			muse.ask.pick = async (items) => {
+				styles = items;
+				return items.find((i) => i.name === 'classical');
+			};
+			const own = () => mistakes(editor).filter((d) => /^M\d/.test(d.code));
+			assert.deepEqual(own(), []); // it runs only when someone asks
+			await vscode.commands.executeCommand('muse.deepCheck');
+			assert.equal(styles[0].name, 'general');
+			const { deep } = await until('the result', () => shown('deep')?.deep && shown('deep'));
+			assert.equal(deep.style, 'classical');
+			assert.equal(deep.old, false);
+			assert.equal(deep.pieces[0].ratings.length, 6);
+			assert.equal(own().length, deep.findings.length);
+			assert.ok(own().length > 0);
+			assert.ok(own().every((d) => d.severity === vscode.DiagnosticSeverity.Information));
+			// The third measure of the curve leads to its text.
+			const third = deep.pieces[0].tension[2];
+			await muse.panel.openDeep(third.place);
+			const { document, selection } = vscode.window.activeTextEditor;
+			assert.equal(document, editor.document);
+			assert.ok(!selection.isEmpty);
+			const before = document.getText().slice(0, document.offsetAt(selection.start));
+			assert.equal(/.*measure (?<number>\d+)/s.exec(before)?.groups.number, String(third.measure));
+			// A change makes it an old result. Its places still lead to the same words.
+			const words = document.getText(selection);
+			const change = async (range, text) => {
+				const edit = new vscode.WorkspaceEdit();
+				edit.replace(document.uri, range, text);
+				await vscode.workspace.applyEdit(edit);
+			};
+			await change(new vscode.Range(0, 0, 0, 0), '// more\n');
+			await until('an old result', () => shown('deep').deep.old);
+			assert.deepEqual(own(), []);
+			await muse.panel.openDeep(third.place);
+			assert.equal(document.getText(vscode.window.activeTextEditor.selection), words);
+			await muse.deep.run(document, 'jazz');
+			assert.equal(shown('deep').deep.old, false);
+			assert.equal(shown('deep').deep.style, 'jazz');
+			// Another file has no result, and this one keeps its own.
+			await open('02-nocturne.muse');
+			await until('no result', () => !shown('deep').deep);
+			await open('07-requiem.muse');
+			await until('the result again', () => shown('deep').deep);
+			muse.deep.forget(document);
+			assert.equal(shown('deep').deep, undefined);
+			assert.deepEqual(own(), []);
+			await change(new vscode.Range(0, 0, 1, 0), '');
+		},
 		'the buttons in the panel play and stop': async () => {
 			if (!process.env.MUSE_ENGINE) {
 				return;
@@ -504,7 +556,12 @@ exports.run = async () => {
 		},
 	};
 
-	for (const [name, step] of Object.entries(steps)) {
+	// MUSE_TEST_ONLY runs the first two steps, which start everything, and those with these words.
+	const only = process.env.MUSE_TEST_ONLY;
+	for (const [i, [name, step]] of Object.entries(steps).entries()) {
+		if (only && i > 1 && !name.includes(only)) {
+			continue;
+		}
 		try {
 			await step();
 			console.log(`✔ ${name}`);

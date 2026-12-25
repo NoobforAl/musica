@@ -111,18 +111,11 @@ func (s *server) score(f *file, m *message) error {
 			return refuse("%s", diag.Clean(err.Error()))
 		}
 	}
-	ctx, stop := context.WithCancel(context.Background())
-	id, job := string(m.ID), "score "+f.uri
+	job := "score " + f.uri
 	if p.Print {
 		job += " to print"
 	}
-	if before := s.stops[job]; before != nil {
-		before()
-	}
-	s.stops[id], s.stops[job] = stop, stop
-	s.drawn++
-	turn := s.drawn
-	s.turns[job] = turn
+	ctx, end := s.newest(m, job)
 	version := f.version
 	go func() {
 		all := engrave.Score{Pages: []string{}, Hand: p.Hand}
@@ -138,15 +131,8 @@ func (s *server) score(f *file, m *message) error {
 			}
 		}
 		s.do(func() {
-			late := ctx.Err() != nil
-			stop()
-			delete(s.stops, id)
-			if s.turns[job] == turn {
-				delete(s.stops, job)
-				delete(s.turns, job)
-			}
 			switch {
-			case late:
+			case end():
 				s.answer(m.ID, nil, &problem{cancelled, "stopped"})
 			case err != nil:
 				s.answer(m.ID, nil, refuse("%s", diag.Clean(err.Error())))
@@ -158,4 +144,28 @@ func (s *server) score(f *file, m *message) error {
 		})
 	}()
 	return nil
+}
+
+// newest starts work that takes a while. It stops older work with the same name, and the editor
+// can cancel it. Call end in the main loop when it is done: it tells whether it was stopped.
+func (s *server) newest(m *message, job string) (ctx context.Context, end func() (late bool)) {
+	ctx, stop := context.WithCancel(context.Background())
+	id := string(m.ID)
+	if before := s.stops[job]; before != nil {
+		before()
+	}
+	s.stops[id], s.stops[job] = stop, stop
+	s.started++
+	turn := s.started
+	s.turns[job] = turn
+	return ctx, func() bool {
+		late := ctx.Err() != nil
+		stop()
+		delete(s.stops, id)
+		if s.turns[job] == turn {
+			delete(s.stops, job)
+			delete(s.turns, job)
+		}
+		return late
+	}
 }

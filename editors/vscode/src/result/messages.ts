@@ -1,6 +1,6 @@
 // Messages between the extension and the page in the result panel.
 
-import type { PlayerName } from '../protocol.ts';
+import type { JudgedPiece, PlayerName, StyleName, Tension } from '../protocol.ts';
 import type { Part } from './part.ts';
 
 export type Severity = 'error' | 'warning';
@@ -24,6 +24,29 @@ export interface Mark {
 	to: number;
 	severity: Severity;
 	text: string;
+}
+
+/** A piece in the result of a deep check. Places are numbers that the extension knows. */
+export type DeepPiece = JudgedPiece<Tension & { place?: number }>;
+
+export interface DeepFinding {
+	code: string;
+	/** Counted from 1. */
+	line: number;
+	text: string;
+	/** Where it is in the music, and what was measured. */
+	help: string;
+	place?: number;
+	also: { text: string; place?: number }[];
+}
+
+export interface DeepView {
+	style: string;
+	styles: StyleName[];
+	/** The music has changed since. */
+	old: boolean;
+	pieces: DeepPiece[];
+	findings: DeepFinding[];
 }
 
 export type ToPage =
@@ -53,6 +76,8 @@ export type ToPage =
 	| ({ type: 'volume' } & Volume)
 	| { type: 'layout'; layout: Layout }
 	| { type: 'view'; view: View }
+	/** The result of a deep check, or none. A new one comes into view. */
+	| { type: 'deep'; deep?: DeepView; fresh: boolean }
 	/** New music is being drawn. */
 	| { type: 'busy'; busy: boolean }
 	/** Paints a picture as a PNG file of this size. */
@@ -82,6 +107,11 @@ export type FromPage =
 	| { type: 'play' }
 	| { type: 'stop' }
 	| ({ type: 'volume' } & Volume)
+	/** Runs the deep check again, in this style. */
+	| { type: 'check'; style: string }
+	| { type: 'closeDeep' }
+	/** A click on a place in the result of the deep check. */
+	| { type: 'deepPlace'; place: number }
 	/** Try again to show the music. */
 	| { type: 'again' }
 	| { type: 'open'; file: string; line: number }

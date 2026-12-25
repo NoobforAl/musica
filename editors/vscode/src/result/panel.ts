@@ -6,6 +6,7 @@ import * as vscode from 'vscode';
 import { plain } from '../plain.ts';
 import type { Playback, ScoreResult } from '../protocol.ts';
 import { bytesBefore, placeOf } from './bytes.ts';
+import { type Deep, offsetIn } from './deep.ts';
 import { draw } from './draw.ts';
 import type { FromPage, Layout, Problem, ToPage, View, Volume } from './messages.ts';
 import type { Music } from './music.ts';
@@ -59,6 +60,11 @@ export class ResultPanel implements vscode.Disposable {
 	/** The user made the music that is heard louder or softer. */
 	readonly onVolume = this.#loudness.event;
 	#volume: Volume;
+	/** The last deep check of each file. */
+	readonly #deep = new Map<string, Deep>();
+	readonly #check = new vscode.EventEmitter<string | undefined>();
+	/** The user wants a deep check in this style, or, without one, no longer sees the result. */
+	readonly onCheck = this.#check.event;
 	/** What the page shows, sent again when the page is loaded again. */
 	#shown: ToPage[] = [];
 
@@ -245,6 +251,65 @@ export class ResultPanel implements vscode.Disposable {
 		if (this.#document) {
 			this.#players.set(this.#document.uri.toString(), player);
 			void this.refresh();
+		}
+	}
+
+	/** Shows the result of a deep check below the paper, or none. */
+	setDeep(document: vscode.TextDocument, deep: Deep | undefined): void {
+		const key = document.uri.toString();
+		if (deep) {
+			this.#deep.set(key, deep);
+		} else {
+			this.#deep.delete(key);
+		}
+		if (this.#panel && this.#document === document) {
+			this.#showDeep(true);
+		}
+	}
+
+	/** The music has changed, so the result is an old one. */
+	ageDeep(document: vscode.TextDocument): void {
+		const deep = this.#deep.get(document.uri.toString());
+		if (deep && !deep.view.old) {
+			deep.view.old = true;
+			if (this.#panel && this.#document === document) {
+				this.#showDeep(false);
+			}
+		}
+	}
+
+	#showDeep(fresh: boolean): void {
+		const deep = this.#deep.get(this.#document?.uri.toString() ?? '')?.view;
+		const message: ToPage = { type: 'deep', fresh: false };
+		if (deep) {
+			message.deep = deep;
+		}
+		this.#send({ ...message, fresh });
+		this.#keep(message); // a page that is loaded again stays where it is
+	}
+
+	/** Goes to a place in the result of the deep check, also if the text changed since. */
+	async openDeep(index: number): Promise<void> {
+		const document = this.#document;
+		const deep = this.#deep.get(document?.uri.toString() ?? '');
+		const place = deep?.places[index];
+		if (!document || !deep || !place) {
+			return;
+		}
+		const { start, end } = place.range;
+		const uri = vscode.Uri.parse(place.uri);
+		if (uri.toString() === document.uri.toString()) {
+			const move = mover(deep.text, document.getText());
+			await this.#select(...move(offsetIn(deep.text, start), offsetIn(deep.text, end)));
+			return;
+		}
+		try {
+			await vscode.window.showTextDocument(uri, {
+				viewColumn: this.#columnOf(document),
+				selection: new vscode.Range(start.line, start.character, end.line, end.character),
+			});
+		} catch {
+			void vscode.window.showWarningMessage(plain(`Muse cannot open ${uri.fsPath}.`));
 		}
 	}
 
@@ -450,6 +515,7 @@ export class ResultPanel implements vscode.Disposable {
 		this.#panel?.dispose();
 		this.#pressed.dispose();
 		this.#loudness.dispose();
+		this.#check.dispose();
 		for (const l of this.#listeners) {
 			l.dispose();
 		}
@@ -462,6 +528,7 @@ export class ResultPanel implements vscode.Disposable {
 			this.#drawn = undefined;
 			this.#forget();
 			this.#send({ type: 'picture', svg: '', note: '' });
+			this.#showDeep(false);
 			if (this.#panel) {
 				this.#panel.title = `Music: ${path.posix.basename(document.uri.path)}`;
 			}
@@ -500,7 +567,7 @@ export class ResultPanel implements vscode.Disposable {
 	/** Forgets what the page said about older music. */
 	#forget(): void {
 		this.#shown = this.#shown.filter((m) =>
-			['view', 'layout', 'busy', 'playing', 'volume'].includes(m.type)
+			['view', 'layout', 'busy', 'playing', 'volume', 'deep'].includes(m.type)
 		);
 	}
 
@@ -563,6 +630,15 @@ export class ResultPanel implements vscode.Disposable {
 					break;
 				case 'volume':
 					this.#setVolume(message);
+					break;
+				case 'check':
+					this.#check.fire(message.style);
+					break;
+				case 'closeDeep':
+					this.#check.fire(undefined);
+					break;
+				case 'deepPlace':
+					void this.openDeep(message.place);
 					break;
 				case 'again':
 					void this.refresh();

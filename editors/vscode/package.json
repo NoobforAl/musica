@@ -2,7 +2,7 @@
 	"name": "muse-language",
 	"displayName": "Muse",
 	"description": "Write music as text: help while you type, and a play button. For Muse, a text language for composing music.",
-	"version": "0.3.7",
+	"version": "0.3.8",
 	"publisher": "muselang",
 	"license": "Apache-2.0",
 	"icon": "images/icon.png",
@@ -130,6 +130,12 @@
 				}
 			},
 			{
+				"command": "muse.deepCheck",
+				"title": "Deep Check",
+				"category": "Muse",
+				"icon": "$(pulse)"
+			},
+			{
 				"command": "muse.getInstruments",
 				"title": "Download Instruments",
 				"category": "Muse",
@@ -182,6 +188,11 @@
 					"command": "muse.export",
 					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result)",
 					"group": "navigation@5"
+				},
+				{
+					"command": "muse.deepCheck",
+					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result)",
+					"group": "1_muse@1"
 				}
 			],
 			"commandPalette": [
@@ -216,6 +227,10 @@
 				{
 					"command": "muse.export",
 					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
+				},
+				{
+					"command": "muse.deepCheck",
+					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
 				}
 			],
 			"editor/context": [
@@ -223,6 +238,11 @@
 					"command": "muse.playFromCursor",
 					"when": "editorLangId == muse",
 					"group": "navigation@1"
+				},
+				{
+					"command": "muse.deepCheck",
+					"when": "editorLangId == muse",
+					"group": "navigation@2"
 				}
 			],
 			"file/newFile": [

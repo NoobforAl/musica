@@ -20,6 +20,7 @@ import (
 const (
 	soundRate = 32_000      // samples in a second: enough for everything up to 16,000 Hz
 	mostSound = 2_000 << 20 // bytes of all players together, for a short time on the disk
+	fading    = 60          // seconds: the engine lets echoes ring no longer than this
 )
 
 // ErrLong is for pieces whose sound would fill the disk.
@@ -33,7 +34,7 @@ func Listen(ctx context.Context, e *engine.Engine, p *plan.Plan, music *ir.Music
 	for _, t := range p.Tracks {
 		players[p.Heard(t)] = true
 	}
-	if float64(len(players))*(p.Length.Seconds()+10)*soundRate*8 > mostSound {
+	if float64(len(players))*(p.Length.Seconds()+fading)*soundRate*8 > mostSound {
 		return nil, ErrLong
 	}
 	folder, err := os.MkdirTemp("", "muse-sound-")

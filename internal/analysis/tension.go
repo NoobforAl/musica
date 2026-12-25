@@ -13,6 +13,7 @@ import (
 // Tension is one measure of the tension curve. Every number goes from 0 to 1.
 type Tension struct {
 	Measure    int     `json:"measure"`
+	Place      Place   `json:"-"` // of the first note in it, or of one that goes on
 	Total      float64 `json:"total"`
 	Dissonance float64 `json:"dissonance"`
 	Key        float64 `json:"key"`      // how far the notes and chords are from the key
@@ -100,7 +101,7 @@ func (a *analyzer) findTension() {
 	}
 	for i := range a.bars {
 		b, t := &a.bars[i], &a.tension[i]
-		t.Measure = b.Number
+		t.Measure, t.Place = b.Number, a.span(i, i+1)
 		key := a.keyOf[i]
 		time, changes := 0.0, 0
 		for k := b.from; k < b.to; k++ {

@@ -2,10 +2,12 @@
 // code here: the client offers whatever the server says it can do.
 
 import * as vscode from 'vscode';
-import { LanguageClient, State } from 'vscode-languageclient/node';
+import { type Diagnostic, LanguageClient, State } from 'vscode-languageclient/node';
 import type { Program } from './program.ts';
 import {
+	type DeepResult,
 	type Download,
+	deepRequest,
 	downloadNote,
 	getInstrumentsRequest,
 	getSoundsRequest,
@@ -23,10 +25,12 @@ import {
 	type ScoreResult,
 	type SoundReady,
 	type SoundWish,
+	type StylesResult,
 	saveSoundRequest,
 	scoreRequest,
 	soundReadyRequest,
 	stopRequest,
+	stylesRequest,
 	updateInstrumentsRequest,
 	volumeNote,
 } from './protocol.ts';
@@ -105,6 +109,25 @@ export class Server implements vscode.Disposable {
 	/** The same pages, to print or to save. */
 	printed(document: vscode.TextDocument, hand: boolean, player?: string): Promise<PrintResult> {
 		return this.#ask(scoreRequest, document, { print: true, hand, player });
+	}
+
+	styles(document: vscode.TextDocument): Promise<StylesResult> {
+		return this.#ask(stylesRequest, document);
+	}
+
+	/** Judges how the music is built. */
+	async deep(
+		document: vscode.TextDocument,
+		style: string,
+		cancel: vscode.CancellationToken
+	): Promise<DeepResult> {
+		const uri = document.uri.toString();
+		return { ...(await this.#ask<DeepResult>(deepRequest, document, { style }, cancel)), uri };
+	}
+
+	/** Turns messages from the server into those of VS Code. */
+	async diagnostics(found: Diagnostic[]): Promise<vscode.Diagnostic[]> {
+		return (await this.#client?.protocol2CodeConverter.asDiagnostics(found)) ?? [];
 	}
 
 	soundReady(document: vscode.TextDocument): Promise<SoundReady> {

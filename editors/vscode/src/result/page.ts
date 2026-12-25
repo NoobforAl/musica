@@ -24,6 +24,8 @@ const icons = {
 	),
 	before: icon('<path d="M9.5 4.5 6 8l3.5 3.5"/>'),
 	after: icon('<path d="M6.5 4.5 10 8l-3.5 3.5"/>'),
+	curve: icon('<path d="M2 13.5h12M2.5 10.5l3-3 2.5 1.5 3-5 2.5 3"/>'),
+	close: icon('<path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/>'),
 	open: icon('<path d="m4.5 6.5 3.5 3.5 3.5-3.5"/>'),
 	notes: icon(
 		'<path d="M6 11.5V4l7-1.5V10"/><circle class="solid" cx="4.5" cy="11.5" r="1.6"/><circle class="solid" cx="11.5" cy="10" r="1.6"/>'
@@ -74,6 +76,7 @@ ${layout('paper', icons.paper, 'Paper', 'Only the paper')}
 <label id="who" class="choice" hidden><select id="player" aria-label="Who is shown"></select>${icons.open}</label>
 <span class="space"></span>
 <button id="count" class="plain" aria-controls="problems" aria-expanded="false" hidden><i class="sign"></i><span></span>${icons.open}</button>
+<button id="judged" class="plain" title="Go to the result of the deep check" hidden>${icons.curve}<span>Deep Check</span></button>
 <span id="pages" class="group zoom" role="group" aria-label="Pages" hidden>
 <button id="before" title="Page before" aria-label="Page before">${icons.before}</button>
 <span id="page" role="status" title="Page"></span>
@@ -100,6 +103,17 @@ ${layout('paper', icons.paper, 'Paper', 'Only the paper')}
 <p id="caption" role="status"></p>
 <button id="next" class="plain" title="Next note" aria-label="Next note">${icons.after}</button>
 </div>
+</section>
+<section id="deep" aria-labelledby="deep-title" hidden>
+<div class="top">
+<h2 id="deep-title">Deep Check</h2>
+<label class="choice"><select id="style" aria-label="The style that the music is compared with"></select>${icons.open}</label>
+<span class="space"></span>
+<button id="recheck">Check Again</button>
+<button id="close" class="plain" title="Close the result" aria-label="Close the result">${icons.close}</button>
+</div>
+<p id="old" role="status" hidden>The music has changed since this check. Check again to see how it is now.</p>
+<div id="result"></div>
 </section>
 <script nonce="${nonce}" src="${script}"></script>
 </body>

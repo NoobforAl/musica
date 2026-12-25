@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { DeepCheck } from './deep.ts';
 import { ask, Exporter, type Kind } from './export.ts';
 import { Mistakes } from './mistakes.ts';
 import { Player } from './player.ts';
@@ -18,6 +19,7 @@ class Muse implements vscode.Disposable, Compiler {
 	readonly mistakes = new Mistakes();
 	readonly panel: ResultPanel;
 	readonly exporter: Exporter;
+	readonly deep: DeepCheck;
 	/** The questions while exporting, so that tests can answer them. */
 	readonly ask = ask;
 	#program: Program | string = 'Muse is starting.';
@@ -27,6 +29,7 @@ class Muse implements vscode.Disposable, Compiler {
 		this.#context = context;
 		this.panel = new ResultPanel(context.extensionUri, context.globalState, this);
 		this.exporter = new Exporter(this.server, this.panel, this.player);
+		this.deep = new DeepCheck(this.server, this.panel, this.player);
 		this.panel.onPress((button) => {
 			if (button === 'export') {
 				void this.export();
@@ -162,6 +165,14 @@ class Muse implements vscode.Disposable, Compiler {
 		return this.exporter.start(document, kind);
 	}
 
+	/** Judges how the music is built. Without a style, the user chooses one. */
+	async check(style?: string): Promise<void> {
+		const document = this.#current();
+		if (document) {
+			await this.deep.run(document, style);
+		}
+	}
+
 	showLog(): void {
 		this.#log.show();
 	}
@@ -193,6 +204,7 @@ class Muse implements vscode.Disposable, Compiler {
 
 	dispose(): void {
 		this.mistakes.dispose();
+		this.deep.dispose();
 		this.panel.dispose();
 		this.player.dispose();
 		this.server.dispose();
@@ -213,6 +225,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Muse> 
 		vscode.commands.registerCommand('muse.export', () => muse.export()),
 		// The name from before there were several kinds of files.
 		vscode.commands.registerCommand('muse.saveResult', () => muse.export()),
+		vscode.commands.registerCommand('muse.deepCheck', () => muse.check()),
 		vscode.commands.registerCommand('muse.play', () => muse.play(false)),
 		vscode.commands.registerCommand('muse.playFromCursor', () => muse.play(true)),
 		vscode.commands.registerCommand('muse.stop', () => muse.player.stop()),

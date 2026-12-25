@@ -1,7 +1,7 @@
 // What this extension and `muse lsp` say to each other beyond the standard protocol.
 // Keep it the same as "What the server adds" in docs/spec/editor.md.
 
-import type { Location, Position } from 'vscode-languageclient';
+import type { Diagnostic, Location, Position } from 'vscode-languageclient';
 import type { Music } from './result/music.ts';
 import type { Part } from './result/part.ts';
 
@@ -9,6 +9,10 @@ import type { Part } from './result/part.ts';
 export const musicRequest = 'muse/music';
 /** Draws an open file as sheet music. */
 export const scoreRequest = 'muse/score';
+/** The styles that music can be compared with. */
+export const stylesRequest = 'muse/styles';
+/** Judges how the pieces of an open file are built. */
+export const deepRequest = 'muse/deep';
 /** Plays an open file. The answer comes when the music starts. */
 export const playRequest = 'muse/play';
 export const stopRequest = 'muse/stop';
@@ -55,6 +59,76 @@ export interface PlayerName {
 	id: string;
 	/** Guitar, or a name from the composer such as Violin II. */
 	name: string;
+}
+
+export interface StyleName {
+	name: string;
+	/** What music in this style is like. */
+	about: string;
+}
+
+export interface StylesResult {
+	styles: StyleName[];
+	/** The one from muse.toml, or general. */
+	usual: string;
+}
+
+export type PlaceInText = Location;
+
+/** One of the six subjects, such as harmony. */
+export interface Rating {
+	subject: string;
+	/** From 0 to 100: how usual it is for the style. null if there is not enough music. */
+	value: number | null;
+	/** What it is based on, or what is missing. */
+	about: string;
+}
+
+/** One measure of the tension curve. Every number goes from 0 to 1. */
+export interface Tension {
+	measure: number;
+	total: number;
+	dissonance: number;
+	/** How far the notes are from the key. */
+	key: number;
+	height: number;
+	/** How many notes start in a second. */
+	density: number;
+	loudness: number;
+	/** How quickly the chords change. */
+	chords: number;
+	/** What the end of a phrase takes away. */
+	rest: number;
+	/** The first byte of the first note, if it is in this file. */
+	note?: number;
+}
+
+export interface Section {
+	name: string;
+	from: number;
+	to: number;
+	/** Or suggested by Muse. */
+	written: boolean;
+}
+
+export interface JudgedPiece<T> {
+	piece: string;
+	ratings: Rating[];
+	tension: T[];
+	sections: Section[];
+	/** What was not looked at. */
+	limits: string[];
+}
+
+export interface DeepResult {
+	/** The file that was checked. The extension adds it. */
+	uri: string;
+	version: number;
+	style: string;
+	pieces: JudgedPiece<Tension & { place?: PlaceInText }>[];
+	findings: Diagnostic[];
+	/** Every file that the music comes from. */
+	files: string[];
 }
 
 /** Sheet music on paper, to print or to save. */

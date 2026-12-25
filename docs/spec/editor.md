@@ -18,12 +18,14 @@ To document your own pattern or instrument, write a comment on the lines just ab
 
 ## What the server adds
 
-If the server has these, `capabilities.experimental` has `museMusic`, `museScore`, `musePlay` and `museSave` as `true`.
+If the server has these, `capabilities.experimental` has `museMusic`, `museScore`, `musePlay`, `museSave` and `museDeep` as `true`.
 
 | Request | Parameters | Answer |
 |---|---|---|
 | `muse/music` | `{textDocument}` | `{music}`: the same JSON as `muse ir`, or `null` if there are mistakes |
 | `muse/score` | `{textDocument, print, hand, player}` | `{pages, notes, version, players, player, parts}`: sheet music as SVG pictures, and what it shows in another way. With `print`: `{page, pages}`, one HTML page, and each A4 page as an SVG picture with its paper and its size. The pages are the same as in the panel. With `hand`, it looks handwritten. With a `player`, only this one is drawn, with tablature or finger numbers, and `parts` tells step by step which strings, keys, valves or holes are used (the fields are explained in `internal/hands/hands.go`). An empty `player` shows everyone. Without it, a file for one player shows that player. `players` are the `{id, name}` to choose from. A newer request for the same file cancels the older one |
+| `muse/styles` | `{textDocument}` | `{styles, usual}`: the styles for the [deep check](../deep-check.md), each `{name, about}`, and the one from `muse.toml`, or `general` |
+| `muse/deep` | `{textDocument, style}` | The deep check of the text as it is now: `{version, style, pieces, findings, files}`. Without a `style`, the one from `muse.toml` counts. Each piece is `{piece, key, ratings, tension, sections, limits}`. A rating is `{subject, value, about}`; `value` is `null` if there is not enough music, and `about` then says what is missing. `tension` has one entry for each measure, with numbers from 0 to 1, the `place` of its first note, or of the pattern that it comes from, and `note`, the first byte of that note if it is in this file. `findings` have the form of LSP diagnostics. The server does not publish them: the editor decides how long it shows them. A change in one of `files` makes the result an old one. It can be cancelled, and a newer request for the same file cancels the older one |
 | `muse/play` | `{textDocument, position, fromCursor}` | When the music starts: `{title, length, version, warnings, missing}`. `missing` has the `instruments` without recordings on this computer, and the download `size` |
 | `muse/stop` | `{}` | `null` |
 | `muse/volume` | `{volume}`, from 0 to 1 | None, it is a notification. How loud the music is heard, now and later. It changes no files |

@@ -11,6 +11,8 @@ muse check song.muse --deep --json          # for other programs; --format json 
 
 It has two parts: the written music, and [the finished sound](#the-finished-sound). It never changes the piece, and it needs no internet. The same piece always gives the same result.
 
+In VS Code, run **Muse: Deep Check** and choose a style. The findings are underlined in the text. Below the paper you see the ratings, the tension of each measure as a curve, and the list of findings. Click a measure or a finding to go there. After a change in the music, Muse says that the result is an old one, until you check again. The finished sound can be checked only with the command `muse check --sound`.
+
 ## What it tells, and what it does not
 
 - It tells what is **usual** and what is **unusual** for a style. It does not tell whether music is good. Great music is often unusual.

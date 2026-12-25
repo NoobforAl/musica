@@ -524,10 +524,287 @@ button:disabled {
 	stroke-dasharray: 90 60;
 }
 
+/* ---- The deep check, below the paper ---- */
+
+#deep {
+	--curve: var(--vscode-charts-blue, var(--vscode-focusBorder));
+	position: sticky;
+	left: 0;
+	max-width: 1000px;
+	margin: 12px auto 40px;
+	padding: 14px 20px 20px;
+	border: 1px solid var(--line);
+	border-radius: var(--round);
+	background: var(--vscode-editor-background);
+	scroll-margin-top: 52px;
+}
+
+#deep .top {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+#deep h2 {
+	margin: 0 4px 0 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+#deep h3 {
+	margin: 22px 0 4px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+#deep .piece {
+	padding-top: 14px;
+	border-top: 1px solid var(--line);
+	font-size: 14px;
+}
+
+#deep .hint {
+	margin: 4px 0;
+	color: var(--quiet);
+}
+
+#recheck {
+	border-color: var(--line);
+}
+
+#old {
+	margin: 10px 0 0;
+	padding: 6px 10px;
+	border-left: 3px solid var(--warning);
+	background: var(--desk);
+}
+
+#deep.old :is(.meter, .plot) {
+	opacity: 0.55;
+}
+
+.ratings {
+	margin: 12px 0 6px;
+	padding: 0;
+	list-style: none;
+}
+
+.ratings li {
+	display: grid;
+	grid-template-columns: 76px 26px 120px 1fr;
+	gap: 0 10px;
+	align-items: center;
+	padding: 4px 0;
+}
+
+.ratings .value {
+	text-align: right;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.ratings .about {
+	color: var(--quiet);
+}
+
+.ratings .none .value {
+	font-weight: normal;
+	color: var(--quiet);
+}
+
+.ratings .none .about {
+	grid-column: 3 / -1;
+}
+
+.meter {
+	height: 6px;
+	border-radius: 3px;
+	overflow: hidden;
+	background: color-mix(in srgb, var(--curve) 22%, transparent);
+}
+
+.meter i {
+	display: block;
+	height: 100%;
+	background: var(--curve);
+}
+
+.curve {
+	position: relative;
+	margin-top: 8px;
+	border-radius: var(--round);
+	cursor: pointer;
+}
+
+.curve:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder);
+}
+
+.plot > svg {
+	display: block;
+}
+
+.plot text {
+	font: 11px var(--vscode-font-family);
+	fill: var(--quiet);
+}
+
+.plot .peak {
+	fill: var(--vscode-foreground);
+}
+
+.plot path {
+	fill: none;
+}
+
+.plot :is(.grid, .border) {
+	stroke: var(--line);
+}
+
+.plot .grid {
+	opacity: 0.6;
+}
+
+/* The box beside the cursor says the same. */
+.plot svg:has(.cursor > *) .peak {
+	visibility: hidden;
+}
+
+.plot .cursor path {
+	stroke: var(--quiet);
+}
+
+.plot .area {
+	fill: var(--curve);
+	opacity: 0.12;
+}
+
+.plot .line {
+	stroke: var(--curve);
+	stroke-width: 2;
+	stroke-linejoin: round;
+}
+
+.plot .dot {
+	fill: var(--curve);
+	stroke: var(--vscode-editor-background);
+	stroke-width: 2;
+}
+
+.tip {
+	position: absolute;
+	z-index: 1;
+	top: 14px;
+	min-width: 170px;
+	padding: 8px 10px;
+	border: 1px solid var(--vscode-editorHoverWidget-border, var(--line));
+	border-radius: var(--round);
+	color: var(--vscode-editorHoverWidget-foreground, var(--vscode-foreground));
+	background: var(--vscode-editorHoverWidget-background, var(--vscode-editor-background));
+	box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+	pointer-events: none;
+}
+
+.tip dl {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 1px 12px;
+	margin: 4px 0 0;
+}
+
+.tip dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+#deep summary {
+	margin-top: 6px;
+	color: var(--quiet);
+	cursor: pointer;
+}
+
+#deep .table {
+	max-height: 300px;
+	margin-top: 6px;
+	overflow: auto;
+}
+
+#deep table {
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+}
+
+#deep :is(th, td) {
+	padding: 3px 10px;
+	border-bottom: 1px solid var(--line);
+	text-align: right;
+	font-weight: normal;
+}
+
+#deep th {
+	position: sticky;
+	top: 0;
+	color: var(--quiet);
+	background: var(--vscode-editor-background);
+}
+
+.findings {
+	margin: 6px -8px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.findings button:disabled {
+	opacity: 1;
+}
+
+.finding {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 1px 12px;
+	width: 100%;
+	height: auto;
+	padding: 6px 8px;
+	text-align: left;
+	white-space: pre-wrap;
+}
+
+.findings button:hover {
+	background: var(--vscode-list-hoverBackground);
+}
+
+.findings :is(.line, .help) {
+	color: var(--quiet);
+}
+
+.findings .line {
+	align-self: start;
+}
+
+.findings .help {
+	grid-column: 1;
+}
+
+.also {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 0 8px 6px;
+}
+
+.also button {
+	height: auto;
+	min-height: 22px;
+	border-color: var(--line);
+	text-align: left;
+	white-space: normal;
+}
+
 /* ---- Narrow panels ---- */
 
 @container (max-width: 960px) {
 	.group [data-layout] span,
+	#judged span,
 	#export span {
 		display: none;
 	}
@@ -562,6 +839,16 @@ button:disabled {
 
 	.bar {
 		flex-wrap: wrap;
+	}
+}
+
+@media (max-width: 560px) {
+	.ratings li {
+		grid-template-columns: 76px 26px 1fr;
+	}
+
+	.ratings .about {
+		grid-column: 1 / -1;
 	}
 }
 
