@@ -546,7 +546,10 @@ func (pl *place) units(items []syntax.Item) (out []unit, ok bool) {
 			if !okay {
 				return nil, false
 			}
-			given, any := give(out[start:], steps, it)
+			given, any, okay := pl.give(out[start:], steps, it)
+			if !okay {
+				return nil, false
+			}
 			if !any {
 				pl.noNotes(it, start < len(out), it.Rhythm.Name.Text)
 				return nil, false
@@ -608,6 +611,9 @@ func (pl *place) units(items []syntax.Item) (out []unit, ok bool) {
 			return nil, false
 		}
 		if done {
+			if !pl.room(len(more), it.Span, it.Pitches[0].Name.Text) {
+				return nil, false
+			}
 			out = append(out, more...)
 			continue
 		}

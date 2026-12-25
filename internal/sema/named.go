@@ -544,7 +544,22 @@ func number(text string) bool { _, ok := timing.ParseDecimal(text); return ok }
 
 // give gives the lengths of a rhythm to the notes without one. The rhythm starts again when
 // there are more notes, and rests in it become rests between them.
-func give(units []unit, steps []step, it *syntax.Item) (out []unit, any bool) {
+func (pl *place) give(units []unit, steps []step, it *syntax.Item) (out []unit, any, ok bool) {
+	pauses, needy := 0, 0
+	for _, s := range steps {
+		if s.rest {
+			pauses++
+		}
+	}
+	for _, u := range units {
+		if u.length == nil && !u.zero {
+			needy++
+		}
+	}
+	rounds := needy/max(1, len(steps)-pauses) + 1
+	if !pl.room(rounds*pauses, it.Span, it.Rhythm.Name.Text) {
+		return nil, false, false
+	}
 	k := 0
 	rests := func() {
 		for steps[k].rest {
@@ -576,7 +591,24 @@ func give(units []unit, steps []step, it *syntax.Item) (out []unit, any bool) {
 			rests() // those that end the rhythm belong to it
 		}
 	}
-	return out, any
+	return out, any, true
+}
+
+// maxCopied is how many notes and rests the names of values may stand for in one piece. A short
+// file could otherwise ask for more than the computer can hold.
+const maxCopied = 1_000_000
+
+// room counts notes before they are made, and reports when there are too many.
+func (pl *place) room(more int, at source.Span, name string) bool {
+	c := pl.b.compiler
+	if c.copied > maxCopied {
+		return false // it was reported
+	}
+	if c.copied += more; c.copied <= maxCopied {
+		return true
+	}
+	pl.fail(at, "E802", fmt.Sprintf("With %s, the piece has too many notes.", name), "Use repeat 4 { } for notes that come back.")
+	return false
 }
 
 // ---- Numbers ----

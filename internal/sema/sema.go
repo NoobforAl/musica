@@ -61,6 +61,7 @@ type compiler struct {
 	loading map[string]bool   // files being read, to stop files that use each other
 	loaded  map[string]*scope // files read before: each is read once
 	full    bool              // the limit on files was reported
+	copied  int               // notes and rests that names of values stand for
 }
 
 // scope holds the names of one file.

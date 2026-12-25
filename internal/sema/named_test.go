@@ -166,6 +166,18 @@ func TestNamedValuesStop(t *testing.T) {
 			}
 		})
 	}
+	// Short files that stand for a very large number of notes.
+	many := "C4 " + strings.Repeat("a ", 20_000)
+	for _, text := range []string{
+		"notes a = C4 x9999\nuse Piano as pf\ncomposition S { measure 1 { pf. " + many + " } }",
+		"notes a = C4 x9999\nrhythm r = " + strings.Repeat("rest quarter ", 9_000) + "quarter\nuse Piano as pf\ncomposition S { measure 1 { pf. a each r } }",
+	} {
+		quickly(t, func() {
+			if _, l := compileWith(text, nil); len(l.Sorted()) != 1 || l.Sorted()[0].Code != "E802" {
+				t.Errorf("%.900s", show(l))
+			}
+		})
+	}
 	_, l := compileWith("notes a = b\nnotes b = a C4\nnote x = y\nnote y = x", nil)
 	if l.Errors() == 0 || len(l.Sorted()) > 4 {
 		t.Error(show(l))
