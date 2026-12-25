@@ -2,6 +2,7 @@ package ir
 
 import (
 	"encoding/json"
+	"slices"
 
 	"muselang/internal/instrument"
 	"muselang/internal/source"
@@ -123,6 +124,17 @@ func (p *Player) Plays() *instrument.Instrument {
 		return p.Made
 	}
 	return instrument.Built[p.Instrument]
+}
+
+// Played is a note without the marks that mean nothing on the player's instrument.
+func (p *Player) Played(n *Note) *Note {
+	none := p.Plays().Ignored(n.Marks)
+	if len(none) == 0 {
+		return n
+	}
+	x := *n
+	x.Marks = slices.DeleteFunc(slices.Clone(n.Marks), func(m string) bool { return slices.Contains(none, m) })
+	return &x
 }
 
 // Cell is what one player does in one measure. A long pattern or a free line can cover

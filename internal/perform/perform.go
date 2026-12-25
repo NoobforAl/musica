@@ -262,7 +262,7 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) ([]plan.Note
 					}
 					sings[e.Voice] = len(sounds)
 				}
-				sounds = append(sounds, sounding{Note: n, note: e.Note, key: key, sung: e.Syllable != nil, i: i, of: len(keys), written: e.At})
+				sounds = append(sounds, sounding{Note: n, note: x.Played(e.Note), key: key, sung: e.Syllable != nil, i: i, of: len(keys), written: e.At})
 			}
 			if len(sounds) > maxNotes {
 				return nil, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)

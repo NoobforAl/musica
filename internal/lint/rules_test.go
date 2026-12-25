@@ -161,6 +161,52 @@ func TestMoreRules(t *testing.T) {
 	}
 }
 
+// A word that the instrument does not have gives one warning for each line that has it.
+func TestWaysOfPlaying(t *testing.T) {
+	const own = "instrument Pluck like Piano { technique pizzicato \"pluck.sfz\" }\n"
+	for _, c := range []struct{ inst, notes, message, help string }{
+		{"Piano", "D4 F4 A4 D5 each quarter pizzicato", "pizzicato does nothing on a piano, so Muse ignores this word.", "For short notes, write staccato."},
+		{"Flute", "D5 whole pizzicato", "pizzicato does nothing on a flute, so Muse ignores this word.", "For short notes, write staccato."},
+		{"Soprano", "D5 whole pizzicato", "pizzicato does nothing on a soprano, so Muse ignores this word.", "For short notes, write staccato."},
+		{"Guitar", "D4 whole pizzicato", "pizzicato does nothing on a guitar, so Muse ignores this word.", "Leave it out. A guitar is always plucked."},
+		{"Harp", "D4 whole pizzicato", "pizzicato does nothing on a harp, so Muse ignores this word.", "Leave it out. A harp is always plucked."},
+		{"DrumKit", "snare whole pizzicato", "pizzicato does nothing on a drum kit, so Muse ignores this word.", "Leave it out."},
+		{"Violin", "chord G3 D4 whole strum", "strum does nothing on a violin, so Muse ignores this word.", "To strum the strings with the fingers, write pizzicato strum."},
+		{"Cello", "chord C2 G2 whole strum", "strum does nothing on a cello, so Muse ignores this word.", "To strum the strings with the fingers, write pizzicato strum."},
+		{"Flute", "D5 whole strum", "strum does nothing on a flute, so Muse ignores this word.", "Leave it out."},
+		{"DrumKit", "snare whole strum", "strum does nothing on a drum kit, so Muse ignores this word.", "Leave it out."},
+		{"Piano", "D4 whole bowed", "bowed does nothing on a piano, so Muse ignores this word.", "Leave it out."},
+		{"Guitar", "D4 whole bowed", "bowed does nothing on a guitar, so Muse ignores this word.", "Leave it out."},
+		{"Trumpet", "D4 whole bowed", "bowed does nothing on a trumpet, so Muse ignores this word.", "Leave it out."},
+		// These words mean something here.
+		{"Violin", "D4 half pizzicato  D4 half bowed", "", ""},
+		{"Violin", "chord G3 D4 whole pizzicato strum", "", ""},
+		{"Guitar", "chord E2 B2 E3 whole strum", "", ""},
+		{"Piano", "chord C4 E4 G4 whole strum", "", ""},
+		{"Harp", "chord C4 E4 G4 whole strum", "", ""},
+		{"Vibraphone", "F4 whole bowed", "", ""},
+		{"Trumpet", "D4 whole muted", "", ""},
+	} {
+		var got, help string
+		for _, f := range Piece(compile(t, "x.muse", "composition X {\n    instrument "+c.inst+"\n    measure 1 { "+c.notes+" }\n}\n").Pieces[0], Options{}) {
+			if f.Code != "P209" || f.Certainty != Certain {
+				t.Errorf("%s: %s: unexpected %s %s", c.inst, c.notes, f.Code, f.Message)
+			}
+			got, help = got+f.Message, help+f.Help
+		}
+		if got != c.message || help != c.help {
+			t.Errorf("%s: %s\ngot  %q %q\nwant %q %q", c.inst, c.notes, got, help, c.message, c.help)
+		}
+	}
+	allowed := "composition X {\n    instrument Piano\n    allow P209 \"for the harpsichord\"\n    measure 1 { D4 whole pizzicato }\n}\n"
+	if f := Piece(compile(t, "x.muse", allowed).Pieces[0], Options{}); len(f) > 0 {
+		t.Error("allow did not help:", f[0].Message)
+	}
+	if f := Piece(compile(t, "x.muse", own+"composition X {\n    instrument Pluck\n    measure 1 { D4 whole pizzicato }\n}\n").Pieces[0], Options{}); len(f) > 0 {
+		t.Error("an instrument with its own sound for it:", f[0].Message)
+	}
+}
+
 // An instrument can have any number of strings. That must not take forever.
 func TestManyStrings(t *testing.T) {
 	keys := ""

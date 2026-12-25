@@ -1,0 +1,35 @@
+package instrument
+
+import "slices"
+
+// Ignored lists the marks of a note that mean nothing on this instrument, such as pizzicato on
+// a piano. The sound, the score and the warning P209 all ask here, so they always agree.
+func (i *Instrument) Ignored(marks []string) (out []string) {
+	if i == nil {
+		return nil
+	}
+	for _, m := range marks {
+		if !slices.ContainsFunc(append([]*Instrument{i}, i.Layers...), func(x *Instrument) bool { return x.has(m, marks) }) {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+// has reports whether a mark means something here. with has all marks of the note.
+func (i *Instrument) has(mark string, with []string) bool {
+	if i.Techniques[mark] != "" { // it has its own sound for it
+		return true
+	}
+	switch mark {
+	case "pizzicato":
+		return i.Kind == Bowed
+	case "bowed":
+		return i.Kind == Bowed || i.Kind == Fixed || i.Kind == Kit // also a vibraphone or a cymbal
+	case "strum":
+		// The notes of a chord one after the other. Strings under a bow can be strummed with the fingers.
+		return i.Kind == Fretted || i.Kind == Keyboard || i.Kind == Fixed || i.Kind == "" ||
+			i.Kind == Bowed && slices.Contains(with, "pizzicato")
+	}
+	return true
+}

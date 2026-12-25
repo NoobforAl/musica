@@ -156,7 +156,7 @@ func (p *Part) steps(piece *ir.Piece, player, file string) {
 			if e.Note.Origin.File == file {
 				t.From, t.To = e.Note.Origin.Start, e.Note.Origin.End
 			}
-			t.Marks, t.Voice, t.Length = e.Note.Marks, e.Voice, number(e.Length)
+			t.Marks, t.Voice, t.Length = piece.Player(player).Played(e.Note).Marks, e.Voice, number(e.Length)
 			s.Touches = append(s.Touches, t)
 		}
 		if e.Note.Drum != "" {

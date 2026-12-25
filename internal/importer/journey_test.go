@@ -141,7 +141,7 @@ composition Song {
     meter 4/4
     measure 1 { vi.C5 staccato  D5 accent tenuto  E5 trill  F5 tremolo }
     measure 2 { vi.C5 D5 each quarter pizzicato  E5 F5 each quarter muted }
-    measure 3 { vi.chord G3 D4 B4 G5 half strum  Cb5 Cbb5 each quarter }
+    measure 3 { vi.chord G3 D4 B4 G5 half pizzicato strum  Cb5 Cbb5 each quarter }
 }`,
 }
 

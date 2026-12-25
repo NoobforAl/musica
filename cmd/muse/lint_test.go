@@ -58,6 +58,25 @@ func TestLint(t *testing.T) {
 			t.Errorf("muse %s: %s", args, out)
 		}
 	}
+	// A word that the instrument does not have is a warning, and the music still plays.
+	write("ways.muse", "use Piano as pf\nuse Violin as vi\ncomposition X {\n    measure 1 {\n        pf. D4 whole pizzicato\n        vi. chord G3 D4 whole strum\n    }\n}\n")
+	for toml, want := range map[string]int{"": 0, "[lint.severity]\nP209 = \"error\"\n": 1} {
+		write("muse.toml", toml)
+		code, out := muse("lint ways.muse")
+		word := map[int]string{0: "warning", 1: "error"}[want]
+		if code != want || !strings.Contains(out, word+"[P209]: pizzicato does nothing on a piano") || !strings.Contains(out, word+"[P209]: strum does nothing on a violin") {
+			t.Errorf("%q: code %d\n%s", toml, code, out)
+		}
+		if code, out := muse("export midi ways.muse"); code != 0 {
+			t.Error("it does not play:", out)
+		}
+		if code, out := muse("export musicxml ways.muse"); code != 0 {
+			t.Error(out)
+		}
+		if b, _ := os.ReadFile("ways.musicxml"); len(b) == 0 || bytes.Contains(b, []byte("pizz")) || bytes.Contains(b, []byte("arpeggiate")) {
+			t.Error("the score has a word that is ignored")
+		}
+	}
 	for args, want := range map[string]string{
 		"explain": "P203", "explain p201": "allow P201", "explain E301": "Corrected:", "explain E107": "C4 quarter  D4", "explain E901": "muse.toml", "explain E104": "the sign |.", "explain X1": "no message",
 	} {

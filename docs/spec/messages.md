@@ -200,6 +200,7 @@ Muse also gives notes, which never stop the music:
 | P206 | The notes follow each other too quickly |
 | P207 | There is no place to breathe |
 | P208 | The pedal is needed (a note, not a warning) |
+| P209 | A way of playing that the instrument does not have, such as `pizzicato` on a piano. Muse ignores the word and plays the note as usual |
 
 P204 to P207 depend on the player. Muse thinks of an advanced one, unless you choose another: `muse lint --profile beginner`.
 

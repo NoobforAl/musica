@@ -57,6 +57,9 @@ var Rules = []Rule{
 	{"P208", "The pedal is needed",
 		"Some notes on a piano must still sound while the hands play far away from them. That is common and beautiful, with the pedal. It is only a note, because an organ or a harpsichord has no such pedal.",
 		"C1 for a whole measure, and after it chord C4 C7"},
+	{"P209", "A way of playing that the instrument does not have",
+		"Some words mean something only on some instruments: pizzicato is for strings that are played with a bow, and strum is for the chords of a guitar, a harp or a keyboard. Elsewhere Muse ignores the word, in the sound and in the score, and plays the note as usual. An instrument of your own can have a sound for it, with technique.",
+		"D4 pizzicato on a piano, or a chord with strum on a violin"},
 	{"A101", "Low notes are close together",
 		"Below C3, notes closer than a fourth blur into each other. It is only a hint, and is off until muse.toml has rules = [\"playability\", \"arrangement\"].",
 		"chord C2 E2 G2 for a piano, or for a cello and a contrabass together"},
@@ -247,6 +250,42 @@ func (c *checker) run(time func(timing.Rat) float64) {
 	}
 	c.hard(moments)
 	c.breath(events, time)
+	c.ways()
+}
+
+// ways reports words such as pizzicato on a piano. A word that stands for many notes of a line
+// is one finding.
+func (c *checker) ways() {
+	first := map[string]*Finding{}
+	for _, e := range c.events {
+		for _, mark := range c.inst.Ignored(e.Note.Marks) {
+			key := fmt.Sprint(mark, " ", e.Note.Origin.File, " ", e.Note.Origin.Line)
+			if f := first[key]; f != nil {
+				if !c.allows["P209"][c.p.At(e.At)] {
+					f.Count++
+				}
+				continue
+			}
+			n := len(c.out)
+			c.report("P209", e, Certain, fmt.Sprintf("%s does nothing on %s, so Muse ignores this word.", mark, c.a()), c.instead(mark), "")
+			if len(c.out) > n {
+				first[key] = c.out[n]
+			}
+		}
+	}
+}
+
+// instead suggests what to write in place of a word that the instrument does not have.
+func (c *checker) instead(mark string) string {
+	switch {
+	case mark == "strum" && c.inst.Kind == instrument.Bowed:
+		return "To strum the strings with the fingers, write pizzicato strum."
+	case mark == "pizzicato" && c.inst.Tone == "plucked":
+		return "Leave it out. " + upper(c.a()) + " is always plucked."
+	case mark == "pizzicato" && c.inst.Kind != instrument.Kit:
+		return "For short notes, write staccato."
+	}
+	return "Leave it out."
 }
 
 func (c *checker) together(now, held []tone) {

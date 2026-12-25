@@ -192,6 +192,11 @@ func (s *score) part(i int, x *ir.Player, first bool) (*part, error) {
 	}
 	t.arrive = t.arrivals()
 	list := leaves(s.p, x.ID)
+	for _, l := range list {
+		if l.note != nil {
+			l.note = x.Played(l.note)
+		}
+	}
 	t.transpose()
 	t.split(list)
 	var err error
