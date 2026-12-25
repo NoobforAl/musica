@@ -42,7 +42,7 @@ var (
 	letterLength = map[string]string{"w": "whole", "h": "half", "q": "quarter", "e": "eighth", "s": "sixteenth", "t": "thirtysecond"}
 	timesForm    = regexp.MustCompile(`^x[0-9]+$`)
 	otherNote    = regexp.MustCompile(`^[H-Z](##|#|bb|b)?[0-9]?$`)
-	codeForm     = regexp.MustCompile(`^[PTA][0-9]{3}$`)
+	codeForm     = regexp.MustCompile(`^[PTAMS][0-9]{3}$`)
 )
 
 // Taken explains why a word cannot be used as a name, or returns "".
