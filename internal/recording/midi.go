@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"muselang/internal/theory"
 	"muselang/internal/timing"
 )
 
@@ -15,7 +16,7 @@ import (
 const ticks = 480
 
 // write makes a MIDI file, in which the beats are exact.
-func write(notes []note, p *pulse, k *key, title string, o Options) []byte {
+func write(notes []note, p *pulse, k *theory.Key, title string, o Options) []byte {
 	about := track{}
 	about.meta(0x03, []byte(title))
 	per := uint32(math.Round(6e7 / min(max(p.tempo(), 5), 900)))
@@ -23,10 +24,10 @@ func write(notes []note, p *pulse, k *key, title string, o Options) []byte {
 	about.meta(0x58, []byte{byte(o.Meter.Beats), byte(bits.TrailingZeros64(uint64(o.Meter.Unit))), 24, 8})
 	if k != nil {
 		mode := byte(0)
-		if k.minor {
+		if k.Minor {
 			mode = 1
 		}
-		about.meta(0x59, []byte{byte(int8(k.fifths)), mode})
+		about.meta(0x59, []byte{byte(int8(k.Fifths)), mode})
 	}
 
 	type moment struct {

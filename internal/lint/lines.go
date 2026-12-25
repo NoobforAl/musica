@@ -70,9 +70,18 @@ func theoryRules(p *ir.Piece, all []*checker) {
 	}
 }
 
-// parallels finds two lines that move in fifths or octaves. When they keep doing so, one
-// doubles the other on purpose.
-func parallels(a, b *sounding) {
+// Parallel is a place where two lines move in the same direction and stay a fifth, an octave or
+// nothing apart.
+type Parallel struct {
+	Name           string // fifths, octaves or unison
+	A0, B0, A1, B1 *ir.Event
+}
+
+// Parallels finds the places where two lines move in fifths or octaves. When they keep doing so,
+// one doubles the other on purpose, and there is no place. Each line has one note at a time, in
+// order.
+func Parallels(one, two []ir.Event) (out []Parallel) {
+	a, b := &sounding{notes: one}, &sounding{notes: two}
 	var times []timing.Rat
 	for _, s := range []*sounding{a, b} {
 		for _, e := range s.notes {
@@ -81,14 +90,10 @@ func parallels(a, b *sounding) {
 	}
 	slices.SortFunc(times, timing.Rat.Cmp)
 	times = slices.CompactFunc(times, func(x, y timing.Rat) bool { return x.Cmp(y) == 0 })
-	type found struct {
-		at      *ir.Event
-		message string
-	}
-	var run []found
+	var run []Parallel
 	flush := func() {
 		if len(run) > 0 && len(run) <= 2 {
-			a.c.report("T101", *run[0].at, Hint, run[0].message, "Move one of them in the other direction.", "")
+			out = append(out, run[0])
 		}
 		run = nil
 	}
@@ -115,8 +120,7 @@ func parallels(a, b *sounding) {
 				if is == 0 {
 					name = "unison"
 				}
-				run = append(run, found{x, fmt.Sprintf("%s and %s move in parallel %s: %s and %s, then %s and %s.", a.c.called(), b.c.called(), name,
-					x0.Note.Pitches[0], y0.Note.Pitches[0], x.Note.Pitches[0], y.Note.Pitches[0])})
+				run = append(run, Parallel{name, x0, y0, x, y})
 			default:
 				flush()
 			}
@@ -124,6 +128,19 @@ func parallels(a, b *sounding) {
 		x0, y0 = x, y
 	}
 	flush()
+	return out
+}
+
+func parallels(a, b *sounding) {
+	for _, x := range Parallels(a.notes, b.notes) {
+		a.c.report("T101", *x.A1, Hint, x.Says(a.c.player, b.c.player), "Move one of them in the other direction.", "")
+	}
+}
+
+// Says describes the place in words.
+func (x Parallel) Says(a, b *ir.Player) string {
+	return fmt.Sprintf("%s and %s move in parallel %s: %s and %s, then %s and %s.", Called(a), Called(b), x.Name,
+		x.A0.Note.Pitches[0], x.B0.Note.Pitches[0], x.A1.Note.Pitches[0], x.B1.Note.Pitches[0])
 }
 
 func leaps(s *sounding) {
@@ -178,9 +195,7 @@ func outOfKey(p *ir.Piece, c *checker) {
 		}
 		k := keys[i].Key
 		for _, q := range e.Note.Pitches {
-			// On the circle of fifths the notes of a key stand together, from F to B in C major.
-			place := [7]int{0, 2, 4, -1, 1, 3, 5}[q.Step] + 7*q.Alter - k.Fifths
-			if place >= -1 && place <= 5 || k.Minor && (place == 6 || place == 8) { // F# and G# in A minor
+			if k.Has(q) {
 				continue
 			}
 			c.report("T102", e, Hint, fmt.Sprintf("%s does not belong to %s.", q.Class(), k), "Keep it if you like the sound.", "")

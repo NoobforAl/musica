@@ -423,31 +423,34 @@ func (c *checker) report(code string, e ir.Event, sure Certainty, message, help,
 		return
 	}
 	w := c.p.Timeline.Measures[m]
-	beat := e.At.Sub(w.Start).Times(w.Meter.Unit).Add(timing.R(1, 1))
 	f := &Finding{
 		Code: code, Message: message, Help: help, Why: why, Certainty: sure, Piece: strings.Trim(c.p.Name, `"`), Player: c.called(),
-		Measure: w.Number, Beat: shortBeat(beat), Count: 1, Origin: e.Note.Origin, Call: e.Call,
+		Measure: w.Number, Beat: Beat(w, e.At), Count: 1, Origin: e.Note.Origin, Call: e.Call,
 	}
 	c.found[key] = f
 	c.out = append(c.out, f)
 }
 
-// shortBeat shows a beat, such as 2 or 2.5.
-func shortBeat(b timing.Rat) string {
+// Beat is the beat of a position in its measure, such as 2 or 2.5.
+func Beat(w ir.Measure, at timing.Rat) string {
+	b := at.Sub(w.Start).Times(w.Meter.Unit).Add(timing.R(1, 1))
 	if b.Den() == 1 {
 		return b.String()
 	}
 	return strconv.FormatFloat(float64(b.Num())/float64(b.Den()), 'g', 3, 64)
 }
 
-func (c *checker) called() string {
-	if l := c.player.Label; l != "" {
-		return l
+func (c *checker) called() string { return Called(c.player) }
+
+// Called is how messages name a player.
+func Called(p *ir.Player) string {
+	if p.Label != "" {
+		return p.Label
 	}
-	if c.player.ID != c.player.Instrument {
-		return c.player.ID + " (" + c.player.Instrument + ")"
+	if p.ID != p.Instrument {
+		return p.ID + " (" + p.Instrument + ")"
 	}
-	return c.player.ID
+	return p.ID
 }
 
 // a is the instrument with its article: "a bass guitar".

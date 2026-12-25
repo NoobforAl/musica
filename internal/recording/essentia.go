@@ -35,13 +35,13 @@ func essentia() string {
 
 // opinion is what Essentia thinks.
 type opinion struct {
-	tempo float64 // beats a minute, or 0
-	key   *key    // or nil
+	tempo float64     // beats a minute, or 0
+	key   *theory.Key // or nil
 }
 
 // differs says what Essentia thinks if Muse thinks something else. Twice the tempo is only
 // another way to count.
-func (o *opinion) differs(tempo float64, k *key) string {
+func (o *opinion) differs(tempo float64, k *theory.Key) string {
 	var parts []string
 	same := false
 	for _, times := range []float64{0.5, 1, 2} {
@@ -122,14 +122,14 @@ func understand(data []byte) (*opinion, error) {
 }
 
 // named finds a key. Essentia writes some with many signs, such as D# major for Eb major.
-func named(tonic, scale string) *key {
+func named(tonic, scale string) *theory.Key {
 	p, octave, ok := theory.ParsePitch(tonic)
 	if !ok || octave != "" || scale != "major" && scale != "minor" {
 		return nil
 	}
 	p.Octave = 4
-	for _, k := range allKeys {
-		if k.minor == (scale == "minor") && k.lowest() == p.MIDI()%12 {
+	for _, k := range theory.Keys {
+		if k.Minor == (scale == "minor") && k.Lowest() == p.MIDI()%12 {
 			return &k
 		}
 	}

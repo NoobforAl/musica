@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"muselang/internal/importer"
+	"muselang/internal/theory"
 	"muselang/internal/timing"
 )
 
@@ -123,7 +124,7 @@ func TestEssentia(t *testing.T) {
 	if err != nil || o.tempo != 133.2 || o.key.String() != "Eb major" {
 		t.Fatal(o, err)
 	}
-	c := &key{tonic: "C"}
+	c := &theory.Key{Tonic: "C"}
 	if text := o.differs(100, c); !strings.Contains(text, "133 quarter notes a minute and Eb major") {
 		t.Error(text)
 	}
@@ -238,7 +239,7 @@ func TestKey(t *testing.T) {
 				t.Fatal(want, up)
 			}
 			first := named(want[:1], want[2:])
-			if k.minor != first.minor || k.lowest() != (first.lowest()+up)%12 {
+			if k.Minor != first.Minor || k.Lowest() != (first.Lowest()+up)%12 {
 				t.Errorf("%s and %d keys up is not %s", want, up, k)
 			}
 		}
