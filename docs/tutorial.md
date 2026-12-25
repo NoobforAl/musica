@@ -276,6 +276,8 @@ The first is a recording for anybody. The second opens in other music programs. 
 
 You can also start from music you already have: `muse import song.musicxml` or `muse import song.mid`.
 
+A recording works too: `muse import guitar.mp3 --instrument Guitar`. The result is a guess that you correct by hand. It is best with one instrument alone; singing is harder. If the tempo is wrong, add yours: `--tempo 75 --meter 6/8`.
+
 Muse has simple built-in sounds. Recorded instruments sound much better. `muse sounds get all` downloads all of them (about 4 GB), and `muse sounds get song.muse` only what your piece needs. In VS Code, use **Muse: Download Instruments**. Now and then, `muse sounds update` repairs them and brings new ones.
 
 ## Now your own piece

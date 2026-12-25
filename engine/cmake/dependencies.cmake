@@ -178,6 +178,73 @@ if(MUSE_VEROVIO)
         DEPENDS verovio)
 endif()
 
+# Finds the notes in a recording, for muse import. muse-listen is a program of its own.
+option(MUSE_LISTEN "Build muse-listen, which writes down the notes of a recording" ON)
+if(MUSE_LISTEN)
+    # Runs the model. MIT. Versions from 1.29 on send reports about their use to Microsoft over the
+    # internet, so stay below them, or build one without reports. docs/dependencies.md has more.
+    set(version 1.28.3)
+    set(library lib/libonnxruntime.so.${version})
+    if(WIN32 AND CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64")
+        set(system win-arm64)
+        set(sum 76d5e5a23fb7fdbc2ca0c3214bad1b58b2a41016c7052e74e60ed8004bea71b1)
+    elseif(WIN32)
+        set(system win-x64)
+        set(sum 1d6fab48e85f948436af7c8c971d2c145cf224e2c444755dec894f8b0de11a83)
+    elseif(LINUX AND CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+        set(system linux-aarch64)
+        set(sum 6c6b1ae96d7b0be9f555092857c6a4f2b0b5587a5298d732d9e52e8253038ce7)
+    elseif(LINUX)
+        set(system linux-x64)
+        set(sum db14e4863bd37893fc59729d986ab2a0d043d10b7d44da1913c4982b7e3d009c)
+    elseif(APPLE AND CMAKE_SYSTEM_PROCESSOR MATCHES "arm64")
+        set(system osx-arm64)
+        set(sum c436bd9f47dbce6f6311ccc21de97f829b3c862c09d24aa321958cb72f0a1d32)
+        set(library lib/libonnxruntime.${version}.dylib)
+    else()
+        message(STATUS "There is no ONNX Runtime for this computer, so muse import cannot read recordings")
+        set(MUSE_LISTEN OFF)
+    endif()
+endif()
+if(MUSE_LISTEN)
+    set(ending tgz)
+    set(MUSE_ONNX_NAME libonnxruntime${CMAKE_SHARED_LIBRARY_SUFFIX})
+    if(WIN32)
+        set(ending zip)
+        set(library lib/onnxruntime.dll)
+        set(MUSE_ONNX_NAME onnxruntime.dll)
+    endif()
+    set(name onnxruntime-${system}-${version})
+    set(places ${CMAKE_BINARY_DIR}/_deps)
+    set(MUSE_ONNX_LIBRARY ${places}/onnxruntime-src/${name}/${library})
+    if(NOT EXISTS ${MUSE_ONNX_LIBRARY})
+        file(DOWNLOAD https://github.com/microsoft/onnxruntime/releases/download/v${version}/${name}.${ending}
+            ${places}/${name}.${ending} EXPECTED_HASH SHA256=${sum})
+        # Only what is needed: the files for debuggers are 400 MB.
+        file(ARCHIVE_EXTRACT INPUT ${places}/${name}.${ending} DESTINATION ${places}/onnxruntime-src
+            PATTERNS "${name}/include/*.h" "${name}/${library}" "${name}/LICENSE" "${name}/ThirdPartyNotices.txt")
+        file(COPY ${places}/onnxruntime-src/${name}/LICENSE ${places}/onnxruntime-src/${name}/ThirdPartyNotices.txt
+            DESTINATION ${places}/onnxruntime-src)
+        file(REMOVE ${places}/${name}.${ending})
+    endif()
+    add_library(muse_onnx INTERFACE) # only the headers: muse-listen opens the library by itself
+    target_include_directories(muse_onnx SYSTEM INTERFACE ${places}/onnxruntime-src/${name}/include)
+
+    # The model of Basic Pitch 0.4.0, by Spotify, which knows how notes sound. Apache-2.0.
+    foreach(file
+            basic_pitch/saved_models/icassp_2022/nmp.onnx=2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec
+            LICENSE=929c910bae2152fa87199a5d0660e09263419b7eee6d4b301d05ee2aaf211c37
+            NOTICE=b810e55c0e3b520fabb45fc2ccc74880187bf84e309971968541cc812dcde905)
+        string(REPLACE "=" ";" file ${file})
+        list(GET file 0 from)
+        list(GET file 1 sum)
+        cmake_path(GET from FILENAME to)
+        file(DOWNLOAD https://raw.githubusercontent.com/spotify/basic-pitch/9991303bba609a3b93089d13ec80d1d495083596/${from}
+            ${places}/basic-pitch-src/${to} EXPECTED_HASH SHA256=${sum})
+    endforeach()
+    set(MUSE_LISTEN_MODEL ${places}/basic-pitch-src/nmp.onnx)
+endif()
+
 if(MUSE_TESTS)
     # Test runner, with sound-friendly comparisons and speed measurements. Boost 1.0.
     FetchContent_Declare(Catch2

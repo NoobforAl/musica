@@ -68,6 +68,20 @@ if(LINUX)
 endif()
 add_dependencies(muse-engine muse-plugin-host)
 
+# Only this program runs a model that learned from recordings.
+if(MUSE_LISTEN)
+    add_executable(muse-listen src/listen/main.cpp src/listen/model.cpp src/listen/notes.cpp)
+    target_link_libraries(muse-listen PRIVATE muse_media muse_onnx nlohmann_json::nlohmann_json ${CMAKE_DL_LIBS})
+    muse_utf8(muse-listen)
+    muse_copy_ffmpeg(muse-listen)
+    add_custom_command(TARGET muse-listen POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${MUSE_ONNX_LIBRARY} $<TARGET_FILE_DIR:muse-listen>/${MUSE_ONNX_NAME}
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${MUSE_LISTEN_MODEL} $<TARGET_FILE_DIR:muse-listen>/basic-pitch.onnx)
+    if(LINUX)
+        target_link_options(muse-listen PRIVATE -static-libstdc++ -static-libgcc)
+    endif()
+endif()
+
 if(MUSE_TESTS)
     add_library(muse-test-plugins MODULE tests/plugins/strange.cpp)
     target_link_libraries(muse-test-plugins PRIVATE muse_clap)
@@ -75,7 +89,8 @@ if(MUSE_TESTS)
     enable_testing()
     include(Catch)
     add_executable(muse-tests tests/libraries_test.cpp tests/audio_file_test.cpp
-        tests/engine_test.cpp tests/mix_test.cpp tests/designed_test.cpp tests/effects_test.cpp tests/protocol_test.cpp tests/plugins_test.cpp)
+        tests/engine_test.cpp tests/mix_test.cpp tests/designed_test.cpp tests/effects_test.cpp tests/protocol_test.cpp tests/plugins_test.cpp
+        tests/listen_test.cpp src/listen/notes.cpp)
     target_link_libraries(muse-tests PRIVATE
         muse_engine muse_miniaudio sfizz::static nlohmann_json::nlohmann_json Catch2::Catch2WithMain)
     muse_utf8(muse-tests)

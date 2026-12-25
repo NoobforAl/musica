@@ -120,6 +120,7 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-25 | The panel shows whole A4 pages, the same as on paper, with buttons to turn them. Every line has two measures or more where that is possible | The owner's wish: like printed music. Muse tries up to five sizes and takes the best |
 | 2026-12-25 | One player alone also shows the instrument and how to play each note. Muse works out the fingers itself in `internal/hands`; what the composer wrote always wins | The owner's wish. Most pieces have no finger numbers, and a beginner needs them. A piece with one player opens this way |
 | 2026-12-25 | A note without a known fingering gets a question mark, never a guess | Wrong fingerings are worse than none. Charts of rare instruments disagree |
+| 2026-12-25 | Notes from recordings come from the Basic Pitch model in a C++ program of its own, without Python. Essentia is only used if people install it themselves | The owner's wish. A strange file cannot disturb the audio engine, and the AGPL does not fit inside Muse |
 | 2026-12-25 | Tablature is written only when asked for, and import skips it | It shows the same notes a second time |
 
 ## Decisions the project owner must make

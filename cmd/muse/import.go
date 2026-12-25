@@ -1,39 +1,47 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"muselang/internal/diag"
 	"muselang/internal/importer"
+	"muselang/internal/instrument"
+	"muselang/internal/recording"
 	"muselang/internal/studio"
 )
 
 // maxImport is the largest file that import reads.
 const maxImport = 64 << 20
 
-// importFile makes Muse source from sheet music or MIDI.
+// importFile makes Muse source from sheet music, MIDI or a recording.
 func importFile(args []string, stdout, stderr io.Writer) int {
 	var files []string
-	grid := ""
+	examples := map[string]string{
+		"--grid": "Write the shortest note: --grid eighth", "--tempo": "Write the tempo in quarter notes a minute, from 20 to 400: --tempo 96",
+		"--meter": "Write the meter: --meter 3/4", "--instrument": "Write the instrument: --instrument Guitar. muse instruments shows all.",
+	}
+	given := map[string]string{}
 	for i := 0; i < len(args); i++ {
 		name, value, joined := strings.Cut(args[i], "=")
 		switch {
-		case name == "--grid":
+		case examples[name] != "":
 			if !joined {
 				if i++; i < len(args) {
 					value = args[i]
 				}
 			}
 			if value == "" {
-				fmt.Fprintln(stderr, "Write the shortest note: --grid eighth")
+				fmt.Fprintln(stderr, examples[name])
 				return 2
 			}
-			grid = value
+			given[name] = value
 		case strings.HasPrefix(name, "--"):
 			fmt.Fprintf(stderr, "muse import does not have the option %s\n", name)
 			return 2
@@ -41,6 +49,7 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 			files = append(files, args[i])
 		}
 	}
+	grid := given["--grid"]
 	if len(files) == 0 || len(files) > 2 {
 		fmt.Fprintln(stderr, "Write the file to read: muse import song.musicxml")
 		return 2
@@ -48,12 +57,21 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 	in := files[0]
 	kind := strings.ToLower(filepath.Ext(in))
 	midi := kind == ".mid" || kind == ".midi"
+	sound := recording.Is(in)
 	switch {
-	case !midi && kind != ".musicxml" && kind != ".xml" && kind != ".mxl":
-		fmt.Fprintln(stderr, "Muse can import .musicxml, .xml, .mxl and .mid files. In your music program, look for Export and MusicXML.")
+	case !midi && !sound && kind != ".musicxml" && kind != ".xml" && kind != ".mxl":
+		fmt.Fprintln(stderr, "Muse can import .musicxml, .xml, .mxl and .mid files, and recordings such as .wav and .mp3. In your music program, look for Export and MusicXML.")
 		return 2
-	case grid != "" && !midi:
-		fmt.Fprintln(stderr, "--grid is only for MIDI files. Sheet music says how long its notes are.")
+	case grid != "" && !midi && !sound:
+		fmt.Fprintln(stderr, "--grid is only for MIDI files and recordings. Sheet music says how long its notes are.")
+		return 2
+	case !sound && (given["--tempo"] != "" || given["--meter"] != "" || given["--instrument"] != ""):
+		fmt.Fprintln(stderr, "--tempo, --meter and --instrument are only for recordings. Other files say it themselves.")
+		return 2
+	}
+	help, wrong := recordingHelp(given)
+	if wrong != "" {
+		fmt.Fprintln(stderr, examples[wrong])
 		return 2
 	}
 	out := strings.TrimSuffix(in, filepath.Ext(in)) + ".muse"
@@ -69,16 +87,14 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 
-	data, err := readLimited(in)
-	if err != nil {
-		fmt.Fprintln(stderr, "Muse cannot read", in+":", diag.Clean(err.Error()))
-		return 1
+	var r *importer.Result
+	var err error
+	if sound {
+		fmt.Fprintln(stdout, "Listening to", in)
+		r, err = recording.Import(context.Background(), in, help)
+	} else {
+		r, err = importNotes(in, midi, grid)
 	}
-	read := importer.MusicXML
-	if midi {
-		read = func(b []byte) (*importer.Result, error) { return importer.MIDI(b, grid) }
-	}
-	r, err := read(data)
 	if err != nil {
 		fmt.Fprintln(stderr, "Muse cannot read", in+":", diag.Clean(err.Error()))
 		return 1
@@ -92,6 +108,46 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "-", diag.Clean(n))
 	}
 	return 0
+}
+
+// recordingHelp reads what a person says about a recording. wrong is the option with a mistake.
+func recordingHelp(given map[string]string) (o recording.Options, wrong string) {
+	o.Grid = given["--grid"]
+	if text := given["--tempo"]; text != "" {
+		var err error
+		if o.Tempo, err = strconv.ParseFloat(text, 64); err != nil || !(o.Tempo >= 20 && o.Tempo <= 400) {
+			return o, "--tempo"
+		}
+	}
+	if text := given["--meter"]; text != "" {
+		var ok bool
+		if o.Meter, ok = recording.Meter(text); !ok {
+			return o, "--meter"
+		}
+	}
+	if text := given["--instrument"]; text != "" {
+		for name, i := range instrument.Built {
+			if strings.EqualFold(name, text) && !i.Unpitched() {
+				o.Instrument = name
+			}
+		}
+		if o.Instrument == "" {
+			return o, "--instrument"
+		}
+	}
+	return o, ""
+}
+
+// importNotes reads sheet music or MIDI.
+func importNotes(name string, midi bool, grid string) (*importer.Result, error) {
+	data, err := readLimited(name)
+	if err != nil {
+		return nil, err
+	}
+	if midi {
+		return importer.MIDI(data, grid)
+	}
+	return importer.MusicXML(data)
 }
 
 func readLimited(name string) ([]byte, error) {

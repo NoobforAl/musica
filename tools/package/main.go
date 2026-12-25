@@ -53,6 +53,10 @@ var licences = []struct{ name, file string }{
 	{"st_audiofile", "{deps}/sfizz-src/external/st_audiofile/LICENSE.md"},
 	{"Petaluma, the handwritten fonts", "{deps}/petaluma-src/redist/OFL.txt"},
 	{"tunings", "{deps}/sfizz-src/external/tunings/LICENSE.md"},
+	{"ONNX Runtime", "{deps}/onnxruntime-src/LICENSE"},
+	{"What ONNX Runtime contains", "{deps}/onnxruntime-src/ThirdPartyNotices.txt"},
+	{"Basic Pitch, by Spotify: its model, and the way from the model to notes, written again in C++", "{deps}/basic-pitch-src/NOTICE"},
+	{"The licence of Basic Pitch", "{deps}/basic-pitch-src/LICENSE"},
 }
 
 const ffmpegNotice = `FFmpeg
@@ -119,14 +123,15 @@ func pack(goos, arch, engine, deps, only string) error {
 	if err := os.MkdirAll(filepath.Join(folder, "licences"), 0o755); err != nil {
 		return err
 	}
-	exe, libraries := "", []string{"libav*", "libsw*"}
+	exe, libraries, onnx := "", []string{"libav*", "libsw*"}, "libonnxruntime.so"
 	command, warning := "./muse", ""
 	switch goos {
 	case "windows":
-		exe, libraries = ".exe", []string{"av*.dll", "sw*.dll"}
+		exe, libraries, onnx = ".exe", []string{"av*.dll", "sw*.dll"}, "onnxruntime.dll"
 		command = `.\muse`
 		warning = "\nWindows may say that it does not know this program, because it is not signed yet.\nChoose \"More info\", then \"Run anyway\".\n"
 	case "darwin":
+		onnx = "libonnxruntime.dylib"
 		warning = "\nmacOS may refuse the program, because it is not signed yet. Allow it in\nSystem Settings, Privacy & Security.\n"
 	}
 
@@ -136,7 +141,8 @@ func pack(goos, arch, engine, deps, only string) error {
 	if err := build.Run(); err != nil {
 		return err
 	}
-	files := []string{filepath.Join(engine, "muse-engine"+exe), filepath.Join(engine, "muse-plugin-host"+exe), filepath.Join(engine, "verovio"+exe)}
+	files := []string{filepath.Join(engine, "muse-engine"+exe), filepath.Join(engine, "muse-plugin-host"+exe), filepath.Join(engine, "verovio"+exe),
+		filepath.Join(engine, "muse-listen"+exe), filepath.Join(engine, "basic-pitch.onnx"), filepath.Join(engine, onnx)}
 	for _, pattern := range libraries {
 		found, err := filepath.Glob(filepath.Join(engine, pattern))
 		if err != nil || len(found) == 0 {

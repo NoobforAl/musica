@@ -63,6 +63,9 @@ const (
 	finer     = 8      // makes a thirtysecond a whole number of ticks in every file
 )
 
+// Guessed is the first note of every import from MIDI.
+const Guessed = "A MIDI file only says when keys go down and up. Muse guessed the lengths, sharps and flats, so please check them."
+
 // MIDI reads a MIDI file. It holds when keys go down and up, but no note lengths, voices or
 // spelling, so those are guessed. grid is the shortest note to round to; "" means sixteenth.
 func MIDI(data []byte, grid string) (out *Result, err error) {
@@ -99,7 +102,7 @@ func MIDI(data []byte, grid string) (out *Result, err error) {
 			s.parts = append(s.parts, m.part(s, t, bars, straight))
 		}
 	}
-	s.notes = append([]string{"A MIDI file only says when keys go down and up. Muse guessed the lengths, sharps and flats, so please check them."}, s.notes...)
+	s.notes = append([]string{Guessed}, s.notes...)
 	s.told[s.notes[0]] = 1
 	return finish(s)
 }

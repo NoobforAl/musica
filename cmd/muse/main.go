@@ -46,7 +46,8 @@ Usage:
   muse score [file] [out.html]
                         Write the sheet music: .html to read and print, or .svg
   muse import song.musicxml [out.muse]
-                        Make a Muse file from MusicXML, .mxl or MIDI
+                        Make a Muse file from MusicXML, .mxl, MIDI or a
+                        recording (.wav, .mp3 ...)
   muse export midi [file] [out.mid]
                         Save a piece as MIDI, for other music programs
   muse export musicxml [file] [out.musicxml]
@@ -89,8 +90,11 @@ For score and export musicxml:
   --fingers             Show how it is played: tablature, fingers and valves
   --handwritten         score: like a page that someone wrote with a pen
 
-For import of MIDI:
+For import of MIDI and recordings:
   --grid eighth         The shortest note to round to. Without it: sixteenth
+  --tempo 96            Recordings: quarter notes a minute, if Muse guesses wrong
+  --meter 3/4           Recordings: the meter. Without it: 4/4
+  --instrument Guitar   Recordings: who plays. Without it: Piano
 `
 
 // maxShown is how many messages are printed for one file.

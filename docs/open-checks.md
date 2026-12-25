@@ -18,6 +18,8 @@ Needs musicians or other people:
 - [ ] Someone outside the team makes and shares a package, using only the [guide](packages.md).
 - [ ] Someone listens to each recorded instrument.
 - [ ] Players check the fingers that Muse shows. The rules for strings and piano are our own judgement, and fast thirds on the guitar can jump. The charts for winds come from public fingering charts. Most in doubt: tuba above B3, contrabassoon, the highest notes of the bass clarinet, bass trombone below E2.
+- [ ] Import of real recordings: a phone recording of a guitar, a real piano, a singer. Is the result a useful start? Measured so far, precision and recall: guitar solos 0.85 and 0.93, guitar chords 0.81 and 0.66, singers 0.50 and 0.59. The guitar numbers are too kind, because the model learned from these recordings.
+- [ ] `muse-listen` on macOS, on ARM, and on a Windows PC without the Visual C++ Redistributable. There is no ONNX Runtime for Intel Macs, so `tools/package` fails there.
 - [ ] Tablature opened in MuseScore. So far only Verovio has drawn it.
 - [ ] A musician reads the sheet music test pages.
 - [ ] A pianist reads and hears the Chopin étude in `examples/revolutionary`. Its notes are compared with the original by a test, but nobody has judged how it plays.
