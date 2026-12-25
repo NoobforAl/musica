@@ -27,16 +27,16 @@ func TestPlugins(t *testing.T) {
 	}
 	t.Setenv("MUSE_ENGINE", filepath.Join(built, "muse-engine"+exe))
 	t.Setenv("MUSE_PLUGIN_HOST", filepath.Join(built, "muse-plugin-host"+exe))
-	t.Setenv("MUSE_SETTINGS", t.TempDir())
-	t.Setenv("MUSE_SOUNDS", t.TempDir())
+	t.Setenv("MUSE_SETTINGS", slowFolder(t))
+	t.Setenv("MUSE_SOUNDS", slowFolder(t))
 	t.Setenv("MUSE_SILENT", "1")
-	folder := t.TempDir()
+	folder := slowFolder(t)
 	t.Setenv("CLAP_PATH", folder)
 	file := filepath.Join(folder, "Tests.clap")
 	if err := os.WriteFile(file, data, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Chdir(t.TempDir())
+	t.Chdir(slowFolder(t))
 	const piece = `instrument Lead like Piano {
     plugin "Test Sine" { "Level" 100% }
 }

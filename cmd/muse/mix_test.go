@@ -35,8 +35,8 @@ func TestSoundFiles(t *testing.T) {
 	if err != nil {
 		t.Skip("the engine is not built")
 	}
-	t.Setenv("MUSE_SOUNDS", t.TempDir())
-	t.Chdir(t.TempDir())
+	t.Setenv("MUSE_SOUNDS", slowFolder(t))
+	t.Chdir(slowFolder(t))
 	e, err := engine.Start(path)
 	if err != nil {
 		t.Fatal(err)

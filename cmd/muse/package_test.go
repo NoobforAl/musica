@@ -10,7 +10,7 @@ import (
 
 // Anna makes a package, and Ben uses it.
 func TestPackage(t *testing.T) {
-	anna, ben := t.TempDir(), t.TempDir()
+	anna, ben := slowFolder(t), slowFolder(t)
 	write := func(name, text string) {
 		t.Helper()
 		if err := os.MkdirAll(filepath.Dir(name), 0o755); err != nil {
@@ -68,7 +68,7 @@ func TestPackage(t *testing.T) {
 
 // Someone starts a package and uses it in a piece that is still being written, by its folder.
 func TestOwnPackage(t *testing.T) {
-	t.Chdir(t.TempDir())
+	t.Chdir(slowFolder(t))
 	muse := func(code int, want string, args ...string) {
 		t.Helper()
 		var out bytes.Buffer

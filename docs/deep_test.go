@@ -3,10 +3,12 @@ package docs
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
 	"muselang/internal/analysis"
+	"muselang/internal/listening"
 )
 
 // The page about the deep check names every finding, measurement and style, with its numbers.
@@ -16,7 +18,7 @@ func TestDeepCheck(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := string(b)
-	for _, r := range analysis.Rules {
+	for _, r := range slices.Concat(analysis.Rules, listening.Rules) {
 		if !strings.Contains(text, fmt.Sprintf("| %s | %s |", r.Code, r.Title)) {
 			t.Error(r.Code, "is missing, or has another title")
 		}

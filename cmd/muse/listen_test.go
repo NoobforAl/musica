@@ -37,9 +37,9 @@ func TestListening(t *testing.T) {
 	}
 	_, err = os.Stat(os.Getenv("MUSE_ENGINE"))
 	built := err == nil
-	t.Setenv("MUSE_SOUNDS", t.TempDir())
+	t.Setenv("MUSE_SOUNDS", slowFolder(t))
 	t.Setenv("MUSE_SILENT", "1")
-	t.Chdir(t.TempDir())
+	t.Chdir(slowFolder(t))
 	if err := os.WriteFile("two.muse", []byte(twoPieces), 0o644); err != nil {
 		t.Fatal(err)
 	}

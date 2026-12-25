@@ -202,6 +202,7 @@ type Wish struct {
 	Loudness *float64          `json:"loudness,omitempty"` // in LUFS, from -50 to -5
 	Players  map[string]string `json:"players,omitempty"`  // WAV files for players alone, by the name of the track
 	Apart    bool              `json:"apart,omitempty"`    // measure each player alone too
+	Rate     int               `json:"rate,omitempty"`     // samples in a second; 48000 without it
 }
 
 // Render writes the loaded piece to sound files, or measures it.

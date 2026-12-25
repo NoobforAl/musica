@@ -9,7 +9,7 @@ import (
 )
 
 func TestLint(t *testing.T) {
-	t.Chdir(t.TempDir())
+	t.Chdir(slowFolder(t))
 	write := func(name, text string) {
 		if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
 			t.Fatal(err)
@@ -75,7 +75,7 @@ func TestLint(t *testing.T) {
 }
 
 func TestCheckDeep(t *testing.T) {
-	t.Chdir(t.TempDir())
+	t.Chdir(slowFolder(t))
 	write := func(name, text string) {
 		if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
 			t.Fatal(err)

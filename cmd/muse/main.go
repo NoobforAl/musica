@@ -34,7 +34,9 @@ Usage:
   muse check [files]    Look for mistakes.
                         --json writes each one on a line for other programs;
                         --deep also judges how the music is built: harmony, melody,
-                        rhythm, structure, tension and coherence
+                        rhythm, structure, tension and coherence;
+                        --sound also plays it silently, and tells who cannot be
+                        heard, what is muddy, too loud, or on one side
   muse fmt [files]      Tidy the layout of the files
   muse view [file]      Show a piece by measure or by part
   muse lint [files]     Warn about music that people cannot play.
@@ -76,6 +78,10 @@ For check --deep:
   --style jazz          Judge it as general, classical, baroque, romantic, jazz,
                         contemporary, minimalist or experimental music
   --verbose             Show every measurement, and the tension of each measure
+
+For check --sound:
+  --simple              Use only the built-in sounds
+  --verbose             Show how well each player is heard
 
 For play, render and loudness:
   --from "bar 12"       Start at this measure
@@ -164,8 +170,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 		code := each(o.files, stdout, stderr, func(name string, stdout, stderr io.Writer) bool {
-			if o.deep {
-				return checkDeep(name, o, stdout, stderr)
+			if o.deep || o.sound {
+				return checkMore(name, o, stdout, stderr)
 			}
 			return check(name, o.machine, stdout, stderr)
 		})

@@ -16,6 +16,7 @@ import (
 	"muselang/internal/analysis"
 	"muselang/internal/lint"
 	"muselang/internal/lint/playability"
+	"muselang/internal/listening"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
 )
@@ -148,7 +149,7 @@ func read(name, text string) (*Project, error) {
 		}
 	}
 	for code, s := range p.Lint.Severity {
-		if !lint.Known(code) && !analysis.Known(code) {
+		if !lint.Known(code) && !analysis.Known(code) && !listening.Known(code) {
 			return nil, wrong(f, toml.Key{"lint", "severity", code}, false, "There is no rule "+code+".", "To see all rules, run: muse explain")
 		}
 		if !slices.Contains([]string{"error", "warning", "off"}, s) {

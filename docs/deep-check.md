@@ -9,7 +9,7 @@ muse check song.muse --deep --verbose       # every measurement, and the tension
 muse check song.muse --deep --json          # for other programs; --format json means the same
 ```
 
-It never changes the piece, and it needs no internet. The same piece always gives the same result.
+It has two parts: the written music, and [the finished sound](#the-finished-sound). It never changes the piece, and it needs no internet. The same piece always gives the same result.
 
 ## What it tells, and what it does not
 
@@ -197,6 +197,29 @@ The costs of the chord search were chosen with these 12 chorales, so expect less
 
 **Speed**, on one PC: 10,000 notes in 0.11 seconds, 100,000 in 1.2 seconds.
 
+## The finished sound
+
+```sh
+muse check song.muse --sound
+muse check song.muse --sound --verbose     # how well each player is heard
+```
+
+Muse plays the piece without speakers, each player apart, and listens to the result. It works together with `--deep` too. It downloads nothing: if recorded instruments are missing, it judges the built-in sounds and says so.
+
+| Code | About | When |
+|---|---|---|
+| S101 | The piece is very loud, or very quiet | The loudest moments were turned down by 3 dB or more, or the piece is above −9 or below −30 LUFS |
+| S102 | One player can hardly be heard | For 2 seconds or more, the others cover 90% of the player's sound in most of the time |
+| S103 | Much sound of several players is between 100 and 300 Hz | For 2 seconds or more it is 75% of all sound, and at least two players each give a fifth of it |
+| S104 | One side is much louder | 3 dB in the whole piece, or 6 dB for 8 seconds |
+| S105 | Sound disappears on one loudspeaker | A player gets softer by 6 dB or more, for 2 seconds or more |
+
+**Who covers whom.** The sound is divided into the 24 bands of the ear (Zwicker, 1961). A loud sound also covers the bands beside its own (Schroeder, Atal and Hall, 1979). A player is covered in a band if it is 10 dB softer than that. Only moments in which the player has notes count. A player who plays the same notes as another, in any octave, doubles it and is not mentioned.
+
+**Does it work?** Made-up sounds with known answers are all judged correctly, and so are pieces with deliberate problems. The 18 examples give no finding. The limits in the table are our own judgement, and nobody has compared them with what listeners say.
+
+The sound of all players together may take 2 GB on the disk for a short time. That is about 13 minutes for ten players. For longer pieces, Muse gives no result.
+
 ## Limits
 
 - The ranges for jazz, contemporary, minimalist and experimental music are our judgement. No scores were measured. Musicians must [check them](open-checks.md).
@@ -210,5 +233,7 @@ The costs of the chord search were chosen with these 12 chorales, so expect less
 - E. Cambouropoulos: The Local Boundary Detection Model, 2001
 - J. Foote: Automatic Audio Segmentation Using a Measure of Audio Novelty, 2000
 - C. Krumhansl, E. Kessler: Tracing the Dynamic Changes in Perceived Tonal Organization, 1982
+- M. Schroeder, B. Atal, J. Hall: Optimizing Digital Speech Coders by Exploiting Masking Properties of the Human Ear, 1979
+- E. Zwicker: Subdivision of the Audible Frequency Range into Critical Bands, 1961
 - C. Longuet-Higgins, C. Lee: The Rhythmic Interpretation of Monophonic Music, 1984
 - B. Pardo, W. Birmingham: Algorithmic Analysis of Tonal Music, 2002

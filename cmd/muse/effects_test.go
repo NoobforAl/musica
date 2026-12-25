@@ -9,7 +9,7 @@ import (
 
 // Other formats cannot have effects. Muse says so, and writes the rest.
 func TestEffectsInOtherFormats(t *testing.T) {
-	t.Chdir(t.TempDir())
+	t.Chdir(slowFolder(t))
 	const piece = "composition Song {\n    instrument Piano\n    measure 1 { C4 whole }\n}\n"
 	for name, text := range map[string]string{
 		"plain.muse":  piece,

@@ -32,6 +32,7 @@ MuseLang/
 │   ├── plan/                     plan types and encoding
 │   ├── engine/                   starts and talks to muse-engine
 │   ├── analysis/                 deep check: how the music is built
+│   ├── listening/                sound check: who can be heard, too loud, one-sided
 │   ├── lint/                     rule runner, theory and arrangement rules
 │   │   └── playability/          the search for a fingering: strings, hands, speed
 │   ├── export/

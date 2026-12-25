@@ -218,6 +218,8 @@ To accept one, write `allow P201 "two players"` before the measure. To change a 
 
 `muse check --deep` gives notes with codes from M101 to M601. They are not mistakes. The page about the [deep check](../deep-check.md#all-findings) lists them.
 
+`muse check --sound` gives notes with codes from S101 to S105, about the [finished sound](../deep-check.md#the-finished-sound).
+
 ## Tested
 
 All examples in `mistakes.toml` give exactly the message shown, on the right line, and no other message. `go test ./internal/sema` checks this. Similar mistakes share a code: E109 is "something is missing here" and E110 is "this does not belong here".

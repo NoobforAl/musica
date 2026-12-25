@@ -39,25 +39,35 @@ func Deep(ctx context.Context, music *ir.Music, set *project.Project, style stri
 		if err != nil {
 			return nil, err
 		}
-		kept := r.Findings[:0]
-		for _, f := range r.Findings {
-			severity, on := severityOf(set, f.Code, diag.Info)
-			if !on {
-				continue
-			}
-			f.Severity = severity.String()
-			kept = append(kept, f)
-			if d, ok := noted(f, severity, music.Sources); ok {
-				if len(all) > 1 {
-					d.Where = r.Piece + ", " + d.Where
-				}
-				to.Add(d)
-			}
+		title := ""
+		if len(all) > 1 {
+			title = r.Piece
 		}
-		r.Findings = kept
+		r.Findings = tell(r.Findings, title, set, music.Sources, to)
 		reports = append(reports, r)
 	}
 	return reports, nil
+}
+
+// tell adds findings to the messages, as severe as the project wants them, and gives those that
+// are not off. title is the name of the piece if there are several.
+func tell(found []*analysis.Finding, title string, set *project.Project, files map[string]*source.File, to *diag.List) []*analysis.Finding {
+	kept := found[:0]
+	for _, f := range found {
+		severity, on := severityOf(set, f.Code, diag.Info)
+		if !on {
+			continue
+		}
+		f.Severity = severity.String()
+		kept = append(kept, f)
+		if d, ok := noted(f, severity, files); ok {
+			if title != "" {
+				d.Where = title + ", " + d.Where
+			}
+			to.Add(d)
+		}
+	}
+	return kept
 }
 
 // severityOf is what the project says about a rule, or the usual severity.

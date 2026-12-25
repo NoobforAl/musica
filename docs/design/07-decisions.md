@@ -127,6 +127,7 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-25 | The deep check gives six ratings and no total. They say how usual the music is for a style, never how good | The owner's wish. A single number for beauty would be false |
 | 2026-12-25 | A measurement counts only if it tells real scores from spoiled ones. The results are published, also the bad ones | Otherwise a number only looks exact |
 | 2026-12-25 | The deep check is written in Go, in one package, and reads the music model without changing it | It needs no sound, and the same piece must always give the same result |
+| 2026-12-25 | The sound check hears each player apart, from files that the engine writes to a temporary folder. The check itself is Go | The engine did not have to change, and a masked player can be named |
 | 2026-12-25 | Tablature is written only when asked for, and import skips it | It shows the same notes a second time |
 
 ## Decisions the project owner must make

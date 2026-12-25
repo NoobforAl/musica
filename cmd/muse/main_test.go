@@ -41,7 +41,7 @@ func TestRun(t *testing.T) {
 
 // A beginner's first minute: start a piece, check it, tidy it, make a mistake.
 func TestFirstPiece(t *testing.T) {
-	t.Chdir(t.TempDir())
+	t.Chdir(slowFolder(t))
 	muse := func(want int, args ...string) string {
 		t.Helper()
 		var out bytes.Buffer
@@ -91,7 +91,7 @@ func TestFirstPiece(t *testing.T) {
 
 // A link inside the folder of a piece must not lead out of it.
 func TestUseDoesNotFollowLinksOut(t *testing.T) {
-	outside, inside := t.TempDir(), t.TempDir()
+	outside, inside := slowFolder(t), slowFolder(t)
 	write := func(name, text string) {
 		t.Helper()
 		if err := errors.Join(os.MkdirAll(filepath.Dir(name), 0o755), os.WriteFile(name, []byte(text), 0o644)); err != nil {
@@ -123,7 +123,7 @@ func TestUseDoesNotFollowLinksOut(t *testing.T) {
 
 // The same music by part and by measure.
 func TestView(t *testing.T) {
-	t.Chdir(t.TempDir())
+	t.Chdir(slowFolder(t))
 	muse := func(want int, args ...string) string {
 		t.Helper()
 		var out bytes.Buffer

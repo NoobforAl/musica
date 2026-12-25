@@ -254,7 +254,7 @@ Muse can also tell how your music is built: its key and chords, ideas that come 
 muse check song.muse --deep
 ```
 
-It says what is usual and what is not. It does not say whether the music is good. [More about it](deep-check.md).
+It says what is usual and what is not. It does not say whether the music is good. With `--sound` in place of `--deep`, Muse listens to the finished sound: is somebody too soft to be heard? [More about both](deep-check.md).
 
 ## 9. Pieces together
 

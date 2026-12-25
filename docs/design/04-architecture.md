@@ -30,6 +30,7 @@ Everything is Go except `muse-engine` and `muse-plugin-host`. The engine starts 
 | Builder | Typed tree to Music IR | Shares repeated content |
 | Linter | Music IR to diagnostics | Never changes the IR |
 | Deep check | Music IR to findings and ratings | `internal/analysis`. Runs only when asked, and never changes the IR |
+| Sound check | Finished sound of each player to findings | `internal/listening`. Runs only when asked |
 | Performer | Music IR to Performance Plan | Applies tempo, dynamics, articulation, arrangement |
 
 Errors accumulate. One mistake must not hide the next.

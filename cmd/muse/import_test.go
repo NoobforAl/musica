@@ -9,8 +9,8 @@ import (
 )
 
 func TestImportRecordingWords(t *testing.T) {
-	t.Chdir(t.TempDir())
-	t.Setenv("MUSE_LISTEN", filepath.Join(t.TempDir(), "nothing"))
+	t.Chdir(slowFolder(t))
+	t.Setenv("MUSE_LISTEN", filepath.Join(slowFolder(t), "nothing"))
 	for _, name := range []string{"song.wav", "song.mid", "there.muse"} {
 		if err := os.WriteFile(name, []byte("x"), 0o600); err != nil {
 			t.Fatal(err)
@@ -58,7 +58,7 @@ func TestImportWhatMusePlays(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Chdir(t.TempDir())
+	t.Chdir(slowFolder(t))
 	for _, args := range [][]string{
 		{"render", song, "song.mp3", "--simple"}, {"import", "song.mp3", "back.muse", "--instrument=guitar"}, {"check", "back.muse"},
 	} {

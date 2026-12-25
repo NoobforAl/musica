@@ -6,19 +6,27 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
+	"os/signal"
+	"path/filepath"
 	"slices"
 	"strings"
 
 	"muselang/internal/analysis"
 	"muselang/internal/diag"
+	"muselang/internal/engine"
+	"muselang/internal/ir"
+	"muselang/internal/listening"
+	"muselang/internal/plugins"
+	"muselang/internal/project"
 	"muselang/internal/studio"
 )
 
 // checkOptions are what the user wrote after muse check.
 type checkOptions struct {
-	deep, machine, verbose bool
-	style                  string
-	files                  []string
+	deep, sound, simple, machine, verbose bool
+	style                                 string
+	files                                 []string
 }
 
 func readCheckOptions(args []string) (o checkOptions, err error) {
@@ -46,6 +54,10 @@ func readCheckOptions(args []string) (o checkOptions, err error) {
 			}
 		case "--deep":
 			o.deep = true
+		case "--sound":
+			o.sound = true
+		case "--simple":
+			o.simple = true
 		case "--verbose":
 			o.verbose = true
 		case "--style":
@@ -57,8 +69,14 @@ func readCheckOptions(args []string) (o checkOptions, err error) {
 			o.files = append(o.files, args[i])
 		}
 	}
-	if !o.deep && (o.style != "" || o.verbose) {
-		return o, errors.New("--style and --verbose belong to the deep check: muse check --deep")
+	if !o.deep && o.style != "" {
+		return o, errors.New("--style belongs to the deep check: muse check --deep")
+	}
+	if !o.deep && !o.sound && o.verbose {
+		return o, errors.New("--verbose belongs to muse check --deep and muse check --sound")
+	}
+	if !o.sound && o.simple {
+		return o, errors.New("--simple belongs to the sound check: muse check --sound")
 	}
 	return o, nil
 }
@@ -66,8 +84,8 @@ func readCheckOptions(args []string) (o checkOptions, err error) {
 // deepVersion changes when other programs have to read the result in another way.
 const deepVersion = 1
 
-// checkDeep judges how the pieces of a file are built.
-func checkDeep(name string, o checkOptions, stdout, stderr io.Writer) bool {
+// checkMore checks a file, and then how its music is built, how it sounds, or both.
+func checkMore(name string, o checkOptions, stdout, stderr io.Writer) bool {
 	if !o.machine && !check(name, false, stdout, stderr) {
 		return false
 	}
@@ -86,8 +104,14 @@ func checkDeep(name string, o checkOptions, stdout, stderr io.Writer) bool {
 	if !c.Fine() {
 		return false
 	}
+	fine := !o.deep || judge(name, c.Music, set, o, stdout, stderr)
+	return (!o.sound || hear(name, c.Music, set, o, stdout, stderr)) && fine
+}
+
+// judge tells how the pieces of a file are built.
+func judge(name string, music *ir.Music, set *project.Project, o checkOptions, stdout, stderr io.Writer) bool {
 	found := &diag.List{}
-	reports, err := studio.Deep(context.Background(), c.Music, set, o.style, found)
+	reports, err := studio.Deep(context.Background(), music, set, o.style, found)
 	if err != nil {
 		fmt.Fprintln(stderr, "muse:", err)
 		return false
@@ -102,6 +126,99 @@ func checkDeep(name string, o checkOptions, stdout, stderr io.Writer) bool {
 		printReport(stdout, r, o.verbose)
 	}
 	return found.Errors() == 0
+}
+
+// soundVersion is like deepVersion, for the sound check.
+const soundVersion = 1
+
+// hear checks the finished sound of a file: main, or each of its pieces.
+func hear(name string, music *ir.Music, set *project.Project, o checkOptions, stdout, stderr io.Writer) bool {
+	pieces := []string{""}
+	if music.Main == nil {
+		pieces = pieces[:0]
+		for _, p := range music.Pieces {
+			pieces = append(pieces, p.Name)
+		}
+	}
+	// Ctrl+C must not leave the large temporary files behind.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	found := &diag.List{}
+	reports := []*listening.Report{}
+	for _, piece := range pieces {
+		r, err := hearPiece(ctx, name, piece, music, set, o.simple, found)
+		if err != nil {
+			fmt.Fprintf(stderr, "Muse cannot check the sound of %s: %s\n", name, diag.Clean(err.Error()))
+			return false
+		}
+		reports = append(reports, r)
+	}
+	if o.machine {
+		_ = json.NewEncoder(stdout).Encode(map[string]any{"sound": soundVersion, "file": name, "pieces": reports})
+		return found.Errors() == 0
+	}
+	fmt.Fprintln(stdout)
+	printAll(stdout, found)
+	for _, r := range reports {
+		printSound(stdout, r, o.verbose)
+	}
+	return found.Errors() == 0
+}
+
+func hearPiece(ctx context.Context, name, piece string, music *ir.Music, set *project.Project, simple bool, found *diag.List) (*listening.Report, error) {
+	p, err := studio.Plan(music, name, piece)
+	if err != nil {
+		return nil, err
+	}
+	built := "all instruments"
+	if simple {
+		err = studio.Clips(p, filepath.Dir(name))
+		plugins.Use(p)
+	} else {
+		var missing studio.Missing
+		missing, err = studio.Sounds(p, filepath.Dir(name))
+		built = missing.Instruments()
+	}
+	if err != nil {
+		return nil, err
+	}
+	studio.SetRoom(p, "")
+	path, err := engine.Find()
+	if err != nil {
+		return nil, err
+	}
+	e, err := engine.Start(path)
+	if err != nil {
+		return nil, err
+	}
+	defer e.Close()
+	return studio.Listen(ctx, e, p, music, piece, built, set, found)
+}
+
+func printSound(w io.Writer, r *listening.Report, verbose bool) {
+	fmt.Fprintf(w, "%s, the finished sound\n\n  Loudness   %s\n", diag.Clean(r.Piece), studio.Units(r.Loudness))
+	if len(r.Players) > 1 {
+		side := "even"
+		if r.Side >= 0.5 {
+			side = fmt.Sprintf("the right is %.1f dB louder", r.Side)
+		} else if r.Side <= -0.5 {
+			side = fmt.Sprintf("the left is %.1f dB louder", -r.Side)
+		}
+		fmt.Fprintf(w, "  Sides      %s\n", side)
+	}
+	if len(r.Findings) == 0 && r.Loudness != nil {
+		fmt.Fprintln(w, "  Muse found nothing unusual.")
+	}
+	if verbose && len(r.Players) > 0 {
+		fmt.Fprintf(w, "  Low range  %.0f%% of the sound is between 100 and 300 Hz\n\n  player                          level   not covered by others\n", 100*r.Low)
+		for _, x := range r.Players {
+			fmt.Fprintf(w, "  %-28s %5.1f dB   %3.0f%%\n", diag.Clean(x.Name), x.Level, 100*x.Clear)
+		}
+	}
+	for _, l := range r.Limits {
+		fmt.Fprintln(w, "\n  "+diag.Clean(l))
+	}
+	fmt.Fprintln(w)
 }
 
 func printReport(w io.Writer, r *analysis.Report, verbose bool) {
