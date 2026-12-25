@@ -31,8 +31,13 @@ Add `-go` or `-cpp` for one language, such as `make test-go`. The VS Code extens
 | `schema` | Data format shared by Go and C++ |
 | `examples` | Example music |
 | `testdata` | Test inputs and expected results |
-| `docs` | Design and phase plans |
+| `docs` | Language, tutorial and design |
 
 ## License
 
-[Apache-2.0](LICENSE)
+Musica is open source under [Apache-2.0](LICENSE). Everyone may use it, change it and build it into any product, also a commercial one. If you pass Musica on, keep the licence and its notices with it.
+
+**The music you write is yours.** Two things have licences of their own:
+
+- **Recorded instruments** are downloaded separately. Some, under CC BY, ask you to name their authors when you publish the sound. `musica sounds` shows the licence of each.
+- **Programs from others** that come with the finished packages, such as FFmpeg and Verovio (LGPL), keep their licences. They are listed in [docs/dependencies.md](docs/dependencies.md).
