@@ -392,10 +392,18 @@ func (pl *place) wrapped(it *syntax.Item, v *value, units []unit) ([]unit, bool)
 			if !pl.room(size(one, maxCopied), it.Span, v.Name.Text) {
 				return nil, false
 			}
-			if _, ok := pl.change(one, c); !ok {
+			made, ok := pl.change(one, c)
+			if !ok {
 				return nil, false
 			}
-			units[i].build = func(r timing.Rat) ir.Node { n, _ := pl.change(u.build(r), c); return n }
+			long := u.long()
+			units[i].build = func(r timing.Rat) ir.Node { // equal uses share it
+				if long != r {
+					made, _ = pl.change(u.build(r), c)
+					long = r
+				}
+				return made
+			}
 		}
 	}
 	for i, u := range units {

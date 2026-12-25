@@ -173,6 +173,7 @@ func TestNamedValuesStop(t *testing.T) {
 		"notes a = C4 quarter x1000\nuse Piano as pf\ncomposition S { measure 1 { pf. " + many + " } }",
 		"notes a = C4 quarter x1000\nuse Piano as pf\ncomposition S { measure 1 { pf. " + strings.Repeat("a up 1 ", 20_000) + " } }",
 		"notes a = C4 quarter x1000\nnotes b = " + strings.Repeat("a staccato ", 100) + "\nuse Piano as pf\ncomposition S { measure 1 { pf. " + strings.Repeat("b accent ", 100) + " } }",
+		"notes a = C4 x1000\nuse Piano as pf\ncomposition S { measure 1 { pf. a " + strings.Repeat("up 1 down 1 ", 2_000) + " each quarter } }",
 		"notes a = { C4 x1000 } whole D4\nuse Piano as pf\ncomposition S { measure 1 { pf. " + strings.Repeat("a up 1 each quarter accent ", 900) + " } }",
 		"notes a = C4 quarter x1000\nuse Piano as pf\ncomposition S { measure 1 { pf. " + strings.Repeat("a staccato accent ", 900) + " } }",
 		"chord c = " + strings.Repeat("C4 E4 ", 40) + "\nnotes a = chord c quarter x1000\nuse Piano as pf\ncomposition S { measure 1 { pf. " + strings.Repeat("a up 1 ", 300) + " } }",
