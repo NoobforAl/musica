@@ -180,9 +180,9 @@ func (s *server) follow(e *engine.Engine, turn int, marks *marks) {
 			s.ending(e, err)
 		})
 	}
+	_, err := e.Check(engine.Message{}, false) // can take a moment, so the editor does not wait for it
 	s.do(func() {
 		if s.player.turn == turn && s.player.engine == e {
-			_, err := e.Check(engine.Message{}, false)
 			s.ending(e, err)
 		}
 	})

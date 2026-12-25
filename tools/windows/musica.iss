@@ -55,7 +55,6 @@ Name: files; Description: "Show .muse files with the Musica icon, and play them 
 ; Files of an older version that a new one may not have.
 Type: filesandordirs; Name: "{app}\licences"
 Type: filesandordirs; Name: "{app}\verovio-data"
-Type: filesandordirs; Name: "{app}\examples"
 Type: files; Name: "{app}\*.dll"
 Type: files; Name: "{app}\*.onnx"
 Type: files; Name: "{app}\musica*.exe"
@@ -73,11 +72,12 @@ Source: "{#Folder}\verovio-data\*"; DestDir: "{app}\verovio-data"; Flags: ignore
 Source: "{#Folder}\musica-listen.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: listen
 Source: "{#Folder}\onnxruntime.dll"; DestDir: "{app}"; Flags: ignoreversion; Components: listen
 Source: "{#Folder}\basic-pitch.onnx"; DestDir: "{app}"; Flags: ignoreversion; Components: listen
-Source: "..\..\examples\*"; DestDir: "{app}\examples"; Flags: ignoreversion recursesubdirs; Components: examples
+; People change these pieces. So each version has its own folder, and nothing is written over.
+Source: "..\..\examples\*"; DestDir: "{app}\examples\{#Version}"; Flags: onlyifdoesntexist recursesubdirs; Components: examples
 
 [Icons]
 Name: "{group}\Musica"; Filename: "{cmd}"; Parameters: "/k """"{app}\musica.exe"" help"""; WorkingDir: "%USERPROFILE%"; IconFilename: "{app}\musica.exe"; Comment: "Open a terminal for Musica"
-Name: "{group}\Musica Examples"; Filename: "{app}\examples"; Components: examples
+Name: "{group}\Musica Examples"; Filename: "{app}\examples"; Comment: "Copy a piece to your own folder before you change it"; Components: examples
 
 [Registry]
 Root: HKA; Subkey: "Software\Classes\.muse"; ValueType: string; ValueData: "Musica.Music"; Flags: uninsdeletevalue; Tasks: files
@@ -141,10 +141,24 @@ begin
     RegWriteExpandStringValue(HKA, EnvironmentKey, 'Path', New);
 end;
 
+// The library that finds notes needs a part of Windows that most computers have, but not all.
+procedure OfferRuntime;
+var
+  Code: Integer;
+begin
+  if SuppressibleMsgBox('Musica is installed. To read recordings, this computer also needs the Visual C++ Runtime from Microsoft. '
+    + 'Everything else works without it.'#13#10#13#10'Download it from Microsoft now?', mbConfirmation, MB_YESNO, IDNO) = IDYES then
+    ShellExec('open', 'https://aka.ms/vs/17/release/vc_redist.x64.exe', '', '', SW_SHOWNORMAL, ewNoWait, Code);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
+  begin
     SetPath(WizardIsTaskSelected('path'));
+    if WizardIsComponentSelected('listen') and not FileExists(ExpandConstant('{sys}\msvcp140_1.dll')) then
+      OfferRuntime;
+  end;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

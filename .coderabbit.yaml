@@ -10,7 +10,6 @@ reviews:
     drafts: false
   path_filters:
     - "!testdata/golden/**"
-    - "!internal/sounds/catalog.json"
     - "!tools/licences/**"
     - "!**/*.syso"
   path_instructions:

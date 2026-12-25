@@ -20,6 +20,8 @@ What you send is under the [Apache License 2.0](LICENSE), like the rest.
 
 ## A new version
 
+The VS Code extension has a version of its own. If it changed, raise it in `editors/vscode/package.json` first, because VS Code offers an update only for a higher number.
+
 A tag starts the release. GitHub then runs the linters, the tests and the builds, and publishes the downloads:
 
 ```sh

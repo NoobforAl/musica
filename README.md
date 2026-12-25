@@ -83,12 +83,17 @@ Windows may say that it does not know the program, because it is not signed. Cho
 
 ## First steps
 
+After the Windows installer, open a terminal and write:
+
 ```sh
 musica init my-song              # makes a folder with a small piece
 musica play my-song/song.muse    # plays it
 musica score my-song/song.muse   # writes the sheet music
 musica help                      # shows everything else
 ```
+
+- **From the zip or tar.gz file:** open the terminal in the unpacked folder, and write `.\musica` on Windows or `./musica` on Linux in place of `musica`.
+- **With only the extension:** in VS Code press Ctrl+Shift+P, choose `Musica: New Piece`, and press F5 to hear it.
 
 Go on with the [tutorial](docs/tutorial.md) and the [examples](examples/README.md). You can also [make your own instrument](docs/making-instruments.md), or [share one](docs/packages.md).
 

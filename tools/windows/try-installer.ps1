@@ -27,10 +27,21 @@ function Test-Install($title, $options, $folder, $scope, $classes, $engine) {
     if ($engine) {
         & $musica render "$work\song\song.muse" "$work\song.mp3" --simple
         Assert 'it makes sound' ((Get-Item "$work\song.mp3").Length -gt 1000)
-        & $musica score "$folder\examples\07-requiem.muse" "$work\requiem.html" | Out-Null
+        & $musica score (Get-Item "$folder\examples\*\07-requiem.muse").FullName "$work\requiem.html" | Out-Null
         Assert 'it draws sheet music' ((Get-Item "$work\requiem.html").Length -gt 1000)
         & $musica import "$work\song.mp3" "$work\back.muse"
         Assert 'it reads a recording' (Test-Path "$work\back.muse")
+    }
+
+    if ($engine) {
+        # An update keeps what a person changed or added.
+        $piece = (Get-Item "$folder\examples\*\01-first-song.muse").FullName
+        Set-Content $piece '// mine'
+        Set-Content "$folder\examples\my-own.muse" '// mine'
+        $p = Start-Process $setup "$quiet $options" -Wait -PassThru
+        Assert 'installing again ends well' ($p.ExitCode -eq 0)
+        Assert 'my changes are still there' ((Get-Content $piece) -eq '// mine' -and (Test-Path "$folder\examples\my-own.muse"))
+        Remove-Item "$folder\examples\my-own.muse"
     }
 
     $p = Start-Process "$folder\unins000.exe" $quiet -Wait -PassThru
