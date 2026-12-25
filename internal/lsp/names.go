@@ -2,6 +2,7 @@ package lsp
 
 import (
 	"path"
+	"slices"
 	"strings"
 
 	"muselang/internal/instrument"
@@ -16,6 +17,7 @@ type kind string
 const (
 	aPlayer      kind = "player"
 	aPattern     kind = "pattern"
+	aValue       kind = "value"
 	anInput      kind = "input"
 	aPiece       kind = "composition"
 	aSection     kind = "section"
@@ -61,6 +63,8 @@ type names struct {
 	files       map[string]string // the file behind a nickname
 	patterns    map[string]symbol
 	inputs      map[symbol]*syntax.Pattern
+	values      map[string]symbol
+	named       map[symbol]*syntax.Named
 	instruments map[string]symbol
 	ensembles   map[string]ensemble
 	pieces      map[string]symbol
@@ -72,6 +76,7 @@ type names struct {
 type world struct {
 	// read gives nil if there is no such file in the folder.
 	read  func(folder, name string) *syntax.File
+	list  func(folder, name string) []string // the .muse files in a folder; may be nil
 	files map[string]*names
 	most  int // how many files are read; package sema has the same limit for one piece
 }
@@ -80,7 +85,7 @@ type world struct {
 const mostUsed = 200
 
 func newWorld(most int, read func(folder, name string) *syntax.File) *world {
-	return &world{read, map[string]*names{}, most}
+	return &world{read: read, files: map[string]*names{}, most: most}
 }
 
 // names returns the names of a file, or nil.
@@ -104,6 +109,7 @@ func (w *world) used(folder, file string) *names {
 	}
 	n := &names{
 		tree: tree, uses: map[string]player{}, files: map[string]string{}, patterns: map[string]symbol{}, inputs: map[symbol]*syntax.Pattern{},
+		values: map[string]symbol{}, named: map[symbol]*syntax.Named{},
 		instruments: map[string]symbol{}, ensembles: map[string]ensemble{}, pieces: map[string]symbol{}, w: w,
 	}
 	n.collect()
@@ -154,6 +160,11 @@ func (n *names) collect() {
 				s := n.symbol(aPattern, d.Name)
 				n.patterns[d.Name.Text], n.inputs[s] = s, d
 			}
+		case *syntax.Named:
+			if _, ok := n.values[d.Name.Text]; !ok {
+				s := n.symbol(aValue, d.Name)
+				n.values[d.Name.Text], n.named[s] = s, d
+			}
 		case *syntax.Composition:
 			if _, ok := n.pieces[d.Name.Text]; !ok {
 				n.pieces[d.Name.Text] = n.symbol(aPiece, d.Name)
@@ -165,29 +176,74 @@ func (n *names) collect() {
 		switch {
 		case !ok:
 		case u.File:
+			folder := path.Dir(n.file())
+			if inside := n.folder(u); inside != nil {
+				for _, file := range inside {
+					nick := strings.TrimSuffix(path.Base(file), ".muse")
+					if _, ok := n.files[nick]; !ok && sema.ShortName(nick) {
+						n.files[nick] = file
+					}
+					n.join(n.w.used(folder, file), nil)
+				}
+				continue
+			}
+			other := n.w.used(folder, n.usedFile(u))
+			if len(u.Names) > 0 {
+				n.join(other, u.Names)
+				continue
+			}
 			nick := u.As.Text
 			if nick == "" {
 				nick = path.Base(u.What.Text)
 			}
 			n.files[nick] = n.usedFile(u)
-			other := n.w.used(path.Dir(n.file()), n.usedFile(u))
-			if other == nil {
-				continue
-			}
-			for k, v := range other.instruments {
-				if _, ok := n.instruments[k]; !ok {
-					n.instruments[k] = v
-				}
-			}
-			for k, v := range other.ensembles {
-				if _, ok := n.ensembles[k]; !ok {
-					n.ensembles[k] = v
-				}
-			}
+			n.join(other, nil)
 		default:
 			if p := n.use(u); n.uses[p.name].name == "" {
 				n.uses[p.name] = p
 			}
+		}
+	}
+}
+
+// folder lists the files of a used folder, or gives nil if the name means a file.
+func (n *names) folder(u *syntax.Use) (files []string) {
+	if n.w.list == nil || !sema.InFolder(u.What.Text) || n.w.used(path.Dir(n.file()), n.usedFile(u)) != nil {
+		return nil
+	}
+	folder := path.Join(path.Dir(n.file()), u.What.Text)
+	for _, name := range n.w.list(path.Dir(n.file()), folder) {
+		if file := path.Join(folder, name); file != n.file() {
+			files = append(files, file)
+		}
+	}
+	return files
+}
+
+// join adds the names of another file: its instruments and ensembles, or only those in a list.
+func (n *names) join(other *names, only []syntax.Name) {
+	if other == nil {
+		return
+	}
+	wanted := func(name string) bool {
+		return only == nil || slices.ContainsFunc(only, func(x syntax.Name) bool { return x.Text == name })
+	}
+	for k, v := range other.instruments {
+		if _, ok := n.instruments[k]; !ok && wanted(k) {
+			n.instruments[k] = v
+		}
+	}
+	for k, v := range other.ensembles {
+		if _, ok := n.ensembles[k]; !ok && wanted(k) {
+			n.ensembles[k] = v
+		}
+	}
+	for _, x := range only {
+		if s, ok := other.patterns[x.Text]; ok && n.patterns[x.Text].name == "" {
+			n.patterns[x.Text], n.inputs[s] = s, other.inputs[s]
+		}
+		if s, ok := other.values[x.Text]; ok && n.values[x.Text].name == "" {
+			n.values[x.Text], n.named[s] = s, other.named[s]
 		}
 	}
 }
@@ -268,10 +324,27 @@ func (n *names) player(at syntax.Name, pl place) {
 func (n *names) used(u *syntax.Use) {
 	if u.File {
 		at := u.What
+		for _, x := range u.Names {
+			n.pattern(x, "")
+			n.value(x, "")
+			n.instrument(x)
+			if e, ok := n.ensembles[x.Text]; ok {
+				n.add(e.symbol, x)
+			}
+		}
+		if n.folder(u) != nil {
+			return
+		}
 		n.mentions = append(n.mentions, mention{symbol{aFile, n.usedFile(u), 0, at.Text}, n.file(), at.Span})
 		return
 	}
 	n.instrument(u.What)
+	if of := u.Setup.VolumeOf; of.Name.Text != "" {
+		n.ref(of.From, of.Name, place{})
+	}
+	for _, x := range u.Setup.Sound {
+		n.numbers(x)
+	}
 	if u.As.Text != "" {
 		n.add(n.symbol(aPlayer, u.As), u.As)
 	}
@@ -304,7 +377,17 @@ func (n *names) decl(d syntax.Decl) {
 			n.add(pl.inputs[x.Name.Text], x.Name)
 		}
 		n.body(d.Body, pl, nil)
+	case *syntax.Named:
+		n.add(n.symbol(aValue, d.Name), d.Name)
+		for _, x := range d.For {
+			n.instrument(x)
+		}
+		n.items(d.Items, place{})
 	case *syntax.Main:
+		n.body(d.Settings, place{}, nil)
+		for _, x := range d.Effects {
+			n.numbers(x)
+		}
 		for _, p := range d.Plays {
 			n.play(p)
 		}
@@ -345,6 +428,11 @@ func (n *names) play(p *syntax.Play) {
 		}
 	}
 	n.target(p.Target, inFile)
+	for _, o := range p.Options {
+		if o.Name.Text != "after" {
+			n.numbers(o)
+		}
+	}
 	n.inputsOf(&p.Call, place{})
 	n.player(p.On, place{})
 	for _, o := range p.Options {
@@ -375,6 +463,58 @@ func (n *names) pattern(at syntax.Name, inFile string) {
 	}
 }
 
+// value is the name of a value, of this file or of another one.
+func (n *names) value(at syntax.Name, inFile string) {
+	from := n
+	if inFile != "" {
+		from = n.w.names(inFile)
+	}
+	if from != nil {
+		if s, ok := from.values[at.Text]; ok {
+			n.add(s, at)
+		}
+	}
+}
+
+// ref is the name of a value, with the short name of its file if one is written.
+func (n *names) ref(from, at syntax.Name, pl place) {
+	if from.Text != "" {
+		if file, ok := n.files[from.Text]; ok && file != "" {
+			n.value(at, file)
+		}
+		return
+	}
+	if s, ok := pl.inputs[at.Text]; ok {
+		n.add(s, at)
+		return
+	}
+	n.value(at, "")
+}
+
+// numbers finds the names of numbers in what follows a setting.
+func (n *names) numbers(x syntax.Property) {
+	for i, t := range x.Values {
+		from := syntax.Name{}
+		if t.Kind != syntax.Word || i > 0 && x.Values[i-1].Is("as") {
+			continue
+		}
+		at := n
+		if i > 0 && x.Values[i-1].Kind == syntax.Prefix {
+			from.Text = x.Values[i-1].Text
+			at = n.w.names(n.files[from.Text])
+		}
+		if at == nil {
+			continue
+		}
+		if d := at.named[at.values[t.Text]]; d != nil && d.Kind.Text == "number" {
+			n.ref(from, syntax.Name{Text: t.Text, Span: t.Span}, place{})
+		}
+	}
+	for _, y := range x.Block {
+		n.numbers(y)
+	}
+}
+
 func (n *names) body(body []syntax.Stmt, pl place, parts map[string]symbol) {
 	for _, s := range body {
 		switch s := s.(type) {
@@ -390,6 +530,9 @@ func (n *names) body(body []syntax.Stmt, pl place, parts map[string]symbol) {
 			}
 			at := syntax.Name{Text: s.Values[0].Text, Span: s.Values[0].Span}
 			switch s.Word {
+			default:
+				n.numbers(syntax.Property{Values: s.Values})
+			case "key", "language", "feel", "by", "meter", "pickup":
 			case "instrument":
 				n.instrument(at)
 			case "players":
@@ -435,20 +578,28 @@ func (n *names) items(items []syntax.Item, pl place) {
 		for k, x := range it.Prefix {
 			_, member := pl.members[x.Text]
 			_, used := n.uses[x.Text]
-			if f, ok := n.files[x.Text]; ok && !member && !used && it.Kind == syntax.CallItem && k == len(it.Prefix)-1 {
+			if f, ok := n.files[x.Text]; ok && !member && !used && (it.Kind == syntax.CallItem || it.Kind == syntax.NoteItem && len(it.Pitches) == 1) && k == len(it.Prefix)-1 {
 				inFile = f
+				if it.Kind == syntax.NoteItem {
+					n.value(it.Pitches[0].Name, f)
+				}
 				continue
 			}
 			n.player(x, pl)
 		}
 		if it.Kind == syntax.CallItem {
 			n.pattern(it.Name, inFile)
-			n.inputsOf(it, pl)
+		}
+		n.inputsOf(it, pl)
+		if it.Rhythm != nil {
+			n.ref(it.Rhythm.From, it.Rhythm.Name, pl)
 		}
 		for _, p := range it.Pitches {
-			n.input(p.Name, pl)
+			if inFile == "" {
+				n.ref(p.From, p.Name, pl)
+			}
 			for _, d := range p.Add {
-				n.input(d.Name, pl)
+				n.ref(d.From, d.Name, pl)
 			}
 		}
 		n.items(it.Items, pl)
@@ -458,17 +609,11 @@ func (n *names) items(items []syntax.Item, pl place) {
 func (n *names) inputsOf(it *syntax.Item, pl place) {
 	for _, v := range it.Args {
 		if !v.Text {
-			n.input(v.Name, pl)
+			n.ref(v.From, v.Name, pl)
 		}
 	}
 	for _, c := range it.Changes {
-		n.input(c.Value, pl)
-	}
-}
-
-func (n *names) input(at syntax.Name, pl place) {
-	if s, ok := pl.inputs[at.Text]; ok {
-		n.add(s, at)
+		n.ref(c.From, c.Value, pl)
 	}
 }
 

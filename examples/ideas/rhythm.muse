@@ -1,0 +1,6 @@
+// Rhythms for everyone, and one groove that only drums can play.
+rhythm steady = 1 1 1 1
+rhythm skipping = quarter. eighth quarter quarter
+rhythm offbeat = rest eighth eighth rest eighth eighth
+
+notes groove for DrumKit = kick hihat snare hihat

@@ -17,6 +17,7 @@ import (
 	"muselang/internal/diag"
 	"muselang/internal/ir"
 	xml "muselang/internal/musicxml"
+	"muselang/internal/samples"
 	"muselang/internal/sema"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
@@ -26,13 +27,7 @@ import (
 func compile(t testing.TB, name, text string) *ir.Music {
 	t.Helper()
 	diags := &diag.List{}
-	m := sema.Compile(syntax.Parse(source.New(name, text), diags), func(name string) (string, error) {
-		if strings.HasSuffix(name, ".ogg") {
-			return "12.000", nil // its length, as the studio says it
-		}
-		b, err := os.ReadFile(name)
-		return string(b), err
-	}, diags)
+	m := sema.Compile(syntax.Parse(source.New(name, text), diags), samples.Load(""), diags)
 	for _, d := range diags.Sorted() {
 		if d.Severity == diag.Error {
 			t.Fatalf("%s: %s\n%s", name, d.Message, text)

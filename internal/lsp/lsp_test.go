@@ -229,7 +229,7 @@ func TestRenameEverything(t *testing.T) {
 			}
 			kinds[m.kind]++
 			to := "Zebra"
-			if m.kind == anInput {
+			if m.kind == anInput || m.kind == aValue {
 				to = "zebra"
 			}
 			at := object{"textDocument": object{"uri": uri}, "position": where(n.tree.Source, m.span.Start+1), "newName": to}

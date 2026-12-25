@@ -130,7 +130,12 @@ func Lex(f *source.File, diags *diag.List) []Token {
 				help = "Leave it out."
 			}
 			// The same sign again on this line is the same mistake.
-			if !signSeen(out, r, strings.LastIndexByte(text[:i], '\n')+1) {
+			if strings.HasPrefix(text[i:], ":=") {
+				diags.Add(diag.Diagnostic{
+					Code: "E104", File: f, Span: source.Span{Start: i, End: i + 2}, Message: "Muse does not use the sign :=.", Help: "Write = alone.",
+					Fix: &diag.Fix{Title: "Change to =", Span: source.Span{Start: i, End: i + 2}, Text: "=", Best: true},
+				})
+			} else if !signSeen(out, r, strings.LastIndexByte(text[:i], '\n')+1) {
 				bad(i, i+size, "E104", "Muse does not use the sign "+string(r)+".", help)
 			}
 			emit(Bad, i+size, string(r))

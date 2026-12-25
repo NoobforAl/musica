@@ -21,6 +21,9 @@
 			"include": "#effects"
 		},
 		{
+			"include": "#value"
+		},
+		{
 			"include": "#title"
 		},
 		{
@@ -38,6 +41,10 @@
 			},
 			"end": "(?<=\\})|(?=\\})|$",
 			"patterns": [
+				{
+					"name": "keyword.other.muse",
+					"match": "from(?=\\s*\")"
+				},
 				{
 					"include": "#setup"
 				},
@@ -532,6 +539,28 @@
 		"unit": {
 			"name": "support.type.length.muse",
 			"match": "(?i:kHz|Hz|dB|ms|seconds?|cents?)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+		},
+		"value": {
+			"comment": "rhythm tap for Guitar = 1 1 1 1",
+			"match": "(note|notes|chord|rhythm|number)\\s+(\\p{L}[\\p{L}\\p{Nd}\\p{M}_#]*)(?:\\s+(for)\\s+([^=]*?))?(?=\\s*:?=)",
+			"captures": {
+				"1": {
+					"name": "keyword.control.muse"
+				},
+				"2": {
+					"name": "variable.other.constant.muse"
+				},
+				"3": {
+					"name": "keyword.other.muse"
+				},
+				"4": {
+					"patterns": [
+						{
+							"include": "#tokens"
+						}
+					]
+				}
+			}
 		},
 		"title": {
 			"match": "(composition|section|pattern)(?![\\p{L}\\p{Nd}\\p{M}_#])\\s+(\\p{L}[\\p{L}\\p{Nd}\\p{M}_#]*)",

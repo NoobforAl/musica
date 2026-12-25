@@ -479,6 +479,7 @@ func FuzzCompile(f *testing.F) {
 	f.Add("composition A {\npart Violin {\nrepeat 2 { C4 h D4 h\nending 1 { E4 w }\nending 2 { F4 w } } } }")
 	f.Add("use Cello as vc { bass up 5% effects { lowpass 3 kHz sharp 4% as a delay quarter 3% feedback 2% compressor -3 dB ratio 2 boost 50 Hz -2 dB } }\ncomposition S {\n at measure 1 to 2 vc. a 30 Hz to 50 Hz\n at measure 1 vc. bass down 3% to up 4%\n at measure 1 vc. room 3%\n measure 1 { vc. C3 whole }\n}")
 	f.Add("instrument Pad { range C2 to C7 synth { wave saw 5% octave -1 detune 3 cents attack 3 ms sustain 5% vibrato 5 Hz 3 cents lowpass 300 Hz } }\nmain { effects { chorus 3% } play S { effects { distortion 3% } } }")
+	f.Add("note n = D4\nnotes t for Guitar = n F4 rest up octave\nchord c = C4 E4\nrhythm r = 1 rest 0.5 q. x3\nnumber f = 90%\nuse a, B from \"x\"\ncomposition S { tempo f\n instrument Guitar\n measure 1 { t each r chord c each r { t } half n + n } }")
 	f.Fuzz(func(t *testing.T, text string) {
 		m, l := compile("fuzz.muse", text)
 		_ = show(l)

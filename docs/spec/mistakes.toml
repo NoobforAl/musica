@@ -1977,3 +1977,293 @@ composition Song {
     at measure 1 vc. plugin "Mixx" 40%
 }
 '''
+
+# ---- Values with a name, and folders ----
+
+[[case]]
+code = "E104"
+line = 1
+message = 'Muse does not use the sign :=.'
+help = 'Write = alone.'
+source = '''
+rhythm tap := 1 1 1 1
+
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 each tap }
+}
+'''
+
+[[case]]
+code = "E223"
+line = 1
+message = 'The kind of tap is missing.'
+help = 'Write rhythm tap = …'
+source = '''
+tap = 1 1 1 1
+
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 each tap }
+}
+'''
+right = '''
+rhythm tap = 1 1 1 1
+
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 each tap }
+}
+'''
+
+[[case]]
+code = "E224"
+line = 1
+message = 'tap is a rhythm, which needs lengths and rests, such as quarter eighth eighth.'
+help = 'If you mean this, change its kind: notes tap = …'
+source = '''
+rhythm tap = C4 D4
+
+composition Song {
+    instrument Piano
+    measure 1 { tap }
+}
+'''
+right = '''
+notes tap = C4 D4
+
+composition Song {
+    instrument Piano
+    measure 1 { tap }
+}
+'''
+
+[[case]]
+code = "E224"
+line = 1
+message = 'tap has only rests, so no note would ever sound.'
+help = 'Add a length without rest.'
+source = '''
+rhythm tap = rest quarter
+
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole }
+}
+'''
+
+[[case]]
+code = "E226"
+line = 5
+message = 'tap is a rhythm, but a note belongs here.'
+help = 'Write each before it, after the notes: C4 D4 E4 F4 each tap'
+source = '''
+rhythm tap = 1 1 1 1
+
+composition Song {
+    instrument Piano
+    measure 1 { tap }
+}
+'''
+right = '''
+rhythm tap = 1 1 1 1
+
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 each tap }
+}
+'''
+
+[[case]]
+code = "E226"
+line = 5
+message = 'bright is a chord, but a note belongs here.'
+help = 'Write chord before it: chord bright half'
+source = '''
+chord bright = D4 F#4 A4
+
+composition Song {
+    instrument Piano
+    measure 1 { bright whole }
+}
+'''
+right = '''
+chord bright = D4 F#4 A4
+
+composition Song {
+    instrument Piano
+    measure 1 { chord bright whole }
+}
+'''
+
+[[case]]
+code = "E227"
+line = 5
+message = 'riff is only for Guitar, and Piano plays here.'
+help = 'Choose another value, or add Piano after for.'
+source = '''
+notes riff for Guitar = E3 G3 A3 E3
+
+composition Song {
+    instrument Piano
+    measure 1 { riff }
+}
+'''
+right = '''
+notes riff for Guitar, Piano = E3 G3 A3 E3
+
+composition Song {
+    instrument Piano
+    measure 1 { riff }
+}
+'''
+
+[[case]]
+code = "E228"
+line = 1
+message = 'beat has drums, so only a drum instrument can play it.'
+help = 'Write who it is for: notes beat for DrumKit = …'
+source = '''
+notes beat = kick snare
+
+composition Song {
+    instrument DrumKit
+    measure 1 { beat }
+}
+'''
+right = '''
+notes beat for DrumKit = kick snare
+
+composition Song {
+    instrument DrumKit
+    measure 1 { beat }
+}
+'''
+
+[[case]]
+code = "E229"
+line = 5
+message = 'theme has several notes, so it is not clear what quarter is for.'
+help = 'For each note: theme each quarter. For all of them together: { theme } quarter.'
+source = '''
+notes theme = C4 D4 E4 F4
+
+composition Song {
+    instrument Piano
+    measure 1 { theme quarter }
+}
+'''
+right = '''
+notes theme = C4 D4 E4 F4
+
+composition Song {
+    instrument Piano
+    measure 1 { theme each quarter }
+}
+'''
+
+[[case]]
+code = "E110"
+line = 5
+message = '"up" changes several notes, but home is one note.'
+help = 'For one note, write home + octave'
+source = '''
+note home = C4
+
+composition Song {
+    instrument Piano
+    measure 1 { home up octave whole }
+}
+'''
+right = '''
+note home = C4
+
+composition Song {
+    instrument Piano
+    measure 1 { home + octave whole }
+}
+'''
+
+[[case]]
+code = "E110"
+line = 3
+message = '"rhythm tap" must be at the top of the file, outside every block.'
+help = 'Move this line above the composition.'
+source = '''
+composition Song {
+    instrument Piano
+    rhythm tap = 1 1 1 1
+    measure 1 { C4 D4 E4 F4 }
+}
+'''
+right = '''
+rhythm tap = 1 1 1 1
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 }
+}
+'''
+
+[[case]]
+code = "E107"
+line = 5
+message = 'Muse does not know the length "tab".'
+help = 'Did you mean tap?'
+source = '''
+rhythm tap = 1 1 1 1
+
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 each tab }
+}
+'''
+
+[[case]]
+code = "E251"
+line = 1
+message = 'The value again uses itself, so it would never end.'
+help = 'Write its notes in full.'
+source = '''
+notes again = C4 again
+
+composition Song {
+    instrument Piano
+    measure 1 { again }
+}
+'''
+right = '''
+notes again = C4 D4
+
+composition Song {
+    instrument Piano
+    measure 1 { again }
+}
+'''
+
+[[case]]
+code = "E225"
+line = 1
+message = 'The file "examples/patterns/basic" has nothing called Arpegio.'
+help = 'Did you mean Arpeggio?'
+source = '''
+use Arpegio from "examples/patterns/basic"
+
+composition Song {
+    instrument Piano
+    measure 1 { Arpegio(C4) }
+}
+'''
+
+[[case]]
+code = "E230"
+line = 1
+message = '"examples/patterns" is a folder, so it cannot have one short name.'
+help = 'Leave out as te. Each file keeps its own name, such as basic.'
+source = '''
+use "examples/patterns" as te
+
+composition Song {
+    instrument Piano
+    measure 1 { te.Arpeggio(C4) }
+}
+'''

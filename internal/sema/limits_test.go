@@ -47,7 +47,7 @@ func TestUseStaysInFolder(t *testing.T) {
 		read = append(read, n)
 		return "", errors.New("no")
 	})
-	if got := strings.Join(read, " "); got != "songs/patterns/basic.muse songs/packages/patterns/basic/basic.muse songs/packages/a/b/c.muse songs/c.muse" {
+	if got := strings.Join(read, " "); got != "songs/patterns/basic.muse songs/packages/patterns/basic/basic.muse songs/patterns/basic/ songs/packages/a/b/c.muse songs/packages/a/b/c/ songs/c.muse songs/c/" {
 		t.Errorf("read %q", got)
 	}
 }
@@ -57,6 +57,9 @@ func TestFilesAreReadOnce(t *testing.T) {
 	quickly(t, func() {
 		reads := 0
 		l := load("use \"f1\" as aa\nuse \"f1\" as bb\n", func(n string) (string, error) {
+			if strings.HasSuffix(n, "/") {
+				return "", errors.New("no folder")
+			}
 			reads++
 			var i int
 			if _, err := fmt.Sscanf(strings.TrimPrefix(n, "songs/"), "f%d.muse", &i); err != nil || i > 40 {
@@ -99,7 +102,10 @@ func TestSilentRepeats(t *testing.T) {
 func TestManySpellings(t *testing.T) {
 	quickly(t, func() {
 		reads := 0
-		l := load("use \"n0\" as aa\nuse \"m0\" as bb\n", func(string) (string, error) {
+		l := load("use \"n0\" as aa\nuse \"m0\" as bb\n", func(n string) (string, error) {
+			if strings.HasSuffix(n, "/") {
+				return "", errors.New("no folder")
+			}
 			reads++
 			return fmt.Sprintf("use \"n%d\" as aa\nuse \"m%d\" as bb\n", reads, reads), nil
 		})

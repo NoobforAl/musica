@@ -217,6 +217,27 @@ composition Waves {
 
 `Broken(C4)` plays C, E, G, E. `Broken(F4)` plays the same shape from F.
 
+Small ideas can have a name too. Say first what it is: `note`, `notes`, `chord`, `rhythm` or `number`.
+
+```muse
+notes theme = D4 F4 A4 D5
+rhythm skipping = quarter. eighth quarter quarter
+number calm = 80
+
+composition Theme {
+    instrument Piano
+    tempo calm
+    meter 4/4
+
+    measure 1 { theme each skipping }
+    measure 2 { theme reversed each skipping }
+}
+```
+
+If you change `skipping`, both measures change. An idea for one instrument says so: `notes riff for Guitar = E2 G2 A2 E2`.
+
+Ideas can stand in a file of their own. With `use "ideas"`, every file in the folder `ideas` is there: `melody.theme`. With `use theme from "ideas/melody"`, the name alone is enough.
+
 ## 8. Can a person play this?
 
 Muse can play anything. People cannot. Ask it:

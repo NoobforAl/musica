@@ -104,7 +104,9 @@ func soundOf(word string, v []syntax.Token, to *ir.Sound) (ok bool) {
 // setup reads how a player sounds.
 func (b *builder) setup(u *syntax.Use) (out ir.Sound) {
 	seen := map[string]source.Span{}
+	b.volumeOf(u)
 	for _, x := range u.Setup.Sound {
+		x = b.withNumbers(b.s, x)
 		word := x.Name.Text
 		if old := seen[word]; old.End > 0 {
 			b.fail(x.Name.Span, "E214", word+" is written twice.", "Keep one of them.").Mark("the second").See(b.s.file, old, "the first")
@@ -120,6 +122,24 @@ func (b *builder) setup(u *syntax.Use) (out ir.Sound) {
 		}
 	}
 	return out
+}
+
+// volumeOf is the volume of a player as a percentage, or empty.
+func (b *builder) volumeOf(u *syntax.Use) string {
+	of := u.Setup.VolumeOf
+	if of.Name.Text == "" {
+		return u.Setup.Volume
+	}
+	toks := []syntax.Token{{Kind: syntax.Word, Text: of.Name.Text, Span: of.Name.Span}}
+	if of.From.Text != "" {
+		toks = append([]syntax.Token{{Kind: syntax.Prefix, Text: of.From.Text, Span: of.From.Span}}, toks...)
+	}
+	v := b.numbers(b.s, toks)
+	if shapeOf(v) != "%" {
+		b.fail(of.Name.Span, "E109", "volume needs a percentage.", "Write volume 80%")
+		return ""
+	}
+	return v[0].Text
 }
 
 // fadeOf reads in 3 seconds or out 5 seconds.
@@ -143,7 +163,7 @@ func fadeOf(v []syntax.Token, in, out *timing.Rat) bool {
 func (c *compiler) roomAndFade(s *scope, x *syntax.Setting, room *string, in, out *timing.Rat) {
 	ok := false
 	if x.Word == "fade" {
-		ok = fadeOf(x.Values, in, out)
+		ok = fadeOf(c.numbers(s, x.Values), in, out)
 	} else if shapeOf(x.Values) == "w" && slices.Contains(ir.Rooms, x.Values[0].Text) {
 		*room, ok = x.Values[0].Text, true
 	}
@@ -185,7 +205,7 @@ func (b *builder) change(s *syntax.Setting, from, to int, only bool) {
 		}
 		return percent(v[0], 100)
 	}
-	v, ok := s.Values, false
+	v, ok := b.numbers(b.s, s.Values), false
 	if i := slices.IndexFunc(v, func(t syntax.Token) bool { return t.Is("to") }); i >= 0 {
 		if x.From, ok = read(v[:i]); ok {
 			x.To, ok = read(v[i+1:])
@@ -216,6 +236,7 @@ func (b *builder) changeSound(s *syntax.Setting, from, to int, only bool) {
 	}
 	x := changeAt{ir.Change{Player: p.ID, Word: s.Word}, from, to}
 	ok := false
+	s = &syntax.Setting{Span: s.Span, Player: s.Player, Word: s.Word, At: s.At, Values: b.numbers(b.s, s.Values)}
 	switch s.Word {
 	case "bass", "middle", "treble", "even", "room":
 		parts := [][]syntax.Token{s.Values}

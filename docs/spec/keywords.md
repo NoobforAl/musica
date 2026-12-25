@@ -35,7 +35,23 @@ Each of these is followed by `{ }`.
 | `use Violin as vi { label "Violin I" }` | Printed name; also `volume`, `pan`, `room`, `bass`, `middle`, `treble`, `even` and `effects` | 4 |
 | `players StringTrio` | In a composition: use the names from an ensemble | 5 |
 | `use "patterns/basic" as te` | Another file; then `te.Arpeggio(C4)` | 4 |
+| `use "patterns"` | Every file of a folder; then `basic.Arpeggio(C4)` | |
+| `use Arpeggio, tap from "patterns/basic"` | Only these names; then simply `Arpeggio(C4)` | |
 | `use "maria/oud"` | A package made by someone else | 9 |
+
+## Values with a name
+
+They stand at the top of a file. First the kind, then the name, then `=`. They never change.
+
+| Kind | Holds | Example | Use it as |
+|---|---|---|---|
+| `note` | One note | `note home = D3` | `home half`, `home + perfectFifth half` |
+| `notes` | Notes in a row, with or without lengths | `notes theme = D4 F4 A4 D5` | `theme`, `theme each quarter`, `theme up octave` |
+| `chord` | Notes together | `chord bright = D4 F#4 A4` | `chord bright half` |
+| `rhythm` | Lengths and rests | `rhythm tap = 1 1 1 1` | `C4 D4 E4 F4 each tap` |
+| `number` | A number or a percentage | `number fast = 140` | `tempo fast`, `vi. volume quiet` |
+
+**For some instruments only:** `notes riff for Guitar = E2 G2 A2 E2`. Drums always need it: `notes beat for DrumKit = kick hihat snare hihat`.
 
 ## About the piece
 
@@ -226,5 +242,5 @@ Units: `Hz` and `kHz`, `ms` and `seconds`, `cents`, and `%`.
 ## Names
 
 - Names of compositions, patterns and instruments **start with a capital**: `Arpeggio`.
-- Short names, pattern inputs and drums start with a small letter: `vi`, `root`, `kick`.
+- Short names, values, pattern inputs and drums start with a small letter: `vi`, `tap`, `root`, `kick`.
 - A name cannot be a word from this page, or look like a note or length, such as `A4` or `q`.

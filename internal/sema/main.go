@@ -124,7 +124,7 @@ func (r *mainReader) settings(x *syntax.Main) {
 			r.fail(e.Name.Span, "E214", "effects is written twice.", "Keep one of them.").Mark("the second").See(r.s.file, x.Effects[0].Name.Span, "the first")
 			break
 		}
-		r.m.Effects = sound.ReadEffects(e, sound.Fail(r.failHere))
+		r.m.Effects = sound.ReadEffects(r.withNumbers(r.s, e), sound.Fail(r.failHere))
 	}
 	b := &builder{compiler: r.compiler, s: r.s}
 	for _, st := range x.Settings {
@@ -369,6 +369,9 @@ func (r *mainReader) options(x *syntax.Play, p *ir.Play) {
 	seen := map[string]source.Span{}
 	for _, o := range x.Options {
 		word := o.Name.Text
+		if word != "after" { // which has the name of a piece
+			o = r.withNumbers(r.s, o)
+		}
 		id := word
 		if word == "fade" {
 			id += " " + o.Values[0].Text

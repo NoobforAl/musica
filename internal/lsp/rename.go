@@ -38,6 +38,7 @@ func (s *server) namesOf(f *file) *names {
 			}
 			return tree
 		})
+		w.list = s.inFolder(f)
 		f.names = w.names(f.name)
 	}
 	if len(f.names.tree.Decls) > 0 || f.before == nil {
@@ -62,6 +63,21 @@ func closed(f *syntax.File) *syntax.File {
 	}
 	src := f.Source
 	return syntax.Parse(source.New(src.Name, src.Text+strings.Repeat("\n}", open)), &diag.List{})
+}
+
+// inFolder lists the files of folders that a piece uses. A piece that was never saved has none.
+func (s *server) inFolder(f *file) func(folder, name string) []string {
+	if !f.saved {
+		return nil
+	}
+	return func(folder, name string) []string {
+		inside, err := filepath.Rel(folder, name)
+		if err != nil {
+			return nil
+		}
+		list, _ := studio.ListInside(folder, inside)
+		return list
+	}
 }
 
 func (s *server) at(f *file, p position) (mention, bool) {
@@ -132,6 +148,7 @@ type use struct {
 func (s *server) mentions(f *file, y symbol) (out []use, all bool) {
 	list, all := s.neighbours(f)
 	w := newWorld(2*maxFiles, s.reader(list))
+	w.list = s.inFolder(f)
 	for _, name := range list {
 		n := w.names(name)
 		if n == nil {
@@ -315,8 +332,8 @@ func unusable(k kind, to string, quoted bool) string {
 	}
 	if first := to[:1]; k == aPattern && first == strings.ToLower(first) {
 		return "The name of a pattern starts with a capital letter."
-	} else if k == anInput && first != strings.ToLower(first) {
-		return "The name of an input starts with a small letter."
+	} else if (k == anInput || k == aValue) && first != strings.ToLower(first) {
+		return "The name of " + map[kind]string{anInput: "an input", aValue: "a value"}[k] + " starts with a small letter."
 	}
 	return ""
 }
@@ -463,6 +480,8 @@ func outline(f *syntax.File) []symbolInfo {
 			out = append(out, e)
 		case *syntax.Pattern:
 			out = append(out, entry(d.Name, symbolFunction, "pattern", d.Span))
+		case *syntax.Named:
+			out = append(out, symbolInfo{Name: d.Name.Text, Detail: d.Kind.Text, Kind: symbolVariable, Range: rangeOf(src, d.Span), Selected: rangeOf(src, d.Name.Span)})
 		case *syntax.Instrument:
 			out = append(out, entry(d.Name, symbolClass, "instrument", d.Span))
 		case *syntax.Ensemble:

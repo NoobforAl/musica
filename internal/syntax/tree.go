@@ -22,20 +22,22 @@ type Name struct {
 type Decl interface{ decl() }
 
 type (
-	// Use is use Violin as vi { … } or use "file" as te.
+	// Use is use Violin as vi { … }, use "file" as te, use "folder" or use Motif from "file".
 	Use struct {
 		Span  source.Span
 		What  Name // the instrument, voice or file
 		File  bool
-		As    Name // empty if not written
+		Names []Name // what is taken from the file; none means all, behind its short name
+		As    Name   // empty if not written
 		Setup Setup
 	}
 	// Setup is how a player looks and sounds.
 	Setup struct {
-		Label  string
-		Volume string     // percent, or empty
-		Pan    []string   // such as left 30
-		Sound  []Property // room, bass, middle, treble and even
+		Label    string
+		Volume   string     // percent, or empty
+		VolumeOf Ref        // the name of a number, in place of Volume
+		Pan      []string   // such as left 30
+		Sound    []Property // room, bass, middle, treble and even
 	}
 	Composition struct {
 		Span source.Span
@@ -78,6 +80,23 @@ type (
 		Name    Name
 		Members []*Use
 	}
+	// Named is a value with a kind and a name: rhythm tap = 1 1 1 1.
+	Named struct {
+		Span   source.Span
+		Kind   Name // note, notes, chord, rhythm or number
+		Name   Name
+		For    []Name // the instruments that may use it; none means all
+		Items  []Item // of note, notes and chord
+		Beats  []Beat // of rhythm
+		Amount Token  // of number
+		Bad    bool   // a mistake in it was reported already
+	}
+	// Beat is one step of a rhythm.
+	Beat struct {
+		Rest   bool
+		Length Length
+		Times  int
+	}
 	// Property is a word with what follows it. Later phases give it a meaning.
 	Property struct {
 		Name   Name
@@ -92,6 +111,7 @@ func (*Pattern) decl()     {}
 func (*Main) decl()        {}
 func (*Instrument) decl()  {}
 func (*Ensemble) decl()    {}
+func (*Named) decl()       {}
 
 // Stmt is something inside a composition, section, part, repeat or pattern.
 type Stmt interface{ Where() source.Span }
@@ -217,18 +237,23 @@ type Item struct {
 	Text    *Name    // sung text beside a note
 	Name    Name     // CallItem, PluckItem, DynamicItem
 	Args    []Value  // CallItem
-	Changes []Change // CallItem
+	Changes []Change // CallItem, or a NoteItem that is the name of several notes
 	Items   []Item   // GroupItem, RepeatItem
 	Numbers []int    // PluckItem: strings; none means the whole chord
 	Count   int      // RepeatItem: times. SameItem: measure, or 0 for the last one
 	Length  *Length
+	Rhythm  *Ref // EachItem, in place of Length
 	Marks   []Name
 	With    string // loudness of this note only
 	Times   int    // x3, or 1
 }
 
+// Ref is the name of a value, with the file that it is from if one is written: te.tap.
+type Ref struct{ From, Name Name }
+
 // Pitch is D5, or a name with distances added.
 type Pitch struct {
+	From Name
 	Name Name
 	Add  []Distance
 }
@@ -236,17 +261,20 @@ type Pitch struct {
 // Distance is + perfectFifth or - 7.
 type Distance struct {
 	Down bool
+	From Name
 	Name Name
 }
 
 // Change is up perfectFifth, reversed and so on.
 type Change struct {
 	Word  Name
+	From  Name
 	Value Name
 }
 
 // Value is an input of a pattern.
 type Value struct {
+	From Name
 	Name Name
 	Text bool
 }

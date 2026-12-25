@@ -24,6 +24,7 @@ This page explains *why* the language looks as it does. For how to write it, see
 | By measure is the main way to write; by part is also supported | See everything that sounds together. Both are [views of one model](12-views-and-model.md) |
 | `use Violin as vi` | One word for instruments and files |
 | `pattern` covers reusable music and functions | One idea to learn |
+| `rhythm tap = 1 1 1 1`: the kind, the name, `=` | A small idea needs no block. The kind makes the line readable and mistakes clear |
 | `main` plays several compositions together | Each composition can still be played alone |
 | No `;`, `:` or `\|` | Not needed, and unfamiliar to many musicians |
 

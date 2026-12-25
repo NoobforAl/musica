@@ -13,6 +13,7 @@ import (
 
 	"muselang/internal/diag"
 	"muselang/internal/ir"
+	"muselang/internal/samples"
 	"muselang/internal/sema"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
@@ -23,13 +24,7 @@ const root = "../../"
 func compile(t *testing.T, name, text string) *ir.Music {
 	t.Helper()
 	diags := &diag.List{}
-	m := sema.Compile(syntax.Parse(source.New(name, text), diags), func(n string) (string, error) {
-		if strings.HasSuffix(n, ".ogg") {
-			return "12.000", nil // its length, as the studio says it
-		}
-		b, err := os.ReadFile(root + n)
-		return string(b), err
-	}, diags)
+	m := sema.Compile(syntax.Parse(source.New(name, text), diags), samples.Load(root), diags)
 	if diags.Errors() > 0 {
 		t.Fatal(text, diags.Sorted())
 	}

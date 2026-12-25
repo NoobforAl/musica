@@ -10,6 +10,7 @@ import (
 	"io"
 	"log"
 	"net/url"
+	"path"
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
@@ -609,6 +610,8 @@ func (s *server) location(f *source.File, at source.Span) location {
 	return location{s.address(f.Name), rangeOf(f, at)}
 }
 
+func here(c *studio.Checked) string { return c.File.Source.Name }
+
 // wayTo is the place in a file that leads to a mistake in another one: the pattern that was
 // used, or the line that uses the file, perhaps by way of others.
 func (s *server) wayTo(c *studio.Checked, d diag.Diagnostic) source.Span {
@@ -624,6 +627,9 @@ func (s *server) wayTo(c *studio.Checked, d diag.Diagnostic) source.Span {
 			inside, short := sema.InPackage(u.What.Text)
 			if strings.HasSuffix(d.File.Name, "/"+strings.TrimPrefix(u.What.Text, "./")+".muse") || short && strings.HasSuffix(d.File.Name, "/"+inside) {
 				return u.What.Span
+			}
+			if folder := path.Join(path.Dir(here(c)), u.What.Text) + "/"; strings.HasPrefix(d.File.Name, folder) {
+				first = u.What.Span
 			}
 		}
 	}

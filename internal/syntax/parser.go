@@ -224,13 +224,19 @@ func (p *parser) decl() Decl {
 			})
 			return e
 		}
+	case t.Kind == Word && kindWords[t.Text]:
+		if x := p.named(t); x != nil {
+			return x
+		}
 	case t.Kind == Bad:
 		p.skipLine()
+	case t.Kind == Word && p.isGiven(0):
+		return p.noKind(t)
 	case t.Is("measure") || t.Is("part") || t.Is("section") || settingWords[t.Text] && t.Kind == Word:
 		p.fail(t.Span, "E110", fmt.Sprintf("%q must be inside a composition.", t.Text), "Write composition Song { } around it.")
 		p.skipLine()
 	default:
-		p.unknownWord(t, set("use composition pattern main instrument ensemble"))
+		p.unknownWord(t, set("use composition pattern main instrument ensemble"), kindWords)
 	}
 	if p.tok().Is("}") {
 		p.i++
@@ -247,6 +253,9 @@ func (p *parser) use(t Token) *Use {
 		p.i++
 		u.File, u.What = true, Name{what.Text, what.Span}
 	case Word:
+		if t.Is("use") && (p.peek(1).Is(",") || p.peek(1).Is("from")) {
+			return p.useNames(u)
+		}
 		name, ok := p.player()
 		if !ok {
 			return nil
@@ -274,6 +283,36 @@ func (p *parser) use(t Token) *Use {
 	return u
 }
 
+// useNames reads what follows use in use Motif, tap from "patterns/basic".
+func (p *parser) useNames(u *Use) *Use {
+	const example = `use Motif, tap from "patterns/basic"`
+	for {
+		t := p.tok()
+		if t.Kind != Word {
+			p.missing(p.toks[p.i-1], "a name", example)
+			return nil
+		}
+		p.i++
+		u.Names = append(u.Names, Name{t.Text, t.Span})
+		if !p.tok().Is(",") {
+			break
+		}
+		p.i++
+	}
+	last := p.toks[p.i-1]
+	if !p.tok().Is("from") || p.peek(1).Kind != String {
+		p.fail(u.Span.To(last.Span), "E109", "The file of these names is missing.", "Write "+example)
+		p.skipLine()
+		return nil
+	}
+	file := p.peek(1)
+	p.i += 2
+	u.File, u.What = true, Name{file.Text, file.Span}
+	u.Span = u.Span.To(file.Span)
+	p.endLine()
+	return u
+}
+
 func (p *parser) setup() (s Setup) {
 	p.block("use", func() {
 		t := p.next()
@@ -285,6 +324,8 @@ func (p *parser) setup() (s Setup) {
 		case t.Is("volume") && v.Kind == Percent:
 			p.i++
 			s.Volume = v.Text
+		case t.Is("volume") && p.isName():
+			s.VolumeOf = p.ref()
 		case t.Is("pan") && (v.Is("left") || v.Is("right") || v.Is("center")):
 			p.i++
 			s.Pan = []string{v.Text}
@@ -391,10 +432,15 @@ func (p *parser) pattern(t Token) *Pattern {
 }
 
 func (p *parser) value() (Value, bool) {
+	from := p.from()
 	t := p.tok()
+	if from.Text != "" && t.Kind == Word {
+		p.i++
+		return Value{from, Name{t.Text, t.Span}, false}, true
+	}
 	if t.Kind == Word || t.Kind == Number || t.Kind == String {
 		p.i++
-		return Value{Name{t.Text, t.Span}, t.Kind == String}, true
+		return Value{Name: Name{t.Text, t.Span}, Text: t.Kind == String}, true
 	}
 	p.fail(t.Span, "E109", "An input is missing here.", "Write a note, a distance or a length.")
 	return Value{}, false
@@ -591,6 +637,11 @@ func (p *parser) stmt(owner string) Stmt {
 	if p.mixes() {
 		return p.setting()
 	}
+	if t.Kind == Word && kindWords[t.Text] && p.peek(1).Kind == Word && (p.peek(2).Is("=") || p.peek(2).Is("for")) {
+		p.fail(t.Span.To(p.peek(1).Span), "E110", fmt.Sprintf("%q must be at the top of the file, outside every block.", t.Text+" "+p.peek(1).Text), "Move this line above the "+map[bool]string{true: "pattern", false: "composition"}[owner == "pattern"]+".")
+		p.skipLine()
+		return nil
+	}
 	if t.Kind == Word {
 		structural := t.Text != "repeat" || p.repeatsMeasures()
 		if (blockWords[t.Text] || t.Text == "order") && !settingWords[t.Text] && structural && !inside[owner][t.Text] {
@@ -779,10 +830,13 @@ func (p *parser) setting() Stmt {
 		p.endLine()
 		return s
 	}
+	if t.Text == "tempo" {
+		return p.tempo(s, t)
+	}
 	// What each setting looks like: w word, s text, n number, / = signs.
 	shapes := map[string][]string{
 		"players": {"w"}, "language": {"w"}, "feel": {"w"}, "by": {"s"}, "meter": {"n/n"}, "key": {"ww"},
-		"pickup": {"w", "n"}, "tempo": {"n", "nwn", "w=n", "w=nwn", "n=n", "n=nwn"},
+		"pickup": {"w", "n"},
 	}
 	shape := ""
 	for n := 0; ; n++ {
@@ -801,11 +855,11 @@ func (p *parser) setting() Stmt {
 	}
 	example := map[string]string{
 		"players": "players StringTrio", "language": "language Latin", "feel": "feel natural", "by": `by "W. A. Mozart"`,
-		"meter": "meter 3/4", "key": "key D minor", "pickup": "pickup quarter", "tempo": "tempo 90",
+		"meter": "meter 3/4", "key": "key D minor", "pickup": "pickup quarter",
 	}[t.Text]
 	what := map[string]string{
 		"players": "the name of an ensemble", "language": "the name of a language", "feel": "natural or swing", "by": "a text",
-		"meter": "two numbers", "key": "a note and major or minor", "pickup": "a length", "tempo": "a number",
+		"meter": "two numbers", "key": "a note and major or minor", "pickup": "a length",
 	}[t.Text]
 	for range fits {
 		s.Values = append(s.Values, p.next())
@@ -813,13 +867,42 @@ func (p *parser) setting() Stmt {
 	v := s.Values
 	wrong := fits == 0 ||
 		t.Text == "key" && (!v[1].Is("major") && !v[1].Is("minor")) ||
-		(t.Text == "tempo" && fits > 1 && v[1].Is("=") || t.Text == "pickup") && v[0].Kind == Word && !IsLength(v[0].Text) ||
-		t.Text == "tempo" && (fits == 3 && v[1].Kind == Word && !v[1].Is("to") || fits == 5 && !v[3].Is("to"))
+		t.Text == "pickup" && v[0].Kind == Word && !IsLength(v[0].Text)
 	if wrong {
 		p.missing(t, what, example)
 		return nil
 	}
 	s.Span = t.Span.To(v[len(v)-1].Span)
+	return s
+}
+
+// tempo reads tempo 90, tempo half = 90 and tempo 90 to 60. A number can be the name of one.
+func (p *parser) tempo(s *Setting, t Token) Stmt {
+	ok := true
+	amount := func() {
+		from, n := p.i, p.tok()
+		if n.Kind == Number {
+			p.i++
+		} else if ok = ok && p.isName(); ok {
+			p.ref()
+		}
+		s.Values = append(s.Values, p.toks[from:p.i]...)
+	}
+	if n := p.tok(); p.peek(1).Is("=") {
+		ok = n.Kind == Number || n.Kind == Word && IsLength(n.Text)
+		s.Values = append(s.Values, n, p.peek(1))
+		p.i += 2
+	}
+	amount()
+	if ok && p.tok().Is("to") {
+		s.Values = append(s.Values, p.next())
+		amount()
+	}
+	if !ok {
+		p.missing(t, "a number", "tempo 90")
+		return nil
+	}
+	s.Span = t.Span.To(s.Values[len(s.Values)-1].Span)
 	return s
 }
 
@@ -1014,7 +1097,7 @@ func (p *parser) item() (it Item, ok bool) {
 		it.Kind = RestItem
 	case t.Text == "chord":
 		it.Kind = ChordItem
-		for w := p.tok(); w.Kind == Word && !IsLength(w.Text) && !markWords[w.Text] && !lineWords[w.Text] && !timesForm.MatchString(w.Text); w = p.tok() {
+		for w := p.tok(); w.Kind == Prefix && p.isName() || w.Kind == Word && !IsLength(w.Text) && !markWords[w.Text] && !lineWords[w.Text] && !timesForm.MatchString(w.Text); w = p.tok() {
 			if r, _ := utf8.DecodeRuneInString(w.Text); unicode.IsUpper(r) && !p.isPitch(w) {
 				break
 			}
@@ -1067,7 +1150,11 @@ func (p *parser) item() (it Item, ok bool) {
 		return it, true
 	case t.Text == "each":
 		it.Kind = EachItem
-		if it.Length = p.length(); it.Length == nil {
+		if it.Length = p.length(); it.Length == nil && p.isName() {
+			ref := p.ref()
+			it.Rhythm = &ref
+			it.Span = it.Span.To(ref.Name.Span)
+		} else if it.Length == nil {
 			p.missing(t, "a length", "C4 D4 each eighth")
 			return it, false
 		}
@@ -1131,6 +1218,9 @@ func (p *parser) item() (it Item, ok bool) {
 			p.i++
 			it.Text = &Name{s.Text, s.Span}
 		}
+		if !p.changes(&it) { // the name can stand for several notes
+			return it, false
+		}
 	}
 	it.Length = p.length()
 	p.marks(&it)
@@ -1175,20 +1265,23 @@ func (p *parser) isPitch(t Token) bool {
 }
 
 func (p *parser) pitch() (Pitch, bool) {
+	from := p.from()
 	t := p.next()
 	if badOctave(t.Text) {
 		p.fail(t.Span, "E108", t.Text+" is too high to exist.", "The number after a note is the octave, 0 to 9. For a length, leave a space: C4 2.")
 		return Pitch{}, false
 	}
-	x := Pitch{Name: Name{t.Text, t.Span}}
+	x := Pitch{From: from, Name: Name{t.Text, t.Span}}
 	for p.tok().Is("+") || p.tok().Is("-") {
-		sign, w := p.next(), p.tok()
+		sign := p.next()
+		from := p.from()
+		w := p.tok()
 		if w.Kind != Word && w.Kind != Number {
 			p.missing(sign, "a distance", "root + perfectFifth")
 			return x, false
 		}
 		p.i++
-		x.Add = append(x.Add, Distance{sign.Text == "-", Name{w.Text, w.Span}})
+		x.Add = append(x.Add, Distance{sign.Text == "-", from, Name{w.Text, w.Span}})
 	}
 	return x, true
 }
@@ -1214,14 +1307,20 @@ func (p *parser) call(it *Item) bool {
 		}
 		it.Span = it.Span.To(p.next().Span)
 	}
+	return p.changes(it)
+}
+
+// changes reads up perfectFifth, reversed and so on.
+func (p *parser) changes(it *Item) bool {
 	for {
 		t := p.tok()
-		if t.Kind != Word || !set("up down reversed mirrored stretched")[t.Text] {
+		if t.Kind != Word || !changeWords[t.Text] {
 			return true
 		}
 		p.i++
 		c := Change{Word: Name{t.Text, t.Span}}
 		if t.Text != "reversed" {
+			c.From = p.from()
 			v := p.tok()
 			if v.Kind != Word && v.Kind != Number {
 				p.missing(t, "a value", map[string]string{"mirrored": "Motif mirrored D4", "stretched": "Motif stretched 2"}[t.Text])

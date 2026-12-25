@@ -15,7 +15,7 @@ For whoever builds the compiler. Musicians do not need this page.
 | Percent | 0 to 100, for `volume` and `pan` | `80%` |
 | Text | Unicode | `"Süssmayr"` |
 
-A pattern's input is a pitch, distance, length or text. The way it is used decides which one it needs.
+A pattern's input is a pitch, distance, length, text or a [value with a name](#values-with-a-name). The way it is used decides which one it needs.
 
 ## Pitch
 
@@ -97,8 +97,19 @@ Positions and lengths use 64-bit fractions. Every calculation checks for overflo
 
 1. Order in a file does not matter: `main` can play a composition written below it.
 2. Short names from `use` cover the whole file. Pattern inputs cover their pattern and win over other names.
-3. **In a line, a small-letter word must be a pattern input or a drum of that instrument.** Anything else is an error. Without this rule, `C4 quater` would quietly play C4 and then look for a drum called "quater".
+3. **In a line, a small-letter word must be a pattern input, the name of a value or a drum of that instrument.** Anything else is an error. Without this rule, `C4 quater` would quietly play C4 and then look for a drum called "quater".
 4. A pattern may use other patterns, in any order, but never itself, directly or through another.
+
+### Values with a name
+
+1. A value belongs to its file and never changes. `rhythm tap = 1 1 1 1` can stand above or below its uses.
+2. A name stands for exactly what is written behind the `=`. The octave of a `note` without a number comes from the place of use; `notes` start in the usual octave of the instrument, like a pattern.
+3. `each tap` gives the lengths to the notes without one, in order. When the rhythm ends, it starts again. A rest in it becomes a rest before the next note. Rests at its end belong to it, so they follow the last note.
+4. Beats in a rhythm count in the meter of the place that uses it: `1` is a quarter in 4/4 and an eighth in 6/8.
+5. If all `notes` of a value have lengths, it behaves like a pattern. If not, each note takes part in the line like any other.
+6. An input of a pattern wins over a value with the same name.
+7. `for Guitar` allows a Guitar, instruments made from it, and those with the same strings. For drums, the same drums count.
+8. From another file, a value needs that file's short name, `te.tap`, or `use tap from "file"`.
 
 ## Not decided yet
 

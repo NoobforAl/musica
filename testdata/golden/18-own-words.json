@@ -1,0 +1,944 @@
+{
+ "pieces": [
+  {
+   "name": "Question and Answer",
+   "changes": [
+    {
+     "player": "dr",
+     "word": "volume",
+     "from": 0.6,
+     "to": 0.6,
+     "at": "0"
+    }
+   ],
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 3,
+      "start": "2",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 4,
+      "start": "3",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "104",
+      "to": "104",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "D minor"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 4
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "dr",
+     "instrument": "DrumKit"
+    },
+    {
+     "id": "fl",
+     "instrument": "Flute"
+    },
+    {
+     "id": "pf",
+     "instrument": "Piano"
+    }
+   ],
+   "cells": [
+    {
+     "player": "dr",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "kick",
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "hihat",
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "snare",
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 24
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "hihat",
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 24
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "fl",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mf"
+        },
+        {
+         "kind": "instance",
+         "pattern": "question",
+         "body": {
+          "kind": "note",
+          "pitches": [
+           "D4"
+          ],
+          "length": "3/8",
+          "origin": {
+           "file": "examples/ideas/melody.muse",
+           "line": 4
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 22
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "question",
+         "body": {
+          "kind": "note",
+          "pitches": [
+           "F4"
+          ],
+          "length": "1/8",
+          "origin": {
+           "file": "examples/ideas/melody.muse",
+           "line": 4
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 22
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "question",
+         "body": {
+          "kind": "note",
+          "pitches": [
+           "A4"
+          ],
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/melody.muse",
+           "line": 4
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 22
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "question",
+         "body": {
+          "kind": "note",
+          "pitches": [
+           "D5"
+          ],
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/melody.muse",
+           "line": 4
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 22
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "pf",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3",
+          "F3",
+          "A3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 23
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "dr",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "kick",
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 29
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "hihat",
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 29
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "snare",
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 29
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "hihat",
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 29
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "fl",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "answer",
+         "body": {
+          "kind": "note",
+          "pitches": [
+           "C5"
+          ],
+          "length": "3/8",
+          "origin": {
+           "file": "examples/ideas/melody.muse",
+           "line": 5
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "answer",
+         "body": {
+          "kind": "note",
+          "pitches": [
+           "A4"
+          ],
+          "length": "1/8",
+          "origin": {
+           "file": "examples/ideas/melody.muse",
+           "line": 5
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "answer",
+         "body": {
+          "kind": "note",
+          "pitches": [
+           "F4"
+          ],
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/melody.muse",
+           "line": 5
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "answer",
+         "body": {
+          "kind": "note",
+          "pitches": [
+           "D4"
+          ],
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/melody.muse",
+           "line": 5
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 27
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "pf",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G3",
+          "B3",
+          "D4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 28
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "dr",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "kick",
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "hihat",
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "snare",
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "hihat",
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 34
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "fl",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "question",
+         "changes": [
+          "up perfectFourth"
+         ],
+         "body": {
+          "kind": "note",
+          "pitches": [
+           "G4"
+          ],
+          "length": "3/8",
+          "origin": {
+           "file": "examples/ideas/melody.muse",
+           "line": 4
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "question",
+         "changes": [
+          "up perfectFourth"
+         ],
+         "body": {
+          "kind": "note",
+          "pitches": [
+           "Bb4"
+          ],
+          "length": "1/8",
+          "origin": {
+           "file": "examples/ideas/melody.muse",
+           "line": 4
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "question",
+         "changes": [
+          "up perfectFourth"
+         ],
+         "body": {
+          "kind": "note",
+          "pitches": [
+           "D5"
+          ],
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/melody.muse",
+           "line": 4
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 32
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "question",
+         "changes": [
+          "up perfectFourth"
+         ],
+         "body": {
+          "kind": "note",
+          "pitches": [
+           "G5"
+          ],
+          "length": "1/4",
+          "origin": {
+           "file": "examples/ideas/melody.muse",
+           "line": 4
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 32
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "pf",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Rocking",
+         "args": [
+          "root=D3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "D3"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/ideas/melody.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/ideas/melody.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D4"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/ideas/melody.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/ideas/melody.muse",
+               "line": 12
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 33
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "dr",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "kick",
+          "length": "1/8",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "hihat",
+          "length": "1/8",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "snare",
+          "length": "1/8",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "hihat",
+          "length": "1/8",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "kick",
+          "length": "1/8",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "hihat",
+          "length": "1/8",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "snare",
+          "length": "1/8",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "groove",
+         "body": {
+          "kind": "note",
+          "drum": "hihat",
+          "length": "1/8",
+          "origin": {
+           "file": "examples/ideas/rhythm.muse",
+           "line": 6
+          }
+         },
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 39
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "fl",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 37
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "pf",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3",
+          "F3",
+          "A3"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/18-own-words.muse",
+          "line": 38
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    }
+   ],
+   "loudness": [
+    {
+     "word": "mf",
+     "player": "fl",
+     "from": "0",
+     "to": "4",
+     "narrow": 4
+    }
+   ]
+  }
+ ]
+}

@@ -332,10 +332,10 @@ const drums = [...drumsGo.matchAll(/"(?<drum>\w+)":/g)].map((m) => m.groups.drum
 // Words the compiler accepts only in one place, so words.go does not list them.
 const placeWords =
 	'left right center in out cut seconds ms measures like based woman man high middle low ' +
-	'fretted keyboard bowed wind drums singer none small hall church natural swing kHz second cent';
+	'from fretted keyboard bowed wind drums singer none small hall church natural swing kHz second cent';
 
 test('every compiler word has a colour, and only in its place', async () => {
-	const { option, make, setup, synth, synthValue, effect, effectValue, ...anywhere } =
+	const { kind, option, make, setup, synth, synthValue, effect, effectValue, ...anywhere } =
 		compilerWords;
 	assert.ok(
 		option && make && distances.length === 11,
@@ -343,6 +343,13 @@ test('every compiler word has a colour, and only in its place', async () => {
 	);
 	for (const word of [...Object.values(anywhere).flat(), ...distances]) {
 		assert.notEqual(await colourOf(word), plain, `${word} has no colour`);
+	}
+	for (const word of kind) {
+		const found = await colours(`${word} idea = C4`);
+		assert.deepEqual(found.slice(0, 2), [
+			[word, control],
+			['idea', 'variable.other.constant'],
+		]);
 	}
 	const taken = new Set([...Object.values(anywhere).flat(), ...distances]);
 	for (const [words, block] of [
@@ -405,14 +412,22 @@ test('the grammar has no words that the compiler does not know', () => {
 
 // ---- The examples ----
 
+// The names that a file gives to its own values.
+function valuesOf(source) {
+	const kinds = /^(?:note|notes|chord|rhythm|number)\s+(?<name>\w+)/gm;
+	return [...source.matchAll(kinds)].map((m) => m.groups.name);
+}
+
 const examples = fs
 	.readdirSync(path.join(root, 'examples'), { recursive: true })
 	.filter((f) => f.endsWith('.muse'));
 
+const allValues = examples.flatMap((file) => valuesOf(read(root, 'examples', file)));
+
 for (const file of examples) {
 	test(`example ${file.replaceAll('\\', '/')}: only names are left without a colour`, async () => {
 		const source = read(root, 'examples', file);
-		const names = new Set();
+		const names = new Set(allValues);
 		for (const m of source.matchAll(/\bas\s+(?<name>\w+)/g)) {
 			names.add(m.groups.name);
 		}

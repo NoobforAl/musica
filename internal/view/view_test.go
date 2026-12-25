@@ -5,17 +5,13 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"muselang/internal/samples"
 )
 
 const root = "../../"
 
-func load(n string) (string, error) {
-	if strings.HasSuffix(n, ".ogg") {
-		return "12.000", nil // its length, as the studio says it
-	}
-	b, err := os.ReadFile(root + n)
-	return string(b), err
-}
+var load = samples.Load(root)
 
 // Every example can be turned to both views and back. After the first time the text stays
 // the same.

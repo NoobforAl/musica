@@ -1162,3 +1162,190 @@ help: Did you mean "Mix"?
   = more: muse explain E221
 
 
+error[E104]: Muse does not use the sign :=.
+ --> test.muse:1:12
+  |
+1 | rhythm tap := 1 1 1 1
+  |            ^^
+  |
+help: Write = alone.
+  |
+1 | rhythm tap = 1 1 1 1
+  |            +
+  |
+  = more: muse explain E104
+
+
+error[E223]: The kind of tap is missing.
+ --> test.muse:1:1
+  |
+1 | tap = 1 1 1 1
+  | ^^^
+  |
+help: Write rhythm tap = …
+  |
+1 | rhythm tap = 1 1 1 1
+  | +++++++
+  |
+  = more: muse explain E223
+
+
+error[E224]: tap is a rhythm, which needs lengths and rests, such as quarter eighth eighth.
+ --> test.muse:1:14
+  |
+1 | rhythm tap = C4 D4
+  |              ^^
+  |
+help: If you mean this, change its kind: notes tap = …
+  |
+1 | notes tap = C4 D4
+  | +++++
+  |
+  = more: muse explain E224
+
+
+error[E224]: tap has only rests, so no note would ever sound.
+ --> test.muse:1:8
+  |
+1 | rhythm tap = rest quarter
+  |        ^^^
+  |
+help: Add a length without rest.
+  = more: muse explain E224
+
+
+error[E226]: tap is a rhythm, but a note belongs here.
+ --> test.muse:5:17
+  |
+1 | rhythm tap = 1 1 1 1
+  | ---------- made here
+...
+5 |     measure 1 { tap }
+  |                 ^^^
+  |
+help: Write each before it, after the notes: C4 D4 E4 F4 each tap
+  = more: muse explain E226
+
+
+error[E226]: bright is a chord, but a note belongs here.
+ --> test.muse:5:17
+  |
+1 | chord bright = D4 F#4 A4
+  | ------------ made here
+...
+5 |     measure 1 { bright whole }
+  |                 ^^^^^^
+  |
+help: Write chord before it: chord bright half
+  |
+5 |     measure 1 { chord bright whole }
+  |                 ++++++
+  |
+  = more: muse explain E226
+
+
+error[E227]: riff is only for Guitar, and Piano plays here.
+ --> test.muse:5:17
+  |
+1 | notes riff for Guitar = E3 G3 A3 E3
+  |                ------ only for Guitar
+...
+5 |     measure 1 { riff }
+  |                 ^^^^ used by Piano
+  |
+help: Choose another value, or add Piano after for.
+  = more: muse explain E227
+
+
+error[E228]: beat has drums, so only a drum instrument can play it.
+ --> test.muse:1:7
+  |
+1 | notes beat = kick snare
+  |       ^^^^
+  |
+help: Write who it is for: notes beat for DrumKit = …
+  |
+1 | notes beat for DrumKit = kick snare
+  |           ++++++++++++
+  |
+  = more: muse explain E228
+
+
+error[E229]: theme has several notes, so it is not clear what quarter is for.
+ --> test.muse:5:23
+  |
+5 |     measure 1 { theme quarter }
+  |                       ^^^^^^^
+  |
+help: For each note: theme each quarter. For all of them together: { theme } quarter.
+  = more: muse explain E229
+
+
+error[E110]: "up" changes several notes, but home is one note.
+ --> test.muse:5:22
+  |
+5 |     measure 1 { home up octave whole }
+  |                      ^^
+  |
+help: For one note, write home + octave
+  = more: muse explain E110
+
+
+error[E110]: "rhythm tap" must be at the top of the file, outside every block.
+ --> test.muse:3:5
+  |
+3 |     rhythm tap = 1 1 1 1
+  |     ^^^^^^^^^^
+  |
+help: Move this line above the composition.
+  = more: muse explain E110
+
+
+error[E107]: Muse does not know the length "tab".
+ --> test.muse:5:34
+  |
+5 |     measure 1 { C4 D4 E4 F4 each tab }
+  |                                  ^^^
+  |
+help: Did you mean tap?
+  |
+5 |     measure 1 { C4 D4 E4 F4 each tap }
+  |                                  +++
+  |
+  = more: muse explain E107
+
+
+error[E251]: The value again uses itself, so it would never end.
+ --> test.muse:1:18
+  |
+1 | notes again = C4 again
+  |                  ^^^^^
+  |
+help: Write its notes in full.
+  = more: muse explain E251
+
+
+error[E225]: The file "examples/patterns/basic" has nothing called Arpegio.
+ --> test.muse:1:5
+  |
+1 | use Arpegio from "examples/patterns/basic"
+  |     ^^^^^^^
+  |
+help: Did you mean Arpeggio?
+  |
+1 | use Arpeggio from "examples/patterns/basic"
+  |     ++++++++
+  |
+  = more: muse explain E225
+
+
+error[E230]: "examples/patterns" is a folder, so it cannot have one short name.
+ --> test.muse:1:28
+  |
+1 | use "examples/patterns" as te
+  |                            ^^
+  |
+help: Leave out as te. Each file keeps its own name, such as basic.
+  = more: muse explain E230
+
+

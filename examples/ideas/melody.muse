@@ -1,0 +1,13 @@
+// Small ideas that several pieces can use.
+note home = D4
+
+notes question = D4 F4 A4 D5
+notes answer = C5 A4 F4 D4
+
+chord dark = D3 F3 A3
+chord bright = G3 B3 D4
+
+// The left hand rocks between a low note and one above it.
+pattern Rocking(root) {
+    root  root + perfectFifth  root + octave  root + perfectFifth  each quarter
+}

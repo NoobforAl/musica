@@ -9,6 +9,8 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
+	"strings"
 
 	"muselang/internal/diag"
 	"muselang/internal/ir"
@@ -62,8 +64,47 @@ func readUsed(piece, other string) (string, error) {
 	if isSound(other) {
 		return lengthOf(filepath.Dir(piece), inside)
 	}
+	if strings.HasSuffix(other, "/") {
+		names, err := ListInside(filepath.Dir(piece), inside)
+		return strings.Join(names, "\n"), err
+	}
 	return ReadInside(filepath.Dir(piece), inside)
 }
+
+// ListInside gives the .muse files directly in a folder, in alphabetical order. The folder is
+// inside another one that may come from someone else, so links must not lead out of that.
+func ListInside(folder, name string) (names []string, err error) {
+	root, err := os.OpenRoot(folder)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = root.Close() }()
+	if info, err := root.Stat(name); err != nil || !info.IsDir() {
+		return nil, errors.New("this is not a folder")
+	}
+	f, err := root.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+	list, err := f.Readdirnames(mostNames)
+	if err != nil && !errors.Is(err, io.EOF) {
+		return nil, err
+	}
+	for _, n := range list {
+		if !strings.HasSuffix(n, ".muse") || strings.HasPrefix(n, ".") || strings.ContainsAny(n, "\r\n") {
+			continue
+		}
+		if info, err := root.Stat(filepath.Join(name, n)); err == nil && info.Mode().IsRegular() {
+			names = append(names, n)
+		}
+	}
+	slices.Sort(names)
+	return names, nil
+}
+
+// mostNames is how many files of a folder are looked at.
+const mostNames = 10_000
 
 // maxFile is the most bytes of a file that another file uses. Music is much smaller.
 const maxFile = 8 << 20

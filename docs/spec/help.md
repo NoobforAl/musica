@@ -181,7 +181,7 @@ composition Song {
 
 ## use
 
-Gives an instrument or a singer a short name, or brings in patterns from another file.
+Gives an instrument or a singer a short name, or brings in patterns and values from another file or a whole folder.
 
 ```muse
 use Violin as violin1
@@ -189,6 +189,95 @@ use Violin as violin1
 composition Song {
     measure 1 { violin1. D5 half  A4 half }
 }
+```
+
+## note in top
+
+One note with a name of its own. Use the name wherever a note can stand. The name starts with a small letter.
+
+```muse
+note home = D4
+
+composition Song {
+    instrument Piano
+    measure 1 { home half  home + perfectFifth half }
+}
+```
+
+## notes in top
+
+Several notes with a name, with or without lengths. Then use only the name, or add each and a length. With for, only some instruments may play them.
+
+```muse
+notes theme = D4 F4 A4 D5
+
+composition Song {
+    instrument Piano
+    measure 1 { theme each quarter }
+    measure 2 { theme up octave }
+}
+```
+
+## chord in top
+
+Notes that sound together, with a name. Write chord before the name to play them.
+
+```muse
+chord bright = D4 F#4 A4
+
+composition Song {
+    instrument Piano
+    measure 1 { chord bright whole }
+}
+```
+
+## rhythm in top
+
+Lengths and rests with a name. Write it after each: the notes get these lengths in order, and the rhythm starts again when there are more notes.
+
+```muse
+rhythm skipping = quarter. eighth quarter quarter
+
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 E4 F4 each skipping }
+}
+```
+
+## number in top
+
+A number or a percentage with a name, for the tempo, a volume or a distance.
+
+```muse
+number fast = 140
+
+composition Song {
+    instrument Piano
+    tempo fast
+    measure 1 { C4 D4 E4 F4 }
+}
+```
+
+## for in top
+
+Only these instruments may use the value. Drums always need it.
+
+```muse
+notes beat for DrumKit = kick hihat snare hihat
+use DrumKit as dr
+
+composition Song {
+    measure 1 { dr. beat each quarter }
+}
+```
+
+## from in top
+
+Takes single names from another file, so that they need no short name before them: use Arpeggio, tap from "patterns/basic".
+
+```muse
+// use Arpeggio, tap from "patterns/basic"
+use Violin as vi
 ```
 
 ## as

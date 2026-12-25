@@ -64,6 +64,13 @@ var Tones = []string{"struck", "plucked", "bowed", "blown", "reed", "brass", "or
 // Unpitched reports whether the instrument uses drum names in place of pitches.
 func (i *Instrument) Unpitched() bool { return i.Kind == Kit }
 
+// Same reports whether another instrument has the same strings or drums, so that music for one
+// is music for the other.
+func (i *Instrument) Same(x *Instrument) bool {
+	return i != nil && x != nil && i.Kind == x.Kind &&
+		(len(i.Open) > 0 && slices.Equal(i.Open, x.Open) || len(i.Drums) > 0 && slices.Equal(i.Drums, x.Drums))
+}
+
 // Parts are the sounds that play together: the layers, or the instrument itself.
 func (i *Instrument) Parts() []*Instrument {
 	if len(i.Layers) == 0 {

@@ -17,7 +17,8 @@ import (
 // Load reads another source file, for use "patterns/basic". The name is a path with
 // slashes that begins like the name of the main file. The compiler refuses names that leave
 // its folder; Load must refuse links that do. For a sound file, Load does not return the
-// content but its length in seconds, such as 12.5.
+// content but its length in seconds, such as 12.5. For a folder, whose name then ends with a
+// slash, it returns the names of the .muse files in it, one on each line.
 type Load func(name string) (string, error)
 
 // Compile turns a syntax tree into music. Mistakes go to diags; the result is only
@@ -66,8 +67,10 @@ type compiler struct {
 type scope struct {
 	file      *source.File
 	uses      map[string]*syntax.Use
-	files     map[string]map[string]*pattern
+	files     map[string]*scope // by short name; nil if the file could not be read
+	nameless  []string          // files of a used folder that cannot be a short name
 	patterns  map[string]*pattern
+	values    map[string]*value
 	made      map[string]*instrument.Instrument // instruments made in this file
 	blocks    map[string]*syntax.Instrument
 	ensembles map[string]*syntax.Ensemble
@@ -76,6 +79,7 @@ type scope struct {
 type pattern struct {
 	*syntax.Pattern
 	scope *scope
+	lost  bool               // its file could not be read, and that was reported
 	open  bool               // being worked out, to notice patterns that use themselves
 	done  map[string]ir.Node // finished bodies, so equal uses share one
 }
@@ -104,8 +108,8 @@ var shortNames = map[string]string{
 func (c *compiler) scope(f *syntax.File) *scope {
 	c.sources[f.Source.Name] = f.Source
 	s := &scope{
-		file: f.Source, uses: map[string]*syntax.Use{}, files: map[string]map[string]*pattern{},
-		patterns: map[string]*pattern{}, made: map[string]*instrument.Instrument{}, blocks: map[string]*syntax.Instrument{}, ensembles: map[string]*syntax.Ensemble{},
+		file: f.Source, uses: map[string]*syntax.Use{}, files: map[string]*scope{},
+		patterns: map[string]*pattern{}, values: map[string]*value{}, made: map[string]*instrument.Instrument{}, blocks: map[string]*syntax.Instrument{}, ensembles: map[string]*syntax.Ensemble{},
 	}
 	// Names can be used above the place where they are made, so collect them first.
 	for _, d := range f.Decls {
@@ -116,6 +120,8 @@ func (c *compiler) scope(f *syntax.File) *scope {
 			}
 		case *syntax.Ensemble:
 			s.ensembles[d.Name.Text] = d
+		case *syntax.Named:
+			s.addValue(c, d)
 		case *syntax.Pattern:
 			if old := s.patterns[d.Name.Text]; old != nil {
 				s.fail(c, d.Name.Span, "E202", fmt.Sprintf("%q is already a pattern, from line %d.", d.Name.Text, s.file.Line(old.Span.Start)), "Choose another name.").Mark("the second").See(s.file, old.Name.Span, "the first")
@@ -292,28 +298,40 @@ func (c *compiler) read(name string) (string, bool) {
 
 func (c *compiler) useFile(s *scope, u *syntax.Use) {
 	if !InFolder(u.What.Text) {
-		s.files[nickname(u)] = nil
+		if len(u.Names) == 0 {
+			s.files[nickname(u)] = nil
+		}
+		c.lost(s, u)
 		s.fail(c, u.What.Span, "E209", "Muse only uses files in the folder of this piece, or in folders inside it.", "Copy the file there, then write its name: use \"patterns/basic\"")
 		return
 	}
 	name := path.Join(path.Dir(strings.ReplaceAll(s.file.Name, "\\", "/")), u.What.Text+".muse")
 	nick := nickname(u)
-	s.files[nick] = nil // until it is read
+	if len(u.Names) == 0 {
+		s.files[nick] = nil // until it is read
+	}
 	if _, known := c.texts[name]; !known && len(c.loaded)+len(c.loading) >= maxFiles {
 		if !c.full {
 			s.fail(c, u.What.Span, "E802", "This piece uses too many files.", fmt.Sprintf("Muse allows %d. Check whether files use each other.", maxFiles))
 		}
 		c.full = true
+		c.lost(s, u)
 		return
 	}
+	own := name
 	name, text, ok := c.find(s, u, name)
+	if c.useFolder(s, u, own, ok) {
+		return
+	}
 	if c.loading[name] {
 		s.fail(c, u.What.Span, "E205", "These files use each other in a circle.", "Move what both need into a third file.")
+		c.lost(s, u)
 		return
 	}
 	other := c.loaded[name]
 	if other == nil {
 		if !ok {
+			c.lost(s, u)
 			help := "The place is counted from the file you are writing."
 			if _, short := InPackage(u.What.Text); short {
 				help += " For a package, run: muse package fetch"
@@ -323,12 +341,27 @@ func (c *compiler) useFile(s *scope, u *syntax.Use) {
 			s.fail(c, u.What.Span, "E205", fmt.Sprintf("There is no file \"%s.muse\".", u.What.Text), help)
 			return
 		}
-		c.loading[name] = true
-		other = c.scope(syntax.Parse(source.New(name, text), c.diags))
-		delete(c.loading, name)
-		c.loaded[name] = other
+		other = c.open(name, text)
 	}
-	s.files[nick] = other.patterns
+	if len(u.Names) > 0 {
+		c.take(s, u, other)
+		return
+	}
+	s.files[nick] = other
+	s.join(other)
+}
+
+// open reads the names of a file.
+func (c *compiler) open(name, text string) *scope {
+	c.loading[name] = true
+	other := c.scope(syntax.Parse(source.New(name, text), c.diags))
+	delete(c.loading, name)
+	c.loaded[name] = other
+	return other
+}
+
+// join gives a file the instruments and ensembles of another one. They need no short name.
+func (s *scope) join(other *scope) {
 	for n, e := range other.ensembles {
 		if s.ensembles[n] == nil {
 			s.ensembles[n] = e
@@ -371,6 +404,8 @@ func (c *compiler) music(f *syntax.File, s *scope) *ir.Music {
 			m.Pieces = append(m.Pieces, c.piece(s, x, on[x.Name.Text]))
 		case *syntax.Pattern:
 			c.checkPattern(s.patterns[x.Name.Text])
+		case *syntax.Named:
+			c.checkValue(s.values[x.Name.Text])
 		}
 	}
 	if main != nil {

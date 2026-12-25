@@ -126,6 +126,8 @@ func (o other) inside() string {
 			made = append(made, d.Name.Text)
 		case *syntax.Pattern:
 			made = append(made, head(d))
+		case *syntax.Named:
+			made = append(made, d.Name.Text)
 		}
 	}
 	if len(made) > 6 {

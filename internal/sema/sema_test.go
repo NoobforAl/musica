@@ -12,6 +12,7 @@ import (
 
 	"muselang/internal/diag"
 	"muselang/internal/ir"
+	"muselang/internal/samples"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
 )
@@ -21,13 +22,7 @@ const root = "../../"
 func compile(name, text string) (*ir.Music, *diag.List) {
 	diags := &diag.List{}
 	f := syntax.Parse(source.New(name, text), diags)
-	m := Compile(f, func(n string) (string, error) {
-		if strings.HasSuffix(n, ".ogg") {
-			return "12.000", nil // its length, as the studio says it
-		}
-		b, err := os.ReadFile(root + n)
-		return string(b), err
-	}, diags)
+	m := Compile(f, samples.Load(root), diags)
 	return m, diags
 }
 

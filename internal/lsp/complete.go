@@ -161,6 +161,12 @@ func (s *server) complete(f *file, p position) any {
 	}
 	block := x.block()
 	switch {
+	case block == "" && len(x.line) > 0 && syntax.IsKind(x.line[0].Text):
+		n.offerForValue(l, x)
+	case block == "" && len(x.line) > 1 && x.line[0].Is("use") && (before.Is(",") || before.Kind == syntax.Word && x.before(2).Is(",")):
+		if before.Kind == syntax.Word {
+			l.add("1", kindKeyword, "from", "the file of these names", "")
+		}
 	case before.Is("use") || before.Is("like") || before.Is("layer") || before.Is("on"):
 		n.offerInstruments(l)
 		others := s.others(f)
@@ -211,8 +217,13 @@ func (s *server) complete(f *file, p position) any {
 		l.words("1", []string{"in", "out"})
 	case before.Is("feel"):
 		l.words("1", []string{"natural", "swing"})
-	case before.Is("pickup") || before.Is("tempo"):
+	case before.Is("pickup"):
 		l.words("1", lengths)
+	case before.Is("tempo"):
+		n.offerValues(l, nil, "number")
+		l.words("2", lengths)
+	case before.Is("volume"):
+		n.offerValues(l, nil, "number")
 	case before.Is("order") || before.Is(",") && len(x.line) > 0 && x.line[0].Is("order"):
 		for _, m := range n.mentions {
 			if m.kind == aSection && m.made() {
@@ -222,6 +233,7 @@ func (s *server) complete(f *file, p position) any {
 	case block == "":
 		if len(x.line) == 0 {
 			l.wordsIn("top", "1", []string{"use", "composition", "pattern", "main", "instrument", "ensemble"})
+			l.wordsIn("top", "2", syntax.Words("kind"))
 		}
 	case block == "credits":
 		if len(x.line) == 0 {
@@ -363,7 +375,16 @@ func (n *names) music(l *list, x spot, block string, at int) {
 	if before.Kind == syntax.Prefix {
 		if file, ok := n.files[before.Text]; ok {
 			if other := n.w.names(file); other != nil {
-				n.offerPatterns(l, other)
+				who := n.playing(x, block, piece)
+				switch {
+				case x.before(2).Is("each"):
+					other.offerValues(l, who, "rhythm")
+				case x.before(2).Is("chord"):
+					other.offerValues(l, who, "chord", "note")
+				default:
+					n.offerPatterns(l, other)
+					other.offerValues(l, who, "note", "notes")
+				}
 			}
 			return
 		}
@@ -385,16 +406,19 @@ func (n *names) music(l *list, x spot, block string, at int) {
 			l.words("4", []string{"then", "also", "sings"})
 		}
 	}
-	who := ""
-	for _, t := range x.line {
-		if t.Kind == syntax.Prefix {
-			who = t.Text
-		}
+	i := n.playing(x, block, piece)
+	if before.Is("each") {
+		n.offerValues(l, i, "rhythm")
+		l.words("2", lengths)
+		return
 	}
-	if who == "" && block == "part" {
-		who = x.owner
+	n.offerValues(l, i, "note")
+	if before.Is("chord") {
+		n.offerValues(l, i, "chord")
+	} else {
+		n.offerValues(l, i, "notes")
 	}
-	if i := n.instrumentOf(who, piece); i != nil && i.Unpitched() {
+	if i != nil && i.Unpitched() {
 		for _, d := range i.Drums {
 			l.add("1", kindValue, d, "drum", "")
 		}
@@ -419,6 +443,68 @@ func (n *names) music(l *list, x spot, block string, at int) {
 		l.add("5", kindModule, nick+".", "patterns of "+path.Base(n.files[nick]), "")
 	}
 	l.words("7", strings.Fields("ppp pp p mp mf f ff fff cresc dim"))
+}
+
+// playing is the instrument of the line at the cursor, or nil if it is not clear.
+func (n *names) playing(x spot, block, piece string) *instrument.Instrument {
+	who := ""
+	for _, t := range x.line {
+		if _, file := n.files[t.Text]; t.Kind == syntax.Prefix && !file {
+			who = t.Text
+		}
+	}
+	if who == "" && block == "part" {
+		who = x.owner
+	}
+	return n.instrumentOf(who, piece)
+}
+
+// offerValues offers the values of some kinds that an instrument may use.
+func (n *names) offerValues(l *list, i *instrument.Instrument, kinds ...string) {
+	for _, k := range sortedKeys(n.values) {
+		d := n.named[n.values[k]]
+		if d == nil || !slices.Contains(kinds, d.Kind.Text) {
+			continue
+		}
+		// Without for, a value has notes, which drums do not have.
+		fits := i == nil || len(d.For) == 0 && (!i.Unpitched() || d.Kind.Text == "rhythm")
+		var who []string
+		for _, x := range d.For {
+			who = append(who, x.Text)
+			fits = fits || x.Text == i.Name || x.Text == i.Like || instrument.Built[x.Text].Same(i)
+		}
+		if fits {
+			detail := d.Kind.Text
+			if len(who) > 0 {
+				detail += " for " + strings.Join(who, ", ")
+			}
+			l.add("1", kindVariable, k, detail, "")
+		}
+	}
+}
+
+// offerForValue offers what can stand in a line such as notes riff for Guitar = E2 G2.
+func (n *names) offerForValue(l *list, x spot) {
+	kind := x.line[0].Text
+	if !slices.ContainsFunc(x.line, func(t syntax.Token) bool { return t.Is("=") }) {
+		if x.before(1).Is("for") || x.before(1).Is(",") {
+			n.offerInstruments(l)
+		} else if len(x.line) == 2 && kind != "number" {
+			l.add("1", kindKeyword, "for", "only for some instruments", "")
+		}
+		return
+	}
+	switch kind {
+	case "rhythm":
+		l.words("1", lengths)
+		l.words("2", []string{"rest"})
+	case "notes":
+		n.offerValues(l, nil, "note", "notes")
+		l.words("2", lengths)
+		l.words("3", []string{"rest", "chord", "each", "repeat"})
+	case "chord", "note":
+		n.offerValues(l, nil, "note")
+	}
 }
 
 func (n *names) offerInstruments(l *list) {

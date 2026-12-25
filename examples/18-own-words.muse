@@ -1,0 +1,41 @@
+// Give your ideas a name and use them again. The folder ideas has the names of two files.
+use "ideas"                                    // melody.question, rhythm.steady and so on
+use question, answer from "ideas/melody"       // these two need no melody. before them
+use skipping from "ideas/rhythm"
+
+use Flute as fl
+use Piano as pf
+use DrumKit as dr
+
+number walking = 104
+number soft = 60%
+
+rhythm rocking = eighth x8
+
+composition "Question and Answer" {
+    tempo walking
+    meter 4/4
+    key D minor
+    dr. volume soft
+
+    measure 1 {
+        mf fl. question each skipping
+        pf. chord melody.dark whole
+        dr. rhythm.groove each rhythm.steady
+    }
+    measure 2 {
+        fl. answer each skipping
+        pf. chord melody.bright whole
+        dr. rhythm.groove each rhythm.steady
+    }
+    measure 3 {
+        fl. question up perfectFourth each skipping
+        pf. melody.Rocking(D3)
+        dr. rhythm.groove each rhythm.steady
+    }
+    measure 4 {
+        fl. melody.home + octave whole
+        pf. chord melody.dark whole
+        dr. rhythm.groove x2 each rocking
+    }
+}

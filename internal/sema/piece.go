@@ -2,6 +2,7 @@ package sema
 
 import (
 	"fmt"
+	"path"
 	"slices"
 	"strconv"
 	"strings"
@@ -782,12 +783,24 @@ func (b *builder) setting(s *syntax.Setting, pos int) {
 }
 
 func (b *builder) tempo(s *syntax.Setting, pos int) {
-	v, unit := s.Values, timing.R(1, 4)
+	v, unit := b.numbers(b.s, s.Values), timing.R(1, 4)
 	if len(v) > 1 && v[1].Is("=") {
 		unit, _ = b.length(&syntax.Length{Text: v[0].Text, Number: v[0].Kind == syntax.Number})
 		v = v[2:]
 	}
 	read := func(t syntax.Token) (timing.Rat, bool) {
+		if t.Kind != syntax.Number {
+			help := "Write tempo 90"
+			if t.Kind == syntax.Word {
+				if c := b.s.similar(t.Text, "number"); c != "Check the spelling." {
+					help = c
+				}
+				b.fail(t.Span, "E109", "tempo needs a number.", help)
+			} else {
+				b.fail(t.Span, "E109", "tempo needs a number without %.", help)
+			}
+			return timing.Rat{}, false
+		}
 		n, ok := timing.ParseDecimal(t.Text)
 		if ok && n.Sign() > 0 && unit.Sign() > 0 && n.Less(timing.R(10000, 1)) {
 			return n.Mul(unit).Times(4), true
@@ -830,7 +843,7 @@ func (b *builder) player(id, inst string, u *syntax.Use) *ir.Player {
 		}
 	}
 	if u != nil {
-		p.Label, p.Volume, p.Pan = u.Setup.Label, u.Setup.Volume, strings.Join(u.Setup.Pan, " ")
+		p.Label, p.Volume, p.Pan = u.Setup.Label, b.volumeOf(u), strings.Join(u.Setup.Pan, " ")
 		p.Sound = b.setup(u)
 	}
 	b.p.Players = append(b.p.Players, p)
@@ -861,6 +874,12 @@ func (b *builder) unknownName(name syntax.Name) {
 		known[n] = true
 	}
 	help := "Add this line at the top: use Violin as " + name.Text
+	for _, file := range b.s.nameless {
+		if strings.Contains(strings.ToLower(path.Base(file)), strings.ToLower(name.Text)) {
+			b.fail(name.Span, "E201", fmt.Sprintf("%q is not known.", name.Text), fmt.Sprintf("Add this line at the top: use %q as %s", file, name.Text))
+			return
+		}
+	}
 	if inst := shortNames[name.Text]; inst != "" {
 		help = "Add this line at the top: use " + inst + " as " + name.Text
 	} else if n := syntax.Closest(name.Text, known); n != "" {

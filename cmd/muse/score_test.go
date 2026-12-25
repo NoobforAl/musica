@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 const duet = `use Violin as vi
@@ -19,6 +20,26 @@ composition "Duet" {
     }
 }
 `
+
+// slowFolder is t.TempDir for files that other programs open. On Windows a virus scanner can hold
+// a new file for a moment after it was deleted, and then the folder is not empty yet.
+func slowFolder(t *testing.T) string {
+	t.Helper()
+	folder, err := os.MkdirTemp("", "muse-test-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		for range 50 {
+			if err = os.RemoveAll(folder); err == nil {
+				return
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+		t.Error(err)
+	})
+	return folder
+}
 
 // Sheet music goes out, is drawn, and comes back.
 func TestSheetMusic(t *testing.T) {
@@ -35,7 +56,7 @@ func TestSheetMusic(t *testing.T) {
 	}
 	_, err := os.Stat(os.Getenv("MUSE_VEROVIO"))
 	built := err == nil
-	t.Chdir(t.TempDir())
+	t.Chdir(slowFolder(t))
 	if err := os.WriteFile("duet.muse", []byte(duet), 0o600); err != nil {
 		t.Fatal(err)
 	}

@@ -21,6 +21,7 @@ Pieces to read, play and change. To hear one, run `muse play examples/01-first-s
 | [15 Rain](15-rain.muse) | Mixing: a sound file, a room, tone, moving volume and side, and a fade at the end |
 | [16 Expert sound](16-expert-sound.muse) | Own synth sounds, effects, and sounds that change. See [sound for experts](../docs/expert-sound.md) |
 | [17 The stubborn E](17-stubborn-e.muse) | A joke for one piano: patterns for the left hand, and changes of tempo and meter |
+| [18 Own words](18-own-words.muse) | Notes, chords, rhythms and numbers with a name, from the folder [ideas](ideas) |
 
 ## A piece with a library
 

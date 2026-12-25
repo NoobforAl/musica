@@ -47,7 +47,7 @@ type place struct {
 	s      *scope // where names are looked up: a pattern keeps those of its own file
 	inst   *instrument.Instrument
 	who    string
-	inputs map[string]syntax.Value
+	inputs map[string]input
 	octave int
 }
 
@@ -493,7 +493,7 @@ func (b *builder) whose(items []syntax.Item, only *ir.Player) (*ir.Player, bool)
 	for _, it := range items {
 		for k, n := range it.Prefix {
 			if _, file := b.s.files[n.Text]; file && b.members[n.Text] == nil && b.s.uses[n.Text] == nil {
-				if it.Kind != syntax.CallItem || k != len(it.Prefix)-1 {
+				if it.Kind != syntax.CallItem && !valueNote(&it) || k != len(it.Prefix)-1 {
 					b.fail(n.Span, "E206", fmt.Sprintf("%q is a file with patterns, not a player.", n.Text), "Write a pattern after it, such as "+n.Text+".Arpeggio(C4).")
 					return who, false
 				}
@@ -540,7 +540,21 @@ func (pl *place) units(items []syntax.Item) (out []unit, ok bool) {
 	start := 0 // where "each" reaches back to
 	var asked *syntax.Item
 	for k := range items {
-		it := &items[k]
+		it := pl.fileNote(&items[k])
+		if it.Rhythm != nil {
+			steps, okay := pl.rhythm(it)
+			if !okay {
+				return nil, false
+			}
+			given, any := give(out[start:], steps, it)
+			if !any {
+				pl.noNotes(it, start < len(out), it.Rhythm.Name.Text)
+				return nil, false
+			}
+			out = append(out[:start:start], given...)
+			start = len(out)
+			continue
+		}
 		if it.Kind == syntax.EachItem {
 			length, okay := pl.b.length(it.Length)
 			if !okay {
@@ -555,11 +569,7 @@ func (pl *place) units(items []syntax.Item) (out []unit, ok bool) {
 				}
 			}
 			if !any {
-				if start < len(out) {
-					pl.fail(it.Span, "E309", `Every note before "each" already has a length.`, `Remove "each", or the other lengths.`)
-				} else {
-					pl.fail(it.Span, "E309", `"each" has no notes before it.`, "Write the notes first: C4 D4 E4 F4 each "+it.Length.Text)
-				}
+				pl.noNotes(it, start < len(out), it.Length.Text)
 				return nil, false
 			}
 			start = len(out)
@@ -593,6 +603,14 @@ func (pl *place) units(items []syntax.Item) (out []unit, ok bool) {
 			}
 			continue
 		}
+		more, done, okay := pl.expand(it)
+		if !okay {
+			return nil, false
+		}
+		if done {
+			out = append(out, more...)
+			continue
+		}
 		u, okay := pl.unit(it)
 		if !okay {
 			return nil, false
@@ -606,6 +624,15 @@ func (pl *place) units(items []syntax.Item) (out []unit, ok bool) {
 		return nil, false
 	}
 	return out, true
+}
+
+// noNotes reports each without notes that need a length.
+func (pl *place) noNotes(it *syntax.Item, full bool, length string) {
+	if full {
+		pl.fail(it.Span, "E309", `Every note before "each" already has a length.`, `Remove "each", or the other lengths.`)
+	} else {
+		pl.fail(it.Span, "E309", `"each" has no notes before it.`, "Write the notes first: C4 D4 E4 F4 each "+length)
+	}
 }
 
 func (u *unit) addMarks(it *syntax.Item) {
@@ -841,6 +868,15 @@ func (pl *place) note(it *syntax.Item) (ir.Note, bool) {
 		n.Pitches = []theory.Pitch{p}
 		return n, true
 	}
+	if it.Kind == syntax.ChordItem {
+		var ok bool
+		if !slices.ContainsFunc(it.Pitches, pl.isDrum) {
+			if n.Pitches, ok = pl.pitches(it.Pitches); ok {
+				pl.b.last[pl.who] = n.Pitches[len(n.Pitches)-1]
+			}
+			return n, ok
+		}
+	}
 	for _, x := range it.Pitches {
 		if drum := x.Name.Text; pl.isDrum(x) {
 			if len(it.Pitches) > 1 {
@@ -861,7 +897,7 @@ func (pl *place) note(it *syntax.Item) (ir.Note, bool) {
 }
 
 func (pl *place) isDrum(x syntax.Pitch) bool {
-	if _, input := pl.inputs[x.Name.Text]; input || !pl.inst.Unpitched() || len(x.Add) > 0 {
+	if _, input := pl.inputs[x.Name.Text]; input || !pl.inst.Unpitched() || len(x.Add) > 0 || x.From.Text != "" || pl.s.values[x.Name.Text] != nil {
 		return false
 	}
 	if len(pl.inst.Drums) == 0 {
@@ -873,11 +909,31 @@ func (pl *place) isDrum(x syntax.Pitch) bool {
 
 func (pl *place) pitch(x syntax.Pitch) (theory.Pitch, bool) {
 	name := x.Name.Text
-	v, input := pl.inputs[name]
-	if input {
-		name = v.Name.Text
+	v, input, ok := pl.find(x.From, x.Name)
+	if !ok {
+		return theory.Pitch{}, false
 	}
-	p, octave, ok := theory.ParsePitch(name)
+	var p theory.Pitch
+	var octave string
+	if of := v.of; of != nil {
+		if of.Kind.Text != "note" {
+			pl.wrong(of, x.Name.Span, "one note", "Write one note, such as C4.")
+			return p, false
+		}
+		if !pl.may(of, x.Name.Span) || !pl.enter(of, x.Name.Span, func(in *place) bool {
+			in.octave = pl.octave // a note without a number takes it from here
+			p, ok = in.single(of)
+			return ok
+		}) {
+			return p, false
+		}
+		octave = "written"
+	} else {
+		if input {
+			name = v.Name.Text
+		}
+		p, octave, ok = theory.ParsePitch(name)
+	}
 	if !ok {
 		if input {
 			pl.fail(x.Name.Span, "E254", fmt.Sprintf("%s needs a note here, but was given %s.", x.Name.Text, v.Name.Text), "Give it a note, such as C4.")
@@ -891,9 +947,9 @@ func (pl *place) pitch(x syntax.Pitch) (theory.Pitch, bool) {
 	}
 	pl.octave = p.Octave
 	for _, d := range x.Add {
-		text := d.Name.Text
-		if v, ok := pl.inputs[text]; ok {
-			text = v.Name.Text
+		text, ok := pl.plain(d.From, d.Name, "number")
+		if !ok {
+			return p, false
 		}
 		by, ok := theory.ParseInterval(text)
 		if !ok {
@@ -933,6 +989,12 @@ func (pl *place) unknownWord(name syntax.Name) {
 	}
 	for n := range pl.inputs {
 		known[n] = true
+	}
+	for n, v := range pl.s.values {
+		known[n] = v.Kind.Text == "note" || v.Kind.Text == "notes"
+		if !known[n] {
+			delete(known, n)
+		}
 	}
 	for w := range strings.FieldsSeq("rest chord each pluck same repeat staccato accent tenuto legato tremolo trill pizzicato") {
 		known[w] = true
@@ -1089,7 +1151,7 @@ func (pl *place) call(it *syntax.Item, origin ir.Origin) (ir.Node, bool) {
 			if f == nil {
 				return nil, false // the file could not be read, and that was reported
 			}
-			from = f
+			from = f.patterns
 		}
 	}
 	p := from[name]
@@ -1103,6 +1165,9 @@ func (pl *place) call(it *syntax.Item, origin ir.Origin) (ir.Node, bool) {
 			help = "Did you mean " + n + "?"
 		}
 		pl.fail(it.Name.Span, "E206", "There is no pattern called "+name+".", help)
+		return nil, false
+	}
+	if p.lost {
 		return nil, false
 	}
 	if p.open {
@@ -1141,23 +1206,33 @@ func (pl *place) call(it *syntax.Item, origin ir.Origin) (ir.Node, bool) {
 		pl.fail(it.Span, "E252", fmt.Sprintf("%s needs %d %s, but was given %s.", name, len(p.Params), inputs, given), help)
 		return nil, false
 	}
-	inputs := map[string]syntax.Value{}
+	inputs := map[string]input{}
 	key := []string{pl.inst.Name, pl.b.meter.String(), pl.b.key.String(), pl.b.last[pl.who].String()}
 	var args []string
 	for i, x := range p.Params {
-		var v syntax.Value
+		at, given := pl, x.Default
 		if i < len(it.Args) {
-			v = it.Args[i]
-			if outer, ok := pl.inputs[v.Name.Text]; ok && !v.Text { // passing on an input
-				v = outer
-			}
+			given = &it.Args[i]
 		} else {
-			v = *x.Default
+			at = &place{b: pl.b, s: p.scope}
+		}
+		v := input{Value: *given}
+		if !given.Text {
+			known, found, ok := at.find(given.From, given.Name) // an input to pass on, or a value
+			if !ok {
+				return nil, false
+			}
+			if found {
+				v = known
+			}
 		}
 		inputs[x.Name.Text] = v
 		args = append(args, x.Name.Text+"="+v.Name.Text)
+		if v.of != nil {
+			key = append(key, v.of.scope.file.Name)
+		}
 	}
-	id := fmt.Sprintf("%q", append(key, args...))
+	id := fmt.Sprintf("%q", slices.Concat(key, args))
 	body, known := p.done[id]
 	if !known {
 		p.open = true
@@ -1313,7 +1388,7 @@ func (pl *place) body(p *pattern) ir.Node {
 func (pl *place) noPlayer(items []syntax.Item) bool {
 	for _, it := range items {
 		for k, n := range it.Prefix {
-			if it.Kind == syntax.CallItem && k == len(it.Prefix)-1 {
+			if (it.Kind == syntax.CallItem || valueNote(&it)) && k == len(it.Prefix)-1 {
 				if _, file := pl.s.files[n.Text]; file {
 					continue
 				}
@@ -1333,9 +1408,15 @@ func (pl *place) noPlayer(items []syntax.Item) bool {
 }
 
 func (pl *place) change(n ir.Node, c syntax.Change) (ir.Node, bool) {
-	text := c.Value.Text
-	if v, ok := pl.inputs[text]; ok {
-		text = v.Name.Text
+	text := ""
+	if c.Word.Text != "reversed" {
+		kind, ok := "number", false
+		if c.Word.Text == "mirrored" {
+			kind = "note"
+		}
+		if text, ok = pl.plain(c.From, c.Value, kind); !ok {
+			return nil, false
+		}
 	}
 	switch c.Word.Text {
 	case "up", "down":
@@ -1446,27 +1527,43 @@ func (c *compiler) checkPattern(p *pattern) {
 		if kit := drumsOf(p.Body); kit != nil {
 			pl.inst = kit
 		}
+		for _, v := range p.uses() {
+			if i := v.scope.instrument(v.For[0].Text); i != nil {
+				pl.inst = i
+			}
+		}
 		pl.body(p)
 	})
 }
 
 // drumsOf finds the instrument that a pattern with names of drums is for: the one that has
 // most of them.
-func drumsOf(body []syntax.Stmt) (kit *instrument.Instrument) {
+func drumsOf(body []syntax.Stmt) *instrument.Instrument {
+	var all []syntax.Item
+	for _, s := range body {
+		if l, ok := s.(*syntax.Line); ok {
+			all = append(all, l.Items...)
+		}
+	}
+	return drumsIn(all)
+}
+
+func drumsIn(items []syntax.Item) (kit *instrument.Instrument) {
 	most := 0
 	for _, name := range []string{"DrumKit", "OrchestralPercussion", "LatinPercussion", "HandDrums"} {
 		inst, found := instrument.Built[name], 0
-		for _, s := range body {
-			if l, ok := s.(*syntax.Line); ok {
-				for _, it := range l.Items {
-					for _, p := range it.Pitches {
-						if slices.Contains(inst.Drums, p.Name.Text) {
-							found++
-						}
+		var look func([]syntax.Item)
+		look = func(items []syntax.Item) {
+			for _, it := range items {
+				for _, p := range it.Pitches {
+					if slices.Contains(inst.Drums, p.Name.Text) {
+						found++
 					}
 				}
+				look(it.Items)
 			}
 		}
+		look(items)
 		if found > most {
 			kit, most = inst, found
 		}

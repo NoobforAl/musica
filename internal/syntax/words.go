@@ -32,6 +32,8 @@ var (
 	effectWords      = set("lowpass highpass boost compressor distortion chorus delay plugin")
 	effectValueWords = set("sharp ratio attack release gain feedback Hz dB ms")
 	otherWords       = set("use as at order allow human to on up down reversed mirrored stretched label major minor")
+	kindWords        = set("note notes chord rhythm number") // only at the top of a file
+	changeWords      = set("up down reversed mirrored stretched")
 	lengthWords      = set("whole half quarter eighth sixteenth thirtysecond")
 
 	// ownBlocks are words with a block of more words, inside another block.
@@ -69,7 +71,7 @@ func Taken(word string) string {
 func Words(group string) []string {
 	return slices.Sorted(maps.Keys(map[string]map[string]bool{
 		"block": blockWords, "setting": settingWords, "loudness": loudWords, "mark": markWords, "credit": creditWords,
-		"option": optionWords, "setup": setupWords, "make": makeWords, "synth": synthWords, "synthValue": synthValueWords, "effect": effectWords, "effectValue": effectValueWords, "length": lengthWords, "line": lineWords, "other": otherWords,
+		"option": optionWords, "setup": setupWords, "make": makeWords, "synth": synthWords, "synthValue": synthValueWords, "effect": effectWords, "effectValue": effectValueWords, "length": lengthWords, "line": lineWords, "other": otherWords, "kind": kindWords,
 	}[group]))
 }
 

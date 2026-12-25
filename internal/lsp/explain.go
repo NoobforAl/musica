@@ -180,12 +180,44 @@ func (s *server) about(n *names, m mention) card {
 			c.lines = append(c.lines, n.inFile(m.symbol)...)
 			return c
 		}
+	case aValue:
+		from := n
+		if m.symbol.file != n.file() {
+			from = n.w.names(m.symbol.file)
+		}
+		if from == nil {
+			break
+		}
+		if d := from.named[m.symbol]; d != nil {
+			src := from.tree.Source
+			c := card{lines: []string{d.Kind.Text + " " + d.Name.Text}, label: "Its value", example: strings.TrimSpace(src.LineText(src.Line(d.Span.Start)))}
+			c.lines = append(c.lines, commentAbove(from.tree, d.Span.Start)...)
+			if len(d.For) > 0 {
+				var who []string
+				for _, x := range d.For {
+					who = append(who, x.Text)
+				}
+				c.lines = append(c.lines, "Only for "+strings.Join(who, " and ")+".")
+			}
+			c.lines = append(c.lines, howToUse(d))
+			c.lines = append(c.lines, n.inFile(m.symbol)...)
+			return c
+		}
 	case anInput:
 		return card{lines: []string{m.name + ": an input of this pattern", "You choose it each time you use the pattern."}}
 	case aFile:
 		return n.library(m)
 	}
 	return card{lines: []string{string(m.kind) + " " + m.name}}
+}
+
+// howToUse shows where a value can stand.
+func howToUse(d *syntax.Named) string {
+	name := d.Name.Text
+	return "Write " + map[string]string{
+		"note": name + " quarter", "notes": name + " each quarter, or only " + name + " if it has lengths", "chord": "chord " + name + " half",
+		"rhythm": "each " + name + ", after the notes", "number": name + " in place of a number",
+	}[d.Kind.Text]
 }
 
 // code is the text from a place to the end of the block that begins there.
@@ -227,6 +259,8 @@ func (n *names) library(m mention) card {
 		switch d := d.(type) {
 		case *syntax.Pattern:
 			c.lines = append(c.lines, "pattern "+head(d))
+		case *syntax.Named:
+			c.lines = append(c.lines, d.Kind.Text+" "+d.Name.Text)
 		case *syntax.Instrument:
 			c.lines = append(c.lines, "instrument "+d.Name.Text)
 		case *syntax.Ensemble:

@@ -174,6 +174,10 @@ Both forms mean the same, and both can have a short name: `use Soprano as so`.
 | Different endings | `repeat 2 { … ending 1 { … } ending 2 { … } }` |
 | Pattern | `pattern Arpeggio(root) { … }`, then `vi.Arpeggio(C4)` |
 | Pattern from a file | `use "patterns/basic" as te`, then `te.Arpeggio(C4)` |
+| Every file of a folder | `use "patterns"`, then `basic.Arpeggio(C4)` |
+| Only some names of a file | `use Arpeggio, tap from "patterns/basic"`, then `Arpeggio(C4)` |
+| Name some notes | `notes theme = D4 F4 A4 D5`, then `vi. theme each quarter` |
+| Name a rhythm | `rhythm tap = 1 1 1 1`, then `vi. D4 F4 A4 D5 each tap` |
 | Violin plays that | `vi.te.Arpeggio(C4)` |
 | The same note several times | `D4 x3 each quarter` |
 | A pattern several times | `vi.Arpeggio(C4) x2` |
@@ -189,8 +193,8 @@ Both forms mean the same, and both can have a short name: `use Soprano as so`.
 For whoever builds the parser. `{ x }` means any number, `[ x ]` means optional, `|` means or. Quoted text is typed exactly. `NL` is the end of a line.
 
 ```text
-file         = { NL | use | pattern | composition | main | instrument | ensemble } ;
-use          = "use" ( name | human | string ) [ "as" name ] [ setup ] ;
+file         = { NL | use | named | pattern | composition | main | instrument | ensemble } ;
+use          = "use" ( ( name | human | string ) [ "as" name ] [ setup ] | name { "," name } "from" string ) ;   (* a string is a file or a folder *)
 setup        = "{" { NL | "label" string | "volume" percent | pan | tone | effects } "}" ;
 pan          = "pan" side ;
 side         = "center" | ( "left" | "right" ) [ percent ] ;
@@ -240,11 +244,12 @@ item         = { PREFIX } ( sound [ length ] { mark } [ TIMES ]
                           | "pluck" CHORDNAME { integer } [ TIMES ]
                           | "same" [ "as" "measure" integer ]
                           | dynamic | "cresc" | "dim" )
-             | "each" length { mark } ;
-sound        = pitch [ string ] | string | "rest" | "chord" pitch { pitch } | call ;
+             | "each" ( length | ref ) { mark } ;     (* ref: a rhythm *)
+sound        = pitch [ string ] | string | "rest" | "chord" pitch { pitch } | call | ref { change } ;   (* ref: notes *)
 group        = "{" { NL | item } "}" [ length ] ;
 repeatnotes  = "repeat" integer "{" { NL | item } "}" ;
-pitch        = PITCH | LOWNAME { ( "+" | "-" ) interval } ;
+pitch        = ( PITCH | ref ) { ( "+" | "-" ) ( interval | ref ) } ;
+ref          = [ PREFIX ] LOWNAME ;     (* an input, or the name of a value *)
 call         = CAPNAME [ "(" value { "," value } ")" ] { change } ;
 change       = ( "up" | "down" ) interval | "reversed" | "mirrored" PITCH | "stretched" number ;
 mark         = "tie" | "tremolo" | "trill" | "staccato" | "accent" | "tenuto" | "legato"
@@ -260,6 +265,15 @@ credit       = ( "composer" | "words" | "completed" | "arranger" | "editor" | "t
 (* Patterns *)
 pattern      = "pattern" name [ "(" LOWNAME [ "=" value ] { "," LOWNAME [ "=" value ] } ")" ]
                "{" { NL | item | measure } "}" ;
+
+(* Values with a name *)
+named        = "note" LOWNAME [ for ] "=" pitch
+             | "notes" LOWNAME [ for ] "=" item { item }
+             | "chord" LOWNAME [ for ] "=" pitch { pitch }
+             | "rhythm" LOWNAME [ for ] "=" beat { beat }
+             | "number" LOWNAME "=" ( number | percent ) ;
+for          = "for" name { "," name } ;
+beat         = [ "rest" ] length [ TIMES ] ;
 
 (* Playing pieces together *)
 main         = "main" "{" { NL | setting | play } "}" ;     (* settings: tempo, meter, room and fade *)
@@ -298,7 +312,7 @@ hertz        = number ( "Hz" | "kHz" ) ;
 cents        = number "cents" ;
 
 (* Small pieces *)
-value        = PITCH | interval | length | string ;
+value        = PITCH | interval | length | string | ref ;
 length       = LENGTH | number ;
 interval     = INTERVAL | integer ;
 time         = number ( "seconds" | "ms" ) ;
@@ -328,6 +342,8 @@ name         = CAPNAME | LOWNAME ;
 6. Measure numbers are optional. A skipped number means silence, and so does a part that ends early. Going backwards is an error.
 7. A pattern must state its lengths, unless it is written in measures.
 8. Text right after a note belongs to that note.
+9. `note`, `notes`, `rhythm` and `number` are words of Muse only at the start of a line outside every block. Elsewhere they can be names.
+10. Where the grammar asks for a number or a percentage after a setting, the name of a `number` can stand too.
 9. A loudness word alone on a line covers a block (`wide` in the grammar). In a measure it must come before the notes.
 10. A `tie` must lead to the same note, by the same player, straight after it.
 11. A short name cannot look like a length, such as `q`.

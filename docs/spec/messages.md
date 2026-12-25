@@ -82,6 +82,19 @@ help: Remove 1 beat.
 | E220 | "me/scales" is a file of yours and also a package. | Give your file another name, or write use "packages/me/scales/scales" for the package. |
 | E221 | lowpass cannot be 5 Hz. | Write a value from 20 Hz to 20000 Hz. |
 | E222 | pad has no effect called lowpass. | Write it where the player is made: use Piano as pad { effects { lowpass 300 Hz } } |
+| E230 | "patterns" is a folder, so it cannot have one short name. | Leave out as te. Each file keeps its own name, such as basic. |
+
+## Values
+
+| Code | Message | Suggestion |
+|---|---|---|
+| E223 | The kind of tap is missing. | Write rhythm tap = … |
+| E224 | tap is a rhythm, which needs lengths and rests, such as quarter eighth eighth. | If you mean this, change its kind: notes tap = … |
+| E225 | The file "patterns/basic" has nothing called Arpegio. | Did you mean Arpeggio? |
+| E226 | tap is a rhythm, but a note belongs here. | Write each before it, after the notes: C4 D4 E4 F4 each tap |
+| E227 | riff is only for Guitar, and Piano plays here. | Choose another value, or add Piano after for. |
+| E228 | beat has drums, so only a drum instrument can play it. | Write who it is for: notes beat for DrumKit = … |
+| E229 | theme has several notes, so it is not clear what quarter is for. | For each note: theme each quarter. For all of them together: { theme } quarter. |
 
 ## Patterns
 
@@ -169,6 +182,7 @@ Muse also gives notes, which never stop the music:
 |---|---|---|
 | I101 | No note was given, so Muse chose E3, a comfortable one. | To choose yourself, write E3 before the text. |
 | I102 | Song follows the tempo of main, so its own tempo changes are not heard. | To keep them, write own tempo in play Song { }. |
+| I103 | "patterns" is a file and also a folder, so Muse uses the file. | For the folder, name a file in it: use "patterns/basic" |
 
 ## Warnings about playing
 
@@ -202,4 +216,4 @@ To accept one, write `allow P201 "two players"` before the measure. To change a 
 
 ## Tested
 
-All 89 examples in `invalid.toml` give exactly the message shown, on the right line, and no other message. `go test ./internal/sema` checks this. Similar mistakes share a code: E109 is "something is missing here" and E110 is "this does not belong here".
+All examples in `mistakes.toml` give exactly the message shown, on the right line, and no other message. `go test ./internal/sema` checks this. Similar mistakes share a code: E109 is "something is missing here" and E110 is "this does not belong here".
