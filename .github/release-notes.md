@@ -1,4 +1,4 @@
-**Windows:** download `musica-windows-setup.exe` and run it. It needs no administrator. Windows may say that it does not know the program, because it is not signed: choose *More info*, then *Run anyway*.
+**Windows:** download `musica-windows-setup.exe` and run it. Choose whether to install it for all users or only for you, and which parts you want, such as the audio engine. Windows may say that it does not know the program, because it is not signed: choose *More info*, then *Run anyway*.
 
 **Linux:** unpack `musica-linux-amd64.tar.gz`. Made for Ubuntu 24.04 or newer systems.
 

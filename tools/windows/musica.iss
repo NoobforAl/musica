@@ -1,6 +1,7 @@
 ; The installer for Windows. First make the folder with go run ./tools/package, then run:
 ;   iscc /DVersion=0.1.0 tools\windows\musica.iss
-; It installs for one person and needs no administrator.
+; It first asks: for everyone on this computer, or only for me. Only the first needs an
+; administrator. Without questions: /ALLUSERS or /CURRENTUSER.
 
 #ifndef Version
   #define Version "0.0.0"
@@ -20,6 +21,7 @@ DefaultDirName={autopf}\Musica
 DefaultGroupName=Musica
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=dialog commandline
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
@@ -34,9 +36,20 @@ ChangesAssociations=yes
 OutputDir=..\..\dist
 OutputBaseFilename=musica-windows-setup
 
+[Types]
+Name: "full"; Description: "Everything (recommended)"
+Name: "custom"; Description: "Choose the parts"; Flags: iscustom
+
+[Components]
+Name: "main"; Description: "Musica: checks music, and saves MIDI and MusicXML"; Types: full custom; Flags: fixed
+Name: "engine"; Description: "Audio engine: plays music and saves it as sound"; Types: full
+Name: "score"; Description: "Sheet music: draws pages to read and print"; Types: full
+Name: "listen"; Description: "Recordings: finds the notes in a sound file"; Types: full
+Name: "examples"; Description: "Examples"; Types: full
+
 [Tasks]
 Name: path; Description: "Use the command musica in every terminal"
-Name: files; Description: "Show .muse files with the Musica icon, and play them from their menu"
+Name: files; Description: "Show .muse files with the Musica icon, and play them with a double click"; Components: engine
 
 [InstallDelete]
 ; Files of an older version that a new one may not have.
@@ -44,30 +57,49 @@ Type: filesandordirs; Name: "{app}\licences"
 Type: filesandordirs; Name: "{app}\verovio-data"
 Type: filesandordirs; Name: "{app}\examples"
 Type: files; Name: "{app}\*.dll"
+Type: files; Name: "{app}\*.onnx"
+Type: files; Name: "{app}\musica*.exe"
+Type: files; Name: "{app}\verovio.exe"
 
 [Files]
-Source: "{#Folder}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
-Source: "..\..\examples\*"; DestDir: "{app}\examples"; Flags: ignoreversion recursesubdirs
+; A file that no other line names belongs to the main part, so that nothing can be forgotten.
+Source: "{#Folder}\*"; DestDir: "{app}"; Excludes: "\musica-engine.exe,\musica-plugin-host.exe,\musica-listen.exe,\verovio.exe,\verovio-data,\av*.dll,\sw*.dll,\onnxruntime.dll,\basic-pitch.onnx"; Flags: ignoreversion recursesubdirs; Components: main
+Source: "{#Folder}\musica-engine.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: engine
+Source: "{#Folder}\musica-plugin-host.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: engine
+Source: "{#Folder}\av*.dll"; DestDir: "{app}"; Flags: ignoreversion; Components: engine listen
+Source: "{#Folder}\sw*.dll"; DestDir: "{app}"; Flags: ignoreversion; Components: engine listen
+Source: "{#Folder}\verovio.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: score
+Source: "{#Folder}\verovio-data\*"; DestDir: "{app}\verovio-data"; Flags: ignoreversion recursesubdirs; Components: score
+Source: "{#Folder}\musica-listen.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: listen
+Source: "{#Folder}\onnxruntime.dll"; DestDir: "{app}"; Flags: ignoreversion; Components: listen
+Source: "{#Folder}\basic-pitch.onnx"; DestDir: "{app}"; Flags: ignoreversion; Components: listen
+Source: "..\..\examples\*"; DestDir: "{app}\examples"; Flags: ignoreversion recursesubdirs; Components: examples
 
 [Icons]
-Name: "{group}\Musica"; Filename: "{cmd}"; Parameters: "/k """"{app}\musica.exe"" help"""; WorkingDir: "{userdocs}"; IconFilename: "{app}\musica.exe"; Comment: "Open a terminal for Musica"
-Name: "{group}\Musica Examples"; Filename: "{app}\examples"
+Name: "{group}\Musica"; Filename: "{cmd}"; Parameters: "/k """"{app}\musica.exe"" help"""; WorkingDir: "%USERPROFILE%"; IconFilename: "{app}\musica.exe"; Comment: "Open a terminal for Musica"
+Name: "{group}\Musica Examples"; Filename: "{app}\examples"; Components: examples
 
 [Registry]
-Root: HKCU; Subkey: "Software\Classes\.muse"; ValueType: string; ValueData: "Musica.Music"; Flags: uninsdeletevalue; Tasks: files
-Root: HKCU; Subkey: "Software\Classes\Musica.Music"; ValueType: string; ValueData: "Musica music"; Flags: uninsdeletekey; Tasks: files
-Root: HKCU; Subkey: "Software\Classes\Musica.Music\DefaultIcon"; ValueType: string; ValueData: "{app}\musica.exe,0"; Tasks: files
-Root: HKCU; Subkey: "Software\Classes\Musica.Music\shell"; ValueType: string; ValueData: "play"; Tasks: files
-Root: HKCU; Subkey: "Software\Classes\Musica.Music\shell\play"; ValueType: string; ValueData: "Play with Musica"; Tasks: files
+Root: HKA; Subkey: "Software\Classes\.muse"; ValueType: string; ValueData: "Musica.Music"; Flags: uninsdeletevalue; Tasks: files
+Root: HKA; Subkey: "Software\Classes\Musica.Music"; ValueType: string; ValueData: "Musica music"; Flags: uninsdeletekey; Tasks: files
+Root: HKA; Subkey: "Software\Classes\Musica.Music\DefaultIcon"; ValueType: string; ValueData: "{app}\musica.exe,0"; Tasks: files
+Root: HKA; Subkey: "Software\Classes\Musica.Music\shell"; ValueType: string; ValueData: "play"; Tasks: files
+Root: HKA; Subkey: "Software\Classes\Musica.Music\shell\play"; ValueType: string; ValueData: "Play with Musica"; Tasks: files
 ; The window stays open after a mistake, so that it can be read.
-Root: HKCU; Subkey: "Software\Classes\Musica.Music\shell\play\command"; ValueType: string; ValueData: """{cmd}"" /c """"{app}\musica.exe"" play ""%1"" || pause"""; Tasks: files
+Root: HKA; Subkey: "Software\Classes\Musica.Music\shell\play\command"; ValueType: string; ValueData: """{cmd}"" /c """"{app}\musica.exe"" play ""%1"" || pause"""; Tasks: files
 
 [Run]
 Filename: "https://github.com/NoobforAl/musica/blob/main/docs/tutorial.md"; Description: "Read how to begin"; Flags: postinstall shellexec nowait skipifsilent unchecked
 
 [Code]
-const
-  EnvironmentKey = 'Environment';
+// The search path of everyone, or of this person.
+function EnvironmentKey: string;
+begin
+  if IsAdminInstallMode then
+    Result := 'SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
+  else
+    Result := 'Environment';
+end;
 
 // Gives the search path without the folder of Musica.
 function PathWithout(Path, Folder: string): string;
@@ -96,7 +128,7 @@ procedure SetPath(Add: Boolean);
 var
   Old, New: string;
 begin
-  if not RegQueryStringValue(HKCU, EnvironmentKey, 'Path', Old) then
+  if not RegQueryStringValue(HKA, EnvironmentKey, 'Path', Old) then
     Old := '';
   New := PathWithout(Old, ExpandConstant('{app}'));
   if Add then
@@ -106,7 +138,7 @@ begin
     New := New + ExpandConstant('{app}');
   end;
   if New <> Old then
-    RegWriteExpandStringValue(HKCU, EnvironmentKey, 'Path', New);
+    RegWriteExpandStringValue(HKA, EnvironmentKey, 'Path', New);
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);

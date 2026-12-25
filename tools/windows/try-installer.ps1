@@ -1,32 +1,48 @@
-# Installs Musica, uses it, removes it, and looks whether everything is gone. It changes the
-# settings of the person who runs it, so it is meant for the test machines of GitHub.
+# Installs Musica for one person, then for everyone, then without the audio engine. Each time
+# it uses Musica, removes it, and looks whether everything is gone. It changes the settings of
+# the computer, so it is meant for the test machines of GitHub.
 $ErrorActionPreference = 'Stop'
 if (-not $env:CI) { throw 'This is for test machines.' }
 
 function Assert($what, $ok) { if (-not $ok) { throw "Wrong: $what" } else { "ok: $what" } }
-function UserPath { [Environment]::GetEnvironmentVariable('Path', 'User') }
-$folder = "$env:LOCALAPPDATA\Programs\Musica"
-$before = UserPath
-
 $setup = Resolve-Path dist\musica-windows-setup.exe
-$p = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER' -Wait -PassThru
-Assert 'the installer ends well' ($p.ExitCode -eq 0)
-$musica = "$folder\musica.exe"
-Assert 'the program is there' (Test-Path $musica)
-Assert 'terminals find it' ((UserPath) -split ';' -contains $folder)
-Assert 'a .muse file has a kind' ((Get-ItemPropertyValue 'HKCU:\Software\Classes\.muse' '(default)') -eq 'Musica.Music')
+$quiet = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
 
-$work = New-Item -ItemType Directory "$env:RUNNER_TEMP\try a song"
-& $musica version
-& $musica init "$work\song"
-& $musica render "$work\song\song.muse" "$work\song.mp3" --simple
-Assert 'it makes sound' ((Get-Item "$work\song.mp3").Length -gt 1000)
-& $musica score "$folder\examples\07-requiem.muse" "$work\requiem.html" | Out-Null
-Assert 'it draws sheet music' ((Get-Item "$work\requiem.html").Length -gt 1000)
+function Test-Install($title, $options, $folder, $scope, $classes, $engine) {
+    "--- $title"
+    $before = [Environment]::GetEnvironmentVariable('Path', $scope)
+    $p = Start-Process $setup "$quiet $options" -Wait -PassThru
+    Assert 'the installer ends well' ($p.ExitCode -eq 0)
+    $musica = "$folder\musica.exe"
+    Assert 'the program is there' (Test-Path $musica)
+    Assert 'terminals find it' ([Environment]::GetEnvironmentVariable('Path', $scope) -split ';' -contains $folder)
+    Assert 'the audio engine is there only if it was chosen' ((Test-Path "$folder\musica-engine.exe") -eq $engine)
+    Assert 'a .muse file has a kind only with the engine' ((Test-Path "$classes\Musica.Music") -eq $engine)
 
-$p = Start-Process "$folder\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
-Assert 'the uninstaller ends well' ($p.ExitCode -eq 0)
-for ($i = 0; $i -lt 20 -and (Test-Path $musica); $i++) { Start-Sleep 1 }
-Assert 'the program is gone' (-not (Test-Path $musica))
-Assert 'the search path is as before' ((UserPath).TrimEnd(';') -eq "$before".TrimEnd(';'))
-Assert 'the kind of file is gone' (-not (Test-Path 'HKCU:\Software\Classes\Musica.Music'))
+    $work = New-Item -ItemType Directory "$env:RUNNER_TEMP\try $title"
+    & $musica version
+    & $musica init "$work\song"
+    & $musica check "$work\song\song.muse"
+    Assert 'it checks music' ($LASTEXITCODE -eq 0)
+    if ($engine) {
+        & $musica render "$work\song\song.muse" "$work\song.mp3" --simple
+        Assert 'it makes sound' ((Get-Item "$work\song.mp3").Length -gt 1000)
+        & $musica score "$folder\examples\07-requiem.muse" "$work\requiem.html" | Out-Null
+        Assert 'it draws sheet music' ((Get-Item "$work\requiem.html").Length -gt 1000)
+        & $musica import "$work\song.mp3" "$work\back.muse"
+        Assert 'it reads a recording' (Test-Path "$work\back.muse")
+    }
+
+    $p = Start-Process "$folder\unins000.exe" $quiet -Wait -PassThru
+    Assert 'the uninstaller ends well' ($p.ExitCode -eq 0)
+    for ($i = 0; $i -lt 20 -and (Test-Path $folder); $i++) { Start-Sleep 1 }
+    Assert 'the folder is gone' (-not (Test-Path $folder))
+    Assert 'the search path is as before' (([Environment]::GetEnvironmentVariable('Path', $scope) -replace ';+$') -eq ("$before" -replace ';+$'))
+    Assert 'the kind of file is gone' (-not (Test-Path "$classes\Musica.Music"))
+}
+
+$own = "$env:LOCALAPPDATA\Programs\Musica"
+$user = 'HKCU:\Software\Classes'
+Test-Install 'for me' '/CURRENTUSER' $own User $user $true
+Test-Install 'for everyone' '/ALLUSERS' "$env:ProgramFiles\Musica" Machine 'HKLM:\Software\Classes' $true
+Test-Install 'without the engine' '/CURRENTUSER /COMPONENTS="main"' $own User $user $false

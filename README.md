@@ -72,7 +72,7 @@ This text gives this page:
 
 | | Download | What to do |
 |---|---|---|
-| **Windows** | [Installer](https://github.com/NoobforAl/musica/releases/latest/download/musica-windows-setup.exe) | Run it. It needs no administrator |
+| **Windows** | [Installer](https://github.com/NoobforAl/musica/releases/latest/download/musica-windows-setup.exe) | Run it, and choose: for all users, or only for you. Only *all users* needs an administrator |
 | **Windows, without installing** | [Zip file](https://github.com/NoobforAl/musica/releases/latest/download/musica-windows-amd64.zip) | Unpack it, and open a terminal in the folder |
 | **Linux** | [tar.gz file](https://github.com/NoobforAl/musica/releases/latest/download/musica-linux-amd64.tar.gz) | Unpack it. Made for Ubuntu 24.04 or newer systems |
 | **VS Code** | For [Windows](https://github.com/NoobforAl/musica/releases/latest/download/musica-vscode-windows.vsix) or [Linux](https://github.com/NoobforAl/musica/releases/latest/download/musica-vscode-linux.vsix) | In VS Code: Extensions, the menu `…`, *Install from VSIX* |
