@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/syntax"
-	"muselang/internal/timing"
+	"musicalang/internal/syntax"
+	"musicalang/internal/timing"
 )
 
 // maxEffects is the most that a player, a piece or main can have. The engine checks it too.
@@ -71,7 +71,7 @@ func ReadEffects(block syntax.Property, fail Fail) (out []Effect) {
 		}
 	}
 	if len(block.Block) > maxEffects {
-		fail(block.Name.Span, "E221", fmt.Sprintf("There are %d effects here, but Muse uses %d at most.", len(block.Block), maxEffects), "Remove some of them.")
+		fail(block.Name.Span, "E221", fmt.Sprintf("There are %d effects here, but Musica uses %d at most.", len(block.Block), maxEffects), "Remove some of them.")
 		return nil
 	}
 	seen := map[string]bool{}
@@ -135,7 +135,7 @@ func (r *reader) name(e *Effect) {
 	t := r.rest[1]
 	_, taken := effects[t.Text]
 	if taken || syntax.Taken(t.Text) != "" || slices.Contains(syntax.Words("setup"), t.Text) {
-		r.wrong(t.Span, fmt.Sprintf("%q cannot be the name of an effect, because it is a Muse word.", t.Text), "Choose another, such as sweep.")
+		r.wrong(t.Span, fmt.Sprintf("%q cannot be the name of an effect, because it is a Musica word.", t.Text), "Choose another, such as sweep.")
 		return
 	}
 	e.Name, r.rest = t.Text, r.rest[2:]

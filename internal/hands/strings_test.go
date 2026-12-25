@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"muselang/internal/instrument"
-	"muselang/internal/theory"
+	"musicalang/internal/instrument"
+	"musicalang/internal/theory"
 )
 
 // steps makes a part from steps such as "C4 E4 G4", all of the same length in whole notes.

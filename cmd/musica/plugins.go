@@ -8,14 +8,14 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/plugins"
+	"musicalang/internal/diag"
+	"musicalang/internal/plugins"
 )
 
-const pluginsUsage = `Usage: muse plugins                      list the CLAP plugins of this computer
-       muse plugins allow "Surge XT"     let Muse use one. Muse asks you first
-       muse plugins show "Surge XT"      its settings
-       muse plugins forget "Surge XT"    take the permission back
+const pluginsUsage = `Usage: musica plugins                      list the CLAP plugins of this computer
+       musica plugins allow "Surge XT"     let Musica use one. Musica asks you first
+       musica plugins show "Surge XT"      its settings
+       musica plugins forget "Surge XT"    take the permission back
 `
 
 func pluginsCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
@@ -35,7 +35,7 @@ func pluginsCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) in
 		return 2
 	}
 	if err != nil {
-		fmt.Fprintln(stderr, "muse:", diag.Clean(err.Error()))
+		fmt.Fprintln(stderr, "musica:", diag.Clean(err.Error()))
 		return 1
 	}
 	return 0
@@ -57,16 +57,16 @@ func inside(a plugins.Allowed) string {
 func listPlugins(allowed []plugins.Allowed, stdout io.Writer) {
 	files := plugins.Find()
 	if len(files) == 0 {
-		fmt.Fprintln(stdout, "There are no CLAP plugins on this computer. Muse plays everything without them.")
+		fmt.Fprintln(stdout, "There are no CLAP plugins on this computer. Musica plays everything without them.")
 		return
 	}
 	for _, f := range files {
 		i := slices.IndexFunc(allowed, func(a plugins.Allowed) bool { return a.Path == f.Path })
 		switch name := diag.Clean(f.Name); {
 		case i < 0:
-			fmt.Fprintf(stdout, "%s: not allowed. To use it: muse plugins allow %q\n", name, name)
+			fmt.Fprintf(stdout, "%s: not allowed. To use it: musica plugins allow %q\n", name, name)
 		case allowed[i].Changed():
-			fmt.Fprintf(stdout, "%s: has changed since you allowed it, so it is not used. To allow it again: muse plugins allow %q\n", name, name)
+			fmt.Fprintf(stdout, "%s: has changed since you allowed it, so it is not used. To allow it again: musica plugins allow %q\n", name, name)
 		default:
 			fmt.Fprintf(stdout, "%s: allowed. It has %s\n", name, inside(allowed[i]))
 		}
@@ -77,7 +77,7 @@ func allowPlugin(name string, stdin io.Reader, stdout io.Writer) error {
 	files := slices.DeleteFunc(plugins.Find(), func(f plugins.File) bool { return !strings.EqualFold(f.Name, name) && f.Path != name })
 	switch {
 	case len(files) == 0:
-		return fmt.Errorf("there is no plugin file called %s on this computer. See: muse plugins", name)
+		return fmt.Errorf("there is no plugin file called %s on this computer. See: musica plugins", name)
 	case len(files) > 1:
 		var paths []string
 		for _, f := range files {
@@ -89,9 +89,9 @@ func allowPlugin(name string, stdin io.Reader, stdout io.Writer) error {
 	a, err := plugins.Allow(f, func() bool {
 		fmt.Fprintf(stdout, `%s is a program from someone else:
   %s
-If you allow it, Muse starts it now to see what it can do, and again whenever a piece uses it.
+If you allow it, Musica starts it now to see what it can do, and again whenever a piece uses it.
 It can then do everything that you can do on this computer, such as read and change your files.
-Muse protects the music from a plugin that crashes, but it does not protect your computer.
+Musica protects the music from a plugin that crashes, but it does not protect your computer.
 Allow it only if you trust the place where you got it.
 Type yes to allow it: `, diag.Clean(f.Name), diag.Clean(f.Path))
 		line := bufio.NewScanner(stdin)
@@ -111,7 +111,7 @@ Type yes to allow it: `, diag.Clean(f.Name), diag.Clean(f.Path))
 	} else {
 		fmt.Fprintf(stdout, "In a piece: use Piano as pf { effects { plugin %q } }\n", first.Name)
 	}
-	fmt.Fprintf(stdout, "Its settings: muse plugins show %q\n", first.Name)
+	fmt.Fprintf(stdout, "Its settings: musica plugins show %q\n", first.Name)
 	return nil
 }
 
@@ -129,7 +129,7 @@ func showPlugin(allowed []plugins.Allowed, name string, stdout io.Writer) error 
 			return nil
 		}
 	}
-	return fmt.Errorf("no allowed plugin is called %s. See: muse plugins", name)
+	return fmt.Errorf("no allowed plugin is called %s. See: musica plugins", name)
 }
 
 func forgetPlugin(allowed []plugins.Allowed, name string, stdout io.Writer) error {
@@ -143,5 +143,5 @@ func forgetPlugin(allowed []plugins.Allowed, name string, stdout io.Writer) erro
 		fmt.Fprintf(stdout, "%s is not used any more. The plugin itself is still on this computer.\n", diag.Clean(plugins.Base(a.Path)))
 		return nil
 	}
-	return fmt.Errorf("no allowed plugin is called %s. See: muse plugins", name)
+	return fmt.Errorf("no allowed plugin is called %s. See: musica plugins", name)
 }

@@ -1,4 +1,4 @@
-// Command fake-muse stands in for a muse whose language server crashes, to test that the
+// Command fake-musica stands in for a musica whose language server crashes, to test that the
 // extension copes. A text with WRONG has a mistake; a text with CRASH stops it.
 package main
 
@@ -31,7 +31,7 @@ type object map[string]any
 func main() {
 	switch strings.Join(os.Args[1:], " ") {
 	case "version":
-		fmt.Println("muse 9.9.9-fake")
+		fmt.Println("musica 9.9.9-fake")
 	case "lsp":
 		serve(bufio.NewReader(os.Stdin))
 	default:
@@ -83,7 +83,7 @@ func serve(in *bufio.Reader) {
 		case "initialize":
 			result = object{"capabilities": object{
 				"textDocumentSync": 1, "documentFormattingProvider": true,
-				"experimental": object{"museMusic": true},
+				"experimental": object{"musicaMusic": true},
 			}}
 		case "textDocument/didOpen":
 			check(texts, uri, m.Params.TextDocument.Text)
@@ -92,7 +92,7 @@ func serve(in *bufio.Reader) {
 		case "textDocument/formatting":
 			start := object{"line": 0, "character": 0}
 			result = []object{{"range": object{"start": start, "end": start}, "newText": "// tidy\n"}}
-		case "muse/music":
+		case "musica/music":
 			music := object{"pieces": []object{{
 				"name": fmt.Sprintf("Fake %d", len(texts[uri])), "timeline": object{"measures": nil}, "players": nil, "cells": nil,
 			}}}
@@ -120,7 +120,7 @@ func check(texts map[string]string, uri, text string) {
 		from := at - strings.LastIndex(text[:at], "\n") - 1
 		found = append(found, object{
 			"range":   object{"start": object{"line": line, "character": from}, "end": object{"line": line, "character": from + 5}},
-			"message": "This is wrong.", "severity": 1, "code": "E999", "source": "muse",
+			"message": "This is wrong.", "severity": 1, "code": "E999", "source": "musica",
 		})
 	}
 	send(object{"method": "textDocument/publishDiagnostics", "params": object{"uri": uri, "diagnostics": found}})

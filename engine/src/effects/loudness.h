@@ -8,7 +8,7 @@
 
 #include "effects/tone.h"
 
-namespace muse::effects {
+namespace musica::effects {
 
 // The highest place of a wave often lies between two samples. This finds it, 6 samples late.
 class Crest {
@@ -56,4 +56,4 @@ private:
     float peak_ = 0;
 };
 
-} // namespace muse::effects
+} // namespace musica::effects

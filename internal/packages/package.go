@@ -1,5 +1,5 @@
 // Package packages shares instruments, sounds and patterns between people. A package is a
-// folder, or a zip file of one, with a package.toml. Muse copies it into the folder of the
+// folder, or a zip file of one, with a package.toml. Musica copies it into the folder of the
 // piece, as packages/owner/name. So use "packages/anna/oud/oud" is an ordinary file: it needs
 // no internet, and it goes along when someone copies the folder.
 //
@@ -291,7 +291,7 @@ func (c *Contents) about(f file) error {
 		return fmt.Errorf("package.toml: %w", err)
 	}
 	if left := data.Undecoded(); len(left) > 0 {
-		return fmt.Errorf("package.toml: Muse does not know %q", left[0].String())
+		return fmt.Errorf("package.toml: Musica does not know %q", left[0].String())
 	}
 	if err := c.About.check(); err != nil {
 		return fmt.Errorf("package.toml: %w", err)
@@ -343,8 +343,8 @@ func checkName(name string) error {
 	switch {
 	case !goodName.MatchString(name) || len(name) > 80 || device.MatchString(owner) || device.MatchString(own):
 		return fmt.Errorf("the name %.90q must be your name and the name of the package, in small letters: name = \"anna/oud\"", name)
-	case owner == "muse":
-		return errors.New("names that begin with muse/ are kept for Muse itself")
+	case owner == "musica" || owner == "muse":
+		return errors.New("names that begin with musica/ or muse/ are kept for Musica itself")
 	}
 	return nil
 }

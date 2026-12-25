@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"muselang/internal/source"
+	"musicalang/internal/source"
 )
 
 // Severity says how serious a message is.

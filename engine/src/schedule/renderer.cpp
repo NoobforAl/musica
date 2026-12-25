@@ -10,7 +10,7 @@
 
 #include "media/audio_file.h"
 
-namespace muse::schedule {
+namespace musica::schedule {
 
 namespace {
 
@@ -19,7 +19,7 @@ static_assert(effects::Limiter::kLate == kBlock);
 constexpr float kSilent = 0.0001F; // -80 dB
 constexpr std::ptrdiff_t kSamples = std::ptrdiff_t(kBlock) * 2;
 constexpr double kLongestTail = 10;     // seconds that the last notes may ring
-constexpr size_t kMostPrograms = 32;     // plugins at the same time
+constexpr size_t kMostPrograms = 32;    // plugins at the same time
 constexpr double kMostMemory = 600;     // seconds that all delays remember, at 48 kHz
 constexpr double kLongestRing = 60;     // the same with echoes
 constexpr double kClipSeconds = 1200;   // of all different sound files in one piece
@@ -92,7 +92,8 @@ Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
                    {}};
         if (all.size() - tracks_.size() <= plan.buses.size()) made.sum = std::make_unique<Sum>();
         else if (!track.clip.empty()) made.sound = files.stereo(track.clip);
-        else if (track.plugin) made.instrument = plugins::makeInstrument(std::make_unique<plugins::Plugin>(*track.plugin, rate, true));
+        else if (track.plugin)
+            made.instrument = plugins::makeInstrument(std::make_unique<plugins::Plugin>(*track.plugin, rate, true));
         else if (recorded) made.instrument = voices::makeSampler(track.sfz, track.sfzText, rate);
         else if (track.design) made.instrument = voices::makeDesigned(*track.design, rate);
         else made.instrument = voices::makeSynth(track.synth, rate);
@@ -198,7 +199,8 @@ void Renderer::addClips(Track& track) {
 // Fills left_ and right_ with one track, up to where it joins the others.
 void Renderer::play(Track& track) {
     if (track.instrument) {
-        for (; track.next < track.events.size() && track.events[track.next].at < ahead_ + track.start + kBlock; ++track.next) {
+        for (; track.next < track.events.size() && track.events[track.next].at < ahead_ + track.start + kBlock;
+             ++track.next) {
             const auto& event = track.events[track.next];
             const int offset = int(event.at - ahead_ - track.start);
             if (event.velocity > 0) track.instrument->noteOn(offset, event.key, event.velocity);
@@ -227,8 +229,7 @@ void Renderer::play(Track& track) {
         // Most of the time nothing changes in a block.
         const auto inside = std::partition_point(fade.begin(), fade.end(), [&](auto& p) { return p.at <= now; });
         const float first = value(fade, now);
-        const bool same =
-            (inside == fade.end() || inside->at >= now + kBlock) && value(fade, now + kBlock) == first;
+        const bool same = (inside == fade.end() || inside->at >= now + kBlock) && value(fade, now + kBlock) == first;
         for (int i = 0; i < kBlock; ++i) {
             const float gain = same ? first : value(fade, now + i);
             for (const auto& lane : lanes) {
@@ -254,17 +255,20 @@ void Renderer::addEffects(const plan::Plan& plan) {
     // A sound that goes into several rooms is remembered once for each.
     const auto remember = [&](const std::vector<plan::Effect>& effects, size_t lanes) {
         memory += effects::Chain::memory(effects) * double(lanes) * rate_ / 48000;
-        if (memory > kMostMemory) throw std::runtime_error("the delays of this piece need too much memory. Use fewer, or shorter ones");
+        if (memory > kMostMemory)
+            throw std::runtime_error("the delays of this piece need too much memory. Use fewer, or shorter ones");
         for (const auto& effect : effects)
             if (effect.plugin) programs += lanes;
-        if (programs > kMostPrograms) throw std::runtime_error("this piece runs too many plugins at the same time. Use fewer");
+        if (programs > kMostPrograms)
+            throw std::runtime_error("this piece runs too many plugins at the same time. Use fewer");
         return lanes;
     };
     for (size_t i = 0; i < tracks_.size(); ++i) {
         auto& track = tracks_[i];
         const auto& from = i < plan.tracks.size() ? plan.tracks[i] : plan.buses[i - plan.tracks.size()];
         for (size_t k = 0; k < track.changes.size(); ++k) {
-            for (const auto& point : from.changes[k]) track.changes[k].push_back({plan::frame(point.at, rate_), point.value});
+            for (const auto& point : from.changes[k])
+                track.changes[k].push_back({plan::frame(point.at, rate_), point.value});
             if (k < 4 && !from.changes[k].empty()) track.changing = true;
         }
         track.still = {from.bass, from.middle, from.treble, from.even};
@@ -279,7 +283,8 @@ void Renderer::addEffects(const plan::Plan& plan) {
                 for (const auto& part : track.sum->parts) sum.of(part.space);
         }
         const float loud = from.loud * (from.sfz.empty() ? 1 : from.sfzGain);
-        track.effects = effects::Chain(from.effects, loud, rate_, remember(from.effects, track.sum ? track.sum->parts.size() : 1));
+        track.effects =
+            effects::Chain(from.effects, loud, rate_, remember(from.effects, track.sum ? track.sum->parts.size() : 1));
         pause += track.effects.pause();
         ring = std::max(ring, track.effects.ring());
     }
@@ -300,7 +305,8 @@ void Renderer::addLead(const plan::Plan& plan) {
         const auto trouble = track.instrument->trouble();
         if (trouble.empty()) continue;
         if (std::find(early_.begin(), early_.end(), trouble) == early_.end()) early_.push_back(trouble);
-        track.instrument = from.design ? voices::makeDesigned(*from.design, rate_) : voices::makeSynth(from.synth, rate_);
+        track.instrument =
+            from.design ? voices::makeDesigned(*from.design, rate_) : voices::makeSynth(from.synth, rate_);
     }
     mainLate_ = effects_.latency();
     for (size_t i = tracks_.size(); i-- > 0;) { // a bus comes after what goes into it
@@ -469,4 +475,4 @@ bool Renderer::block(float* out) {
     return true;
 }
 
-} // namespace muse::schedule
+} // namespace musica::schedule

@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"muselang/internal/plan"
-	"muselang/internal/sema"
-	"muselang/internal/sounds"
+	"musicalang/internal/plan"
+	"musicalang/internal/sema"
+	"musicalang/internal/sounds"
 )
 
 // Sound files that main plays, such as a recording of rain.

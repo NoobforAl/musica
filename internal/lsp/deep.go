@@ -6,12 +6,12 @@ import (
 	"path/filepath"
 	"slices"
 
-	"muselang/internal/analysis"
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/project"
-	"muselang/internal/source"
-	"muselang/internal/studio"
+	"musicalang/internal/analysis"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/project"
+	"musicalang/internal/source"
+	"musicalang/internal/studio"
 )
 
 // The deep check: how the music is built. It runs only when the user asks for it.

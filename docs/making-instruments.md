@@ -1,12 +1,12 @@
 # Making Instruments
 
-You can change an instrument of Muse or make a new one. Everything below goes into your `.muse` file, above the composition. To see what Muse has, run `muse instruments`; to see one, `muse instruments Violin`.
+You can change an instrument of Musica or make a new one. Everything below goes into your `.muse` file, above the composition. To see what Musica has, run `musica instruments`; to see one, `musica instruments Violin`.
 
 ## Change an instrument
 
 `like` starts from another instrument. Write only what is different.
 
-```muse
+```musica
 instrument DropD like Guitar {
     strings D2 A2 D3 G3 B3 E4
     range D2 to B5
@@ -19,13 +19,13 @@ composition Riff {
 }
 ```
 
-Muse now accepts the low D, and checks chords against your strings.
+Musica now accepts the low D, and checks chords against your strings.
 
 ## Mix two sounds
 
 A `layer` is one of several sounds that play together. `volume` sets its loudness and `octave` moves it.
 
-```muse
+```musica
 instrument Dream {
     layer Piano { volume 100% }
     layer Violins { volume 40%  octave 1 }
@@ -42,7 +42,7 @@ composition Morning {
 
 `loudness` says when a layer plays. Here a flute plays the soft notes, and a trumpet joins from `mf`.
 
-```muse
+```musica
 instrument Fanfare {
     layer Flute { loudness ppp to fff }
     layer Trumpet { loudness mf to fff  volume 80% }
@@ -56,13 +56,13 @@ composition Signal {
 }
 ```
 
-If no layer plays at some loudness, Muse tells you.
+If no layer plays at some loudness, Musica tells you.
 
 ## An instrument without a sound file
 
 `tone` chooses one of the simple built-in sounds: `struck` `plucked` `bowed` `blown` `reed` `brass` `organ` `voice` `drums`.
 
-```muse
+```musica
 instrument Ney {
     range Bb3 to C6
     clef treble
@@ -90,7 +90,7 @@ instrument MyGuitar like Guitar {
 
 - SF2 and SF3 files work too. They hold many instruments, so choose one with its General MIDI number, such as `midi 41` for a violin.
 - `sound` is for normal notes. `technique` gives a mark its own file: `staccato`, `pizzicato`, `tremolo`, `muted`, `legato` or `tenuto`.
-- The sound file and all its recordings must be in the folder of the piece, or in a folder inside it. Muse tells you if one is missing.
+- The sound file and all its recordings must be in the folder of the piece, or in a folder inside it. Musica tells you if one is missing.
 - Check the licence of the sounds before you share them. To share an instrument, make a [package](packages.md).
 
 ## All the words
@@ -109,8 +109,8 @@ instrument MyGuitar like Guitar {
 | `volume`, `octave` | Loudness, and moving by octaves | `volume 80%  octave -1` |
 | `loudness` | When a layer plays | `loudness ppp to mf` |
 
-`clef` and `written` are for sheet music: `muse score song.muse`.
+`clef` and `written` are for sheet music: `musica score song.muse`.
 
 ## Ensembles
 
-Muse has these: `StringQuartet`, `StringOrchestra`, `WindQuintet`, `BrassQuintet`, `SaxQuartet`, `Choir`, `RockBand`, `JazzCombo`. `muse instruments StringQuartet` shows the names of its players. In a composition, `players StringQuartet` brings them all.
+Musica has these: `StringQuartet`, `StringOrchestra`, `WindQuintet`, `BrassQuintet`, `SaxQuartet`, `Choir`, `RockBand`, `JazzCombo`. `musica instruments StringQuartet` shows the names of its players. In a composition, `players StringQuartet` brings them all.

@@ -5,13 +5,13 @@ import (
 	"sort"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/library"
+	"musicalang/internal/diag"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/library"
 )
 
-// Built are the instruments that come with Muse, by name.
+// Built are the instruments that come with Musica, by name.
 var Built = map[string]*Instrument{}
 
 // Group is one file of the library.
@@ -24,7 +24,7 @@ type Group struct {
 // Groups are the files that have instruments, in alphabetical order.
 var Groups []Group
 
-// Ensembles are the ensembles that come with Muse, by name.
+// Ensembles are the ensembles that come with Musica, by name.
 var Ensembles = map[string]*syntax.Ensemble{}
 
 func init() {

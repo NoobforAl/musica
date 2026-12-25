@@ -10,7 +10,7 @@
 
 #include "schedule/renderer.h"
 
-namespace muse::output {
+namespace musica::output {
 
 struct Saved {
     struct Player {
@@ -33,9 +33,9 @@ struct Wish {
     std::map<std::string, std::filesystem::path> players; // WAV files for players alone, by name
 };
 
-// The ending of the name chooses the format. An existing file is replaced; the muse command
+// The ending of the name chooses the format. An existing file is replaced; the musica command
 // gives the name of a new temporary file, and renames it when everything has worked. Without a
 // name, nothing is written and the music is only measured.
 Saved save(schedule::Renderer& renderer, const std::filesystem::path& file, const Wish& wish);
 
-} // namespace muse::output
+} // namespace musica::output

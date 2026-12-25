@@ -9,10 +9,10 @@ import (
 
 	checker "github.com/go-muse/musicxml"
 
-	"muselang/internal/hands"
-	"muselang/internal/ir"
-	xml "muselang/internal/musicxml"
-	"muselang/internal/theory"
+	"musicalang/internal/hands"
+	"musicalang/internal/ir"
+	xml "musicalang/internal/musicxml"
+	"musicalang/internal/theory"
 )
 
 // lowest plays each note on the string where its fret is lowest. It stands in for the package

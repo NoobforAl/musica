@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/ir"
-	"muselang/internal/project"
+	"musicalang/internal/ir"
+	"musicalang/internal/project"
 )
 
 // Score chooses a piece for sheet music, with the credits of the project.

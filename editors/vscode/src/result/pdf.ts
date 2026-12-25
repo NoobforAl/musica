@@ -44,7 +44,7 @@ export function readPNG(file: Uint8Array): Points {
 	throw new Error('This kind of PNG picture cannot be put into a PDF.');
 }
 
-/** The pictures of Muse cover their whole page, so how clear a point is does not matter. */
+/** The pictures of Musica cover their whole page, so how clear a point is does not matter. */
 function withoutAlpha(raw: Buffer, width: number, height: number): Buffer {
 	const long = width * 4;
 	const out = Buffer.alloc((width * 3 + 1) * height);
@@ -93,7 +93,7 @@ export function pdf(title: string, sheets: Sheet[]): Uint8Array {
 	object('/Type/Catalog/Pages 2 0 R');
 	const kids = sheets.map((_, i) => `${pageNumber(i)} 0 R`).join(' ');
 	object(`/Type/Pages/Kids[${kids}]/Count ${sheets.length}`);
-	object(`/Title${textOf(title)}/Producer(Muse)`);
+	object(`/Title${textOf(title)}/Producer(Musica)`);
 	sheets.forEach((sheet, i) => {
 		const { width, height, data } = readPNG(sheet.png);
 		const [w, h] = [points(sheet.width), points(sheet.height)];

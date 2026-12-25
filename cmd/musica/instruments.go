@@ -7,15 +7,15 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/instrument"
-	"muselang/internal/sounds"
-	"muselang/internal/syntax"
+	"musicalang/internal/instrument"
+	"musicalang/internal/sounds"
+	"musicalang/internal/syntax"
 )
 
 // marks are the words in the language for the styles of the recordings.
 var marks = map[string]string{"short": "staccato", "pluck": "pizzicato", "tremolo": "tremolo"}
 
-// listInstruments shows the instruments that come with Muse, or all about some of them.
+// listInstruments shows the instruments that come with Musica, or all about some of them.
 func listInstruments(args []string, stdout, stderr io.Writer) int {
 	catalog := sounds.Load()
 	if len(args) == 0 {
@@ -37,7 +37,7 @@ func listInstruments(args []string, stdout, stderr io.Writer) int {
 			}
 			fmt.Fprintln(stdout)
 		}
-		fmt.Fprintf(stdout, "Ensembles: %s\n\nMore about one of them: muse instruments Violin\n", strings.Join(slices.Sorted(maps.Keys(instrument.Ensembles)), ", "))
+		fmt.Fprintf(stdout, "Ensembles: %s\n\nMore about one of them: musica instruments Violin\n", strings.Join(slices.Sorted(maps.Keys(instrument.Ensembles)), ", "))
 		return 0
 	}
 	for _, name := range args {
@@ -57,7 +57,7 @@ func listInstruments(args []string, stdout, stderr io.Writer) int {
 			for n := range instrument.Ensembles {
 				known[n] = true
 			}
-			fmt.Fprintf(stderr, "Muse has no instrument called %s.", name)
+			fmt.Fprintf(stderr, "Musica has no instrument called %s.", name)
 			if n := syntax.Closest(name, known); n != "" {
 				fmt.Fprintf(stderr, " Did you mean %s?", n)
 			}

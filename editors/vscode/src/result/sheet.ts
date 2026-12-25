@@ -1,6 +1,6 @@
 const pointsPerInch = 300;
 
-/** The size of a page: on paper in millimetres, and in points for a sharp print. Muse writes
+/** The size of a page: on paper in millimetres, and in points for a sharp print. Musica writes
  * it at the start of the picture. */
 export function sizeOf(svg: string) {
 	const found = /<svg width="(?<width>\d+)mm" height="(?<height>\d+)mm"/.exec(svg)?.groups;

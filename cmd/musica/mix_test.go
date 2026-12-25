@@ -9,19 +9,19 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/engine"
-	"muselang/internal/plan"
-	"muselang/internal/sounds"
-	"muselang/internal/timing"
+	"musicalang/internal/engine"
+	"musicalang/internal/plan"
+	"musicalang/internal/sounds"
+	"musicalang/internal/timing"
 )
 
 // The whole way of a sound file: written in every format, measured, checked and played.
 func TestSoundFiles(t *testing.T) {
-	name := "muse-engine"
+	name := "musica-engine"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
-	if os.Getenv("MUSE_ENGINE") == "" {
+	if os.Getenv("MUSICA_ENGINE") == "" {
 		path, err := filepath.Abs(filepath.Join("..", "..", "engine", "build", "release", name))
 		if err != nil {
 			t.Fatal(err)
@@ -29,13 +29,13 @@ func TestSoundFiles(t *testing.T) {
 		if _, err := os.Stat(path); err != nil {
 			t.Skip("the engine is not built")
 		}
-		t.Setenv("MUSE_ENGINE", path)
+		t.Setenv("MUSICA_ENGINE", path)
 	}
 	path, err := engine.Find()
 	if err != nil {
 		t.Skip("the engine is not built")
 	}
-	t.Setenv("MUSE_SOUNDS", slowFolder(t))
+	t.Setenv("MUSICA_SOUNDS", slowFolder(t))
 	t.Chdir(slowFolder(t))
 	e, err := engine.Start(path)
 	if err != nil {

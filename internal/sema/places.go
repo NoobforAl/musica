@@ -1,10 +1,10 @@
 package sema
 
 import (
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/syntax"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/syntax"
+	"musicalang/internal/timing"
 )
 
 // Places says where the text of a composition belongs in time. Package view uses it to

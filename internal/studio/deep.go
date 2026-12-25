@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"strings"
 
-	"muselang/internal/analysis"
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/project"
-	"muselang/internal/source"
+	"musicalang/internal/analysis"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/project"
+	"musicalang/internal/source"
 )
 
 // pieces are all pieces of a file, also those that main makes from inputs.
@@ -77,7 +77,7 @@ func severityOf(set *project.Project, code string, usual diag.Severity) (s diag.
 		return diag.Error, true
 	case "warning":
 		if usual == diag.Info && !strings.HasPrefix(code, "M") && !strings.HasPrefix(code, "S") {
-			return usual, true // a hint of muse lint stays one
+			return usual, true // a hint of musica lint stays one
 		}
 		return diag.Warning, true
 	case "off":

@@ -16,7 +16,7 @@
 #include "plan/plan.h"
 #include "voices/instrument.h"
 
-namespace muse::schedule {
+namespace musica::schedule {
 
 constexpr int kBlock = voices::kBlock;
 
@@ -134,11 +134,11 @@ private:
     float gain_;
     float lift_ = 1;
     std::int64_t end_;
-    std::int64_t position_ = 0; // of what block writes next
-    std::int64_t lead_ = 0;     // samples that are played before the start, only for plugins
-    std::int64_t mainLate_ = 0; // of the effects on everything
+    std::int64_t position_ = 0;             // of what block writes next
+    std::int64_t lead_ = 0;                 // samples that are played before the start, only for plugins
+    std::int64_t mainLate_ = 0;             // of the effects on everything
     std::vector<std::string> early_, told_; // troubles: from the start, and all that were given away
-    std::int64_t ahead_ = 0;    // of what mix makes next: one block later, for the limiter
+    std::int64_t ahead_ = 0;                // of what mix makes next: one block later, for the limiter
     bool started_ = false;
     bool more_ = true;
     int quiet_ = 0; // samples of silence after the end
@@ -151,4 +151,4 @@ private:
     std::array<float, kBlock> left_{}, right_{};
 };
 
-} // namespace muse::schedule
+} // namespace musica::schedule

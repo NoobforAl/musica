@@ -1,4 +1,4 @@
-// What this extension and `muse lsp` say to each other beyond the standard protocol.
+// What this extension and `musica lsp` say to each other beyond the standard protocol.
 // Keep it the same as "What the server adds" in docs/spec/editor.md.
 
 import type { Diagnostic, Location, Position } from 'vscode-languageclient';
@@ -6,36 +6,36 @@ import type { Music } from './result/music.ts';
 import type { Part } from './result/part.ts';
 
 /** Asks for the compiled music of an open file, including changes that are not saved. */
-export const musicRequest = 'muse/music';
+export const musicRequest = 'musica/music';
 /** Draws an open file as sheet music. */
-export const scoreRequest = 'muse/score';
+export const scoreRequest = 'musica/score';
 /** The styles that music can be compared with. */
-export const stylesRequest = 'muse/styles';
+export const stylesRequest = 'musica/styles';
 /** Judges how the pieces of an open file are built. */
-export const deepRequest = 'muse/deep';
+export const deepRequest = 'musica/deep';
 /** Plays an open file. The answer comes when the music starts. */
-export const playRequest = 'muse/play';
-export const stopRequest = 'muse/stop';
+export const playRequest = 'musica/play';
+export const stopRequest = 'musica/stop';
 /** How loud the music is heard, from 0 to 1. Files stay as they are. */
-export const volumeNote = 'muse/volume';
+export const volumeNote = 'musica/volume';
 /** Downloads the recordings that a file uses. */
-export const getSoundsRequest = 'muse/getSounds';
+export const getSoundsRequest = 'musica/getSounds';
 /** Lists the recorded instruments, to choose from. */
-export const instrumentsRequest = 'muse/instruments';
+export const instrumentsRequest = 'musica/instruments';
 /** Downloads whole instruments. */
-export const getInstrumentsRequest = 'muse/getInstruments';
+export const getInstrumentsRequest = 'musica/getInstruments';
 /** Repairs the recordings that are there, and brings new ones. */
-export const updateInstrumentsRequest = 'muse/updateInstruments';
+export const updateInstrumentsRequest = 'musica/updateInstruments';
 /** The server says where the music is. */
-export const playbackNote = 'muse/playback';
+export const playbackNote = 'musica/playback';
 /** Whether everything is there to save sound. */
-export const soundReadyRequest = 'muse/soundReady';
+export const soundReadyRequest = 'musica/soundReady';
 /** Saves a piece as a sound file. */
-export const saveSoundRequest = 'muse/saveSound';
-export const downloadNote = 'muse/download';
+export const saveSoundRequest = 'musica/saveSound';
+export const downloadNote = 'musica/download';
 
 export interface MusicResult {
-	/** The same JSON as `muse ir`, or null if there are mistakes. */
+	/** The same JSON as `musica ir`, or null if there are mistakes. */
 	music: Music | null;
 }
 
@@ -107,7 +107,7 @@ export interface Section {
 	name: string;
 	from: number;
 	to: number;
-	/** Or suggested by Muse. */
+	/** Or suggested by Musica. */
 	written: boolean;
 }
 
@@ -163,7 +163,7 @@ export interface SoundWish {
 
 export interface SavedSound {
 	seconds: number;
-	/** Such as -14.0 LUFS. An older muse does not say it. */
+	/** Such as -14.0 LUFS. An older musica does not say it. */
 	loudness?: string;
 	/** The loudest moments were turned down much. */
 	tooLoud: boolean;

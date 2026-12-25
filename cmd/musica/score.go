@@ -11,14 +11,14 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/engrave"
-	"muselang/internal/export/musicxml"
-	"muselang/internal/ir"
-	"muselang/internal/studio"
+	"musicalang/internal/diag"
+	"musicalang/internal/engrave"
+	"musicalang/internal/export/musicxml"
+	"musicalang/internal/ir"
+	"musicalang/internal/studio"
 )
 
-// scoreRequest reads the words after muse score or export musicxml.
+// scoreRequest reads the words after musica score or export musicxml.
 func scoreRequest(args []string) (r *request, o musicxml.Options, err error) {
 	var rest []string
 	for i := 0; i < len(args); i++ {
@@ -92,7 +92,7 @@ func exportMusicXML(args []string, stdout, stderr io.Writer) int {
 		return errors.Join(err, f.Close())
 	})
 	if err != nil {
-		fmt.Fprintln(stderr, "Muse cannot write", name+":", err)
+		fmt.Fprintln(stderr, "Musica cannot write", name+":", err)
 		return 1
 	}
 	fmt.Fprintln(stdout, "Wrote", name)
@@ -143,7 +143,7 @@ func score(args []string, stdout, stderr io.Writer) int {
 	for _, f := range slices.Sorted(maps.Keys(files)) {
 		err := studio.Replace(f, func(part string) error { return os.WriteFile(part, []byte(files[f]), 0o600) })
 		if err != nil {
-			fmt.Fprintln(stderr, "Muse cannot write", f+":", err)
+			fmt.Fprintln(stderr, "Musica cannot write", f+":", err)
 			return 1
 		}
 		fmt.Fprintln(stdout, "Wrote", f)

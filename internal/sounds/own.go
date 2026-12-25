@@ -26,7 +26,7 @@ var (
 	opcodeName  = regexp.MustCompile(`^[a-z0-9_]+$`)
 	headerName  = regexp.MustCompile(`^[a-z0-9_]+$`)
 	made        = regexp.MustCompile(`^\*[a-z0-9]+$`) // *sine and others are made, not read
-	// Words for people, and pictures. Muse shows neither.
+	// Words for people, and pictures. Musica shows neither.
 	unused = regexp.MustCompile(`label|^image|^md5$`)
 )
 
@@ -259,13 +259,13 @@ func (r *reader) opcode(name, value string) error {
 			return fmt.Errorf("%q is not in the folder of the piece", r.before+value)
 		}
 		if r.root == nil {
-			// Muse's own text. The files are checked against the catalogue.
+			// Musica's own text. The files are checked against the catalogue.
 		} else if info, err := r.root.Stat(filepath.FromSlash(file)); err != nil || !info.Mode().IsRegular() {
 			return fmt.Errorf("the recording %s is missing, or it is not in the folder of the piece", file)
 		}
 		value = file
 		if strings.Contains(value, "=") {
-			return fmt.Errorf("the name of the recording %s has a sign that Muse cannot read", file)
+			return fmt.Errorf("the name of the recording %s has a sign that Musica cannot read", file)
 		}
 	case strings.ContainsAny(value, "/:=") || strings.Contains(value, ".."):
 		return fmt.Errorf("this part makes no sense: %s=%s", name, value)

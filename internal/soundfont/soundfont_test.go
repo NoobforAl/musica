@@ -92,7 +92,7 @@ func TestFont(t *testing.T) {
 	}
 }
 
-// A small file must not fill the disk or keep Muse busy for hours.
+// A small file must not fill the disk or keep Musica busy for hours.
 func TestHostile(t *testing.T) {
 	head := func(bag int) []byte { return append(append(named("x"), words(0, 0, bag)...), make([]byte, 12)...) }
 	shdr := append(append(named("s"), long(0, 1000, 0, 0, 22050)...), 60, 0, 0, 0, 1, 0)
@@ -130,7 +130,7 @@ func TestHostile(t *testing.T) {
 	}
 }
 
-// No file, however damaged, may crash Muse or write a text that leads somewhere else.
+// No file, however damaged, may crash Musica or write a text that leads somewhere else.
 func FuzzFont(f *testing.F) {
 	f.Add(made(), 0)
 	folder := f.TempDir()

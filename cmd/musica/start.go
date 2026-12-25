@@ -10,11 +10,11 @@ import (
 	"strings"
 	"unicode"
 
-	"muselang/internal/project"
+	"musicalang/internal/project"
 )
 
-// firstSong is what muse init writes.
-const firstSong = `// Your first piece. Change the notes, then run: muse play
+// firstSong is what musica init writes.
+const firstSong = `// Your first piece. Change the notes, then run: musica play
 composition Song {
     instrument Piano
     tempo 100
@@ -36,7 +36,7 @@ name = "%s"
 # [lint]
 # profile = "intermediate"
 
-# muse package add writes here which packages the piece needs.
+# musica package add writes here which packages the piece needs.
 `
 
 func initialize(args []string, stdout, stderr io.Writer) int {
@@ -45,7 +45,7 @@ func initialize(args []string, stdout, stderr io.Writer) int {
 		folder = args[0]
 	}
 	if len(args) > 1 || strings.HasPrefix(folder, "-") {
-		fmt.Fprintln(stderr, "Write one folder: muse init my-song")
+		fmt.Fprintln(stderr, "Write one folder: musica init my-song")
 		return 2
 	}
 	if err := os.MkdirAll(folder, 0o755); err != nil {
@@ -68,7 +68,7 @@ func initialize(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
-	fmt.Fprintf(stdout, "Wrote %s. To hear it, run: muse play %s\n", name, name)
+	fmt.Fprintf(stdout, "Wrote %s. To hear it, run: musica play %s\n", name, name)
 	return 0
 }
 
@@ -127,9 +127,9 @@ func newPackage(folder string, stdout io.Writer) error {
 		}
 	}
 	fmt.Fprintf(stdout, `Wrote a package into %[1]s. Its music is in %[2]s.
-To hear the example, run:    muse play %[3]s
-To look for mistakes, run:   muse package check %[1]s
-To use it in a piece, go to the folder of the piece and run: muse package add, and the folder of the package
+To hear the example, run:    musica play %[3]s
+To look for mistakes, run:   musica package check %[1]s
+To use it in a piece, go to the folder of the piece and run: musica package add, and the folder of the package
 `, folder, filepath.Join(folder, name+".muse"), filepath.Join(folder, "example.muse"))
 	return nil
 }
@@ -154,7 +154,7 @@ pattern Runs(first) {
     first  first + M2  first + M3  first + P4  each eighth
 }
 
-// An instrument, made from one of Muse. It is softer and rounder than a piano.
+// An instrument, made from one of Musica. It is softer and rounder than a piano.
 instrument SoftKeys {
     range C2 to C7
     layer Piano { volume 70% }
@@ -162,7 +162,7 @@ instrument SoftKeys {
 }
 `
 
-const packageExample = `// Shows the package. To hear it, run: muse play example.muse
+const packageExample = `// Shows the package. To hear it, run: musica play example.muse
 use "NAME" as lib
 
 composition Example {
@@ -177,7 +177,7 @@ const packageReadme = `# NAME
 
 Say here what is in the package, and for whom.
 
-` + "```" + `muse
+` + "```" + `musica
 use "me/NAME" as lib
 
 composition Song {

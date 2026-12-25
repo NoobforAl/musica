@@ -7,7 +7,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace muse::effects {
+namespace musica::effects {
 
 class Sweep {
 public:
@@ -55,4 +55,4 @@ private:
     std::array<std::array<double, 2>, 2> state_{};
 };
 
-} // namespace muse::effects
+} // namespace musica::effects

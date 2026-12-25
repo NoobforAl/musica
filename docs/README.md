@@ -1,8 +1,8 @@
-# Muse: Blueprint and Roadmap
+# Musica: Blueprint and Roadmap
 
-Muse is a text language for composing music. One source file can be played, exported, printed as sheet music, and checked for whether people can actually perform it.
+Musica is a text language for composing music. One source file can be played, exported, printed as sheet music, and checked for whether people can actually perform it.
 
-**Status:** phases 1 to 9 are built: Muse checks music, plays it, warns about what nobody can play, saves it as sound, MIDI or sheet music, and helps in VS Code. To try it, see the [tutorial](tutorial.md). Some [checks](open-checks.md) are still open, above all the [musician test](phase1/README.md). Research date: December 2026.
+**Status:** phases 1 to 9 are built: Musica checks music, plays it, warns about what nobody can play, saves it as sound, MIDI or sheet music, and helps in VS Code. To try it, see the [tutorial](tutorial.md). Some [checks](open-checks.md) are still open, above all the [musician test](phase1/README.md). Research date: December 2026.
 
 ## Summary
 
@@ -15,7 +15,7 @@ Muse is a text language for composing music. One source file can be played, expo
 - Existing standards are reused: SFZ, MusicXML, MIDI and LSP.
 - The first audio stack is **miniaudio and sfizz**, both permissively licensed. JUCE, LLVM and plugins are not needed.
 
-```muse
+```musica
 use Violin as vi
 use Cello as vc
 
@@ -75,7 +75,7 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 | [03 Language](design/03-language.md) | Syntax, meaning and examples |
 | [04 Architecture](design/04-architecture.md) | Compiler, IR, time and audio engine |
 | [05 Instruments and packages](design/05-instruments-packages.md) | Instrument model, assets, registry |
-| [Deep check](deep-check.md) | How Muse judges harmony, melody, rhythm, structure, tension and coherence, and how well it works |
+| [Deep check](deep-check.md) | How Musica judges harmony, melody, rhythm, structure, tension and coherence, and how well it works |
 | [06 Linter and playability](design/06-linter-playability.md) | Rules, certainty, algorithms |
 | [07 Decisions](design/07-decisions.md) | The 14 critical questions and 15 more |
 | [08 Folder structure](design/08-folder-structure.md) | Repository and user project layout |
@@ -90,7 +90,7 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 |---|---|
 | [Keywords](spec/keywords.md) | Every word and symbol, with examples |
 | [Help](spec/help.md) | The meaning and an example of every word, as shown in editors |
-| [Editors](spec/editor.md) | What `muse lsp` offers, and how to set it up |
+| [Editors](spec/editor.md) | What `musica lsp` offers, and how to set it up |
 | [Instruments](spec/instruments.md) | Planned instruments, ranges and sound sources |
 | [Grammar](spec/grammar.md) | Diagrams, common patterns and formal rules |
 | [Meaning](spec/meaning.md) | Exact rules for notes, measures, repeats and time |
@@ -103,7 +103,7 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 ## What the owner needs to do
 
 1. Find 5 to 8 musicians for the [first test](phase1/README.md). The language can still change until then.
-2. Choose a new name before public release and check its trademarks. "Muse" is a working title that overlaps with Muse Group, which owns MuseScore, and with several existing music projects.
+2. Check the trademarks of the name Musica before public release. The language was called Muse until 2026-12-26.
 
 ## Where each requested report section is
 

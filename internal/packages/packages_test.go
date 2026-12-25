@@ -165,7 +165,7 @@ func TestAbout(t *testing.T) {
 		"big letters": {`"anna/oud"`, `"Anna/oud"`},
 		"out":         {`"anna/oud"`, `"../oud"`},
 		"device":      {`"anna/oud"`, `"anna/nul"`},
-		"reserved":    {`"anna/oud"`, `"muse/oud"`},
+		"reserved":    {`"anna/oud"`, `"musica/oud"`},
 		"version":     {`"1.0.0"`, `"1.0"`},
 		"licence":     {`"CC0-1.0"`, `" "`},
 		"authors":     {`["Anna"]`, `[]`},
@@ -235,7 +235,7 @@ func TestInstall(t *testing.T) {
 	if err := p.Remove("anna/oud"); err != nil || all(t, folder) != "muse.lock" || len(piece(t, folder).Packages) != 0 {
 		t.Error(err, all(t, folder))
 	}
-	// A folder that Muse did not make.
+	// A folder that Musica did not make.
 	if err := os.MkdirAll(filepath.Join(folder, "packages/anna/oud"), 0o755); err != nil {
 		t.Fatal(err)
 	}

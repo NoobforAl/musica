@@ -8,7 +8,7 @@ const { Registry, parseRawGrammar, INITIAL } = require('vscode-textmate');
 
 const root = path.join(__dirname, '..', '..', '..');
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
-const grammarFile = path.join(__dirname, '..', 'syntaxes', 'muse.tmLanguage.json');
+const grammarFile = path.join(__dirname, '..', 'syntaxes', 'musica.tmLanguage.json');
 const grammarText = read(grammarFile);
 
 const ready = (async () => {

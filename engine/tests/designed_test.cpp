@@ -10,8 +10,8 @@
 #include "voices/instrument.h"
 
 using Catch::Matchers::WithinAbs;
-using muse::voices::Design;
-using muse::voices::Shape;
+using musica::voices::Design;
+using musica::voices::Shape;
 
 namespace {
 
@@ -20,14 +20,14 @@ struct Sound {
 };
 
 Sound note(const Design& design, int rate, int key, double held, double seconds, int offset = 0) {
-    const auto synth = muse::voices::makeDesigned(design, rate);
+    const auto synth = musica::voices::makeDesigned(design, rate);
     Sound out;
     const int end = int(held * rate) + offset, frames = int(seconds * rate);
     synth->noteOn(offset, key, 127);
-    std::array<float, muse::voices::kBlock> l{}, r{};
-    for (int at = 0; at < frames; at += muse::voices::kBlock) {
-        if (end >= at && end < at + muse::voices::kBlock) synth->noteOff(end - at, key);
-        synth->render(l.data(), r.data(), muse::voices::kBlock);
+    std::array<float, musica::voices::kBlock> l{}, r{};
+    for (int at = 0; at < frames; at += musica::voices::kBlock) {
+        if (end >= at && end < at + musica::voices::kBlock) synth->noteOff(end - at, key);
+        synth->render(l.data(), r.data(), musica::voices::kBlock);
         out.left.insert(out.left.end(), l.begin(), l.end());
         out.right.insert(out.right.end(), r.begin(), r.end());
     }
@@ -47,7 +47,8 @@ double at(const std::vector<float>& x, double hertz, int rate) {
     const double n = double(x.size());
     for (size_t i = 0; i < x.size(); ++i) {
         const double t = 2 * std::numbers::pi * double(i) / n;
-        const double window = 0.35875 - (0.48829 * std::cos(t)) + (0.14128 * std::cos(2 * t)) - (0.01168 * std::cos(3 * t));
+        const double window =
+            0.35875 - (0.48829 * std::cos(t)) + (0.14128 * std::cos(2 * t)) - (0.01168 * std::cos(3 * t));
         sum += double(x[i]) * window * std::polar(1.0, -2 * std::numbers::pi * hertz * double(i) / rate);
     }
     return 20 * std::log10((std::abs(sum) / n * 2 / 0.35875) + 1e-12);
@@ -86,7 +87,8 @@ TEST_CASE("the waves have the right partials and no false tones", "[designed]") 
     x.erase(x.begin(), x.begin() + 4000);
     x.resize(size_t(rate));
     const double first = at(x, hertz, rate);
-    for (int k = 2; k <= 5 && k * hertz < 18000; ++k) CHECK_THAT(at(x, k * hertz, rate) - first, WithinAbs(-20 * std::log10(k), 0.1));
+    for (int k = 2; k <= 5 && k * hertz < 18000; ++k)
+        CHECK_THAT(at(x, k * hertz, rate) - first, WithinAbs(-20 * std::log10(k), 0.1));
     // Between the partials, where tones above half the sample rate would come back.
     for (int k = int(rate / 2 / hertz) + 1; k < int(rate / 2 / hertz) + 20; ++k) {
         const double back = std::abs((k * hertz) - (std::round(k * hertz / rate) * rate));
@@ -156,8 +158,10 @@ TEST_CASE("vibrato and detune move the pitch as far as they say", "[designed]") 
     d.waves[0].octave = 1;
     const auto wide = note(d, rate, 69, 3, 2);
     const double down = 880 * std::pow(2, -20 / 1200.0), up = 880 * std::pow(2, 20 / 1200.0);
-    CHECK_THAT(at(wide.left, down, rate) - at(wide.left, up, rate), WithinAbs(20 * std::log10(0.9 / std::sqrt(0.19)), 0.3));
-    CHECK_THAT(at(wide.right, up, rate) - at(wide.right, down, rate), WithinAbs(20 * std::log10(0.9 / std::sqrt(0.19)), 0.3));
+    CHECK_THAT(at(wide.left, down, rate) - at(wide.left, up, rate),
+               WithinAbs(20 * std::log10(0.9 / std::sqrt(0.19)), 0.3));
+    CHECK_THAT(at(wide.right, up, rate) - at(wide.right, down, rate),
+               WithinAbs(20 * std::log10(0.9 / std::sqrt(0.19)), 0.3));
 }
 
 TEST_CASE("the same notes always give the same sound, wherever the blocks are", "[designed]") {

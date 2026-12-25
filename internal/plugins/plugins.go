@@ -21,10 +21,10 @@ import (
 	"strings"
 	"time"
 
-	"muselang/internal/diag"
-	"muselang/internal/engine"
-	"muselang/internal/plan"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/engine"
+	"musicalang/internal/plan"
+	"musicalang/internal/syntax"
 )
 
 const (
@@ -153,11 +153,11 @@ func sum(path string) (string, error) {
 // ---- What is allowed ----
 
 func settings() (string, error) {
-	if f := os.Getenv("MUSE_SETTINGS"); f != "" {
+	if f := os.Getenv("MUSICA_SETTINGS"); f != "" {
 		return filepath.Join(f, "plugins.json"), nil
 	}
 	base, err := os.UserConfigDir()
-	return filepath.Join(base, "muse", "plugins.json"), err
+	return filepath.Join(base, "musica", "plugins.json"), err
 }
 
 // List gives the allowed files.
@@ -299,9 +299,9 @@ func named(params []Param) (out []Param) {
 	return out
 }
 
-// host runs muse-plugin-host, which starts the plugin.
+// host runs musica-plugin-host, which starts the plugin.
 func host(args ...string) (out []Plugin, err error) {
-	program, err := engine.Program("muse-plugin-host", "MUSE_PLUGIN_HOST", "the program that runs plugins")
+	program, err := engine.Program("musica-plugin-host", "MUSICA_PLUGIN_HOST", "the program that runs plugins")
 	if err != nil {
 		return nil, err
 	}
@@ -404,7 +404,7 @@ func (f *finder) plugin(want plan.Plugin, instrument bool) (got *plan.Plugin, wa
 	}
 	refuse := func(why string) (*plan.Plugin, []string) { return nil, []string{why + " " + without} }
 	if f.err != nil {
-		return refuse("Muse cannot read which plugins are allowed: " + f.err.Error() + ".")
+		return refuse("Musica cannot read which plugins are allowed: " + f.err.Error() + ".")
 	}
 	name := diag.Clean(want.Name)
 	for _, a := range f.allowed {
@@ -421,7 +421,7 @@ func (f *finder) plugin(want plan.Plugin, instrument bool) (got *plan.Plugin, wa
 				if _, err := os.Stat(a.Path); err != nil {
 					return refuse(fmt.Sprintf("The plugin %s is not on this computer any more.", name))
 				}
-				return refuse(fmt.Sprintf("The file of the plugin %s has changed since you allowed it. If that was an update, run: muse plugins allow %q.", name, Base(a.Path)))
+				return refuse(fmt.Sprintf("The file of the plugin %s has changed since you allowed it. If that was an update, run: musica plugins allow %q.", name, Base(a.Path)))
 			}
 			got, warnings = p.with(want)
 			got.File = a.Path
@@ -442,10 +442,10 @@ func (f *finder) plugin(want plan.Plugin, instrument bool) (got *plan.Plugin, wa
 	}
 	for _, file := range f.files {
 		if strings.EqualFold(file.Name, name) {
-			return refuse(fmt.Sprintf("The plugin %s is not allowed on this computer yet. If you trust it, run: muse plugins allow %q.", name, file.Name))
+			return refuse(fmt.Sprintf("The plugin %s is not allowed on this computer yet. If you trust it, run: musica plugins allow %q.", name, file.Name))
 		}
 	}
-	return refuse(fmt.Sprintf("The plugin %s is not on this computer, or not allowed yet. See: muse plugins.", name))
+	return refuse(fmt.Sprintf("The plugin %s is not on this computer, or not allowed yet. See: musica plugins.", name))
 }
 
 // Base is the name of a file without its folder and ending.
@@ -468,7 +468,7 @@ func (p Plugin) with(want plan.Plugin) (*plan.Plugin, []string) {
 			if c := syntax.Closest(s.Name, known); c != "" {
 				w += " Did you mean " + c + "?"
 			}
-			warnings = append(warnings, fmt.Sprintf("%s See: muse plugins show %q.", w, p.Name))
+			warnings = append(warnings, fmt.Sprintf("%s See: musica plugins show %q.", w, p.Name))
 			continue
 		}
 		x := p.Params[i]

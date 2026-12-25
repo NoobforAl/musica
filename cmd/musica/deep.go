@@ -12,17 +12,17 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/analysis"
-	"muselang/internal/diag"
-	"muselang/internal/engine"
-	"muselang/internal/ir"
-	"muselang/internal/listening"
-	"muselang/internal/plugins"
-	"muselang/internal/project"
-	"muselang/internal/studio"
+	"musicalang/internal/analysis"
+	"musicalang/internal/diag"
+	"musicalang/internal/engine"
+	"musicalang/internal/ir"
+	"musicalang/internal/listening"
+	"musicalang/internal/plugins"
+	"musicalang/internal/project"
+	"musicalang/internal/studio"
 )
 
-// checkOptions are what the user wrote after muse check.
+// checkOptions are what the user wrote after musica check.
 type checkOptions struct {
 	deep, sound, simple, machine, verbose bool
 	style                                 string
@@ -70,13 +70,13 @@ func readCheckOptions(args []string) (o checkOptions, err error) {
 		}
 	}
 	if !o.deep && o.style != "" {
-		return o, errors.New("--style belongs to the deep check: muse check --deep")
+		return o, errors.New("--style belongs to the deep check: musica check --deep")
 	}
 	if !o.deep && !o.sound && o.verbose {
-		return o, errors.New("--verbose belongs to muse check --deep and muse check --sound")
+		return o, errors.New("--verbose belongs to musica check --deep and musica check --sound")
 	}
 	if !o.sound && o.simple {
-		return o, errors.New("--simple belongs to the sound check: muse check --sound")
+		return o, errors.New("--simple belongs to the sound check: musica check --sound")
 	}
 	return o, nil
 }
@@ -113,7 +113,7 @@ func judge(name string, music *ir.Music, set *project.Project, o checkOptions, s
 	found := &diag.List{}
 	reports, err := studio.Deep(context.Background(), music, set, o.style, found)
 	if err != nil {
-		fmt.Fprintln(stderr, "muse:", err)
+		fmt.Fprintln(stderr, "musica:", err)
 		return false
 	}
 	if o.machine {
@@ -148,7 +148,7 @@ func hear(name string, music *ir.Music, set *project.Project, o checkOptions, st
 	for _, piece := range pieces {
 		r, err := hearPiece(ctx, name, piece, music, set, o.simple, found)
 		if err != nil {
-			fmt.Fprintf(stderr, "Muse cannot check the sound of %s: %s\n", name, diag.Clean(err.Error()))
+			fmt.Fprintf(stderr, "Musica cannot check the sound of %s: %s\n", name, diag.Clean(err.Error()))
 			return false
 		}
 		reports = append(reports, r)
@@ -207,7 +207,7 @@ func printSound(w io.Writer, r *listening.Report, verbose bool) {
 		fmt.Fprintf(w, "  Sides      %s\n", side)
 	}
 	if len(r.Findings) == 0 && r.Loudness != nil {
-		fmt.Fprintln(w, "  Muse found nothing unusual.")
+		fmt.Fprintln(w, "  Musica found nothing unusual.")
 	}
 	if verbose && len(r.Players) > 0 {
 		fmt.Fprintf(w, "  Low range  %.0f%% of the sound is between 100 and 300 Hz\n\n  player                          level   not covered by others\n", 100*r.Low)

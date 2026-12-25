@@ -3,7 +3,7 @@ package sound
 import (
 	"fmt"
 
-	"muselang/internal/syntax"
+	"musicalang/internal/syntax"
 )
 
 // The limits are the same in engine/src/plan/plan.cpp.
@@ -88,7 +88,7 @@ func ReadSynth(block syntax.Property, fail Fail) *Synth {
 		return nil
 	}
 	if len(s.Waves) > maxWaves {
-		fail(block.Name.Span, "E221", fmt.Sprintf("This synth has %d waves, but Muse plays %d at most.", len(s.Waves), maxWaves), "Remove some of them.")
+		fail(block.Name.Span, "E221", fmt.Sprintf("This synth has %d waves, but Musica plays %d at most.", len(s.Waves), maxWaves), "Remove some of them.")
 		return nil
 	}
 	if !ok {

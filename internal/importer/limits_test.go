@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"muselang/internal/source"
+	"musicalang/internal/source"
 )
 
 // A small file must not ask for much time or memory, or control the terminal.

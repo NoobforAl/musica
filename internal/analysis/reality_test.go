@@ -15,21 +15,21 @@ import (
 	"sync"
 	"testing"
 
-	"muselang/internal/diag"
-	"muselang/internal/importer"
-	"muselang/internal/ir"
-	"muselang/internal/samples"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/importer"
+	"musicalang/internal/ir"
+	"musicalang/internal/samples"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
-// scores reads the MusicXML files in the folder MUSE_SCORES. They are not part of Muse.
+// scores reads the MusicXML files in the folder MUSICA_SCORES. They are not part of Musica.
 func scores(t testing.TB) map[string]*ir.Piece {
 	t.Helper()
-	folder := os.Getenv("MUSE_SCORES")
+	folder := os.Getenv("MUSICA_SCORES")
 	if folder == "" {
 		return nil
 	}
@@ -37,7 +37,7 @@ func scores(t testing.TB) map[string]*ir.Piece {
 	var lock sync.Mutex
 	var all sync.WaitGroup
 	gate := make(chan bool, 8)
-	files, _ := filepath.Glob(filepath.Join(folder, cmp.Or(os.Getenv("MUSE_ONLY"), "*")))
+	files, _ := filepath.Glob(filepath.Join(folder, cmp.Or(os.Getenv("MUSICA_ONLY"), "*")))
 	for _, f := range files {
 		all.Add(1)
 		gate <- true
@@ -156,10 +156,10 @@ func mixed(s *score, way int, seed uint64) *score {
 func TestReality(t *testing.T) {
 	all := scores(t)
 	if all == nil {
-		t.Skip("set MUSE_SCORES to a folder with MusicXML files")
+		t.Skip("set MUSICA_SCORES to a folder with MusicXML files")
 	}
 	maps.Copy(all, examples(t))
-	style := os.Getenv("MUSE_STYLE")
+	style := os.Getenv("MUSICA_STYLE")
 	type row [1 + ways][]float64
 	table := map[string]*row{}
 	var lock sync.Mutex

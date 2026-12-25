@@ -4,7 +4,7 @@
 
 | Question | Layer | Codes |
 |---|---|---|
-| Is this valid Muse? | Compiler | `E…` |
+| Is this valid Musica? | Compiler | `E…` |
 | Can people play it? | Playability | `P…` |
 | Is it conventional? | Style and theory | `T…`, off by default |
 | Does the whole arrangement work? | Arrangement | `A…` |
@@ -84,7 +84,7 @@ A custom profile overrides any value, so a pianist can enter their own span.
 | Several parts crowded into one register | `hint` |
 | Possible frequency masking, judged from written notes | `hint` |
 
-Built: low notes that are close together (A101). The first two wait until Muse knows which *person* plays: a piece now names instruments, not people.
+Built: low notes that are close together (A101). The first two wait until Musica knows which *person* plays: a piece now names instruments, not people.
 
 Real masking analysis needs rendered audio and is not planned before phase 10.
 
@@ -96,7 +96,7 @@ Off by default: parallel fifths and octaves (T101), notes outside the key (T102)
 
 ## Diagnostic contents
 
-Code, severity, certainty, source location, bar and beat, part and instrument, message, evidence, suggested change, and a link to an explanation (`muse explain P201`).
+Code, severity, certainty, source location, bar and beat, part and instrument, message, evidence, suggested change, and a link to an explanation (`musica explain P201`).
 
 Problems inside a pattern show both the pattern and the call that made it a problem. The same problem repeated 64 times is reported once with a count.
 
@@ -118,7 +118,7 @@ breath = 10         # seconds
 
 `[deep]` belongs to the [deep check](../deep-check.md#styles).
 
-Everything is optional. A severity is `"error"`, `"warning"` or `"off"`. For one run, `muse lint --profile beginner` is quicker, and `muse lint --json` writes each warning as one line for other programs.
+Everything is optional. A severity is `"error"`, `"warning"` or `"off"`. For one run, `musica lint --profile beginner` is quicker, and `musica lint --json` writes each warning as one line for other programs.
 
 In source, `allow P201 "played by two guitarists"` silences a rule for the next measure. The reason is required.
 

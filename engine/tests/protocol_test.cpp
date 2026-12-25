@@ -1,4 +1,4 @@
-// The conversation with the muse command, including one that goes wrong.
+// The conversation with the musica command, including one that goes wrong.
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <cmath>
@@ -20,7 +20,7 @@ Talk talk(const std::string& messages) {
     std::istringstream in(messages);
     std::ostringstream out;
     Talk result;
-    result.code = muse::protocol::serve(in, out, "test");
+    result.code = musica::protocol::serve(in, out, "test");
     std::istringstream lines(out.str());
     for (std::string line; std::getline(lines, line);) result.answers.push_back(nlohmann::json::parse(line));
     return result;
@@ -54,7 +54,7 @@ TEST_CASE("the volume can change before and while the music plays", "[protocol]"
 }
 
 TEST_CASE("the volume changes without a click", "[protocol]") {
-    muse::output::Volume volume(1);
+    musica::output::Volume volume(1);
     std::vector<float> sound(9600, 0.5F);
     volume.apply(sound.data(), 100);
     CHECK(sound[199] == 0.5F);

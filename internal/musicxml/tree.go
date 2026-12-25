@@ -186,7 +186,7 @@ func parse(data []byte) (*Node, error) {
 			}
 			return strings.NewReader(string(out)), err
 		}
-		return nil, fmt.Errorf("the file uses the alphabet %q, which Muse does not know", charset)
+		return nil, fmt.Errorf("the file uses the alphabet %q, which Musica does not know", charset)
 	}
 	// Go's decoder never opens other files, and knows no entities but the five of XML.
 	var open []*Node

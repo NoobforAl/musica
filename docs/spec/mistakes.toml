@@ -1,7 +1,7 @@
 # Wrong on purpose. Each case is a mistake a musician could make.
-# code and line are what Muse must report; message and help are the proposed words.
-# right is the corrected text. It is missing where Muse corrects the mistake by itself.
-# muse explain shows these examples.
+# code and line are what Musica must report; message and help are the proposed words.
+# right is the corrected text. It is missing where Musica corrects the mistake by itself.
+# musica explain shows these examples.
 # The codes are explained in docs/spec/messages.md.
 
 # ---- Reading the text ----
@@ -57,7 +57,7 @@ composition Song {
 [[case]]
 code = "E104"
 line = 3
-message = "Muse does not use the sign |."
+message = "Musica does not use the sign |."
 help = "Give each measure its own { }."
 source = '''
 composition Song {
@@ -76,7 +76,7 @@ composition Song {
 [[case]]
 code = "E104"
 line = 3
-message = "Muse does not use the sign ;."
+message = "Musica does not use the sign ;."
 help = "Leave it out. A space or a new line is enough."
 source = '''
 composition Song {
@@ -88,7 +88,7 @@ composition Song {
 [[case]]
 code = "E105"
 line = 3
-message = 'Muse does not know the word "mesure".'
+message = 'Musica does not know the word "mesure".'
 help = "Did you mean measure?"
 source = '''
 composition Song {
@@ -118,7 +118,7 @@ composition Song {
 [[case]]
 code = "E107"
 line = 3
-message = 'Muse does not know the length "quater".'
+message = 'Musica does not know the length "quater".'
 help = "Did you mean quarter?"
 source = '''
 composition Song {
@@ -198,7 +198,7 @@ composition Song {
 [[case]]
 code = "E203"
 line = 1
-message = '"rest" cannot be a short name, because it is a Muse word.'
+message = '"rest" cannot be a short name, because it is a Musica word.'
 help = "Choose another, such as vi."
 source = '''
 use Violin as rest
@@ -210,7 +210,7 @@ composition Song {
 [[case]]
 code = "E204"
 line = 1
-message = "Muse does not know the instrument Violinn."
+message = "Musica does not know the instrument Violinn."
 help = "Did you mean Violin?"
 source = '''
 use Violinn as vi
@@ -223,7 +223,7 @@ composition Song {
 code = "E205"
 line = 1
 message = 'There is no file "patterns/missing.muse".'
-help = "The place is counted from the file you are writing. For a package, run: muse package fetch"
+help = "The place is counted from the file you are writing. For a package, run: musica package fetch"
 source = '''
 use "patterns/missing" as te
 composition Song {
@@ -790,7 +790,7 @@ composition Song {
 [[case]]
 code = "E602"
 line = 3
-message = "Muse does not know the chord G#m9."
+message = "Musica does not know the chord G#m9."
 help = "It knows chords such as D, Dm, D7, Dm7, Dmaj7, Ddim and Dsus4. For others, write the notes."
 source = '''
 composition Song {
@@ -1018,7 +1018,7 @@ composition Song {
 [[case]]
 code = "E255"
 line = 2
-message = 'Muse does not know the distance "perfectSixth".'
+message = 'Musica does not know the distance "perfectSixth".'
 help = "Write perfectFifth, P5 or a number of semitones."
 source = '''
 pattern Fifth(root) {
@@ -1211,7 +1211,7 @@ composition Song {
 code = "E802"
 line = 3
 message = "This composition has too many measures."
-help = "Muse allows 100000. Check the numbers and repeats."
+help = "Musica allows 100000. Check the numbers and repeats."
 source = '''
 composition Song {
     instrument Piano
@@ -1228,7 +1228,7 @@ composition Song {
 [[case]]
 code = "E209"
 line = 1
-message = "Muse only uses files in the folder of this piece, or in folders inside it."
+message = "Musica only uses files in the folder of this piece, or in folders inside it."
 help = 'Copy the file there, then write its name: use "patterns/basic"'
 source = '''
 use "../shared/basic" as te
@@ -1390,7 +1390,7 @@ main {
 [[case]]
 code = "E215"
 line = 2
-message = 'Muse does not understand range A7 to G3.'
+message = 'Musica does not understand range A7 to G3.'
 help = 'Write the lowest note first: range G3 to A7'
 source = '''
 instrument X {
@@ -1414,7 +1414,7 @@ composition A {
 [[case]]
 code = "E215"
 line = 1
-message = 'Muse does not understand octave 9.'
+message = 'Musica does not understand octave 9.'
 help = 'Write how many octaves to move, from -4 to 4, such as octave -1'
 source = '''
 instrument X like Violin { octave 9 }
@@ -1427,8 +1427,8 @@ composition A {
 [[case]]
 code = "E215"
 line = 1
-message = 'Muse does not understand names kick bucket.'
-help = 'The drums that Muse knows are: agogohigh, agogolow, bassdrum, bongohigh, bongolow, cabasa, cajon, cajonslap, claves, conga, cowbell, crash, cymbals, darbuka, darbukarim, framedrum, gong, guiro, hihat, kick, openhat, ride, rim, shaker, sleighbells, snare, suspended, tambourine, tom1, tom2, tom3, triangle, tumba, whip, woodblock.'
+message = 'Musica does not understand names kick bucket.'
+help = 'The drums that Musica knows are: agogohigh, agogolow, bassdrum, bongohigh, bongolow, cabasa, cajon, cajonslap, claves, conga, cowbell, crash, cymbals, darbuka, darbukarim, framedrum, gong, guiro, hihat, kick, openhat, ride, rim, shaker, sleighbells, snare, suspended, tambourine, tom1, tom2, tom3, triangle, tumba, whip, woodblock.'
 source = '''
 instrument X { names kick bucket }
 composition A {
@@ -1441,7 +1441,7 @@ composition A {
 code = "E216"
 line = 2
 message = 'X would be made from itself.'
-help = 'Start from an instrument of Muse, such as Violin.'
+help = 'Start from an instrument of Musica, such as Violin.'
 source = '''
 instrument X like Two { }
 instrument Two like X { }
@@ -1462,7 +1462,7 @@ composition A {
 [[case]]
 code = "E217"
 line = 1
-message = 'Muse does not know what the layer Magic sounds like.'
+message = 'Musica does not know what the layer Magic sounds like.'
 help = 'Name an instrument, such as layer Violin { }, or write tone bowed inside it.'
 source = '''
 instrument X { layer Magic { volume 50% } }
@@ -1522,7 +1522,7 @@ composition A {
 [[case]]
 code = "E219"
 line = 1
-message = 'Muse cannot read piano.wav as an instrument.'
+message = 'Musica cannot read piano.wav as an instrument.'
 help = 'Use an SFZ, SF2 or SF3 file, such as sound "guitar.sfz"'
 source = '''
 instrument X { sound "piano.wav" }
@@ -1542,7 +1542,7 @@ composition A {
 [[case]]
 code = "E209"
 line = 1
-message = 'Muse only uses files in the folder of this piece, or in folders inside it.'
+message = 'Musica only uses files in the folder of this piece, or in folders inside it.'
 help = 'Copy the sound there, then write its name: sound "sounds/guitar.sfz"'
 source = '''
 instrument X { sound "../piano.sfz" }
@@ -1569,7 +1569,7 @@ composition A {
 [[case]]
 code = "E217"
 line = 1
-message = 'X has 17 layers, but Muse plays 16 at most.'
+message = 'X has 17 layers, but Musica plays 16 at most.'
 help = 'Remove some of them.'
 source = '''
 instrument X {
@@ -1681,7 +1681,7 @@ composition Song {
 [[case]]
 code = "E213"
 line = 2
-message = 'Muse cannot play "rain.txt".'
+message = 'Musica cannot play "rain.txt".'
 help = 'Use a sound file that ends with .wav, .flac, .mp3, .ogg, .opus or .m4a.'
 source = '''
 main {
@@ -1720,7 +1720,7 @@ instrument Pad {
 [[case]]
 code = "E221"
 line = 4
-message = 'Muse does not know what 20 counts here.'
+message = 'Musica does not know what 20 counts here.'
 help = 'Write the unit after it: 20 ms'
 source = '''
 instrument Pad {
@@ -1914,7 +1914,7 @@ composition Song {
 [[case]]
 code = "E221"
 line = 1
-message = '"chorus" cannot be the name of an effect, because it is a Muse word.'
+message = '"chorus" cannot be the name of an effect, because it is a Musica word.'
 help = 'Choose another, such as sweep.'
 source = '''
 use Cello as vc { effects { lowpass 300 Hz as chorus } }
@@ -1983,7 +1983,7 @@ composition Song {
 [[case]]
 code = "E104"
 line = 1
-message = 'Muse does not use the sign :=.'
+message = 'Musica does not use the sign :=.'
 help = 'Write = alone.'
 source = '''
 rhythm tap := 1 1 1 1
@@ -2207,7 +2207,7 @@ composition Song {
 [[case]]
 code = "E107"
 line = 5
-message = 'Muse does not know the length "tab".'
+message = 'Musica does not know the length "tab".'
 help = 'Did you mean tap?'
 source = '''
 rhythm tap = 1 1 1 1

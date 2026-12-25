@@ -15,10 +15,10 @@
 #include "signal.h"
 
 using Catch::Matchers::WithinAbs;
-using muse::plan::kPerSecond;
-using muse::plan::Plan;
-using muse::schedule::kBlock;
-using muse::schedule::Renderer;
+using musica::plan::kPerSecond;
+using musica::plan::Plan;
+using musica::schedule::kBlock;
+using musica::schedule::Renderer;
 
 namespace {
 
@@ -40,7 +40,7 @@ std::vector<float> both(const std::vector<float>& mono) {
 
 // LUFS of tones one after another, each with a level in dB and seconds.
 double heard(double hertz, const std::vector<std::pair<double, double>>& parts, int rate) {
-    muse::effects::Loudness meter(rate);
+    musica::effects::Loudness meter(rate);
     for (const auto& [loud, seconds] : parts) {
         const auto tone = both(test::sine(hertz, rate, seconds, std::pow(10, loud / 20)));
         meter.hear(tone.data(), int(tone.size() / 2));
@@ -92,7 +92,7 @@ TEST_CASE("the loudness meter gives the values of EBU Tech 3341", "[loudness]") 
 
 TEST_CASE("a peak between two samples is found", "[loudness]") {
     // A quarter of the sample rate, half a sample late: every sample is at 0.707 of the peak.
-    muse::effects::Loudness meter(kRate);
+    musica::effects::Loudness meter(kRate);
     std::vector<float> wave(size_t(kRate) * 2);
     for (size_t i = 0; i < size_t(kRate); ++i)
         wave[2 * i] = wave[(2 * i) + 1] = float(0.5 * std::sin((double(i) + 0.5) * std::numbers::pi / 2));
@@ -108,8 +108,8 @@ TEST_CASE("the limiter keeps everything below the limit, and leaves the rest alo
         const bool burst = (i / 40000) % 2 == 1 || i % 90001 < 4;
         wave[i] = noise(random) * (burst ? 40.0F : 1.0F);
     }
-    muse::effects::Limiter limiter(kRate);
-    muse::effects::Loudness meter(kRate);
+    musica::effects::Limiter limiter(kRate);
+    musica::effects::Loudness meter(kRate);
     auto out = wave;
     for (size_t i = 0; i < out.size(); i += size_t(kBlock) * 2) limiter.run(out.data() + i);
     meter.hear(out.data(), int(out.size() / 2));
@@ -136,7 +136,7 @@ TEST_CASE("tone knobs change what they are named after", "[tone]") {
     const int rate = GENERATE(44100, 96000);
     auto left = test::sine(c.hertz, rate, 1), right = left;
     const double before = level(left, size_t(rate / 2), size_t(rate));
-    muse::effects::Tone(c.bass, c.middle, c.treble, rate).run(left.data(), right.data(), rate);
+    musica::effects::Tone(c.bass, c.middle, c.treble, rate).run(left.data(), right.data(), rate);
     CAPTURE(c.hertz, c.more, rate);
     CHECK_THAT(level(left, size_t(rate / 2), size_t(rate)) - before, WithinAbs(c.more, 0.5));
     CHECK(left == right);
@@ -147,20 +147,20 @@ TEST_CASE("even brings loud and soft closer, and lets notes end", "[even]") {
     for (const double loud : {-40, -20, -40, -100})
         for (const float s : test::sine(440, kRate, 2, std::pow(10, loud / 20))) left.push_back(s);
     auto right = left;
-    muse::effects::Even(1, 1, kRate).run(left.data(), right.data(), int(left.size()));
+    musica::effects::Even(1, 1, kRate).run(left.data(), right.data(), int(left.size()));
     const auto part = [&](int i) { return level(left, size_t(i * 2 + 1) * kRate, size_t(i * 2 + 2) * kRate); };
     CHECK(part(1) - part(0) < 9); // it was 20
     CHECK(part(1) - part(0) > 3);
     CHECK_THAT(part(2) - part(0), WithinAbs(0, 0.5));
     CHECK(part(3) < -95);
     auto same = right;
-    muse::effects::Even(0, 1, kRate).run(same.data(), right.data(), int(same.size()));
+    musica::effects::Even(0, 1, kRate).run(same.data(), right.data(), int(same.size()));
     CHECK(same == right);
 }
 
 TEST_CASE("a room soon has too many echoes to tell apart, and does not ring", "[room]") {
     const float seconds = GENERATE(0.7F, 1.6F, 3.2F);
-    muse::effects::Room room(seconds, 1, kRate);
+    musica::effects::Room room(seconds, 1, kRate);
     std::vector<float> click(size_t(kRate) * 2 * 4), echo(click.size());
     // A click without the deep sounds, which stay out of the room.
     click[0] = click[1] = 1;
@@ -206,21 +206,21 @@ TEST_CASE("players alone add up to all of them together", "[file]") {
 }
 
 TEST_CASE("nothing is too loud, and a piece can be as loud as asked", "[file]") {
-    const auto file = scratch("muse-loudness.wav");
+    const auto file = scratch("musica-loudness.wav");
     Renderer renderer(band(GENERATE(0.05F, 1.0F, 30.0F)), kRate, true);
     const double wanted = GENERATE(-23, -14);
-    muse::output::Wish wish;
+    musica::output::Wish wish;
     wish.loudness = wanted;
-    wish.players["B"] = scratch("muse-loudness-b.wav");
-    const auto saved = muse::output::save(renderer, file, wish);
+    wish.players["B"] = scratch("musica-loudness-b.wav");
+    const auto saved = musica::output::save(renderer, file, wish);
     CHECK_THAT(saved.loudness, WithinAbs(wanted, 0.1));
     CHECK(saved.peak < 0.94);
     // The file itself says the same.
-    const auto back = muse::media::readAudio(file, kRate);
-    muse::effects::Loudness meter(kRate);
+    const auto back = musica::media::readAudio(file, kRate);
+    musica::effects::Loudness meter(kRate);
     meter.hear(back.samples.data(), int(back.frames()));
     CHECK_THAT(meter.whole(), WithinAbs(wanted, 0.1));
-    const auto alone = muse::media::readAudio(wish.players["B"], kRate);
+    const auto alone = musica::media::readAudio(wish.players["B"], kRate);
     CHECK(alone.frames() == back.frames());
     CHECK(saved.players.size() == 3);
     std::filesystem::remove(file);
@@ -228,11 +228,11 @@ TEST_CASE("nothing is too loud, and a piece can be as loud as asked", "[file]") 
 }
 
 TEST_CASE("a sound file is played in its place", "[clip]") {
-    const auto file = scratch("muse-clip.wav");
-    muse::media::writeAudio(file, {44100, GENERATE(1, 2), test::sine(441, 44100, 4), {}});
+    const auto file = scratch("musica-clip.wav");
+    musica::media::writeAudio(file, {44100, GENERATE(1, 2), test::sine(441, 44100, 4), {}});
     Plan plan;
     plan.length = kPerSecond * 3;
-    muse::plan::Track track;
+    musica::plan::Track track;
     track.clip = file.string();
     plan.tracks.push_back(track);
     plan.clips.push_back({kPerSecond, kPerSecond, 0});
@@ -248,7 +248,7 @@ TEST_CASE("a sound file is played in its place", "[clip]") {
     double most = 0;
     for (size_t i = 0; i < size_t(kRate); ++i) most = std::max(most, std::abs(double(later[i]) - wave[i + at(1.5)]));
     CHECK(most < 1e-6);
-    CHECK_THROWS(muse::media::readAudio(file, kRate, 0.5));
+    CHECK_THROWS(musica::media::readAudio(file, kRate, 0.5));
     std::filesystem::remove(file);
 }
 

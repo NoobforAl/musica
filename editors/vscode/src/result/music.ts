@@ -1,4 +1,4 @@
-// The compiled music, as `muse ir` writes it. It follows internal/ir/ir.go; only the parts
+// The compiled music, as `musica ir` writes it. It follows internal/ir/ir.go; only the parts
 // used here are listed.
 
 /** A length or position in whole notes: "1/4", "2". */

@@ -13,7 +13,7 @@ Units are words after the number: `Hz` and `kHz`, `dB`, `ms` and `seconds`, `cen
 
 ## Your own synth
 
-```muse
+```musica
 instrument WarmPad {
     range C2 to C7
     synth {
@@ -35,7 +35,7 @@ Inside a `layer`, a synth plays together with recorded instruments: `layer Piano
 
 ## Effects
 
-```muse
+```musica
 use WarmPad as pad {
     effects {
         highpass 80 Hz
@@ -46,11 +46,11 @@ use WarmPad as pad {
 }
 ```
 
-They work from top to bottom. A `delay` can be a note length, which follows the tempo, or a time such as `250 ms`. An effect hears the player just as loud as a single player is played, so `-18 dB` means the same in every piece. The limiter of Muse always comes last.
+They work from top to bottom. A `delay` can be a note length, which follows the tempo, or a time such as `250 ms`. An effect hears the player just as loud as a single player is played, so `-18 dB` means the same in every piece. The limiter of Musica always comes last.
 
 ## Sounds that change
 
-```muse
+```musica
 at measure 1 to 4 pad. lowpass 300 Hz to 4000 Hz
 at measure 5 pad. delay feedback 60%
 at measure 5 to 8 pad. bass up 0% to up 40%
@@ -62,16 +62,16 @@ at measure 5 to 8 pad. bass up 0% to up 40%
 
 ## Plugins from other people
 
-Muse can use **CLAP** plugins that are installed on your computer, such as synths, reverbs and amplifiers.
+Musica can use **CLAP** plugins that are installed on your computer, such as synths, reverbs and amplifiers.
 
 ```text
-muse plugins                      what is on this computer
-muse plugins allow "Surge XT"     lets Muse use one
-muse plugins show "Surge XT"      its settings
-muse plugins forget "Surge XT"    takes the permission back
+musica plugins                      what is on this computer
+musica plugins allow "Surge XT"     lets Musica use one
+musica plugins show "Surge XT"      its settings
+musica plugins forget "Surge XT"    takes the permission back
 ```
 
-```muse
+```musica
 instrument Lead like Piano {
     plugin "Surge XT" { "Filter 1 Cutoff" 40% }
 }
@@ -89,14 +89,14 @@ A setting is a percentage of its whole way, from 0% to 100%. A setting can only 
 
 **Before you allow a plugin, please read this.** A plugin is a program that someone else wrote.
 
-- Muse never starts one that you did not allow on this computer. A piece or a package cannot allow it for you, so music from the internet cannot start a plugin by itself.
-- If the file of the plugin changes, Muse stops using it and asks again. Muse checks the plugin file itself, but not other files that the plugin may load.
-- An allowed plugin runs in a program of its own. If it crashes, hangs or sends broken sound, the music goes on without it, and Muse tells you. **This protects your music, not your computer.** An allowed plugin can do everything that you can do, such as read and change your files. Allow only plugins from people you trust.
+- Musica never starts one that you did not allow on this computer. A piece or a package cannot allow it for you, so music from the internet cannot start a plugin by itself.
+- If the file of the plugin changes, Musica stops using it and asks again. Musica checks the plugin file itself, but not other files that the plugin may load.
+- An allowed plugin runs in a program of its own. If it crashes, hangs or sends broken sound, the music goes on without it, and Musica tells you. **This protects your music, not your computer.** An allowed plugin can do everything that you can do, such as read and change your files. Allow only plugins from people you trust.
 
-If a plugin is missing, Muse says so. An effect is then left out, and an instrument plays its own sound: that of `like`, `tone` or `synth`. So other people can always hear your piece, but not exactly as you do.
+If a plugin is missing, Musica says so. An effect is then left out, and an instrument plays its own sound: that of `like`, `tone` or `synth`. So other people can always hear your piece, but not exactly as you do.
 
 What is not there: VST3, the windows of plugins, and sounds saved by a plugin. A plugin does not hear the tempo of the piece. At most 32 plugins run at the same time. An effect in `play` or `main` runs once for each room that the players are in, so that every player keeps their own room.
 
 ## What others see
 
-Sheet music, MusicXML and MIDI have no effects and no synth sounds. The files hold the notes, and Muse reminds you when you write them.
+Sheet music, MusicXML and MIDI have no effects and no synth sounds. The files hold the notes, and Musica reminds you when you write them.

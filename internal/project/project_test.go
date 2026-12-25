@@ -20,7 +20,7 @@ func TestFind(t *testing.T) {
 		{"[lint.severity]\nP999 = \"error\"\n", "line 2: There is no rule P999"},
 		{"[lint.severity]\nP201 = \"loud\"\n", `line 2: P201 cannot be "loud". Write "error", "warning" or "off".`},
 		{"[project\n", Name + ", line "},
-		{"[project]\nname = Evening\n", "line 2: Muse cannot read this setting"},
+		{"[project]\nname = Evening\n", "line 2: Musica cannot read this setting"},
 		{"[lint]\n# who plays\nprofile = 'expert' # me\n", `line 3: There is no profile "expert"`},
 		{"[packages]\n\"Anna/Oud\" = { version = \"1.0.0\" }\n", `line 2: "Anna/Oud" cannot be a package.`},
 		{"[packages]\n'a/b' = { version = '1.0.0', from = 'http://a.b/c.zip' }\n", "line 2: The address of a/b must begin with https://"},

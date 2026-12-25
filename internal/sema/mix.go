@@ -6,11 +6,11 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/ir"
-	"muselang/internal/sound"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/timing"
+	"musicalang/internal/ir"
+	"musicalang/internal/sound"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/timing"
 )
 
 // The words for mixing: volume, pan, room, fade, bass, middle, treble and even.

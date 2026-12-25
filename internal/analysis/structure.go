@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/timing"
+	"musicalang/internal/timing"
 )
 
 // maxBars is how many measures are compared with each other. The time grows with the square.

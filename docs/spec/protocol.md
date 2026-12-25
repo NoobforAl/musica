@@ -1,6 +1,6 @@
-# Messages between muse and muse-engine
+# Messages between musica and musica-engine
 
-`muse` starts `muse-engine serve` and talks to it over its input and output. Each message is one JSON object on one line. This is protocol version 1.
+`musica` starts `musica-engine serve` and talks to it over its input and output. Each message is one JSON object on one line. This is protocol version 1.
 
 ## To the engine
 
@@ -34,7 +34,7 @@ Times use the same unit as the plan.
 ## When something goes wrong
 
 - A damaged line, an unknown message or another protocol version is fatal: what follows cannot be trusted.
-- If the engine ends, `muse` says so and ends with code 1.
-- If `muse` ends, the engine sees the end of its input and ends too.
-- `muse` gives the engine a new temporary file name, and renames the file when it is complete.
-- The engine is only started from the folder of `muse` itself, or from the path in `MUSE_ENGINE`.
+- If the engine ends, `musica` says so and ends with code 1.
+- If `musica` ends, the engine sees the end of its input and ends too.
+- `musica` gives the engine a new temporary file name, and renames the file when it is complete.
+- The engine is only started from the folder of `musica` itself, or from the path in `MUSICA_ENGINE`.

@@ -1,5 +1,5 @@
 // Expected: error in measure 1. Three notes cannot share 4 beats evenly.
-// Muse suggests: add a note, write lengths, or write { C4 D4 E4 } whole.
+// Musica suggests: add a note, write lengths, or write { C4 D4 E4 } whole.
 composition Forgotten {
     instrument Flute
     meter 4/4

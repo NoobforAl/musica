@@ -7,13 +7,13 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/plan"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/plan"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/timing"
 )
 
 func musicOf(t *testing.T, text string) *ir.Music {

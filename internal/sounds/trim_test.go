@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"muselang/internal/plan"
-	"muselang/internal/timing"
+	"musicalang/internal/plan"
+	"musicalang/internal/timing"
 )
 
 func TestTrim(t *testing.T) {

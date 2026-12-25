@@ -24,7 +24,7 @@ import (
 // LockName is the file beside a piece that says which packages it uses.
 const LockName = "muse.lock"
 
-const lockTop = "# Muse writes this file. It says exactly which packages this piece uses.\n# Keep it with the piece. On another computer, run: muse package fetch\n"
+const lockTop = "# Musica writes this file. It says exactly which packages this piece uses.\n# Keep it with the piece. On another computer, run: musica package fetch\n"
 
 // Locked is a package that a piece uses.
 type Locked struct {
@@ -73,7 +73,7 @@ func (p *Piece) read() error {
 		return err
 	}
 	if !info.Mode().IsRegular() || info.Size() > maxAbout {
-		return errors.New("this is not a file of Muse")
+		return errors.New("this is not a file of Musica")
 	}
 	text, err := p.root.ReadFile(LockName)
 	if err != nil {
@@ -230,7 +230,7 @@ func (p *Piece) Download(ctx context.Context, address string, size func(int64)) 
 		return nil, nil, errTooBig
 	}
 	size(resp.ContentLength)
-	part, err := os.CreateTemp("", "muse-package-*")
+	part, err := os.CreateTemp("", "musica-package-*")
 	if err != nil {
 		return nil, nil, err
 	}
@@ -263,7 +263,7 @@ func (p *Piece) Install(c *Contents, from, want string) error {
 	old := p.Find(name)
 	if old == nil {
 		if _, err := p.root.Lstat(place(name)); err == nil {
-			return fmt.Errorf("the folder %s/%s is already there, and Muse did not make it. Move it away first", Folder, name)
+			return fmt.Errorf("the folder %s/%s is already there, and Musica did not make it. Move it away first", Folder, name)
 		}
 	} else if err := p.untouched(*old); err != nil {
 		return err

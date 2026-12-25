@@ -12,13 +12,13 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/lint"
-	"muselang/internal/project"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/lint"
+	"musicalang/internal/project"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 // Checked is a file that was read, with everything that is wrong in it.

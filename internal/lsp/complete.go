@@ -5,14 +5,14 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/docs"
-	"muselang/internal/diag"
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/plugins"
-	"muselang/internal/sound"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/docs"
+	"musicalang/internal/diag"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/plugins"
+	"musicalang/internal/sound"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 // spot is what stands around the cursor.

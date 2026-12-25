@@ -56,6 +56,6 @@ export interface Touch {
 	press?: string[];
 	/** Trombone: the position, 1 to 7. */
 	slide?: number;
-	/** False if Muse found no way to play it. */
+	/** False if Musica found no way to play it. */
 	known: boolean;
 }

@@ -10,7 +10,7 @@ composition Chant {
         A4 "Haaa" 3  rest 1
     }
 
-    // A low man's voice. No notes given, so Muse picks a comfortable one.
+    // A low man's voice. No notes given, so Musica picks a comfortable one.
     part human(man, low) {
         "Hooo" 4
         "Hooo" 4

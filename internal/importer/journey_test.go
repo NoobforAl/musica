@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"muselang/internal/export/musicxml"
+	"musicalang/internal/export/musicxml"
 )
 
 // Music that is harder than the examples. Each must come back unchanged.
@@ -206,7 +206,7 @@ func TestReadsOddFiles(t *testing.T) {
 	}
 }
 
-// Whatever the file holds, reading ends with an error or with source that Muse can lay out.
+// Whatever the file holds, reading ends with an error or with source that Musica can lay out.
 func FuzzMusicXML(f *testing.F) {
 	for name, text := range journeys {
 		var b bytes.Buffer

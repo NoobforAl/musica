@@ -10,10 +10,10 @@ import { type Compiled, type Compiler, ResultPanel } from './result/panel.ts';
 import { Server } from './server.ts';
 
 /** Joins the parts: one program, one server, one player and one result panel. */
-class Muse implements vscode.Disposable, Compiler {
+class Musica implements vscode.Disposable, Compiler {
 	readonly #context: vscode.ExtensionContext;
-	readonly #log = vscode.window.createOutputChannel('Muse', { log: true });
-	readonly #status = vscode.languages.createLanguageStatusItem('muse', { language: 'muse' });
+	readonly #log = vscode.window.createOutputChannel('Musica', { log: true });
+	readonly #status = vscode.languages.createLanguageStatusItem('musica', { language: 'musica' });
 	readonly server = new Server(this.#log);
 	readonly player = new Player(this.server, this.#log);
 	readonly mistakes = new Mistakes();
@@ -22,7 +22,7 @@ class Muse implements vscode.Disposable, Compiler {
 	readonly deep: DeepCheck;
 	/** The questions while exporting, so that tests can answer them. */
 	readonly ask = ask;
-	#program: Program | string = 'Muse is starting.';
+	#program: Program | string = 'Musica is starting.';
 	#starting: Promise<void> = Promise.resolve();
 
 	constructor(context: vscode.ExtensionContext) {
@@ -46,7 +46,7 @@ class Muse implements vscode.Disposable, Compiler {
 		};
 		hear();
 		this.panel.onVolume(hear);
-		this.#status.name = 'Muse';
+		this.#status.name = 'Musica';
 		this.server.onDidChange(() => this.#showStatus());
 		this.server.onPlayback((p) => this.panel.follow(p));
 	}
@@ -90,7 +90,7 @@ class Muse implements vscode.Disposable, Compiler {
 		} catch (error) {
 			this.#log.error(`The language server gave no music: ${error}`);
 			return {
-				problem: 'The language server stopped while reading this file. See Muse: Show Log.',
+				problem: 'The language server stopped while reading this file. See Musica: Show Log.',
 				mistakes: false,
 			};
 		}
@@ -102,10 +102,10 @@ class Muse implements vscode.Disposable, Compiler {
 		player?: string
 	): Promise<ScoreResult | { problem: string }> {
 		try {
-			// A muse from before sheet music gives no answer.
+			// A musica from before sheet music gives no answer.
 			return (
 				(await this.server.score(document, hand, player)) ?? {
-					problem: 'This muse cannot draw sheet music.',
+					problem: 'This musica cannot draw sheet music.',
 				}
 			);
 		} catch (error) {
@@ -116,7 +116,7 @@ class Muse implements vscode.Disposable, Compiler {
 	/** The piece in front of the user: the active text, or the one in the panel. */
 	#current(): vscode.TextDocument | undefined {
 		const active = vscode.window.activeTextEditor?.document;
-		if (active?.languageId === 'muse') {
+		if (active?.languageId === 'musica') {
 			return active;
 		}
 		if (this.panel.document) {
@@ -152,7 +152,7 @@ class Muse implements vscode.Disposable, Compiler {
 	async newPiece(): Promise<void> {
 		const file = vscode.Uri.joinPath(this.#context.extensionUri, 'media', 'start', 'first.muse');
 		const content = new TextDecoder().decode(await vscode.workspace.fs.readFile(file));
-		const document = await vscode.workspace.openTextDocument({ language: 'muse', content });
+		const document = await vscode.workspace.openTextDocument({ language: 'musica', content });
 		await vscode.window.showTextDocument(document, { preview: false });
 		await this.panel.arrange('both', document);
 	}
@@ -179,26 +179,26 @@ class Muse implements vscode.Disposable, Compiler {
 
 	#showStatus(): void {
 		const program = this.#program;
-		this.#status.command = { command: 'muse.showLog', title: 'Show Log' };
+		this.#status.command = { command: 'musica.showLog', title: 'Show Log' };
 		this.#status.severity = vscode.LanguageStatusSeverity.Information;
 		if (typeof program === 'string') {
-			this.#status.text = 'Muse program not found';
+			this.#status.text = 'Musica program not found';
 			this.#status.detail = program;
 			this.#status.severity = vscode.LanguageStatusSeverity.Warning;
 			this.#status.command = {
 				command: 'workbench.action.openSettings',
 				title: 'Settings',
-				arguments: ['muse.path'],
+				arguments: ['musica.path'],
 			};
 			return;
 		}
-		this.#status.text = `Muse ${program.version}`;
+		this.#status.text = `Musica ${program.version}`;
 		if (this.server.running) {
 			this.#status.detail = 'Checking while you type';
 		} else {
 			this.#status.detail = 'The language server stopped';
 			this.#status.severity = vscode.LanguageStatusSeverity.Warning;
-			this.#status.command = { command: 'muse.restartServer', title: 'Restart' };
+			this.#status.command = { command: 'musica.restartServer', title: 'Restart' };
 		}
 	}
 
@@ -213,36 +213,38 @@ class Muse implements vscode.Disposable, Compiler {
 	}
 }
 
-export async function activate(context: vscode.ExtensionContext): Promise<Muse> {
-	const muse = new Muse(context);
+export async function activate(context: vscode.ExtensionContext): Promise<Musica> {
+	const musica = new Musica(context);
 	context.subscriptions.push(
-		muse,
-		vscode.commands.registerCommand('muse.newPiece', () => muse.newPiece()),
-		vscode.commands.registerCommand('muse.showResult', () => muse.show()),
-		vscode.commands.registerCommand('muse.viewCode', () => muse.show('code')),
-		vscode.commands.registerCommand('muse.viewBoth', () => muse.show('both')),
-		vscode.commands.registerCommand('muse.viewPaper', () => muse.show('paper')),
-		vscode.commands.registerCommand('muse.export', () => muse.export()),
+		musica,
+		vscode.commands.registerCommand('musica.newPiece', () => musica.newPiece()),
+		vscode.commands.registerCommand('musica.showResult', () => musica.show()),
+		vscode.commands.registerCommand('musica.viewCode', () => musica.show('code')),
+		vscode.commands.registerCommand('musica.viewBoth', () => musica.show('both')),
+		vscode.commands.registerCommand('musica.viewPaper', () => musica.show('paper')),
+		vscode.commands.registerCommand('musica.export', () => musica.export()),
 		// The name from before there were several kinds of files.
-		vscode.commands.registerCommand('muse.saveResult', () => muse.export()),
-		vscode.commands.registerCommand('muse.deepCheck', () => muse.check()),
-		vscode.commands.registerCommand('muse.play', () => muse.play(false)),
-		vscode.commands.registerCommand('muse.playFromCursor', () => muse.play(true)),
-		vscode.commands.registerCommand('muse.stop', () => muse.player.stop()),
-		vscode.commands.registerCommand('muse.getInstruments', () => muse.player.chooseInstruments()),
-		vscode.commands.registerCommand('muse.updateInstruments', () =>
-			muse.player.updateInstruments()
+		vscode.commands.registerCommand('musica.saveResult', () => musica.export()),
+		vscode.commands.registerCommand('musica.deepCheck', () => musica.check()),
+		vscode.commands.registerCommand('musica.play', () => musica.play(false)),
+		vscode.commands.registerCommand('musica.playFromCursor', () => musica.play(true)),
+		vscode.commands.registerCommand('musica.stop', () => musica.player.stop()),
+		vscode.commands.registerCommand('musica.getInstruments', () =>
+			musica.player.chooseInstruments()
 		),
-		vscode.commands.registerCommand('muse.restartServer', () => muse.restart()),
-		vscode.commands.registerCommand('muse.showLog', () => muse.showLog()),
+		vscode.commands.registerCommand('musica.updateInstruments', () =>
+			musica.player.updateInstruments()
+		),
+		vscode.commands.registerCommand('musica.restartServer', () => musica.restart()),
+		vscode.commands.registerCommand('musica.showLog', () => musica.showLog()),
 		vscode.workspace.onDidChangeConfiguration((e) => {
-			if (e.affectsConfiguration('muse.path')) {
-				void muse.restart();
+			if (e.affectsConfiguration('musica.path')) {
+				void musica.restart();
 			}
 		}),
 		// A path set by the folder counts from now on.
-		vscode.workspace.onDidGrantWorkspaceTrust(() => void muse.restart())
+		vscode.workspace.onDidGrantWorkspaceTrust(() => void musica.restart())
 	);
-	await muse.restart();
-	return muse; // used by the tests in tests/editor
+	await musica.restart();
+	return musica; // used by the tests in tests/editor
 }

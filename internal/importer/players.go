@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/instrument"
+	"musicalang/internal/instrument"
 )
 
 // names finds an instrument from the words in a part's name, in English, German, French and
@@ -132,7 +132,7 @@ func drums(want map[int]bool) (kit string, names map[int]string) {
 	return kit, names
 }
 
-// alike are General MIDI drums that Muse has under another key.
+// alike are General MIDI drums that Musica has under another key.
 var alike = map[int]string{
 	35: "kick", 40: "snare", 39: "snare", 43: "tom3", 47: "tom2", 50: "tom1", 44: "hihat", 53: "ride", 59: "ride", 55: "crash", 57: "crash", 52: "crash", 49: "crash",
 }

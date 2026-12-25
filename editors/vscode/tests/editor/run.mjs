@@ -1,4 +1,4 @@
-// Opens a real VS Code with the extension and runs inside.cjs in it. Set MUSE_VSCODE to an
+// Opens a real VS Code with the extension and runs inside.cjs in it. Set MUSICA_VSCODE to an
 // installed Code program to use that one; otherwise a copy is downloaded the first time.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import { runTests } from '@vscode/test-electron';
 const here = import.meta.dirname;
 const extension = path.join(here, '..', '..');
 const root = path.join(extension, '..', '..');
-const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'muse-editor-'));
+const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'musica-editor-'));
 let exe = '';
 if (process.platform === 'win32') {
 	exe = '.exe';
@@ -21,7 +21,7 @@ const build = (name, source) => {
 };
 
 let engine =
-	process.env.MUSE_ENGINE ?? path.join(root, 'engine', 'build', 'release', `muse-engine${exe}`);
+	process.env.MUSICA_ENGINE ?? path.join(root, 'engine', 'build', 'release', `musica-engine${exe}`);
 if (!fs.existsSync(engine)) {
 	engine = '';
 }
@@ -37,12 +37,12 @@ if (engine) {
 	engine = path.join(folder, path.basename(engine));
 }
 const drawing =
-	process.env.MUSE_VEROVIO ?? path.join(root, 'engine', 'build', 'release', `verovio${exe}`);
+	process.env.MUSICA_VEROVIO ?? path.join(root, 'engine', 'build', 'release', `verovio${exe}`);
 
 try {
 	const settings = path.join(temporary, 'data', 'User');
 	fs.mkdirSync(settings, { recursive: true });
-	const muse = build('muse', './cmd/muse');
+	const musica = build('musica', './cmd/musica');
 	const plain = {
 		'telemetry.telemetryLevel': 'off',
 		'update.mode': 'none',
@@ -51,20 +51,20 @@ try {
 	};
 	fs.writeFileSync(
 		path.join(settings, 'settings.json'),
-		JSON.stringify({ ...plain, 'muse.path': muse })
+		JSON.stringify({ ...plain, 'musica.path': musica })
 	);
 	fs.cpSync(path.join(root, 'examples'), path.join(temporary, 'examples'), { recursive: true });
 	await runTests({
-		vscodeExecutablePath: process.env.MUSE_VSCODE,
+		vscodeExecutablePath: process.env.MUSICA_VSCODE,
 		extensionDevelopmentPath: extension,
 		extensionTestsPath: path.join(here, 'inside.cjs'),
 		extensionTestsEnv: {
-			MUSE_TEST_EXAMPLES: path.join(temporary, 'examples'),
-			MUSE_ENGINE: engine,
-			MUSE_VEROVIO: drawing,
-			MUSE_SILENT: '1',
-			MUSE_SOUNDS: path.join(temporary, 'sounds'),
-			MUSE_TEST_FAKE: build('fake-muse', './editors/vscode/tests/fake-muse'),
+			MUSICA_TEST_EXAMPLES: path.join(temporary, 'examples'),
+			MUSICA_ENGINE: engine,
+			MUSICA_VEROVIO: drawing,
+			MUSICA_SILENT: '1',
+			MUSICA_SOUNDS: path.join(temporary, 'sounds'),
+			MUSICA_TEST_FAKE: build('fake-musica', './editors/vscode/tests/fake-musica'),
 		},
 		launchArgs: [
 			'--disable-extensions',

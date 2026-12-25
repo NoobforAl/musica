@@ -13,10 +13,10 @@ import (
 // useEngine finds the engine that was built here, or leaves the test out.
 func useEngine(t *testing.T) {
 	t.Helper()
-	if os.Getenv("MUSE_ENGINE") != "" {
+	if os.Getenv("MUSICA_ENGINE") != "" {
 		return
 	}
-	name := "muse-engine"
+	name := "musica-engine"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -27,7 +27,7 @@ func useEngine(t *testing.T) {
 	if _, err := os.Stat(path); err != nil {
 		t.Skip("the engine is not built")
 	}
-	t.Setenv("MUSE_ENGINE", path)
+	t.Setenv("MUSICA_ENGINE", path)
 }
 
 func TestCheckSound(t *testing.T) {
@@ -37,8 +37,8 @@ func TestCheckSound(t *testing.T) {
 	for _, name := range []string{"TMP", "TEMP", "TMPDIR"} {
 		t.Setenv(name, temp)
 	}
-	t.Setenv("MUSE_SOUNDS", t.TempDir())
-	muse := func(args string) (int, string) {
+	t.Setenv("MUSICA_SOUNDS", t.TempDir())
+	musica := func(args string) (int, string) {
 		var out bytes.Buffer
 		return run(strings.Fields(args), &out, &out), out.String()
 	}
@@ -69,23 +69,23 @@ func TestCheckSound(t *testing.T) {
 	}{
 		{"check hidden.muse --sound --simple --verbose", 0, []string{"note[S102]: fl can hardly be heard.", "--> hidden.muse:7:13", "measures 1 to 4", "not covered by others", "Judged with the simple built-in sounds"}, "S104"},
 		{"check left.muse --sound --simple", 0, []string{"note[S104]: The left side is louder in the whole piece."}, "not covered"},
-		{"check meant.muse --sound --simple", 0, []string{"Muse found nothing unusual"}, "S104"},
-		{"check two.muse --sound --simple", 0, []string{"One, the finished sound", "Two, the finished sound", "silent"}, "Muse cannot"},
+		{"check meant.muse --sound --simple", 0, []string{"Musica found nothing unusual"}, "S104"},
+		{"check two.muse --sound --simple", 0, []string{"One, the finished sound", "Two, the finished sound", "silent"}, "Musica cannot"},
 		{"check left.muse --deep --sound --simple", 0, []string{"judged as general music", "the finished sound"}, ""},
 		{"check left.muse --simple", 2, []string{"--sound"}, ""},
 		{"explain S102", 0, []string{"24 bands"}, ""},
 	} {
-		code, out := muse(c.args)
+		code, out := musica(c.args)
 		for _, w := range c.want {
 			if code != c.code || !strings.Contains(out, w) {
-				t.Errorf("muse %s: code %d, no %q\n%s", c.args, code, w, out)
+				t.Errorf("musica %s: code %d, no %q\n%s", c.args, code, w, out)
 			}
 		}
 		if c.not != "" && strings.Contains(out, c.not) {
-			t.Errorf("muse %s: %q in\n%s", c.args, c.not, out)
+			t.Errorf("musica %s: %q in\n%s", c.args, c.not, out)
 		}
 	}
-	_, out := muse("check left.muse --sound --simple --json")
+	_, out := musica("check left.muse --sound --simple --json")
 	var got struct {
 		Sound  int
 		Pieces []struct {
@@ -99,7 +99,7 @@ func TestCheckSound(t *testing.T) {
 		t.Error(err, out)
 	}
 	write("muse.toml", "[lint.severity]\nS104 = \"error\"\n")
-	if code, out := muse("check left.muse --sound --simple"); code != 1 || !strings.Contains(out, "error[S104]") {
+	if code, out := musica("check left.muse --sound --simple"); code != 1 || !strings.Contains(out, "error[S104]") {
 		t.Error(code, out)
 	}
 	if left, err := os.ReadDir(temp); err != nil || len(left) > 0 {

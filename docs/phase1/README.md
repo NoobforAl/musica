@@ -1,6 +1,6 @@
 # The musician test
 
-For the person who runs the test. It answers the question everything else depends on: **can musicians read and write Muse?**
+For the person who runs the test. It answers the question everything else depends on: **can musicians read and write Musica?**
 
 **Status:** ready, not run yet. It needs 5 to 8 musicians.
 
@@ -34,15 +34,15 @@ For the person who runs the test. It answers the question everything else depend
 | 1 | 1. Violin and cello. 2. A half note, two beats. 3. Together. 4. Rests. 5. A quarter. 6. G2 and D3 together, for the whole measure. 7. Four |
 | 3 | A: dotted quarter, eighth, half. B: half, dotted quarter, eighth. C: eighth, dotted quarter, half |
 | 4 | Way 1: E3. Way 2: D3 |
-| 5 | No right answers. Muse now does this: 1. F. 2. F |
+| 5 | No right answers. Musica now does this: 1. F. 2. F |
 | 6 | Length: the last note of measure 2 is `D5 quarter`. Note: the last note of measure 3 is `F4` |
-| 8 | No right answers. Muse now does this: 1. A quarter. 2. An eighth. 3. Both players, measure 5 only. 4. Any of the three suggestions |
+| 8 | No right answers. Musica now does this: 1. A quarter. 2. An eighth. 3. Both players, measure 5 only. 4. Any of the three suggestions |
 
 ### Sheet 7
 
 Other lengths and layouts are fine, if the music is the same.
 
-```muse
+```musica
 use Violin as vi
 use Cello as vc
 
@@ -114,7 +114,7 @@ The two mistakes on sheet 6 are different. The wrong length can be found by coun
 2. If not, change what confused people and test again, with new people. If a second round fails, reconsider the product.
 3. Decide each open question below, and record it in [decisions](../design/07-decisions.md).
 
-| Question | Sheet | Change Muse if |
+| Question | Sheet | Change Musica if |
 |---|---|---|
 | Words, letters or beats? | 3 | One is clearly disliked: remove it from the guide, not from the language |
 | By measure or by part? | 4 | Most prefer parts: use parts in the first examples |

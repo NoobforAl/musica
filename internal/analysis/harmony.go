@@ -7,10 +7,10 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/lint"
-	"muselang/internal/theory"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/lint"
+	"musicalang/internal/theory"
 )
 
 // shape is a kind of chord. The tones are semitones above the root, and letters says which letter

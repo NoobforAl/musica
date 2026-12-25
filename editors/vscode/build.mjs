@@ -1,5 +1,5 @@
 // Builds the extension into dist. --watch builds again after each change; --package makes
-// the .vsix file for this system, with the muse program from bin if it is there.
+// the .vsix file for this system, with the musica program from bin if it is there.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -85,7 +85,9 @@ if (release) {
 	if (fs.existsSync('bin')) {
 		target.push('--target', `${process.platform}-${process.arch}`);
 	} else {
-		console.warn('There is no muse program in bin, so this package has only colours and snippets.');
+		console.warn(
+			'There is no musica program in bin, so this package has only colours and snippets.'
+		);
 	}
 	const vsce = path.join('node_modules', '@vscode', 'vsce', 'vsce');
 	const flags = [
@@ -93,7 +95,7 @@ if (release) {
 		'--no-dependencies',
 		'--allow-missing-repository',
 		'--out',
-		'muse-language.vsix',
+		'musica-language.vsix',
 	];
 	execFileSync(process.execPath, [vsce, ...flags, ...target], { stdio: 'inherit' });
 }

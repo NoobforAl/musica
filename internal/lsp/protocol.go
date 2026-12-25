@@ -1,6 +1,6 @@
 package lsp
 
-// The parts of the Language Server Protocol 3.17 that Muse uses.
+// The parts of the Language Server Protocol 3.17 that Musica uses.
 
 type position struct {
 	Line      int `json:"line"`      // from 0
@@ -63,7 +63,7 @@ type document struct {
 	Text    string `json:"text"`
 }
 
-// params has every field of the requests that Muse answers.
+// params has every field of the requests that Musica answers.
 type params struct {
 	TextDocument document `json:"textDocument"`
 	Position     position `json:"position"`

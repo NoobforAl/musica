@@ -12,26 +12,26 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/packages"
-	"muselang/internal/project"
-	"muselang/internal/studio"
+	"musicalang/internal/packages"
+	"musicalang/internal/project"
+	"musicalang/internal/studio"
 )
 
 const packageHelp = `Packages bring instruments, sounds and patterns from other people.
-Muse copies them into the folder of the piece, and writes them into its muse.toml.
+Musica copies them into the folder of the piece, and writes them into its muse.toml.
 
-  muse package add https://example.org/oud.zip
-                             Get a package. A folder or a zip file on this computer works too
-  muse package list          Show the packages of this piece
-  muse package fetch         Get every package that muse.toml asks for
-  muse package remove anna/oud
-  muse package credits       Who made them, and under which licence
+  musica package add https://example.org/oud.zip
+                               Get a package. A folder or a zip file on this computer works too
+  musica package list          Show the packages of this piece
+  musica package fetch         Get every package that muse.toml asks for
+  musica package remove anna/oud
+  musica package credits       Who made them, and under which licence
 
 To make your own:
-  muse package new my-scales Start a package, with an example
-  muse package check [folder]
-                             Look for mistakes in it
-  muse package pack [folder] Make the zip file, to share it
+  musica package new my-scales Start a package, with an example
+  musica package check [folder]
+                               Look for mistakes in it
+  musica package pack [folder] Make the zip file, to share it
 `
 
 func packageCommand(args []string, stdout, stderr io.Writer) int {
@@ -61,7 +61,7 @@ func packageCommand(args []string, stdout, stderr io.Writer) int {
 		err = inPiece(word, args, stdout)
 	}
 	if err != nil {
-		fmt.Fprintln(stderr, "muse:", packages.Plain(err.Error()))
+		fmt.Fprintln(stderr, "musica:", packages.Plain(err.Error()))
 		return 1
 	}
 	return 0
@@ -91,13 +91,13 @@ func inPiece(word string, args []string, stdout io.Writer) error {
 		return fetchPackages(ctx, p, stdout)
 	}
 	if len(p.Packages) == 0 {
-		fmt.Fprintln(stdout, "This piece has no packages. To get one, run: muse package add, then its address")
+		fmt.Fprintln(stdout, "This piece has no packages. To get one, run: musica package add, then its address")
 	}
 	for _, l := range p.Packages {
 		if word == "credits" {
 			about, err := p.About(l)
 			if err != nil {
-				return fmt.Errorf("%s: %w. Run: muse package fetch", l.Name, err)
+				return fmt.Errorf("%s: %w. Run: musica package fetch", l.Name, err)
 			}
 			printCredits(stdout, about)
 			continue
@@ -268,7 +268,7 @@ func getPackage(ctx context.Context, p *packages.Piece, name string, x project.P
 	case x.Folder != "":
 		c, done, err = p.OpenLocal(x.Folder)
 	default:
-		return errors.New("muse.toml does not say where it is. Ask for it, then run: muse package add, and its address or folder")
+		return errors.New("muse.toml does not say where it is. Ask for it, then run: musica package add, and its address or folder")
 	}
 	if err != nil {
 		return err
@@ -297,7 +297,7 @@ func fetchPackage(ctx context.Context, p *packages.Piece, l packages.Locked, std
 	case state == packages.Changed:
 		return packages.ErrChanged
 	case l.From == "":
-		return errors.New("it came from a folder on another computer. Ask for it, then run: muse package add, and its folder")
+		return errors.New("it came from a folder on another computer. Ask for it, then run: musica package add, and its folder")
 	}
 	c, done, err := download(ctx, p, l.From, stdout)
 	if err != nil {
@@ -318,7 +318,7 @@ func checked(folder string) (*packages.Contents, func(), error) {
 	}
 	c, err := packages.ReadFolder(root)
 	if err != nil {
-		err = fmt.Errorf("%s: %w. To start a package, run: muse package new my-scales", folder, err)
+		err = fmt.Errorf("%s: %w. To start a package, run: musica package new my-scales", folder, err)
 	} else {
 		err = c.Check(root)
 	}
@@ -340,7 +340,7 @@ func checkPackage(folder string, stdout io.Writer) error {
 		fmt.Fprintln(stdout, "Would be left out:", packages.Plain(filepath.FromSlash(left)))
 	}
 	hasOwnName(stdout, c)
-	fmt.Fprintf(stdout, "No mistakes. To share it, run: muse package pack %s\n", folder)
+	fmt.Fprintf(stdout, "No mistakes. To share it, run: musica package pack %s\n", folder)
 	return nil
 }
 
@@ -378,6 +378,6 @@ func pack(folder string, stdout io.Writer) (err error) {
 		fmt.Fprintln(stdout, "Left out:", packages.Plain(filepath.FromSlash(left)))
 	}
 	hasOwnName(stdout, c)
-	fmt.Fprintf(stdout, "Wrote %s, %s. Put it on a web site, and others can get it with: muse package add, and its address\n", name, studio.Megabytes(info.Size()))
+	fmt.Fprintf(stdout, "Wrote %s, %s. Put it on a web site, and others can get it with: musica package add, and its address\n", name, studio.Megabytes(info.Size()))
 	return nil
 }

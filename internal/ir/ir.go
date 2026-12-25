@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"slices"
 
-	"muselang/internal/instrument"
-	"muselang/internal/source"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/instrument"
+	"musicalang/internal/source"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // Rat is a musical length or position in whole notes.
@@ -111,14 +111,14 @@ type Player struct {
 	ID         string                 `json:"id"`
 	Instrument string                 `json:"instrument"`
 	Like       string                 `json:"like,omitempty"` // the instrument of the library it was made from
-	Made       *instrument.Instrument `json:"made,omitempty"` // if it does not come with Muse
+	Made       *instrument.Instrument `json:"made,omitempty"` // if it does not come with Musica
 	Label      string                 `json:"label,omitempty"`
 	Volume     string                 `json:"volume,omitempty"`
 	Pan        string                 `json:"pan,omitempty"`
 	Sound
 }
 
-// Plays is the instrument of the player, or nil if Muse does not know it.
+// Plays is the instrument of the player, or nil if Musica does not know it.
 func (p *Player) Plays() *instrument.Instrument {
 	if p.Made != nil {
 		return p.Made

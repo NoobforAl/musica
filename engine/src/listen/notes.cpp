@@ -4,7 +4,7 @@
 #include <cmath>
 #include <tuple>
 
-namespace muse::listen {
+namespace musica::listen {
 namespace {
 
 constexpr double kStart = 0.5; // how sure a start must be
@@ -122,4 +122,4 @@ std::vector<Note> findNotes(const Heard& heard, double shortest) {
     return Finder(heard, int(std::lround(shortest / 1000 * kRate / kHop))).find();
 }
 
-} // namespace muse::listen
+} // namespace musica::listen

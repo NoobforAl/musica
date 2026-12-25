@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	"muselang/internal/sounds"
+	"musicalang/internal/sounds"
 )
 
 func TestRemoveUnusedSounds(t *testing.T) {
 	folder := slowFolder(t)
-	t.Setenv("MUSE_SOUNDS", folder)
+	t.Setenv("MUSICA_SOUNDS", folder)
 	catalog := sounds.Load()
 	old := filepath.Join(folder, catalog.Instruments["Violin"].Source, "old.wav")
 	mine := filepath.Join(folder, "my own", "song.wav")

@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"muselang/internal/source"
+	"musicalang/internal/source"
 )
 
 // editor stands in for a real one.
@@ -132,7 +132,7 @@ func (e *editor) ask(method string, params, result any) {
 func (e *editor) open(name, text string) string {
 	uri := uriOf(name)
 	e.texts[uri] = text
-	e.c.notify("textDocument/didOpen", object{"textDocument": object{"uri": uri, "languageId": "muse", "version": 1, "text": text}})
+	e.c.notify("textDocument/didOpen", object{"textDocument": object{"uri": uri, "languageId": "musica", "version": 1, "text": text}})
 	return uri
 }
 

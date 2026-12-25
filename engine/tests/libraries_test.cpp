@@ -1,4 +1,4 @@
-// Proves that each sound library works, and works well, for the job Muse chose it for.
+// Proves that each sound library works, and works well, for the job Musica chose it for.
 // See docs/dependencies.md.
 #include "signal.h"
 
@@ -87,7 +87,7 @@ TEST_CASE("sfizz is in tune and clean", "[sfizz]") {
 }
 
 TEST_CASE("sfizz keeps a recording clean when it changes its pitch", "[sfizz]") {
-    const auto folder = std::filesystem::temp_directory_path() / "muse-sfizz-test";
+    const auto folder = std::filesystem::temp_directory_path() / "musica-sfizz-test";
     std::filesystem::create_directories(folder);
     writeWav(folder / "a4.wav", test::sine(440, kRate, 3));
     const std::string sfz = "<region> sample=a4.wav pitch_keycenter=69 lokey=0 hikey=127 sample_quality=3";
@@ -105,7 +105,7 @@ TEST_CASE("sfizz gives the same sound every time", "[sfizz]") {
 
 TEST_CASE("miniaudio writes a WAV file and reads it back", "[miniaudio]") {
     const auto wave = test::sine(440, kRate, 1);
-    const auto path = std::filesystem::temp_directory_path() / "muse-miniaudio-test.wav";
+    const auto path = std::filesystem::temp_directory_path() / "musica-miniaudio-test.wav";
     writeWav(path, wave);
     auto config = ma_decoder_config_init(ma_format_f32, 1, kRate);
     ma_decoder decoder;
@@ -151,10 +151,10 @@ TEST_CASE("miniaudio runs an output device", "[miniaudio]") {
     CHECK(playSilence(&none) > 0);
 }
 
-// Hidden: run with  muse-tests [speakers]
+// Hidden: run with  musica-tests [speakers]
 TEST_CASE("miniaudio opens the real speakers", "[.speakers]") { CHECK(playSilence(nullptr) > 0); }
 
-// Hidden: run with  muse-tests [speed]
+// Hidden: run with  musica-tests [speed]
 TEST_CASE("sfizz speed", "[.speed]") {
     auto synth = load("<region> sample=*saw cutoff=2000 ampeg_release=1");
     sfizz_set_num_voices(synth.get(), 64);

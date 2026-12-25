@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"muselang/internal/syntax"
+	"musicalang/internal/syntax"
 )
 
 // maxSettings is the most that a piece can set in one plugin. The engine checks it too.
@@ -42,7 +42,7 @@ func (r *reader) plugin() *Plugin {
 	out := &Plugin{Name: r.rest[0].Text}
 	r.rest = r.rest[1:]
 	if len(r.p.Block) > maxSettings {
-		r.wrong(r.p.Name.Span, fmt.Sprintf("This plugin has %d settings here, but Muse uses %d at most.", len(r.p.Block), maxSettings), "Remove some of them.")
+		r.wrong(r.p.Name.Span, fmt.Sprintf("This plugin has %d settings here, but Musica uses %d at most.", len(r.p.Block), maxSettings), "Remove some of them.")
 		return nil
 	}
 	seen := map[string]bool{}

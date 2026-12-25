@@ -17,18 +17,18 @@
 #include "signal.h"
 
 using Catch::Matchers::WithinAbs;
-using muse::plan::kPerSecond;
-using muse::plan::Plan;
-using muse::schedule::kBlock;
-using muse::schedule::Renderer;
+using musica::plan::kPerSecond;
+using musica::plan::Plan;
+using musica::schedule::kBlock;
+using musica::schedule::Renderer;
 
 namespace {
 
 constexpr int kRate = 48000;
 
-Plan one(const std::string& synth, std::vector<muse::plan::Note> notes, double seconds) {
+Plan one(const std::string& synth, std::vector<musica::plan::Note> notes, double seconds) {
     Plan plan;
-    plan.length = muse::plan::Flicks(seconds * double(kPerSecond));
+    plan.length = musica::plan::Flicks(seconds * double(kPerSecond));
     plan.tracks.push_back({"", synth, ""});
     plan.notes = std::move(notes);
     return plan;
@@ -69,10 +69,10 @@ TEST_CASE("a note begins within one sample of its time", "[schedule]") {
     const auto synth = GENERATE("struck", "plucked", "bowed", "blown", "reed", "brass", "organ", "voice", "drums");
     const int rate = GENERATE(44100, 48000, 96000);
     // Places inside a block, at its edge, and one that falls between two samples.
-    const muse::plan::Flicks start = GENERATE(muse::plan::Flicks(0), kPerSecond / 48000 * 256, kPerSecond / 7);
+    const musica::plan::Flicks start = GENERATE(musica::plan::Flicks(0), kPerSecond / 48000 * 256, kPerSecond / 7);
     const auto wave = side(sound(one(synth, {{start, kPerSecond / 4, 0, 60, 90}}, 1), rate), 0);
     CAPTURE(synth, rate, start);
-    CHECK(std::abs(first(wave) - muse::plan::frame(start, rate)) <= 1);
+    CHECK(std::abs(first(wave) - musica::plan::frame(start, rate)) <= 1);
 }
 
 TEST_CASE("the synth is in tune", "[synth]") {
@@ -111,7 +111,7 @@ TEST_CASE("a track fades in and out", "[schedule]") {
 }
 
 TEST_CASE("the same music always sounds the same", "[schedule]") {
-    std::vector<muse::plan::Note> notes;
+    std::vector<musica::plan::Note> notes;
     notes.reserve(300);
     for (int i = 0; i < 40; ++i) notes.push_back({kPerSecond / 16 * i, kPerSecond / 5, 0, 40 + i, 40 + (2 * i)});
     const auto plan = one(GENERATE("struck", "bowed", "drums"), notes, 3);
@@ -152,16 +152,16 @@ TEST_CASE("jumping gives the same sound as playing up to there", "[schedule]") {
 }
 
 TEST_CASE("sounds from files are played at the right time", "[sampler]") {
-    const auto folder = std::filesystem::temp_directory_path() / u8"muse-آزمایش";
+    const auto folder = std::filesystem::temp_directory_path() / u8"musica-آزمایش";
     std::filesystem::create_directories(folder);
-    muse::media::Audio tone{kRate, 1, test::sine(440, kRate, 2), {}};
-    muse::media::writeAudio(folder / "a4.wav", tone);
+    musica::media::Audio tone{kRate, 1, test::sine(440, kRate, 2), {}};
+    musica::media::writeAudio(folder / "a4.wav", tone);
     std::ofstream(folder / "test.sfz") << "<region> sample=a4.wav pitch_keycenter=69 ampeg_release=0.1\n";
     const auto name = (folder / "test.sfz").u8string();
     auto plan = one("", {{kPerSecond / 7, kPerSecond / 2, 0, 69, 127}}, 1);
     plan.tracks[0].sfz = std::string(name.begin(), name.end());
     const auto wave = side(sound(plan), 0);
-    CHECK(std::abs(first(wave) - muse::plan::frame(kPerSecond / 7, kRate)) <= 2);
+    CHECK(std::abs(first(wave) - musica::plan::frame(kPerSecond / 7, kRate)) <= 2);
     CHECK(peak(wave) > 0.1);
     CHECK(sound(plan) == sound(plan));
     plan.tracks[0].sfz += 'x';
@@ -172,11 +172,11 @@ TEST_CASE("sounds from files are played at the right time", "[sampler]") {
 TEST_CASE("a piece is saved as a file", "[file]") {
     const std::string ending = GENERATE(".wav", ".flac", ".mp3");
     const auto file =
-        std::filesystem::temp_directory_path() / (u8"muse-موسیقی" + std::u8string(ending.begin(), ending.end()));
+        std::filesystem::temp_directory_path() / (u8"musica-موسیقی" + std::u8string(ending.begin(), ending.end()));
     auto plan = one("organ", {{0, kPerSecond, 0, 69, 127}}, 1);
     Renderer renderer(plan, kRate);
-    const auto saved = muse::output::save(renderer, file, {0, {{"title", "Test"}}, {}, {}});
-    const auto back = muse::media::readAudio(file, kRate);
+    const auto saved = musica::output::save(renderer, file, {0, {{"title", "Test"}}, {}, {}});
+    const auto back = musica::media::readAudio(file, kRate);
     CAPTURE(ending);
     CHECK_THAT(double(back.frames()) / kRate, WithinAbs(saved.seconds, 0.06));
     CHECK_THAT(peak(back.samples), WithinAbs(saved.peak, 0.02));
@@ -186,22 +186,22 @@ TEST_CASE("a piece is saved as a file", "[file]") {
 TEST_CASE("a file that cannot be written is reported", "[file]") {
     Renderer renderer(one("organ", {{0, kPerSecond, 0, 69, 127}}, 1), kRate);
     const auto file = std::filesystem::temp_directory_path() / "no-such-folder" / GENERATE("a.wav", "a.mp3");
-    CHECK_THROWS(muse::output::save(renderer, file, {}));
+    CHECK_THROWS(musica::output::save(renderer, file, {}));
 }
 
 TEST_CASE("playing, pausing and jumping without dropouts", "[player]") {
-    std::vector<muse::plan::Note> notes;
+    std::vector<musica::plan::Note> notes;
     notes.reserve(300);
     for (int i = 0; i < 300; ++i) notes.push_back({kPerSecond / 10 * i, kPerSecond / 5, 0, 40 + (i % 40), 80});
     const auto plan = one("struck", notes, 30);
     std::mutex mutex;
-    muse::output::Player::Status last;
+    musica::output::Player::Status last;
     auto seen = [&] {
         const std::scoped_lock lock(mutex);
         return last;
     };
     const auto wait = [](int ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); };
-    muse::output::Player player(std::make_unique<Renderer>(plan, kRate), false, 1, [&](const auto& status) {
+    musica::output::Player player(std::make_unique<Renderer>(plan, kRate), false, 1, [&](const auto& status) {
         const std::scoped_lock lock(mutex);
         last = status;
     });
@@ -231,7 +231,7 @@ TEST_CASE("playing, pausing and jumping without dropouts", "[player]") {
 TEST_CASE("wrong plans are refused", "[plan]") {
     const auto good = nlohmann::json::parse(
         R"({"version":3,"length":10,"tracks":[{"synth":"struck"}],"notes":[{"start":0,"length":1,"track":0,"key":60,"velocity":1}]})");
-    CHECK(muse::plan::read(good).notes.size() == 1);
+    CHECK(musica::plan::read(good).notes.size() == 1);
     const auto patch =
         GENERATE(R"({"version":1})", R"({"version":"2"})", R"({"length":-1})", R"({"length":9e18})", R"({"tracks":[]})",
                  R"({"tracks":[{"gain":1e99}]})", R"({"tracks":[{"pan":2}]})", R"({"tracks":[{"bass":25}]})",
@@ -247,7 +247,8 @@ TEST_CASE("wrong plans are refused", "[plan]") {
                  R"({"tracks":[{"design":{"waves":[{"shape":"saw","octave":9}]}}]})",
                  R"({"tracks":[{"design":{"waves":[{"shape":"saw"}],"lowpass":{"hertz":5}}}]})",
                  R"({"tracks":[{"design":{"waves":[{"shape":"saw"}],"release":11}}]})",
-                 R"({"tracks":[{"effects":[{"kind":"magic"}]}]})", R"({"tracks":[{"effects":[{"kind":"lowpass","values":{"hertz":5}}]}]})",
+                 R"({"tracks":[{"effects":[{"kind":"magic"}]}]})",
+                 R"({"tracks":[{"effects":[{"kind":"lowpass","values":{"hertz":5}}]}]})",
                  R"({"tracks":[{"effects":[{"kind":"delay","values":{"seconds":9}}]}]})",
                  R"({"tracks":[{"effects":[{"kind":"delay","changes":{"feedback":[{"at":0,"value":1}]}}]}]})",
                  R"({"tracks":[{"bus":1}]})", R"({"tracks":[{"bus":-1}]})", R"({"buses":[{"bus":1}]})",
@@ -256,7 +257,7 @@ TEST_CASE("wrong plans are refused", "[plan]") {
     auto bad = good;
     bad.merge_patch(nlohmann::json::parse(patch));
     CAPTURE(patch);
-    CHECK_THROWS(muse::plan::read(bad));
+    CHECK_THROWS(musica::plan::read(bad));
 }
 
 TEST_CASE("a room adds echoes that die away in time", "[room]") {
@@ -284,7 +285,7 @@ TEST_CASE("a room adds echoes that die away in time", "[room]") {
 }
 
 TEST_CASE("a sound file can come with the plan", "[plan]") {
-    const auto plan = muse::plan::read(nlohmann::json::parse(R"({"version": 3, "length": 705600000,
+    const auto plan = musica::plan::read(nlohmann::json::parse(R"({"version": 3, "length": 705600000,
         "texts": {"/nowhere/x.sfz": "<region>\nsample=*sine\n"}, "tracks": [{"sfz": "/nowhere/x.sfz"}],
         "notes": [{"start": 0, "length": 705600000, "track": 0, "key": 69, "velocity": 100}]})"));
     CHECK(peak(sound(plan)) > 0.02);

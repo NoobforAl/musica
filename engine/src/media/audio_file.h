@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace muse::media {
+namespace musica::media {
 
 struct Audio {
     int rate = 48000; // samples per second
@@ -33,4 +33,4 @@ Audio resample(const Audio& audio, int rate);
 // The licence of the FFmpeg libraries in use. Must never start with "GPL".
 std::string ffmpegLicense();
 
-} // namespace muse::media
+} // namespace musica::media

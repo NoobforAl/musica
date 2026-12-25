@@ -36,7 +36,7 @@ license = "CC-BY-4.0"
 		t.Errorf("project file differs (-want +got):\n%s", diff)
 	}
 
-	// Mistakes must report a line, so Muse can show the user where to look.
+	// Mistakes must report a line, so Musica can show the user where to look.
 	_, err := toml.Decode("[project]\nname = \n", &got)
 	perr, ok := err.(toml.ParseError)
 	if !ok || perr.Position.Line != 2 {

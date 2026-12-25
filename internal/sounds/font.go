@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"muselang/internal/soundfont"
+	"musicalang/internal/soundfont"
 )
 
 // ReadFont reads one instrument of an SF2 or SF3 file that came with a piece: the one with

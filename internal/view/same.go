@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/ir"
-	"muselang/internal/perform"
-	"muselang/internal/timing"
+	"musicalang/internal/ir"
+	"musicalang/internal/perform"
+	"musicalang/internal/timing"
 )
 
 // same reports how two versions of the music differ, or nil.

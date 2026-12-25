@@ -3,7 +3,7 @@ package format
 import (
 	"strings"
 
-	"muselang/internal/syntax"
+	"musicalang/internal/syntax"
 )
 
 // File lays out a source file without mistakes: four spaces for each block, at most one

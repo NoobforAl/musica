@@ -1,4 +1,4 @@
-// The music to play, as sent by the muse command. The format is in docs/spec/plan.md.
+// The music to play, as sent by the musica command. The format is in docs/spec/plan.md.
 #pragma once
 
 #include <array>
@@ -10,7 +10,7 @@
 
 #include "voices/design.h"
 
-namespace muse::plan {
+namespace musica::plan {
 
 constexpr int kVersion = 3;
 
@@ -35,7 +35,7 @@ enum class Kind : std::uint8_t { lowpass, highpass, boost, compressor, distortio
 enum class Value : std::uint8_t { hertz, sharp, decibels, ratio, attack, release, gain, amount, seconds, feedback };
 constexpr size_t kValues = 10;
 
-// A program from someone else, which the muse command has found and the person has allowed.
+// A program from someone else, which the musica command has found and the person has allowed.
 struct Plugin {
     struct Param {
         std::uint32_t id = 0;
@@ -77,8 +77,8 @@ struct Track {
     std::vector<Effect> effects;           // before fades, gain and pan
     // Of bass, middle, treble, even and echo, in place of them. Each by time.
     std::array<std::vector<Point>, 5> changes;
-    float loud = 1;                        // what its sound is multiplied with later, as effects see it
-    std::optional<size_t> bus;             // where its sound goes, in place of the whole
+    float loud = 1;            // what its sound is multiplied with later, as effects see it
+    std::optional<size_t> bus; // where its sound goes, in place of the whole
 };
 
 // A sound file, or its beginning, at one time.
@@ -101,9 +101,9 @@ struct Plan {
     float gain = 1; // of everything together
     Room room;
     std::vector<Track> tracks;
-    std::vector<Track> buses; // each is the sum of the tracks and buses before it that name it
+    std::vector<Track> buses;    // each is the sum of the tracks and buses before it that name it
     std::vector<Effect> effects; // on everything
-    std::vector<Note> notes; // by start
+    std::vector<Note> notes;     // by start
     std::vector<Clip> clips;
 };
 
@@ -113,4 +113,4 @@ Plan read(const nlohmann::json& json);
 // The nearest sample to a time.
 inline std::int64_t frame(Flicks time, int rate) { return (time * rate + kPerSecond / 2) / kPerSecond; }
 
-} // namespace muse::plan
+} // namespace musica::plan

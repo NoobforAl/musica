@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/ir"
-	"muselang/internal/lint"
-	"muselang/internal/timing"
+	"musicalang/internal/ir"
+	"musicalang/internal/lint"
+	"musicalang/internal/timing"
 )
 
 // Kind says how a finding is meant.
@@ -20,22 +20,22 @@ const (
 	Interpretation Kind = "interpretation" // others can hear it in another way
 )
 
-// Rules are all findings, by code. They have the same form as the rules of muse lint.
+// Rules are all findings, by code. They have the same form as the rules of musica lint.
 var Rules = []lint.Rule{
 	{Code: "M101", Title: "A dissonance comes and goes by leap",
 		About:   "A note that does not belong to its chord sounds natural when a step leads to it, or away from it, or when it was held from the chord before. This one has none of these, and it rubs against another note by a semitone. It counts in the styles general, classical, baroque and romantic.",
 		Example: "C4 E4 G4 in the piano, while the violin leaps from C5 to F#5 and on to C5"},
 	{Code: "M102", Title: "The music moves to another key",
-		About:   "The notes of these measures fit another key clearly better than the key of the piece. Four measures or more are needed. Muse compares them with what listeners found usual in each key (Krumhansl and Kessler, 1982).",
+		About:   "The notes of these measures fit another key clearly better than the key of the piece. Four measures or more are needed. Musica compares them with what listeners found usual in each key (Krumhansl and Kessler, 1982).",
 		Example: "eight measures with F# and D major chords in a piece in C major"},
 	{Code: "M103", Title: "Two parts move in parallel fifths or octaves",
-		About:   "Two independent parts lose their independence for a moment. When one of them doubles the other on purpose, as an instrument that plays along with a singer, Muse says nothing about octaves. It counts in the styles classical and baroque, and never between guitars.",
+		About:   "Two independent parts lose their independence for a moment. When one of them doubles the other on purpose, as an instrument that plays along with a singer, Musica says nothing about octaves. It counts in the styles classical and baroque, and never between guitars.",
 		Example: "C4 D4 in one voice, and G4 A4 in another"},
 	{Code: "M104", Title: "A high voice is below a lower one",
 		About:   "When singers cross, listeners can lose the melody. It counts in the styles classical and baroque.",
 		Example: "an alto on C5 while the soprano sings A4"},
 	{Code: "M105", Title: "The chord stays the same for a long time",
-		About:   "One chord lasts for eight measures or more. In the styles minimalist, contemporary and experimental that is usual, and Muse says nothing.",
+		About:   "One chord lasts for eight measures or more. In the styles minimalist, contemporary and experimental that is usual, and Musica says nothing.",
 		Example: "ten measures on C major"},
 	{Code: "M106", Title: "The end does not come to rest",
 		About:   "The last chord is not the home chord of the key. An open end can be meant.",
@@ -50,19 +50,19 @@ var Rules = []lint.Rule{
 		About:   "After a leap of more than an octave, melodies usually turn back. This one goes on in the same direction.",
 		Example: "C4 E5 G5"},
 	{Code: "M203", Title: "The melody uses only a few notes",
-		About:   "The highest melody moves sixteen times or more within a major third. In the styles minimalist and experimental that is usual, and Muse says nothing.",
+		About:   "The highest melody moves sixteen times or more within a major third. In the styles minimalist and experimental that is usual, and Musica says nothing.",
 		Example: "C4 D4 C4 D4 for four measures"},
 	{Code: "M204", Title: "An idea comes back",
-		About:   "A group of notes that returns holds a melody together. Muse finds it by its steps and lengths, also higher or lower, upside down, backwards, or with one note changed.",
+		About:   "A group of notes that returns holds a melody together. Musica finds it by its steps and lengths, also higher or lower, upside down, backwards, or with one note changed.",
 		Example: "the four notes at the start of Beethoven's fifth symphony"},
 	{Code: "M301", Title: "Everybody keeps the same rhythm for long",
-		About:   "All players with a pitch repeat the same rhythm for eight measures or more. Drums do not count, because a steady beat is their task. In the style minimalist that is usual, and Muse says nothing.",
+		About:   "All players with a pitch repeat the same rhythm for eight measures or more. Drums do not count, because a steady beat is their task. In the style minimalist that is usual, and Musica says nothing.",
 		Example: "eight measures in which everybody plays four quarters"},
 	{Code: "M302", Title: "Three against two",
 		About:   "One player divides the beat in three while another divides it in two. It is a fine effect, and needs care in rehearsal.",
 		Example: "a triplet in the right hand over two eighths in the left"},
 	{Code: "M303", Title: "The accents fall between the beats",
-		About:   "In these measures most notes start on a weak place and last over a strong one. Muse counts it as Longuet-Higgins and Lee did (1984).",
+		About:   "In these measures most notes start on a weak place and last over a strong one. Musica counts it as Longuet-Higgins and Lee did (1984).",
 		Example: "eighth quarter quarter quarter eighth"},
 	{Code: "M304", Title: "The number of notes changes suddenly",
 		About:   "From one measure to the next there are at least four times as many notes in a second, or four times fewer. It is a strong effect, at the start of a section for example.",
@@ -71,13 +71,13 @@ var Rules = []lint.Rule{
 		About:   "Two measures or more come back with the same notes, or all of them higher or lower.",
 		Example: "measures 1 to 4 again in measures 9 to 12"},
 	{Code: "M402", Title: "A new part seems to begin",
-		About:   "The music before and after this place differs clearly, and each side is alike in itself (Foote, 2000). Muse looks for it only if the piece has no sections.",
+		About:   "The music before and after this place differs clearly, and each side is alike in itself (Foote, 2000). Musica looks for it only if the piece has no sections.",
 		Example: "eight calm measures, then eight quick ones"},
 	{Code: "M501", Title: "The tension is highest here",
-		About:   "Muse adds up dissonance, distance from the key, height, number of notes, loudness and changes of chord. It is a formula, not a measurement of feelings.",
+		About:   "Musica adds up dissonance, distance from the key, height, number of notes, loudness and changes of chord. It is a formula, not a measurement of feelings.",
 		Example: "loud, high and dense music with many dissonances"},
 	{Code: "M502", Title: "The tension hardly changes",
-		About:   "In a piece of 16 measures or more, all measures have about the same tension. In the styles minimalist and experimental that is usual, and Muse says nothing.",
+		About:   "In a piece of 16 measures or more, all measures have about the same tension. In the styles minimalist and experimental that is usual, and Musica says nothing.",
 		Example: "sixteen measures, all equally loud, high and dense"},
 	{Code: "M601", Title: "A section has little in common with the others",
 		About:   "None of its measures is like a measure of another section, and it uses none of the ideas that come back.",
@@ -102,11 +102,11 @@ type Place struct {
 	at int // the index of the measure
 }
 
-// Finding is one thing that Muse noticed.
+// Finding is one thing that Musica noticed.
 type Finding struct {
 	Code       string   `json:"code"`
 	Kind       Kind     `json:"kind"`
-	Severity   string   `json:"severity,omitempty"` // as in the messages of Muse
+	Severity   string   `json:"severity,omitempty"` // as in the messages of Musica
 	Title      string   `json:"title"`
 	Message    string   `json:"message"`
 	Evidence   []string `json:"evidence"`             // what was measured

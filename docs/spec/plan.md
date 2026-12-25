@@ -1,6 +1,6 @@
 # The Performance Plan
 
-What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engine needs no knowledge of music. This is version 3, written as JSON.
+What `musica` sends to `musica-engine`: one piece as a list of timed notes. The engine needs no knowledge of music. This is version 3, written as JSON.
 
 ```json
 {
@@ -10,7 +10,7 @@ What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engi
   "gain": 2.5,
   "room": {"seconds": 1.6, "amount": 0.2},
   "tracks": [
-    {"name": "Violin", "instrument": "Violin", "synth": "bowed", "sfz": "/sounds/vsco/muse/Violin.sfz", "sfzGain": 2, "gain": 1, "pan": -0.3, "echo": 1}
+    {"name": "Violin", "instrument": "Violin", "synth": "bowed", "sfz": "/sounds/vsco/musica/Violin.sfz", "sfzGain": 2, "gain": 1, "pan": -0.3, "echo": 1}
   ],
   "notes": [
     {"start": 0, "length": 670320000, "track": 0, "key": 69, "velocity": 76, "line": 12}
@@ -38,12 +38,12 @@ What `muse` sends to `muse-engine`: one piece as a list of timed notes. The engi
 | `effects` | Optional, in a track and beside `tracks` (on everything, before the limiter): up to 16, used in this order, before `fades`, `gain` and `pan`. Each has a `kind`, its `values`, and optional `changes`: lists of points by the name of a value, used in place of it. Between two points a value changes evenly, and `hertz` by octaves |
 | `kind`, `values` | `lowpass` and `highpass`: `hertz` (20 to 20,000), `sharp` (0 to 1). `boost`: `hertz`, `decibels` (−60 to 24). `compressor`: `decibels`, `ratio` (1 to 20), `attack` (0 to 1 second), `release` (0 to 5), `gain` (0 to 24 dB). `distortion` and `chorus`: `amount` (0 to 1). `delay`: `seconds` (0.001 to 4), `amount`, `feedback` (0 to 0.95) |
 | `changes` | Optional, in a track or bus: lists of points for `bass`, `middle`, `treble`, `even` and `echo`, used in place of them, as for the values of an effect |
-| `plugin` | Optional, in a track in place of its instrument, and in an effect of the kind `plugin`: `name`, `file` with its full name, `id`, and `params`, up to 64, each with an `id`, a `value` in the units of the plugin, and optional `changes`. The muse command only writes files that the person has allowed. If it cannot be used, a track plays its `design` or `synth`. At most 32 plugins run, counted once for each room that goes through an effect |
+| `plugin` | Optional, in a track in place of its instrument, and in an effect of the kind `plugin`: `name`, `file` with its full name, `id`, and `params`, up to 64, each with an `id`, a `value` in the units of the plugin, and optional `changes`. The musica command only writes files that the person has allowed. If it cannot be used, a track plays its `design` or `synth`. At most 32 plugins run, counted once for each room that goes through an effect |
 | `loud` | Optional: what the sound of the track is multiplied with later. `compressor` and `distortion` depend on it. 1 if it is missing |
 | `buses` | Optional, beside `tracks`: like tracks, but their sound is the sum of the tracks and earlier buses that name them. What goes into a room stays apart on the way, and gets the same effects |
 | `bus` | Optional: the bus that a track goes into, counted from 1, in place of the whole |
 | `sfz` | File of a recorded instrument, used in place of `synth` |
-| `texts` | Optional, beside `tracks`: the content of some `sfz` files, by path. The engine then does not read those files. Muse uses it for files that come with a piece, after checking them |
+| `texts` | Optional, beside `tracks`: the content of some `sfz` files, by path. The engine then does not read those files. Musica uses it for files that come with a piece, after checking them |
 | `sfzGain` | Makes recordings from different places equally loud |
 | `track` | Place in `tracks`, counted from 0 |
 | `key` | MIDI key; 60 is middle C |

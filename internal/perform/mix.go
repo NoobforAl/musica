@@ -5,10 +5,10 @@ import (
 	"maps"
 	"math"
 
-	"muselang/internal/ir"
-	"muselang/internal/plan"
-	"muselang/internal/sound"
-	"muselang/internal/timing"
+	"musicalang/internal/ir"
+	"musicalang/internal/plan"
+	"musicalang/internal/sound"
+	"musicalang/internal/timing"
 )
 
 const (

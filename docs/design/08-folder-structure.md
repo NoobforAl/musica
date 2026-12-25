@@ -2,10 +2,10 @@
 
 The folders for phases 2 to 4 exist as a skeleton. Create the others in the phase that first needs them.
 
-## Muse repository
+## Musica repository
 
 ```text
-MuseLang/
+MusicaLang/
 ├── README.md
 ├── LICENSE
 ├── go.mod
@@ -16,13 +16,13 @@ MuseLang/
 │   └── spec/                     language specification (phase 1)
 │
 ├── cmd/
-│   └── muse/                     the CLI: arguments and output only
+│   └── musica/                     the CLI: arguments and output only
 │
 ├── internal/
 │   ├── source/                   files and positions
 │   ├── diag/                     diagnostics and how they are printed
 │   ├── syntax/                   lexer, parser, syntax tree
-│   ├── format/                   muse fmt
+│   ├── format/                   musica fmt
 │   ├── theory/                   pitch, interval, scale, chord
 │   ├── timing/                   fractions, metre map, tempo map
 │   ├── ir/                       Music IR and cursor
@@ -30,7 +30,7 @@ MuseLang/
 │   ├── instrument/               instrument model
 │   ├── perform/                  Music IR to Performance Plan
 │   ├── plan/                     plan types and encoding
-│   ├── engine/                   starts and talks to muse-engine
+│   ├── engine/                   starts and talks to musica-engine
 │   ├── analysis/                 deep check: how the music is built
 │   ├── listening/                sound check: who can be heard, too loud, one-sided
 │   ├── lint/                     rule runner, theory and arrangement rules
@@ -40,7 +40,7 @@ MuseLang/
 │   │   └── musicxml/
 │   ├── musicxml/                 reads and writes the XML itself
 │   ├── engrave/                  draws sheet music with Verovio, printed or handwritten
-│   ├── importer/                 MusicXML and MIDI to Muse source
+│   ├── importer/                 MusicXML and MIDI to Musica source
 │   ├── project/                  muse.toml
 │   ├── packages/                 packages of other people, muse.lock
 │   ├── sounds/                   recorded instruments: list and downloads
@@ -62,7 +62,7 @@ MuseLang/
 ├── schema/
 │   └── README.md                 points to docs/spec/plan.md and protocol.md, the only contract between Go and C++
 │
-├── library/                      official packages written in Muse
+├── library/                      official packages written in Musica
 │   ├── orchestra/                strings, winds, brass, percussion
 │   ├── band/                     guitars, saxophones, drums
 │   ├── keys/
@@ -108,12 +108,12 @@ flowchart BT
 
 An arrow means "is used by". A CI check enforces these rules:
 
-1. `theory` and `timing` import nothing else from Muse.
+1. `theory` and `timing` import nothing else from Musica.
 2. `ir` never imports `syntax`. Importers must be able to build IR without source text.
 3. `lint` and `export/musicxml` never import `plan`; they work on music, not on audio events.
 4. Only `internal/engine` starts the C++ process.
 5. `engine/` knows nothing about Go. It sees only the plan and the protocol.
-6. `cmd/muse` contains no musical logic, so the language server can reuse everything.
+6. `cmd/musica` contains no musical logic, so the language server can reuse everything.
 
 ## Why this shape
 
@@ -122,18 +122,18 @@ An arrow means "is used by". A CI check enforces these rules:
 | `internal/` for all Go code | No public API promises before 1.0 |
 | One repository | A plan change touches Go, C++ and the schema in one commit |
 | `schema/` at the top level | Belongs to neither side |
-| `library/` holds Muse files | Official instruments use the same mechanism as everyone else's |
+| `library/` holds Musica files | Official instruments use the same mechanism as everyone else's |
 | Audio samples kept out | Repositories with samples reach gigabytes |
 
 ## A user's project
 
-A single `.muse` file works alone, with no project. `muse init` creates:
+A single `.muse` file works alone, with no project. `musica init` creates:
 
 ```text
 evening/
 ├── muse.toml              project settings
 ├── muse.lock              exact packages (generated, keep it)
-├── packages/              packages of other people (muse package fetch gets them again)
+├── packages/              packages of other people (musica package fetch gets them again)
 ├── evening.muse           the music
 ├── patterns/               optional reusable material
 ├── instruments/           optional custom instruments

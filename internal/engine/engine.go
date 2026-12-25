@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"muselang/internal/plan"
-	"muselang/internal/timing"
+	"musicalang/internal/plan"
+	"musicalang/internal/timing"
 )
 
 // protocol is the version of the messages, listed in docs/spec/protocol.md.
@@ -25,9 +25,9 @@ const protocol = 1
 const helloTime = 20 * time.Second
 
 // ErrStopped means that the engine ended without being asked.
-var ErrStopped = errors.New("the sound program (muse-engine) stopped unexpectedly")
+var ErrStopped = errors.New("the sound program (musica-engine) stopped unexpectedly")
 
-// Engine is a running muse-engine, the program that makes sound.
+// Engine is a running musica-engine, the program that makes sound.
 type Engine struct {
 	cmd      *exec.Cmd
 	in       io.WriteCloser
@@ -52,12 +52,12 @@ type Message struct {
 	Troubles []string      `json:"troubles"` // with plugins
 }
 
-// Find returns the engine that belongs to this muse program.
+// Find returns the engine that belongs to this musica program.
 func Find() (string, error) {
-	return Program("muse-engine", "MUSE_ENGINE", "the program that makes sound")
+	return Program("musica-engine", "MUSICA_ENGINE", "the program that makes sound")
 }
 
-// Program finds a program that comes with Muse. variable can name another copy. It never looks
+// Program finds a program that comes with Musica. variable can name another copy. It never looks
 // in the current folder, where a file from someone else could wait under the same name.
 func Program(name, variable, what string) (string, error) {
 	if path := os.Getenv(variable); path != "" {
@@ -102,7 +102,7 @@ func Start(path string) (*Engine, error) {
 	e.in = in
 	e.cmd.Stderr = &e.errors
 	if err := e.cmd.Start(); err != nil {
-		return nil, fmt.Errorf("muse-engine does not start: %w", err)
+		return nil, fmt.Errorf("musica-engine does not start: %w", err)
 	}
 	go func() {
 		defer close(e.messages)
@@ -122,12 +122,12 @@ func Start(path string) (*Engine, error) {
 		case !ok:
 			err = e.stopped()
 		case m.Type != "hello":
-			err = fmt.Errorf("muse and muse-engine do not fit together: %s", m.Text)
+			err = fmt.Errorf("musica and musica-engine do not fit together: %s", m.Text)
 		case m.Protocol != protocol || m.Plan != plan.Version:
-			err = errors.New("muse and muse-engine are from different versions. Install both again")
+			err = errors.New("musica and musica-engine are from different versions. Install both again")
 		}
 	case <-time.After(helloTime):
-		err = errors.New("muse-engine does not answer")
+		err = errors.New("musica-engine does not answer")
 	}
 	if err != nil {
 		_ = e.cmd.Process.Kill()

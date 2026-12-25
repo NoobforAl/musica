@@ -16,19 +16,19 @@
 #include "plugins/plugin.h"
 
 #if defined(__clang__) && __clang_major__ >= 20
-#define MUSE_REALTIME [[clang::nonblocking]]
+#define MUSICA_REALTIME [[clang::nonblocking]]
 #pragma clang diagnostic error "-Wfunction-effects"
 #else
-#define MUSE_REALTIME
+#define MUSICA_REALTIME
 #endif
 
-namespace muse::output {
+namespace musica::output {
 
 namespace {
 
 constexpr int kRate = 48000;
-constexpr std::int64_t kAhead = 32768; // samples prepared in advance, 0.7 seconds; a power of two
-constexpr std::int64_t kFirst = 4096;  // prepared before sound starts after a jump, 0.09 seconds
+constexpr std::int64_t kAhead = 32768;                     // samples prepared in advance, 0.7 seconds; a power of two
+constexpr std::int64_t kFirst = 4096;                      // prepared before sound starts after a jump, 0.09 seconds
 constexpr auto kPatience = std::chrono::milliseconds(500); // for a plugin, while there is still prepared sound
 constexpr auto kNap = std::chrono::milliseconds(5);
 constexpr auto kReport = std::chrono::milliseconds(100);
@@ -66,7 +66,7 @@ struct Player::State {
     std::thread worker;
 
     // Clang checks while compiling that this never waits and never asks for memory.
-    void take(float* out, std::int64_t count) noexcept MUSE_REALTIME {
+    void take(float* out, std::int64_t count) noexcept MUSICA_REALTIME {
         if (paused.load(std::memory_order_relaxed)) return; // the device has already written silence
         const auto start = skipTo.load(std::memory_order_acquire);
         const auto from = std::max(taken.load(std::memory_order_relaxed), start);
@@ -202,4 +202,4 @@ void Player::seek(plan::Flicks time) {
     state_->jump = time;
 }
 
-} // namespace muse::output
+} // namespace musica::output

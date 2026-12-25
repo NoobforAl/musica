@@ -1,4 +1,4 @@
-# Builds and tests the Go code on the three platforms Muse supports.
+# Builds and tests the Go code on the three platforms Musica supports.
 name: Go
 on:
   push:

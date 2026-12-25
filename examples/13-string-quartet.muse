@@ -1,5 +1,5 @@
 // Four players and five ways to play: held, plucked, short, trembling and smooth.
-// "players" brings everyone of an ensemble that Muse knows.
+// "players" brings everyone of an ensemble that Musica knows.
 
 composition "Four Friends" {
     players StringQuartet

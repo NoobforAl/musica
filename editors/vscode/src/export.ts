@@ -37,7 +37,7 @@ const soundFilters = {
 const sounds = [
 	{
 		label: 'As Written',
-		description: 'the loudness that you hear in Muse',
+		description: 'the loudness that you hear in Musica',
 		streaming: false,
 		players: false,
 	},
@@ -126,12 +126,12 @@ export class Exporter {
 		if (hand === undefined) {
 			return [];
 		}
-		const drawn = await progress('Muse: drawing the pages', () =>
+		const drawn = await progress('Musica: drawing the pages', () =>
 			this.#server.printed(document, hand, this.#panel.playerOf(document))
 		);
 		if (!drawn?.page || (kind !== 'html' && !drawn.pages?.length)) {
 			throw new Error(
-				'This muse is too old to export sheet music. Use the one that comes with it.'
+				'This musica is too old to export sheet music. Use the one that comes with it.'
 			);
 		}
 		const target = await ask.file(near(document, kind), paperFilters[kind]);
@@ -172,7 +172,7 @@ export class Exporter {
 
 	/** Paints the pages one after the other, because each needs much memory. */
 	#paint(pages: string[]) {
-		return progress('Muse: painting page', async (report) => {
+		return progress('Musica: painting page', async (report) => {
 			const out: { png: Uint8Array; width: number; height: number }[] = [];
 			for (const page of pages) {
 				report.report({ message: `${out.length + 1} of ${pages.length}` });
@@ -189,13 +189,13 @@ export class Exporter {
 	async #sound(document: vscode.TextDocument): Promise<vscode.Uri[]> {
 		let ready = await this.#server.soundReady(document);
 		if (!ready) {
-			throw new Error('This muse is too old to export sound. Use the one that comes with it.');
+			throw new Error('This musica is too old to export sound. Use the one that comes with it.');
 		}
 		if (ready.engine) {
 			const settings = 'Open Settings';
-			const text = `To export sound you need the audio engine, muse-engine. ${ready.engine}`;
+			const text = `To export sound you need the audio engine, musica-engine. ${ready.engine}`;
 			if ((await ask.error(plain(text), settings)) === settings) {
-				await vscode.commands.executeCommand('workbench.action.openSettings', 'muse.path');
+				await vscode.commands.executeCommand('workbench.action.openSettings', 'musica.path');
 			}
 			return [];
 		}
@@ -234,7 +234,7 @@ export class Exporter {
 		const wish = { file: String(target), piece, streaming, players, replace: false };
 		const save = () =>
 			progress(
-				'Muse: saving the sound',
+				'Musica: saving the sound',
 				(_, cancel) => this.#server.saveSound(document, wish, cancel),
 				true
 			);
@@ -251,7 +251,7 @@ export class Exporter {
 		}
 		if (saved.tooLoud) {
 			void vscode.window.showWarningMessage(
-				'The loudest moments were too loud, so Muse turned them down. For more life, write a softer loudness there, such as f in place of ff, or a lower volume.'
+				'The loudest moments were too loud, so Musica turned them down. For more life, write a softer loudness there, such as f in place of ff, or a lower volume.'
 			);
 		}
 		let more = '';

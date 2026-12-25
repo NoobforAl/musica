@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// Other formats cannot have effects. Muse says so, and writes the rest.
+// Other formats cannot have effects. Musica says so, and writes the rest.
 func TestEffectsInOtherFormats(t *testing.T) {
 	t.Chdir(slowFolder(t))
 	const piece = "composition Song {\n    instrument Piano\n    measure 1 { C4 whole }\n}\n"

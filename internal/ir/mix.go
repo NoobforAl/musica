@@ -5,7 +5,7 @@ import (
 	"math"
 	"strings"
 
-	"muselang/internal/sound"
+	"musicalang/internal/sound"
 )
 
 // Rooms are the names that room can have.

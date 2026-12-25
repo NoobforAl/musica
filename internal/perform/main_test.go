@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/diag"
-	"muselang/internal/plan"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/plan"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/timing"
 )
 
 // Three pieces: A lasts 2 measures of 4/4, B one measure of 3/4, and Slow has a tempo.

@@ -9,7 +9,7 @@
 #include "effects/sweep.h"
 #include "plugins/plugin.h"
 
-namespace muse::effects {
+namespace musica::effects {
 
 using plan::Kind;
 using plan::Value;
@@ -197,7 +197,8 @@ private:
             const double size = kSame / std::tanh(drive * kSame);
             for (size_t p = 0; p < kTimes; ++p) {
                 double sum = 0;
-                for (size_t k = p, n = inAt; k < kTaps; k += kTimes, n = n + 1 == in.size() ? 0 : n + 1) sum += tap[k] * in[n];
+                for (size_t k = p, n = inAt; k < kTaps; k += kTimes, n = n + 1 == in.size() ? 0 : n + 1)
+                    sum += tap[k] * in[n];
                 outAt = (outAt + out.size() - 1) % out.size();
                 out[outAt] = std::tanh(drive * sum * double(kTimes)) * size;
             }
@@ -302,11 +303,16 @@ private:
 
 std::unique_ptr<Chain::Effect> make(const plan::Effect& effect, double longest, int rate, size_t lanes) {
     switch (effect.kind) {
-    case Kind::compressor: return std::make_unique<Compressor>(rate);
-    case Kind::distortion: return std::make_unique<Distortion>(lanes);
-    case Kind::chorus: return std::make_unique<Chorus>(rate, lanes);
-    case Kind::delay: return std::make_unique<Delay>(longest, rate, lanes);
-    default: return std::make_unique<Filtering>(effect.kind, rate, lanes);
+        case Kind::compressor:
+            return std::make_unique<Compressor>(rate);
+        case Kind::distortion:
+            return std::make_unique<Distortion>(lanes);
+        case Kind::chorus:
+            return std::make_unique<Chorus>(rate, lanes);
+        case Kind::delay:
+            return std::make_unique<Delay>(longest, rate, lanes);
+        default:
+            return std::make_unique<Filtering>(effect.kind, rate, lanes);
     }
 }
 
@@ -391,7 +397,8 @@ private:
     bool works_ = true;
 };
 
-Chain::Chain(const std::vector<plan::Effect>& effects, float loud, int rate, size_t lanes) : loud_(loud), lanes_(lanes) {
+Chain::Chain(const std::vector<plan::Effect>& effects, float loud, int rate, size_t lanes)
+    : loud_(loud), lanes_(lanes) {
     for (const auto& effect : effects) {
         if (effect.plugin) {
             steps_.push_back({{}, std::make_unique<Outside>(*effect.plugin, rate, lanes), {}, {}});
@@ -442,7 +449,8 @@ void Chain::run(const std::vector<Lane>& lanes, int frames, std::int64_t at) {
             }
             if (step.moves)
                 for (size_t v = 0; v < plan::kValues; ++v)
-                    if (!step.changes[v].empty()) step.values[v] = value(step.changes[v], at + from, Value(v) == Value::hertz);
+                    if (!step.changes[v].empty())
+                        step.values[v] = value(step.changes[v], at + from, Value(v) == Value::hertz);
             step.effect->run(part_, std::min(kStep, frames - from), step.values, loud_);
         }
     }
@@ -478,4 +486,4 @@ void Chain::troubles(std::vector<std::string>& to) const {
         if (step.outside && !step.outside->trouble().empty()) to.push_back(step.outside->trouble());
 }
 
-} // namespace muse::effects
+} // namespace musica::effects

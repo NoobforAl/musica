@@ -5,9 +5,9 @@ import (
 	"slices"
 	"sort"
 
-	"muselang/internal/sound"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/sound"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // Main plays pieces together. It never changes a piece.
@@ -179,7 +179,7 @@ func (l *layouter) bar() {
 }
 
 func (l *layouter) tooLong(p *Play) *Problem {
-	return &Problem{p, "E802", "main plays too long.", fmt.Sprintf("Muse allows %d measures and 12 hours. Check the repeats and times.", MaxPlayed)}
+	return &Problem{p, "E802", "main plays too long.", fmt.Sprintf("Musica allows %d measures and 12 hours. Check the repeats and times.", MaxPlayed)}
 }
 
 func (l *layouter) place(i int) *Problem {

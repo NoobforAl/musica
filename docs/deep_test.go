@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/analysis"
-	"muselang/internal/listening"
+	"musicalang/internal/analysis"
+	"musicalang/internal/listening"
 )
 
 // The page about the deep check names every finding, measurement and style, with its numbers.

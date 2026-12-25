@@ -1,6 +1,6 @@
 # 10. Audio Tools and Sound Files
 
-Which C++ libraries and sound libraries Muse can use. Licences and activity were checked on 2026-12-24 through the GitHub API and licence files, unless marked otherwise.
+Which C++ libraries and sound libraries Musica can use. Licences and activity were checked on 2026-12-24 through the GitHub API and licence files, unless marked otherwise.
 
 ## Recommended stack
 
@@ -22,7 +22,7 @@ Phase 3 needs **three** audio libraries: miniaudio, sfizz and FFmpeg. All are se
 
 One framework could cover most of this list. Each has a cost that outweighs the convenience:
 
-| Framework | Problem for Muse |
+| Framework | Problem for Musica |
 |---|---|
 | **JUCE** 9.0.7 | AGPLv3 or paid licence |
 | **Tracktion Engine** 3.2.0 | GPL or paid licence; a DAW engine that would bring its own project model |
@@ -45,7 +45,7 @@ Small permissive libraries behind our own interface can be replaced one at a tim
 
 ### Convolution reverb
 
-Not used now. If the room of Muse is not good enough for listeners:
+Not used now. If the room of Musica is not good enough for listeners:
 
 **FFTConvolver** is MIT upstream. A copy inside another project carries a GPL header, so take it from the [original repository](https://github.com/HiFi-LoFi/FFTConvolver). It has not changed since 2023, which is acceptable for a small finished algorithm. zita-convolver and freeverb3 are GPL: avoid.
 
@@ -73,7 +73,7 @@ Room recordings (impulse responses) have their own licences. We did not find rel
 
 **[Fact]** GitHub labels the FLAC repository GFDL, but that covers its documentation. The README states the libraries use a BSD-style licence, while the command-line tools are GPL. Link the library; do not bundle the tools.
 
-## Which audio formats Muse should handle
+## Which audio formats Musica should handle
 
 | Format | Read | Write | Phase | Use |
 |---|---|---|---|---|
@@ -87,7 +87,7 @@ Store and distribute samples as **FLAC**: lossless and smaller than WAV.
 
 ## Sound libraries
 
-| Library | Format | Licence | Use in Muse |
+| Library | Format | Licence | Use in Musica |
 |---|---|---|---|
 | **VSCO 2 Community Edition** | SFZ, WAV | **CC0** | **Default orchestra.** About 2.3 GB repository |
 | **VCSL** | WAV and others | **CC0** | Extra instruments. About 4 GB |
@@ -100,15 +100,15 @@ Store and distribute samples as **FLAC**: lossless and smaller than WAV.
 ### Default choice
 
 - VSCO 2 CE for orchestral strings, woodwinds, brass, harp and timpani.
-- Salamander for piano, credited in `muse sounds credits` and the documentation.
+- Salamander for piano, credited in `musica sounds credits` and the documentation.
 - FreePats for guitar and bass guitar (CC0). VSCO 2 and VCSL contain neither.
 - Virtuosity Drums (CC0) for the drum kit, MTG SoloSax (CC BY 4.0) for saxophones, jSteelDrum (public domain), and VCSL (CC0) for recorders, keyboards, mallets and other percussion.
 - The full mapping is in the [instrument list](../spec/instruments.md).
 - Test synth when nothing has been downloaded.
 
-The exact files are in `internal/sounds/catalog.json`, written by `tools/sound_catalog.py`. Muse uses its own SFZ files for all of them. The original VSCO files left the highest or lowest notes of 10 instruments silent, differed by up to 30 dB between notes, and started some clarinet notes 0.2 seconds late. Now every note in Muse's range sounds, and all instruments are equally loud.
+The exact files are in `internal/sounds/catalog.json`, written by `tools/sound_catalog.py`. Musica uses its own SFZ files for all of them. The original VSCO files left the highest or lowest notes of 10 instruments silent, differed by up to 30 dB between notes, and started some clarinet notes 0.2 seconds late. Now every note in Musica's range sounds, and all instruments are equally loud.
 
-A CC BY sample library requires credit when the *samples* are redistributed. How this applies to finished recordings depends on the licence text, so Muse should always offer users a ready-made credits list.
+A CC BY sample library requires credit when the *samples* are redistributed. How this applies to finished recordings depends on the licence text, so Musica should always offer users a ready-made credits list.
 
 ### Rules for adding a sound library
 

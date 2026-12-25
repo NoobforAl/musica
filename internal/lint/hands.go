@@ -6,11 +6,11 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/lint/playability"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/lint/playability"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // moment is what a player starts together, and what still sounds.

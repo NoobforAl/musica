@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/instrument"
+	"musicalang/internal/instrument"
 )
 
 // played is what a player of the library does for one sounding note.

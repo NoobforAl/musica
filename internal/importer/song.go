@@ -1,4 +1,4 @@
-// Package importer turns sheet music and MIDI files from other programs into Muse source.
+// Package importer turns sheet music and MIDI files from other programs into Musica source.
 package importer
 
 import (
@@ -7,18 +7,18 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/format"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/format"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 type rat = timing.Rat
 
-// song is what both readers make: music in measures, before it is written as Muse source.
+// song is what both readers make: music in measures, before it is written as Musica source.
 type song struct {
 	title    string
 	credits  [][2]string // role and text
@@ -107,11 +107,11 @@ func (s *song) report() (out []string) {
 
 // Result is a file that was read.
 type Result struct {
-	Text  string   // Muse source
+	Text  string   // Musica source
 	Notes []string // what was left out or changed
 }
 
-// finish writes the source and makes sure that Muse can read it.
+// finish writes the source and makes sure that Musica can read it.
 func finish(s *song) (*Result, error) {
 	if len(s.measures) == 0 || len(s.parts) == 0 {
 		return nil, fmt.Errorf("there is no music in this file")
@@ -248,7 +248,7 @@ var lengths = []struct {
 	{"eighth", timing.R(1, 8)}, {"sixteenth", timing.R(1, 16)}, {"thirtysecond", timing.R(1, 32)},
 }
 
-// word is the length as Muse writes it, or "" if it is no plain one.
+// word is the length as Musica writes it, or "" if it is no plain one.
 func word(l rat) string {
 	for _, w := range lengths {
 		for dots, m := range []rat{timing.R(1, 1), timing.R(3, 2), timing.R(7, 4)} {
@@ -314,7 +314,7 @@ func fill(items []*note, length rat) (out []*note) {
 
 func sameMarks(a, b *note) bool { return slices.Equal(a.marks, b.marks) }
 
-// check removes what would be a mistake in Muse: ties that lead nowhere, and a last word that
+// check removes what would be a mistake in Musica: ties that lead nowhere, and a last word that
 // is never finished.
 func (s *song) check() {
 	for _, p := range s.parts {
@@ -344,7 +344,7 @@ func (s *song) check() {
 					} else if tied && before.n.open != nil && slices.ContainsFunc(before.n.pitches, func(q theory.Pitch) bool {
 						return slices.Contains(n.pitches, q) && !slices.Contains(before.n.open, q)
 					}) {
-						s.tell("only some notes of this chord are tied. In Muse, a tie joins all notes that are the same.", i+1)
+						s.tell("only some notes of this chord are tied. In Musica, a tie joins all notes that are the same.", i+1)
 					}
 					at = n.at.Add(n.length)
 					if tied = n.tie; tied {

@@ -1,6 +1,6 @@
 // Chopin, Étude Op. 10 No. 12, the "Revolutionary". The whole piece, 84 measures.
 // This file shows the plan of the piece. The notes are in the other files, by section and hand.
-// To hear it: muse play song.muse
+// To hear it: musica play song.muse
 
 use "opening" as opening
 use "theme"   as theme
@@ -22,7 +22,7 @@ composition "Étude Op. 10 No. 12" {
             address    "https://www.mutopiaproject.org"
             license    "CC0-1.0"
         }
-        changes "Written again in Muse. Fingering, pedal and most of the left hand's swells left out."
+        changes "Written again in Musica. Fingering, pedal and most of the left hand's swells left out."
     }
 
     tempo 160    // Allegro con fuoco: fast, with fire

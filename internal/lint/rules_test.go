@@ -11,12 +11,12 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/samples"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/samples"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 const root = "../../"
@@ -165,19 +165,19 @@ func TestMoreRules(t *testing.T) {
 func TestWaysOfPlaying(t *testing.T) {
 	const own = "instrument Pluck like Piano { technique pizzicato \"pluck.sfz\" }\n"
 	for _, c := range []struct{ inst, notes, message, help string }{
-		{"Piano", "D4 F4 A4 D5 each quarter pizzicato", "pizzicato does nothing on a piano, so Muse ignores this word.", "For short notes, write staccato."},
-		{"Flute", "D5 whole pizzicato", "pizzicato does nothing on a flute, so Muse ignores this word.", "For short notes, write staccato."},
-		{"Soprano", "D5 whole pizzicato", "pizzicato does nothing on a soprano, so Muse ignores this word.", "For short notes, write staccato."},
-		{"Guitar", "D4 whole pizzicato", "pizzicato does nothing on a guitar, so Muse ignores this word.", "Leave it out. A guitar is always plucked."},
-		{"Harp", "D4 whole pizzicato", "pizzicato does nothing on a harp, so Muse ignores this word.", "Leave it out. A harp is always plucked."},
-		{"DrumKit", "snare whole pizzicato", "pizzicato does nothing on a drum kit, so Muse ignores this word.", "Leave it out."},
-		{"Violin", "chord G3 D4 whole strum", "strum does nothing on a violin, so Muse ignores this word.", "To strum the strings with the fingers, write pizzicato strum."},
-		{"Cello", "chord C2 G2 whole strum", "strum does nothing on a cello, so Muse ignores this word.", "To strum the strings with the fingers, write pizzicato strum."},
-		{"Flute", "D5 whole strum", "strum does nothing on a flute, so Muse ignores this word.", "Leave it out."},
-		{"DrumKit", "snare whole strum", "strum does nothing on a drum kit, so Muse ignores this word.", "Leave it out."},
-		{"Piano", "D4 whole bowed", "bowed does nothing on a piano, so Muse ignores this word.", "Leave it out."},
-		{"Guitar", "D4 whole bowed", "bowed does nothing on a guitar, so Muse ignores this word.", "Leave it out."},
-		{"Trumpet", "D4 whole bowed", "bowed does nothing on a trumpet, so Muse ignores this word.", "Leave it out."},
+		{"Piano", "D4 F4 A4 D5 each quarter pizzicato", "pizzicato does nothing on a piano, so Musica ignores this word.", "For short notes, write staccato."},
+		{"Flute", "D5 whole pizzicato", "pizzicato does nothing on a flute, so Musica ignores this word.", "For short notes, write staccato."},
+		{"Soprano", "D5 whole pizzicato", "pizzicato does nothing on a soprano, so Musica ignores this word.", "For short notes, write staccato."},
+		{"Guitar", "D4 whole pizzicato", "pizzicato does nothing on a guitar, so Musica ignores this word.", "Leave it out. A guitar is always plucked."},
+		{"Harp", "D4 whole pizzicato", "pizzicato does nothing on a harp, so Musica ignores this word.", "Leave it out. A harp is always plucked."},
+		{"DrumKit", "snare whole pizzicato", "pizzicato does nothing on a drum kit, so Musica ignores this word.", "Leave it out."},
+		{"Violin", "chord G3 D4 whole strum", "strum does nothing on a violin, so Musica ignores this word.", "To strum the strings with the fingers, write pizzicato strum."},
+		{"Cello", "chord C2 G2 whole strum", "strum does nothing on a cello, so Musica ignores this word.", "To strum the strings with the fingers, write pizzicato strum."},
+		{"Flute", "D5 whole strum", "strum does nothing on a flute, so Musica ignores this word.", "Leave it out."},
+		{"DrumKit", "snare whole strum", "strum does nothing on a drum kit, so Musica ignores this word.", "Leave it out."},
+		{"Piano", "D4 whole bowed", "bowed does nothing on a piano, so Musica ignores this word.", "Leave it out."},
+		{"Guitar", "D4 whole bowed", "bowed does nothing on a guitar, so Musica ignores this word.", "Leave it out."},
+		{"Trumpet", "D4 whole bowed", "bowed does nothing on a trumpet, so Musica ignores this word.", "Leave it out."},
 		// These words mean something here.
 		{"Violin", "D4 half pizzicato  D4 half bowed", "", ""},
 		{"Violin", "chord G3 D4 whole pizzicato strum", "", ""},

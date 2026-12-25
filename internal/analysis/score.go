@@ -5,11 +5,11 @@ import (
 	"slices"
 	"sort"
 
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/lint"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/lint"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // maxNotes is how many notes are read. Longer pieces are judged up to there, and the report says so.

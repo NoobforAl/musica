@@ -21,19 +21,19 @@ const char* const kEffect[] = {CLAP_PLUGIN_FEATURE_AUDIO_EFFECT, nullptr};
 const char* const kInstrument[] = {CLAP_PLUGIN_FEATURE_INSTRUMENT, nullptr};
 
 constexpr clap_plugin_descriptor describe(const char* id, const char* name, const char* const* features) {
-    return {CLAP_VERSION_INIT, id, name, "Muse", "", "", "", "1.0", "", features};
+    return {CLAP_VERSION_INIT, id, name, "Musica", "", "", "", "1.0", "", features};
 }
 
 const std::array<clap_plugin_descriptor, 9> kAll = {
-    describe("muse.gain", "Test Gain", kEffect),       // Level: 0 to 2; Mode: 0 to 3 in steps, 1 turns the sound over
-    describe("muse.sine", "Test Sine", kInstrument),   // plays sines, as loud as Level says
-    describe("muse.late", "Test Late", kEffect),       // changes nothing, but 1000 samples late
-    describe("muse.crash", "Test Crash", kEffect),     // crashes after half a second
-    describe("muse.hang", "Test Hang", kEffect),       // hangs after half a second
-    describe("muse.broken", "Test Broken", kEffect),   // sends what is not a number
-    describe("muse.refuse", "Test Refuse", kEffect),   // does not start
-    describe("muse.bomb", "Test Bomb", kEffect),       // crashes while it starts
-    describe("muse.latesine", "Test Late Sine", kInstrument), // like Test Sine, 1000 samples late
+    describe("musica.gain", "Test Gain", kEffect),     // Level: 0 to 2; Mode: 0 to 3 in steps, 1 turns the sound over
+    describe("musica.sine", "Test Sine", kInstrument), // plays sines, as loud as Level says
+    describe("musica.late", "Test Late", kEffect),     // changes nothing, but 1000 samples late
+    describe("musica.crash", "Test Crash", kEffect),   // crashes after half a second
+    describe("musica.hang", "Test Hang", kEffect),     // hangs after half a second
+    describe("musica.broken", "Test Broken", kEffect), // sends what is not a number
+    describe("musica.refuse", "Test Refuse", kEffect), // does not start
+    describe("musica.bomb", "Test Bomb", kEffect),     // crashes while it starts
+    describe("musica.latesine", "Test Late Sine", kInstrument), // like Test Sine, 1000 samples late
 };
 
 struct State {
@@ -43,8 +43,8 @@ struct State {
     std::vector<float> line = std::vector<float>(size_t(kLate) * 2);
     size_t place = 0;
     std::int64_t done = 0;
-    bool sine() const { return id == "muse.sine" || id == "muse.latesine"; }
-    bool late() const { return id == "muse.late" || id == "muse.latesine"; }
+    bool sine() const { return id == "musica.sine" || id == "musica.latesine"; }
+    bool late() const { return id == "musica.late" || id == "musica.latesine"; }
 };
 
 State& of(const clap_plugin* plugin) { return *static_cast<State*>(plugin->plugin_data); }
@@ -54,7 +54,9 @@ const clap_plugin_params kParams = {
     [](const clap_plugin*, std::uint32_t i, clap_param_info* info) {
         *info = {};
         info->id = 100 + i;
-        info->flags = i == 0 ? CLAP_PARAM_IS_AUTOMATABLE : i == 1 ? CLAP_PARAM_IS_AUTOMATABLE | CLAP_PARAM_IS_STEPPED : CLAP_PARAM_IS_HIDDEN;
+        info->flags = i == 0   ? CLAP_PARAM_IS_AUTOMATABLE
+                      : i == 1 ? CLAP_PARAM_IS_AUTOMATABLE | CLAP_PARAM_IS_STEPPED
+                               : CLAP_PARAM_IS_HIDDEN;
         std::snprintf(info->name, sizeof(info->name), "%s", i == 0 ? "Level" : i == 1 ? "Mode" : "Secret");
         info->max_value = i == 1 ? 3 : 2;
         info->default_value = i == 1 ? 0 : 1;
@@ -116,25 +118,27 @@ clap_process_status process(const clap_plugin* plugin, const clap_process* now) 
     std::uint32_t next = 0;
     const auto count = now->in_events->size(now->in_events);
     for (std::uint32_t i = 0; i < now->frames_count; ++i) {
-        for (; next < count && now->in_events->get(now->in_events, next)->time <= i; ++next) hear(s, now->in_events->get(now->in_events, next));
+        for (; next < count && now->in_events->get(now->in_events, next)->time <= i; ++next)
+            hear(s, now->in_events->get(now->in_events, next));
         for (size_t side = 0; side < 2; ++side) {
             float x = s.sine() ? 0 : now->audio_inputs[0].data32[side][i];
             if (s.sine())
                 for (size_t key = 0; key < 128; ++key)
                     if (s.loud[key] > 0) x += float(std::sin(s.angle[key]) * s.loud[key] * s.level * 0.1);
-            if (s.id == "muse.gain") x *= float(s.level * (s.mode == 1 ? -1 : 1));
-            if (s.id == "muse.broken") x = std::numeric_limits<float>::quiet_NaN();
+            if (s.id == "musica.gain") x *= float(s.level * (s.mode == 1 ? -1 : 1));
+            if (s.id == "musica.broken") x = std::numeric_limits<float>::quiet_NaN();
             if (s.late()) std::swap(x, s.line[(s.place * 2) + side]);
             now->audio_outputs[0].data32[side][i] = x;
         }
         if (s.late()) s.place = (s.place + 1) % kLate;
         for (size_t key = 0; key < 128; ++key)
-            if (s.loud[key] > 0) s.angle[key] += 2 * std::numbers::pi * 440 * std::pow(2, (double(key) - 69) / 12) / s.rate;
+            if (s.loud[key] > 0)
+                s.angle[key] += 2 * std::numbers::pi * 440 * std::pow(2, (double(key) - 69) / 12) / s.rate;
     }
     s.done += now->frames_count;
     if (double(s.done) > s.rate / 2) {
-        if (s.id == "muse.crash") crash();
-        while (s.id == "muse.hang") std::this_thread::sleep_for(std::chrono::seconds(1));
+        if (s.id == "musica.crash") crash();
+        while (s.id == "musica.hang") std::this_thread::sleep_for(std::chrono::seconds(1));
     }
     return CLAP_PROCESS_CONTINUE;
 }
@@ -150,8 +154,8 @@ const clap_plugin* create(const clap_plugin_factory*, const clap_host*, const ch
             &one,
             state,
             [](const clap_plugin* plugin) {
-                if (of(plugin).id == "muse.bomb") crash();
-                return of(plugin).id != "muse.refuse";
+                if (of(plugin).id == "musica.bomb") crash();
+                return of(plugin).id != "musica.refuse";
             },
             [](const clap_plugin* plugin) {
                 delete &of(plugin);

@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <numbers>
 
-namespace muse::effects {
+namespace musica::effects {
 
 namespace {
 
@@ -92,4 +92,4 @@ void Even::run(float* left, float* right, int frames) {
 
 void Even::silence() { power_ = gain_ = 0; }
 
-} // namespace muse::effects
+} // namespace musica::effects

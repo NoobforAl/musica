@@ -7,9 +7,9 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/syntax"
 )
 
 // shortName is what can stand before the dot in basic.Arpeggio(C4).
@@ -29,7 +29,7 @@ func (c *compiler) useFolder(s *scope, u *syntax.Use, own string, file bool) boo
 	}
 	if file {
 		if _, mine := c.read(own); mine {
-			c.report(diag.Info, s.file, u.What.Span, "I103", fmt.Sprintf("%q is a file and also a folder, so Muse uses the file.", u.What.Text), fmt.Sprintf("For the folder, name a file in it: use \"%s/%s\"", u.What.Text, strings.TrimSuffix(names[0], ".muse")))
+			c.report(diag.Info, s.file, u.What.Span, "I103", fmt.Sprintf("%q is a file and also a folder, so Musica uses the file.", u.What.Text), fmt.Sprintf("For the folder, name a file in it: use \"%s/%s\"", u.What.Text, strings.TrimSuffix(names[0], ".muse")))
 		}
 		return false
 	}
@@ -50,7 +50,7 @@ func (c *compiler) useFolder(s *scope, u *syntax.Use, own string, file bool) boo
 		if c.loaded[name] == nil {
 			if len(c.loaded)+len(c.loading) >= maxFiles {
 				if !c.full {
-					s.fail(c, u.What.Span, "E802", "This piece uses too many files.", fmt.Sprintf("Muse allows %d. Name only the files that you need.", maxFiles))
+					s.fail(c, u.What.Span, "E802", "This piece uses too many files.", fmt.Sprintf("Musica allows %d. Name only the files that you need.", maxFiles))
 				}
 				c.full = true
 				c.lost(s, u)

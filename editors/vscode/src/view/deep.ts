@@ -285,7 +285,7 @@ function asTable({ tension }: DeepPiece): HTMLElement {
 }
 
 function showFindings(findings: DeepFinding[], actions: DeepActions): HTMLElement[] {
-	const title = make('h3', '', 'What Muse noticed');
+	const title = make('h3', '', 'What Musica noticed');
 	if (findings.length === 0) {
 		return [title, make('p', 'hint', 'Nothing special.')];
 	}

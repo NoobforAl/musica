@@ -17,7 +17,7 @@ func TestPlugins(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile(filepath.Join(built, "muse-test-plugins.clap"))
+	data, err := os.ReadFile(filepath.Join(built, "musica-test-plugins.clap"))
 	if err != nil {
 		t.Skip("the engine is not built")
 	}
@@ -25,11 +25,11 @@ func TestPlugins(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		exe = ".exe"
 	}
-	t.Setenv("MUSE_ENGINE", filepath.Join(built, "muse-engine"+exe))
-	t.Setenv("MUSE_PLUGIN_HOST", filepath.Join(built, "muse-plugin-host"+exe))
-	t.Setenv("MUSE_SETTINGS", slowFolder(t))
-	t.Setenv("MUSE_SOUNDS", slowFolder(t))
-	t.Setenv("MUSE_SILENT", "1")
+	t.Setenv("MUSICA_ENGINE", filepath.Join(built, "musica-engine"+exe))
+	t.Setenv("MUSICA_PLUGIN_HOST", filepath.Join(built, "musica-plugin-host"+exe))
+	t.Setenv("MUSICA_SETTINGS", slowFolder(t))
+	t.Setenv("MUSICA_SOUNDS", slowFolder(t))
+	t.Setenv("MUSICA_SILENT", "1")
 	folder := slowFolder(t)
 	t.Setenv("CLAP_PATH", folder)
 	file := filepath.Join(folder, "Tests.clap")
@@ -58,7 +58,7 @@ composition Song {
 	write("crash.muse", strings.NewReplacer("Test Gain", "Test Crash", " as wah", "", "    at measure 1 to 1 lead. wah \"Level\" 25% to 50%\n", "").Replace(piece))
 	write("typo.muse", strings.Replace(piece, `"Level" 100%`, `"Levell" 100%`, 1))
 	write("wrong.muse", strings.Replace(piece, `"Test Sine"`, `"Test Gain"`, 1))
-	muse := func(answer string, args ...string) (int, string) {
+	musica := func(answer string, args ...string) (int, string) {
 		var out bytes.Buffer
 		if args[0] == "plugins" {
 			code := pluginsCommand(args[1:], strings.NewReader(answer), &out, &out)
@@ -73,7 +73,7 @@ composition Song {
 		want, never  string
 	}{
 		{"", "check song.muse", 0, "no mistakes", ""},
-		{"", "render song.muse a.wav --simple", 0, `Test Sine is not on this computer, or not allowed yet. See: muse plugins. You hear another sound`, ""},
+		{"", "render song.muse a.wav --simple", 0, `Test Sine is not on this computer, or not allowed yet. See: musica plugins. You hear another sound`, ""},
 		{"", "plugins", 0, `Tests: not allowed`, ""},
 		{"no\n", "plugins allow Tests", 0, "Nothing was allowed", "Test Gain"},
 		{"", "plugins allow Tests", 0, "Nothing was allowed", "Test Gain"},
@@ -94,7 +94,7 @@ composition Song {
 		for i := range args {
 			args[i] = strings.ReplaceAll(args[i], "_", " ")
 		}
-		code, out := muse(c.answer, args...)
+		code, out := musica(c.answer, args...)
 		if code != c.code || !strings.Contains(out, c.want) || c.never != "" && strings.Contains(out, c.never) {
 			t.Errorf("%s: code %d\n%s", c.args, code, out)
 		}
@@ -113,16 +113,16 @@ composition Song {
 	if err != nil || f.Close() != nil {
 		t.Fatal(err)
 	}
-	if _, out := muse("", "render", "song.muse", "e.wav", "--simple"); !strings.Contains(out, "has changed since you allowed it") {
+	if _, out := musica("", "render", "song.muse", "e.wav", "--simple"); !strings.Contains(out, "has changed since you allowed it") {
 		t.Error(out)
 	}
-	if _, out := muse("", "plugins"); !strings.Contains(out, "has changed") {
+	if _, out := musica("", "plugins"); !strings.Contains(out, "has changed") {
 		t.Error(out)
 	}
-	if code, out := muse("", "plugins", "forget", "Tests"); code != 0 || !strings.Contains(out, "not used any more") {
+	if code, out := musica("", "plugins", "forget", "Tests"); code != 0 || !strings.Contains(out, "not used any more") {
 		t.Error(out)
 	}
-	if _, out := muse("", "render", "song.muse", "e.wav", "--simple"); !strings.Contains(out, "not allowed yet") {
+	if _, out := musica("", "render", "song.muse", "e.wav", "--simple"); !strings.Contains(out, "not allowed yet") {
 		t.Error(out)
 	}
 }

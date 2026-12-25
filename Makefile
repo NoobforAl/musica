@@ -1,4 +1,4 @@
-# Commands for working on Muse. Run "make" to list them.
+# Commands for working on Musica. Run "make" to list them.
 # Recipes call programs directly, so they work with or without a Unix shell.
 
 ENGINE_BUILD := engine/build/release
@@ -7,7 +7,7 @@ CPP_FILES    := $(CPP_SOURCES) $(wildcard engine/src/*.h engine/src/*/*.h engine
 
 TIDY         := $(addprefix tidy/,$(CPP_SOURCES))
 
-# Extra settings for the first CMake run, such as -DMUSE_FFMPEG_ROOT=... on macOS.
+# Extra settings for the first CMake run, such as -DMUSICA_FFMPEG_ROOT=... on macOS.
 CMAKE_FLAGS ?=
 ifeq ($(OS),Windows_NT)
 CMAKE_FLAGS += -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
@@ -17,7 +17,7 @@ endif
 .PHONY: help build build-go build-cpp build-vscode test test-go test-cpp test-vscode test-vscode-app lint lint-go lint-cpp lint-vscode fix fix-go fix-cpp fix-vscode cpp-commands $(TIDY)
 
 help:
-	$(info make build   Build the muse command, the audio engine and the VS Code extension)
+	$(info make build   Build the musica command, the audio engine and the VS Code extension)
 	$(info make test    Run all tests)
 	$(info make lint    Check all code, changing nothing)
 	$(info make fix     Fix and format all code, then report what is left)
@@ -37,7 +37,7 @@ fix: fix-go fix-cpp fix-vscode
 # Go
 
 build-go:
-	go build -o bin/ ./cmd/muse
+	go build -o bin/ ./cmd/musica
 
 test-go:
 	go test ./...
@@ -89,7 +89,7 @@ VSCODE_TOOLS := $(VSCODE)/node_modules/.package-lock.json
 $(VSCODE_TOOLS): $(VSCODE)/package-lock.json
 	npm --prefix $(VSCODE) ci
 
-# The package includes muse, muse-engine and their licences, so users install nothing else.
+# The package includes musica, musica-engine and their licences, so users install nothing else.
 build-vscode: $(VSCODE_TOOLS) build-cpp
 	go run ./tools/package -folder $(VSCODE)/bin
 	npm --prefix $(VSCODE) run package

@@ -12,14 +12,14 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"muselang/internal/diag"
-	"muselang/internal/export/musicxml"
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/samples"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/export/musicxml"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/samples"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 func compile(t testing.TB, name, text string) *ir.Music {
@@ -158,7 +158,7 @@ func TestExamplesComeBack(t *testing.T) {
 					t.Errorf("%s, %s: other players", f, p.Name)
 					break
 				}
-				// An instrument of one's own comes back as one that Muse knows, which can have
+				// An instrument of one's own comes back as one that Musica knows, which can have
 				// another place in the score.
 				if instrument.Built[x.Instrument] == nil {
 					for j, y := range q.Players {
@@ -179,11 +179,11 @@ func TestExamplesComeBack(t *testing.T) {
 	}
 }
 
-// Files from other programs. MUSE_XML is a folder with them, such as the W3C test suite.
+// Files from other programs. MUSICA_XML is a folder with them, such as the W3C test suite.
 func TestOtherFiles(t *testing.T) {
-	folder := os.Getenv("MUSE_XML")
+	folder := os.Getenv("MUSICA_XML")
 	if folder == "" {
-		t.Skip("set MUSE_XML to a folder with MusicXML files")
+		t.Skip("set MUSICA_XML to a folder with MusicXML files")
 	}
 	files, _ := filepath.Glob(filepath.Join(folder, "*.*xml"))
 	more, _ := filepath.Glob(filepath.Join(folder, "*.mxl"))

@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/ir"
-	"muselang/internal/plan"
+	"musicalang/internal/ir"
+	"musicalang/internal/plan"
 )
 
 // maxTracks is the most players that the engine takes.

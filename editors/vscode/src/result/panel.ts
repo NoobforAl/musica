@@ -31,7 +31,7 @@ const paintingTime = 60_000;
 const settlingSteps = 100; // of 20 milliseconds
 
 export class ResultPanel implements vscode.Disposable {
-	static readonly viewType = 'muse.result';
+	static readonly viewType = 'musica.result';
 	readonly #compiler: Compiler;
 	readonly #extension: vscode.Uri;
 	readonly #listeners: vscode.Disposable[];
@@ -82,17 +82,17 @@ export class ResultPanel implements vscode.Disposable {
 			}),
 			// A saved file can be one that the shown file uses.
 			vscode.workspace.onDidSaveTextDocument((d) => {
-				if (d.languageId === 'muse') {
+				if (d.languageId === 'musica') {
 					void this.refresh();
 				}
 			}),
 			vscode.window.onDidChangeActiveTextEditor((editor) => {
-				if (this.#panel && editor?.document.languageId === 'muse') {
+				if (this.#panel && editor?.document.languageId === 'musica') {
 					void this.#follow(editor.document);
 				}
 			}),
 			vscode.window.onDidChangeTextEditorSelection((e) => {
-				if (e.textEditor.document.languageId === 'muse') {
+				if (e.textEditor.document.languageId === 'musica') {
 					this.#cursor(e.textEditor);
 				}
 			}),
@@ -227,7 +227,7 @@ export class ResultPanel implements vscode.Disposable {
 			}
 		}
 		this.#layout = layout;
-		void vscode.commands.executeCommand('setContext', 'muse.layout', layout);
+		void vscode.commands.executeCommand('setContext', 'musica.layout', layout);
 		if (this.#panel) {
 			this.#send({ type: 'layout', layout });
 		}
@@ -240,7 +240,7 @@ export class ResultPanel implements vscode.Disposable {
 		void this.refresh();
 	}
 
-	/** Who the user wants to see alone in this file. Empty means all, and undefined that Muse
+	/** Who the user wants to see alone in this file. Empty means all, and undefined that Musica
 	 * decides. */
 	playerOf(document: vscode.TextDocument): string | undefined {
 		return this.#players.get(document.uri.toString());
@@ -309,7 +309,7 @@ export class ResultPanel implements vscode.Disposable {
 				selection: new vscode.Range(start.line, start.character, end.line, end.character),
 			});
 		} catch {
-			void vscode.window.showWarningMessage(plain(`Muse cannot open ${uri.fsPath}.`));
+			void vscode.window.showWarningMessage(plain(`Musica cannot open ${uri.fsPath}.`));
 		}
 	}
 
@@ -707,6 +707,6 @@ async function openLine(file: string, line: number): Promise<void> {
 			selection: at,
 		});
 	} catch {
-		void vscode.window.showWarningMessage(plain(`Muse cannot open ${file}.`));
+		void vscode.window.showWarningMessage(plain(`Musica cannot open ${file}.`));
 	}
 }

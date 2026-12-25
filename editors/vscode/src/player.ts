@@ -6,7 +6,7 @@ import { plain } from './plain.ts';
 import type { Missing, Playback, Recorded, RecordedList } from './protocol.ts';
 import type { Server } from './server.ts';
 
-/** Muse writes these answers for the user. Others are for the log. */
+/** Musica writes these answers for the user. Others are for the log. */
 const forUser = -32803;
 const cancelled = -32800;
 
@@ -42,8 +42,8 @@ export class Player implements vscode.Disposable {
 	constructor(server: Server, log: vscode.LogOutputChannel) {
 		this.#server = server;
 		this.#log = log;
-		this.#bar.name = 'Muse';
-		this.#bar.command = 'muse.stop';
+		this.#bar.name = 'Musica';
+		this.#bar.command = 'musica.stop';
 		this.#bar.tooltip = 'Stop the music';
 		this.#listeners = [
 			server.onPlayback((p) => this.#show(p)),
@@ -68,7 +68,7 @@ export class Player implements vscode.Disposable {
 	): Promise<void> {
 		this.#document = document;
 		this.#changed.clear();
-		this.#bar.text = '$(loading~spin) Muse is loading the sounds';
+		this.#bar.text = '$(loading~spin) Musica is loading the sounds';
 		this.#bar.show();
 		try {
 			const started = await this.#server.play(document, at, fromCursor);
@@ -114,7 +114,7 @@ export class Player implements vscode.Disposable {
 
 	/** Downloads the recordings that a file uses. It returns false if that did not work. */
 	async download(document: vscode.TextDocument): Promise<boolean> {
-		const done = await this.#wait('Muse: downloading instruments', (cancel) =>
+		const done = await this.#wait('Musica: downloading instruments', (cancel) =>
 			this.#server.getSounds(document, cancel).then(() => true)
 		);
 		return done ?? false;
@@ -147,7 +147,7 @@ export class Player implements vscode.Disposable {
 		}
 		const names = (large: boolean) =>
 			chosen.filter((c) => c.instrument.large === large).map((c) => c.instrument.name);
-		const done = await this.#wait('Muse: downloading instruments', (cancel) =>
+		const done = await this.#wait('Musica: downloading instruments', (cancel) =>
 			this.#server.getInstruments(names(false), names(true), cancel)
 		);
 		if (done) {
@@ -157,7 +157,7 @@ export class Player implements vscode.Disposable {
 
 	/** Repairs damaged recordings and brings new ones. */
 	async updateInstruments(): Promise<void> {
-		const done = await this.#wait('Muse: checking the instruments', (cancel) =>
+		const done = await this.#wait('Musica: checking the instruments', (cancel) =>
 			this.#server.updateInstruments(cancel)
 		);
 		if (done) {
@@ -218,7 +218,7 @@ export class Player implements vscode.Disposable {
 			return;
 		}
 		this.now = p;
-		void vscode.commands.executeCommand('setContext', 'muse.playing', true);
+		void vscode.commands.executeCommand('setContext', 'musica.playing', true);
 		const title = p.title || path.posix.basename(this.#document?.uri.path ?? '');
 		const place = `measure ${p.measure}  ${clock(p.seconds)} / ${clock(p.length ?? 0)}`;
 		let sound = '';
@@ -232,7 +232,7 @@ export class Player implements vscode.Disposable {
 
 	#mark(notes: NonNullable<Playback['notes']>): void {
 		for (const editor of vscode.window.visibleTextEditors) {
-			if (editor.document.languageId !== 'muse') {
+			if (editor.document.languageId !== 'musica') {
 				continue;
 			}
 			const uri = editor.document.uri.toString();
@@ -252,7 +252,7 @@ export class Player implements vscode.Disposable {
 		this.now = undefined;
 		this.#bar.hide();
 		this.#mark([]);
-		void vscode.commands.executeCommand('setContext', 'muse.playing', false);
+		void vscode.commands.executeCommand('setContext', 'musica.playing', false);
 	}
 
 	dispose(): void {

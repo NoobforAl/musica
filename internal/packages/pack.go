@@ -10,10 +10,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"muselang/internal/soundfont"
-	"muselang/internal/sounds"
-	"muselang/internal/studio"
-	"muselang/internal/syntax"
+	"musicalang/internal/soundfont"
+	"musicalang/internal/sounds"
+	"musicalang/internal/studio"
+	"musicalang/internal/syntax"
 )
 
 // Check looks for mistakes in the music of a package, and for sound files that are missing.
@@ -31,7 +31,7 @@ func (c *Contents) Check(root *os.Root) error {
 		name := filepath.Join(root.Name(), filepath.FromSlash(f.name))
 		read := studio.Compile(name, text, studio.Loader(name, nil))
 		if !read.Fine() {
-			return fmt.Errorf("%s has mistakes. To see them, run: muse check %s", f.name, name)
+			return fmt.Errorf("%s has mistakes. To see them, run: musica check %s", f.name, name)
 		}
 		for _, d := range read.File.Decls {
 			if i, ok := d.(*syntax.Instrument); ok {

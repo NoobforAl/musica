@@ -7,11 +7,11 @@ import (
 	"regexp"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 // Load reads another source file, for use "patterns/basic". The name is a path with
@@ -164,7 +164,7 @@ func (c *compiler) make(s *scope, d *syntax.Instrument) *instrument.Instrument {
 		if block := s.blocks[n.Text]; block != nil {
 			x := c.make(s, block)
 			if x == nil {
-				s.fail(c, n.Span, "E216", fmt.Sprintf("%s would be made from itself.", n.Text), "Start from an instrument of Muse, such as Violin.")
+				s.fail(c, n.Span, "E216", fmt.Sprintf("%s would be made from itself.", n.Text), "Start from an instrument of Musica, such as Violin.")
 			}
 			return x
 		}
@@ -202,7 +202,7 @@ func (c *compiler) noInstrument(s *scope, name syntax.Name) {
 	if n := syntax.Closest(name.Text, known); n != "" {
 		help = "Did you mean " + n + "?"
 	}
-	s.fail(c, name.Span, "E204", "Muse does not know the instrument "+name.Text+".", help)
+	s.fail(c, name.Span, "E204", "Musica does not know the instrument "+name.Text+".", help)
 }
 
 func (c *compiler) use(s *scope, u *syntax.Use) {
@@ -303,7 +303,7 @@ func (c *compiler) useFile(s *scope, u *syntax.Use) {
 			s.files[nickname(u)] = nil
 		}
 		c.lost(s, u)
-		s.fail(c, u.What.Span, "E209", "Muse only uses files in the folder of this piece, or in folders inside it.", "Copy the file there, then write its name: use \"patterns/basic\"")
+		s.fail(c, u.What.Span, "E209", "Musica only uses files in the folder of this piece, or in folders inside it.", "Copy the file there, then write its name: use \"patterns/basic\"")
 		return
 	}
 	name := path.Join(path.Dir(strings.ReplaceAll(s.file.Name, "\\", "/")), u.What.Text+".muse")
@@ -313,7 +313,7 @@ func (c *compiler) useFile(s *scope, u *syntax.Use) {
 	}
 	if _, known := c.texts[name]; !known && len(c.loaded)+len(c.loading) >= maxFiles {
 		if !c.full {
-			s.fail(c, u.What.Span, "E802", "This piece uses too many files.", fmt.Sprintf("Muse allows %d. Check whether files use each other.", maxFiles))
+			s.fail(c, u.What.Span, "E802", "This piece uses too many files.", fmt.Sprintf("Musica allows %d. Check whether files use each other.", maxFiles))
 		}
 		c.full = true
 		c.lost(s, u)
@@ -335,9 +335,9 @@ func (c *compiler) useFile(s *scope, u *syntax.Use) {
 			c.lost(s, u)
 			help := "The place is counted from the file you are writing."
 			if _, short := InPackage(u.What.Text); short {
-				help += " For a package, run: muse package fetch"
+				help += " For a package, run: musica package fetch"
 			} else if strings.HasPrefix(u.What.Text, "packages/") {
-				help = "If it belongs to a package, get it with: muse package fetch"
+				help = "If it belongs to a package, get it with: musica package fetch"
 			}
 			s.fail(c, u.What.Span, "E205", fmt.Sprintf("There is no file \"%s.muse\".", u.What.Text), help)
 			return

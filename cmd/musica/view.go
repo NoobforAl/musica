@@ -9,10 +9,10 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/studio"
-	"muselang/internal/syntax"
-	"muselang/internal/view"
+	"musicalang/internal/diag"
+	"musicalang/internal/studio"
+	"musicalang/internal/syntax"
+	"musicalang/internal/view"
 )
 
 // viewOptions reads --by and --only, and returns what is left.
@@ -50,14 +50,14 @@ func viewOptions(args []string) (by string, only, rest []string, err error) {
 func viewFile(args []string, stdout, stderr io.Writer) int {
 	by, only, files, err := viewOptions(args)
 	if err != nil {
-		fmt.Fprintln(stderr, "muse:", err)
+		fmt.Fprintln(stderr, "musica:", err)
 		return 2
 	}
 	if len(files) == 0 {
 		files, _ = filepath.Glob("*.muse")
 	}
 	if len(files) != 1 || strings.HasPrefix(files[0], "-") {
-		fmt.Fprintln(stderr, "Write one file: muse view song.muse --by part")
+		fmt.Fprintln(stderr, "Write one file: musica view song.muse --by part")
 		return 2
 	}
 	text, ok := turn(files[0], by, only, stderr)

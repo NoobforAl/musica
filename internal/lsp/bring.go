@@ -10,11 +10,11 @@ import (
 	"time"
 	"unicode"
 
-	"muselang/internal/diag"
-	"muselang/internal/instrument"
-	"muselang/internal/packages"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/instrument"
+	"musicalang/internal/packages"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 // other is a file that the piece could use.

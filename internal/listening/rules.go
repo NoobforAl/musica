@@ -6,16 +6,16 @@ package listening
 import (
 	"slices"
 
-	"muselang/internal/lint"
+	"musicalang/internal/lint"
 )
 
 // Rules are all findings about the sound.
 var Rules = []lint.Rule{
 	{Code: "S101", Title: "The piece is very loud, or very quiet",
-		About:   "Either Muse had to turn the loudest moments down by 3 dB or more, which people can hear, or the whole piece is so quiet that listeners will turn it up.",
+		About:   "Either Musica had to turn the loudest moments down by 3 dB or more, which people can hear, or the whole piece is so quiet that listeners will turn it up.",
 		Example: "eight brass players who all play fff"},
 	{Code: "S102", Title: "One player can hardly be heard",
-		About:   "The others are so loud in the same range of tones that they cover this player. Muse compares them in 24 bands, as the ear does, and only while the player has notes. A player who doubles the notes of another is not mentioned.",
+		About:   "The others are so loud in the same range of tones that they cover this player. Musica compares them in 24 bands, as the ear does, and only while the player has notes. A player who doubles the notes of another is not mentioned.",
 		Example: "a flute with low notes behind three trumpets"},
 	{Code: "S103", Title: "Much sound of several players is between 100 and 300 Hz",
 		About:   "Low notes of several players close together sound muddy: the ear cannot tell them apart. It can help to move one of them higher, to make it softer, or to give it less bass.",

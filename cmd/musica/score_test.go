@@ -25,7 +25,7 @@ composition "Duet" {
 // a new file for a moment after it was deleted, and then the folder is not empty yet.
 func slowFolder(t *testing.T) string {
 	t.Helper()
-	folder, err := os.MkdirTemp("", "muse-test-")
+	folder, err := os.MkdirTemp("", "musica-test-")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,14 +47,14 @@ func TestSheetMusic(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
-	if os.Getenv("MUSE_VEROVIO") == "" {
+	if os.Getenv("MUSICA_VEROVIO") == "" {
 		path, err := filepath.Abs(filepath.Join("..", "..", "engine", "build", "release", name))
 		if err != nil {
 			t.Fatal(err)
 		}
-		t.Setenv("MUSE_VEROVIO", path)
+		t.Setenv("MUSICA_VEROVIO", path)
 	}
-	_, err := os.Stat(os.Getenv("MUSE_VEROVIO"))
+	_, err := os.Stat(os.Getenv("MUSICA_VEROVIO"))
 	built := err == nil
 	t.Chdir(slowFolder(t))
 	if err := os.WriteFile("duet.muse", []byte(duet), 0o600); err != nil {
@@ -99,7 +99,7 @@ func TestSheetMusic(t *testing.T) {
 		{false, "import broken.xml", 1, "not a correct XML file"},
 		{false, "import missing.xml", 1, "missing.xml"},
 		{false, "import duet.musicxml song.txt", 2, "end with .muse"},
-		{false, "import", 2, "muse import song.musicxml"},
+		{false, "import", 2, "musica import song.musicxml"},
 		{false, "score duet.muse duet.pdf", 2, ".html"},
 		{true, "score duet.muse", 0, "Wrote duet.html"},
 		{true, "score duet.muse pen.html --handwritten", 0, "Wrote pen.html"},
@@ -110,7 +110,7 @@ func TestSheetMusic(t *testing.T) {
 		}
 		var out bytes.Buffer
 		if code := run(strings.Fields(c.args), &out, &out); code != c.code || !strings.Contains(out.String(), c.want) {
-			t.Errorf("muse %s gave %d:\n%s", c.args, code, out.String())
+			t.Errorf("musica %s gave %d:\n%s", c.args, code, out.String())
 		}
 	}
 	back, err := os.ReadFile("back.muse")

@@ -3,7 +3,7 @@ package ir
 import (
 	"sort"
 
-	"muselang/internal/timing"
+	"musicalang/internal/timing"
 )
 
 // Event is a note, rest or loudness word at its exact place in written time.

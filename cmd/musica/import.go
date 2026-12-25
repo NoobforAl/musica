@@ -10,22 +10,22 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/importer"
-	"muselang/internal/instrument"
-	"muselang/internal/recording"
-	"muselang/internal/studio"
+	"musicalang/internal/diag"
+	"musicalang/internal/importer"
+	"musicalang/internal/instrument"
+	"musicalang/internal/recording"
+	"musicalang/internal/studio"
 )
 
 // maxImport is the largest file that import reads.
 const maxImport = 64 << 20
 
-// importFile makes Muse source from sheet music, MIDI or a recording.
+// importFile makes Musica source from sheet music, MIDI or a recording.
 func importFile(args []string, stdout, stderr io.Writer) int {
 	var files []string
 	examples := map[string]string{
 		"--grid": "Write the shortest note: --grid eighth", "--tempo": "Write the tempo in quarter notes a minute, from 20 to 400: --tempo 96",
-		"--meter": "Write the meter: --meter 3/4", "--instrument": "Write the instrument: --instrument Guitar. muse instruments shows all.",
+		"--meter": "Write the meter: --meter 3/4", "--instrument": "Write the instrument: --instrument Guitar. musica instruments shows all.",
 	}
 	given := map[string]string{}
 	for i := 0; i < len(args); i++ {
@@ -43,7 +43,7 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 			}
 			given[name] = value
 		case strings.HasPrefix(name, "--"):
-			fmt.Fprintf(stderr, "muse import does not have the option %s\n", name)
+			fmt.Fprintf(stderr, "musica import does not have the option %s\n", name)
 			return 2
 		default:
 			files = append(files, args[i])
@@ -51,7 +51,7 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 	}
 	grid := given["--grid"]
 	if len(files) == 0 || len(files) > 2 {
-		fmt.Fprintln(stderr, "Write the file to read: muse import song.musicxml")
+		fmt.Fprintln(stderr, "Write the file to read: musica import song.musicxml")
 		return 2
 	}
 	in := files[0]
@@ -60,7 +60,7 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 	sound := recording.Is(in)
 	switch {
 	case !midi && !sound && kind != ".musicxml" && kind != ".xml" && kind != ".mxl":
-		fmt.Fprintln(stderr, "Muse can import .musicxml, .xml, .mxl and .mid files, and recordings such as .wav and .mp3. In your music program, look for Export and MusicXML.")
+		fmt.Fprintln(stderr, "Musica can import .musicxml, .xml, .mxl and .mid files, and recordings such as .wav and .mp3. In your music program, look for Export and MusicXML.")
 		return 2
 	case grid != "" && !midi && !sound:
 		fmt.Fprintln(stderr, "--grid is only for MIDI files and recordings. Sheet music says how long its notes are.")
@@ -83,7 +83,7 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	if _, err := os.Lstat(out); !errors.Is(err, os.ErrNotExist) {
-		fmt.Fprintf(stderr, "%s is already there, and Muse does not overwrite music. Give another name: muse import %s new.muse\n", out, in)
+		fmt.Fprintf(stderr, "%s is already there, and Musica does not overwrite music. Give another name: musica import %s new.muse\n", out, in)
 		return 1
 	}
 
@@ -96,11 +96,11 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 		r, err = importNotes(in, midi, grid)
 	}
 	if err != nil {
-		fmt.Fprintln(stderr, "Muse cannot read", in+":", diag.Clean(err.Error()))
+		fmt.Fprintln(stderr, "Musica cannot read", in+":", diag.Clean(err.Error()))
 		return 1
 	}
 	if err := studio.Replace(out, func(part string) error { return os.WriteFile(part, []byte(r.Text), 0o600) }); err != nil {
-		fmt.Fprintln(stderr, "Muse cannot write", out+":", err)
+		fmt.Fprintln(stderr, "Musica cannot write", out+":", err)
 		return 1
 	}
 	fmt.Fprintln(stdout, "Wrote", out)

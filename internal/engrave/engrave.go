@@ -17,9 +17,9 @@ import (
 	"strings"
 	"time"
 
-	"muselang/internal/engine"
-	"muselang/internal/export/musicxml"
-	"muselang/internal/ir"
+	"musicalang/internal/engine"
+	"musicalang/internal/export/musicxml"
+	"musicalang/internal/ir"
 )
 
 // limit is how long a drawing may take. A page needs less than a second.
@@ -69,11 +69,11 @@ func Prepare(p *ir.Piece, o Options) (*Sheet, error) {
 
 // Draw makes the pages.
 func (s *Sheet) Draw(ctx context.Context) (*Score, error) {
-	program, err := engine.Program("verovio", "MUSE_VEROVIO", "the program that draws sheet music")
+	program, err := engine.Program("verovio", "MUSICA_VEROVIO", "the program that draws sheet music")
 	if err != nil {
 		return nil, err
 	}
-	folder, err := os.MkdirTemp("", "muse-score-")
+	folder, err := os.MkdirTemp("", "musica-score-")
 	if err != nil {
 		return nil, err
 	}

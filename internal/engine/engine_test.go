@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"muselang/internal/plan"
-	"muselang/internal/timing"
+	"musicalang/internal/plan"
+	"musicalang/internal/timing"
 )
 
 // The test program can play the part of an engine that misbehaves.
@@ -54,15 +54,15 @@ func TestWrongEngines(t *testing.T) {
 // real starts the C++ engine if it has been built.
 func real(t *testing.T) *Engine {
 	t.Helper()
-	path := os.Getenv("MUSE_ENGINE")
+	path := os.Getenv("MUSICA_ENGINE")
 	if path == "" {
-		path = filepath.Join("..", "..", "engine", "build", "release", "muse-engine")
+		path = filepath.Join("..", "..", "engine", "build", "release", "musica-engine")
 		if runtime.GOOS == "windows" {
 			path += ".exe"
 		}
 	}
 	if _, err := os.Stat(path); err != nil {
-		t.Skip("muse-engine is not built")
+		t.Skip("musica-engine is not built")
 	}
 	e, err := Start(path)
 	if err != nil {

@@ -1,4 +1,4 @@
-// Package recording writes down the music of a recording. The program muse-listen finds the
+// Package recording writes down the music of a recording. The program musica-listen finds the
 // notes. This package finds the beat and the key, and gives everything to the importer as MIDI.
 package recording
 
@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	"muselang/internal/engine"
-	"muselang/internal/importer"
-	"muselang/internal/timing"
+	"musicalang/internal/engine"
+	"musicalang/internal/importer"
+	"musicalang/internal/timing"
 )
 
 const (
@@ -25,7 +25,7 @@ const (
 	limit = 10 * time.Minute
 	// maxAnswer is the most that a program may say.
 	maxAnswer = 64 << 20
-	// maxFile is the largest recording. muse-listen also stops after half an hour of sound.
+	// maxFile is the largest recording. musica-listen also stops after half an hour of sound.
 	maxFile = 2 << 30
 	// shortest is the length in milliseconds that a note must have. Shorter ones are mostly noise.
 	shortest = "60"
@@ -39,7 +39,7 @@ var endings = []string{
 // Is reports whether a file is a recording, by its name.
 func Is(name string) bool { return slices.Contains(endings, strings.ToLower(filepath.Ext(name))) }
 
-// Options is what a person can say to help. Without it, Muse guesses.
+// Options is what a person can say to help. Without it, Musica guesses.
 type Options struct {
 	Grid       string       // the shortest note to round to
 	Tempo      float64      // quarter notes per minute
@@ -55,7 +55,7 @@ type note struct {
 	attack   float64 // how sure it is that a note starts here
 }
 
-// UnmarshalJSON reads the list of numbers that muse-listen writes.
+// UnmarshalJSON reads the list of numbers that musica-listen writes.
 func (n *note) UnmarshalJSON(b []byte) error {
 	var x [5]float64
 	if err := json.Unmarshal(b, &x); err != nil {
@@ -68,11 +68,11 @@ func (n *note) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// Import makes Muse source from a recording.
+// Import makes Musica source from a recording.
 func Import(ctx context.Context, file string, o Options) (*importer.Result, error) {
 	second, copied := essentia(), ""
 	if second != "" {
-		folder, err := os.MkdirTemp("", "muse-essentia-")
+		folder, err := os.MkdirTemp("", "musica-essentia-")
 		if err != nil {
 			return nil, err
 		}
@@ -107,7 +107,7 @@ func Import(ctx context.Context, file string, o Options) (*importer.Result, erro
 	heard := []string{} // about the measures
 	if o.Meter.Unit == 0 {
 		o.Meter = timing.Meter{Beats: 4, Unit: 4}
-		heard = append(heard, "Muse cannot hear the meter, so it wrote 4/4. If it is another one, import again with it, such as --meter 3/4")
+		heard = append(heard, "Musica cannot hear the meter, so it wrote 4/4. If it is another one, import again with it, such as --meter 3/4")
 	}
 	title := strings.TrimSuffix(filepath.Base(file), filepath.Ext(file))
 	r, err := importer.MIDI(write(notes, p, k, title, o), o.Grid)
@@ -131,7 +131,7 @@ func Import(ctx context.Context, file string, o Options) (*importer.Result, erro
 	return r, nil
 }
 
-// listen starts muse-listen, which reads the file. It is a program of its own, because a
+// listen starts musica-listen, which reads the file. It is a program of its own, because a
 // strange file could make it crash. If copied is not empty, it also writes the sound there.
 func listen(ctx context.Context, file, copied string) ([]note, error) {
 	if info, err := os.Stat(file); err != nil {
@@ -145,7 +145,7 @@ func listen(ctx context.Context, file, copied string) ([]note, error) {
 	if err != nil {
 		return nil, err
 	}
-	program, err := engine.Program("muse-listen", "MUSE_LISTEN", "the program that hears notes in recordings")
+	program, err := engine.Program("musica-listen", "MUSICA_LISTEN", "the program that hears notes in recordings")
 	if err != nil {
 		return nil, err
 	}
@@ -161,7 +161,7 @@ func listen(ctx context.Context, file, copied string) ([]note, error) {
 		Notes []note `json:"notes"`
 	}
 	if err := json.Unmarshal(out, &heard); err != nil {
-		return nil, fmt.Errorf("muse-listen gave a strange answer: %w", err)
+		return nil, fmt.Errorf("musica-listen gave a strange answer: %w", err)
 	}
 	slices.SortStableFunc(heard.Notes, func(a, b note) int { return cmp.Compare(a.from, b.from) })
 	return heard.Notes, nil

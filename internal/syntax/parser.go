@@ -8,9 +8,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"muselang/internal/diag"
-	"muselang/internal/source"
-	"muselang/internal/theory"
+	"musicalang/internal/diag"
+	"musicalang/internal/source"
+	"musicalang/internal/theory"
 )
 
 // Parse reads a file. It always returns a tree. After a mistake it goes on with the next
@@ -184,7 +184,7 @@ func (p *parser) unknownWord(t Token, known ...map[string]bool) {
 	if t.Kind == Prefix {
 		shown += "."
 	}
-	p.fail(t.Span, "E105", fmt.Sprintf("Muse does not know the word %q.", shown), help)
+	p.fail(t.Span, "E105", fmt.Sprintf("Musica does not know the word %q.", shown), help)
 	p.skipLine()
 }
 
@@ -398,7 +398,7 @@ func (p *parser) player() (Name, bool) {
 		}
 	}
 	if name == "" {
-		p.fail(t.Span, "E109", "Muse does not know this voice.", "Write woman or man, then high, middle or low: human(woman, high)")
+		p.fail(t.Span, "E109", "Musica does not know this voice.", "Write woman or man, then high, middle or low: human(woman, high)")
 		p.skipLine()
 		return Name{}, false
 	}
@@ -1336,7 +1336,7 @@ func (p *parser) numberLength() bool {
 		return false
 	}
 	at := before.Span.To(end.Span)
-	p.fail(at, "E107", fmt.Sprintf("Muse does not know the length %q.", p.src.Text[at.Start:at.End]), "Did you mean "+long+"?")
+	p.fail(at, "E107", fmt.Sprintf("Musica does not know the length %q.", p.src.Text[at.Start:at.End]), "Did you mean "+long+"?")
 	return true
 }
 

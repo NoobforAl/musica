@@ -1,6 +1,6 @@
 # Examples
 
-Pieces to read, play and change. To hear one, run `muse play examples/01-first-song.muse`. New to Muse? Start with the [tutorial](../docs/tutorial.md).
+Pieces to read, play and change. To hear one, run `musica play examples/01-first-song.muse`. New to Musica? Start with the [tutorial](../docs/tutorial.md).
 
 | File | Shows |
 |---|---|
@@ -16,7 +16,7 @@ Pieces to read, play and change. To hear one, run `muse play examples/01-first-s
 | [10 Guitar fingers](10-guitar-fingers.muse) | A finger-picking exercise with the A and D chords |
 | [11 Bach invention](11-bach-invention.muse) | **Hard:** the whole Invention No. 1, two hands on one piano |
 | [12 Evening](12-evening.muse) | `main` with `for`, `after`, `own tempo` and fades |
-| [13 String quartet](13-string-quartet.muse) | An ensemble of Muse, with held, plucked, short, trembling and smooth notes |
+| [13 String quartet](13-string-quartet.muse) | An ensemble of Musica, with held, plucked, short, trembling and smooth notes |
 | [14 Blues band](14-blues-band.muse) | Saxophone, piano, bass guitar and drums, with patterns |
 | [15 Rain](15-rain.muse) | Mixing: a sound file, a room, tone, moving volume and side, and a fade at the end |
 | [16 Expert sound](16-expert-sound.muse) | Own synth sounds, effects, and sounds that change. See [sound for experts](../docs/expert-sound.md) |
@@ -25,11 +25,11 @@ Pieces to read, play and change. To hear one, run `muse play examples/01-first-s
 
 ## A piece with a library
 
-[library](library) is a small piece, `song.muse`, that uses a [package](../docs/packages.md). The package stands beside it in `night-sounds`: two instruments, a pattern, an example, and who made it. `muse.toml` names the package, and `muse package fetch` copies it into `packages`. To make your own, run `muse package new my-library`.
+[library](library) is a small piece, `song.muse`, that uses a [package](../docs/packages.md). The package stands beside it in `night-sounds`: two instruments, a pattern, an example, and who made it. `muse.toml` names the package, and `musica package fetch` copies it into `packages`. To make your own, run `musica package new my-library`.
 
 ## A project of several files
 
-[revolutionary](revolutionary) is the whole **"Revolutionary" Étude, Op. 10 No. 12, by Chopin**: 84 measures and more than 2,000 notes. It was begun with `muse init`. To hear it, run `muse play examples/revolutionary/song.muse`.
+[revolutionary](revolutionary) is the whole **"Revolutionary" Étude, Op. 10 No. 12, by Chopin**: 84 measures and more than 2,000 notes. It was begun with `musica init`. To hear it, run `musica play examples/revolutionary/song.muse`.
 
 | File | Holds |
 |---|---|
@@ -43,10 +43,10 @@ Pieces to read, play and change. To hear one, run `muse play examples/01-first-s
 
 The notes come from the free (CC0) [Mutopia](https://www.mutopiaproject.org) edition. A test exports the piece and compares every note with that edition: its name, start and length. Fingering, pedal and most swells of the left hand are left out.
 
-The rain in `sounds` was made with random numbers for Muse. Use it as you like.
+The rain in `sounds` was made with random numbers for Musica. Use it as you like.
 
 The notes of the Requiem come from the [Mutopia Project](https://www.mutopiaproject.org) edition; its `credits` give the details. Winds and brass are left out.
 
 ## Mistakes
 
-Each file in [mistakes](mistakes) is wrong on purpose. Its first line says what Muse should report.
+Each file in [mistakes](mistakes) is wrong on purpose. Its first line says what Musica should report.

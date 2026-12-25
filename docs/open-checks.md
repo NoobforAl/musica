@@ -20,13 +20,13 @@ Needs musicians or other people:
 - [ ] Guitarists agree with the chord shapes that `pluck` finds, and find `pluck Em half` natural.
 - [ ] Someone outside the team makes and shares a package, using only the [guide](packages.md).
 - [ ] Someone listens to each recorded instrument.
-- [ ] Players check the fingers that Muse shows. The rules for strings and piano are our own judgement, and fast thirds on the guitar can jump. The charts for winds come from public fingering charts. Most in doubt: tuba above B3, contrabassoon, the highest notes of the bass clarinet, bass trombone below E2.
+- [ ] Players check the fingers that Musica shows. The rules for strings and piano are our own judgement, and fast thirds on the guitar can jump. The charts for winds come from public fingering charts. Most in doubt: tuba above B3, contrabassoon, the highest notes of the bass clarinet, bass trombone below E2.
 - [ ] Import of real recordings: a phone recording of a guitar, a real piano, a singer. Is the result a useful start? Measured so far, precision and recall: guitar solos 0.85 and 0.93, guitar chords 0.81 and 0.66, singers 0.50 and 0.59. The guitar numbers are too kind, because the model learned from these recordings.
-- [ ] `muse-listen` on macOS, on ARM, and on a Windows PC without the Visual C++ Redistributable. There is no ONNX Runtime for Intel Macs, so `tools/package` fails there.
+- [ ] `musica-listen` on macOS, on ARM, and on a Windows PC without the Visual C++ Redistributable. There is no ONNX Runtime for Intel Macs, so `tools/package` fails there.
 - [ ] Tablature opened in MuseScore. So far only Verovio has drawn it.
 - [ ] A musician reads the sheet music test pages.
 - [ ] A pianist reads and hears the Chopin étude in `examples/revolutionary`. Its notes are compared with the original by a test, but nobody has judged how it plays.
-- [ ] Players of a string quartet, and a choir, can read a page from `muse score`, printed and handwritten.
+- [ ] Players of a string quartet, and a choir, can read a page from `musica score`, printed and handwritten.
 - [ ] A new user installs a package and hears a piece. The packages work in an empty Windows folder and on a clean Ubuntu 24.04.
 
 Needs a Mac, or the CI files running once:
@@ -37,20 +37,20 @@ Needs a Mac, or the CI files running once:
 Needs a decision first:
 
 - [ ] The extension is published in the VS Code Marketplace and Open VSX. The final name must be known, because the ID of an extension cannot change.
-- [ ] A public list of packages, so that `muse package add anna/oud` works without an address. It needs a public home and the final name.
+- [ ] A public list of packages, so that `musica package add anna/oud` works without an address. It needs a public home and the final name.
 
 Needs other programs or computers:
 
 - [ ] The extension is installed on a clean Windows, macOS and Linux computer. Only the Windows package was made.
 - [ ] Exported MusicXML opens in MuseScore, Dorico and Sibelius without a warning, and looks right. Only Verovio, music21 and the checker of go-muse have read it.
 - [ ] A file saved by MuseScore itself is imported well. The files tried so far come from the W3C.
-- [ ] `muse lsp` works in Neovim with the [setup](spec/editor.md#neovim).
+- [ ] `musica lsp` works in Neovim with the [setup](spec/editor.md#neovim).
 - [ ] MIDI opens correctly in MuseScore and one music production program. Another library (mido) reads the first 11 examples correctly.
 - [ ] Ten minutes of playback on an ordinary laptop with real speakers have no gaps. On a desktop PC with a silent output there were none.
 
 ## Phase 10
 
-Five independent parts. Muse should not become a studio program: each part must help *composing*.
+Five independent parts. Musica should not become a studio program: each part must help *composing*.
 
 - [x] **Expression:** [`feel natural` and `feel swing`](spec/playing.md#feel). Still open: listeners compare it with the exact version without knowing which is which.
 - [x] **Mixing:** [volume, side, room, tone, fades, sound files and loudness](spec/playing.md#mixing). The loudness agrees with FFmpeg's meter within 0.1 LU on 7 examples, as written and at -14 LUFS. Still open:
@@ -74,19 +74,19 @@ Task 1 comes first, and may change the order of the others.
 - [x] Long notes last, by repeating the steady part of the held recordings. Measured: 69 notes of 20 seconds in 23 instruments all sound to the end, and get at most 7 dB softer than at the start. Still open:
   - [ ] Someone listens for a pulse where the recording repeats, above all in choirs and in low tuba notes.
 - [x] A bass guitar with recordings in its whole range.
-- [x] A large piano with all 16 strengths of touch: `muse sounds get Piano --large`.
+- [x] A large piano with all 16 strengths of touch: `musica sounds get Piano --large`.
 - [x] Recordings for electric guitar, banjo, ukulele and accordion. The banjo has none above A#4.
 - [ ] A solo cello, CC0: Karoryfer has one, but without vibrato. Listen to it beside the present section, then decide.
 - [ ] A solo viola and a mandolin, CC0 or CC BY. None found yet.
-- [ ] Muted horn and trumpet: VSCO 2 has them, but Muse does not use them yet.
+- [ ] Muted horn and trumpet: VSCO 2 has them, but Musica does not use them yet.
 - Not to be used: GeneralUser GS, Sonatina and the effects of JUCE, because of their licences.
 
 ## Left for later in the editor
 
 - Exported PDF files hold pictures of the pages, so their words cannot be searched or copied.
 - Notes cannot be written by clicking on the paper.
-- Export and import of sheet music from the menu. Now they are commands: `muse export musicxml` and `muse import`.
-- The sound check, `muse check --sound`. Now it is only a command. The deep check of the written music is there.
+- Export and import of sheet music from the menu. Now they are commands: `musica export musicxml` and `musica import`.
+- The sound check, `musica check --sound`. Now it is only a command. The deep check of the written music is there.
 - An interactive tutorial.
 - Colours from the server for names, and listening to one pattern alone.
 
@@ -99,7 +99,7 @@ Task 1 comes first, and may change the order of the others.
 
 ## Left for later in playability
 
-- The number of players, and the time to change an instrument. Muse does not know yet which person plays what.
+- The number of players, and the time to change an instrument. Musica does not know yet which person plays what.
 - Harp pedals, mallets, organ pedals, and wide leaps for winds.
 - The speed of winds, voices and drums was not compared with real music.
 
@@ -130,7 +130,7 @@ Made on 2026-12-24 on one Windows PC, and in Linux containers on the same PC.
 | Built-in sounds, Windows compared with Linux | Exactly the same |
 | MIDI, Windows compared with Linux | Exactly the same |
 | Start of each note, built-in synth | Within one sample, at 44.1, 48 and 96 kHz |
-| Recorded instruments: every note in Muse's range | All 17 sound. Medium loudness is −28 to −31 dB for all |
+| Recorded instruments: every note in Musica's range | All 17 sound. Medium loudness is −28 to −31 dB for all |
 | Recorded instruments: delay before a note is heard | Middle 0 to 14 ms, worst 44 ms |
 | Requiem passage, 9 recorded players, 28 seconds | Rendered in 1.9 seconds |
 | The 16 tuned instruments added in phase 5: every note, at three strengths | All sound. Most notes are within 5 dB of the middle, the worst 8 dB |

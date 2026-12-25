@@ -1,5 +1,5 @@
 // Package musicxml writes a piece as sheet music in MusicXML 4.0, which MuseScore, Dorico,
-// Sibelius and Verovio read. Musical decisions that Muse leaves open, such as beams, are made
+// Sibelius and Verovio read. Musical decisions that Musica leaves open, such as beams, are made
 // here. The layout of the page is left to those programs.
 package musicxml
 
@@ -12,12 +12,12 @@ import (
 	"strings"
 	"unicode"
 
-	"muselang/internal/hands"
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	xml "muselang/internal/musicxml"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/hands"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	xml "musicalang/internal/musicxml"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // Options says how to write a piece.
@@ -52,7 +52,7 @@ type score struct {
 	own    bool // the measures have numbers of their own, because repeats are written out
 	notes  []string
 	ids    int
-	number int                                      // of the measure, as Muse counts
+	number int                                      // of the measure, as Musica counts
 	read   func(player string) (*hands.Part, error) // how a player plays; nil if nobody asked
 }
 
@@ -127,7 +127,7 @@ func (s *score) credits() *xml.Node {
 	if s.p.Language != "" {
 		more = append(more, xml.El("miscellaneous-field", attr("name", "language"), s.p.Language))
 	}
-	id.Add(creators, rights, xml.El("encoding", xml.El("software", "Muse"),
+	id.Add(creators, rights, xml.El("encoding", xml.El("software", "Musica"),
 		xml.El("supports", attr("element", "accidental"), attr("type", "yes")),
 		xml.El("supports", attr("element", "beam"), attr("type", "yes"))), source)
 	if more != nil {

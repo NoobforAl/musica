@@ -8,7 +8,7 @@ import (
 // Replace writes a file whole or not at all. The work happens in a new file beside it, which
 // then takes its name. So a link that came with someone's piece is replaced, not followed.
 func Replace(name string, write func(part string) error) error {
-	f, err := os.CreateTemp(filepath.Dir(name), ".muse-*"+filepath.Ext(name))
+	f, err := os.CreateTemp(filepath.Dir(name), ".musica-*"+filepath.Ext(name))
 	if err != nil {
 		return err
 	}

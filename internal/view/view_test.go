@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/samples"
+	"musicalang/internal/samples"
 )
 
 const root = "../../"

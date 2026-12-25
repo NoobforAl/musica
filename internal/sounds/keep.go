@@ -21,7 +21,7 @@ import (
 )
 
 // record is the file that remembers which whole instruments the person wanted, so that an
-// update can bring them again when a new version of Muse has other recordings.
+// update can bring them again when a new version of Musica has other recordings.
 const record = "instruments.json"
 
 // Kept says which whole instruments the person wanted, and which of them in the large version.
@@ -33,7 +33,7 @@ type Wish struct {
 }
 
 // Kept reads the record. Instruments that are complete belong to it too, because older
-// versions of Muse did not write one.
+// versions of Musica did not write one.
 func (c *Catalog) Kept(folder string) Kept {
 	k := Kept{}
 	if text, err := os.ReadFile(filepath.Join(folder, record)); err == nil {
@@ -224,7 +224,7 @@ func (c *Catalog) Update(folder string, damaged []string) (steps []Step, err err
 	return steps, kept.write(folder)
 }
 
-// Old is a file in the folder of the sounds that this version of Muse does not use.
+// Old is a file in the folder of the sounds that this version of Musica does not use.
 type Old struct {
 	Place string
 	Size  int64
@@ -257,7 +257,7 @@ func (c *Catalog) Unused(folder string) (old []Old, err error) {
 			return err
 		}
 		if strings.HasPrefix(d.Name(), "part-") && time.Since(info.ModTime()) < time.Hour {
-			return nil // another Muse may be downloading it now
+			return nil // another Musica may be downloading it now
 		}
 		old = append(old, Old{place, info.Size()})
 		return nil

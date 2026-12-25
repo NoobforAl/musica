@@ -10,11 +10,11 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/samples"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/samples"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 const root = "../../"
@@ -62,7 +62,7 @@ func TestMistakes(t *testing.T) {
 			}
 			fmt.Fprintf(&printed, "%s\n", show(l))
 			if x := ds[0].Fix; x != nil && x.Best && c.Right != "" {
-				t.Error("Muse corrects this by itself, so it needs no corrected text")
+				t.Error("Musica corrects this by itself, so it needs no corrected text")
 			}
 			switch c.Code {
 			case "E205", "E209", "E213", "E219":

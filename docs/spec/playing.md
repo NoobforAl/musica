@@ -1,6 +1,6 @@
 # Playing
 
-How Muse turns written music into sound. Without the word `feel`, it plays like a careful but plain player: exactly what is written, with no expression of its own.
+How Musica turns written music into sound. Without the word `feel`, it plays like a careful but plain player: exactly what is written, with no expression of its own.
 
 ## Loudness
 
@@ -33,12 +33,12 @@ How Muse turns written music into sound. Without the word `feel`, it plays like 
 | `strum` | Each string a 1/128 note after the one before, taking at most half the chord |
 | `tie` | One long note |
 | `pizzicato` | Uses plucked recordings if there are any; otherwise no effect |
-| A word that the instrument does not have, such as `pizzicato` on a piano or `strum` on a violin | Ignored in the sound and in the score. `muse lint` warns (P209). On a violin, `pizzicato strum` works |
+| A word that the instrument does not have, such as `pizzicato` on a piano or `strum` on a violin | Ignored in the sound and in the score. `musica lint` warns (P209). On a violin, `pizzicato strum` works |
 | `bowed`, `hold` | No effect on the sound yet; planned for phases 5 and 10 |
 
 ## Feel
 
-Two words in a composition change how it is played. `muse play --feel exact`, `natural` or `swing` chooses for one time.
+Two words in a composition change how it is played. `musica play --feel exact`, `natural` or `swing` chooses for one time.
 
 **`feel natural`** plays like a careful person:
 
@@ -60,7 +60,7 @@ Two words in a composition change how it is played. `muse play --feel exact`, `n
 
 **`feel swing`** plays the second eighth of each beat where the last note of a triplet would come: long, short. Beats in which anyone has sixteenths stay straight, and so do triplets and meters such as 6/8. The page shows "Swing".
 
-The numbers were measured on 2026-12-24 in the [ASAP](https://github.com/fosfrancesco/asap-dataset) performances, from Bach to Prokofiev. Only these results are used here, not the data. As a check with other data, Muse was compared with 22 pianists playing four pieces ([Vienna 4x22](https://github.com/CPJKU/vienna4x22), CC BY 4.0). The loudness of the notes became more like theirs in all four: from 0.05, 0.09, 0.25 and 0.60 (as written) to 0.23, 0.23, 0.70 and 0.71, where 1 is the same.
+The numbers were measured on 2026-12-24 in the [ASAP](https://github.com/fosfrancesco/asap-dataset) performances, from Bach to Prokofiev. Only these results are used here, not the data. As a check with other data, Musica was compared with 22 pianists playing four pieces ([Vienna 4x22](https://github.com/CPJKU/vienna4x22), CC BY 4.0). The loudness of the notes became more like theirs in all four: from 0.05, 0.09, 0.25 and 0.60 (as written) to 0.23, 0.23, 0.70 and 0.71, where 1 is the same.
 
 **Tried and left out:** a slower end for every fourth measure. It fits those four pieces very well, but not the 234 others.
 
@@ -98,7 +98,7 @@ These stand after `use Violin as vi`, or in `play` for a whole piece. In `play` 
 
 - `delay eighth` follows the tempo. When the tempo changes slowly, the echo changes at the start of each measure.
 - The music ends when the last echo is gone, but at most a minute after the last note.
-- A piece without effects sounds exactly as if there were none in Muse.
+- A piece without effects sounds exactly as if there were none in Musica.
 - A [plugin](../expert-sound.md#plugins-from-other-people) that needs time to work gets the music earlier, so it is never late.
 
 **While the music plays,** `volume` and `pan` can change:
@@ -122,10 +122,10 @@ These stand after `use Violin as vi`, or in `play` for a whole piece. In `play` 
 
 ## Loud enough, not too loud
 
-- Nothing is ever distorted. Where the music would be too loud, Muse turns it down for a moment, and stays 1 dB below the limit. From 3 dB on it says so.
-- `muse loudness song.muse` tells how loud the piece and each player are, and where the loudest place is.
-- `muse render song.muse --loudness streaming` makes the file as loud as music on Spotify or YouTube, −14 LUFS. A number such as `-16` works too. The result is within 0.1.
-- `muse render song.muse --players` also writes one `.wav` for each player, for other music programs. Played together, these files are exactly the whole piece.
+- Nothing is ever distorted. Where the music would be too loud, Musica turns it down for a moment, and stays 1 dB below the limit. From 3 dB on it says so.
+- `musica loudness song.muse` tells how loud the piece and each player are, and where the loudest place is.
+- `musica render song.muse --loudness streaming` makes the file as loud as music on Spotify or YouTube, −14 LUFS. A number such as `-16` works too. The result is within 0.1.
+- `musica render song.muse --players` also writes one `.wav` for each player, for other music programs. Played together, these files are exactly the whole piece.
 
 LUFS is the usual measure for how loud people hear music (ITU-R BS.1770, EBU R 128).
 
@@ -139,7 +139,7 @@ LUFS is the usual measure for how loud people hear music (ITU-R BS.1770, EBU R 1
 
 ## Recorded sounds
 
-`muse sounds` lists the recorded instruments. Muse uses them when they have been downloaded, and simple built-in sounds otherwise. `muse sounds get song.muse` downloads only what that piece needs. `--simple` always uses the built-in ones.
+`musica sounds` lists the recorded instruments. Musica uses them when they have been downloaded, and simple built-in sounds otherwise. `musica sounds get song.muse` downloads only what that piece needs. `--simple` always uses the built-in ones.
 
 - Each instrument has a held sound. Some have more ways to play:
 
@@ -153,18 +153,18 @@ LUFS is the usual measure for how loud people hear music (ITU-R BS.1770, EBU R 1
 - Notes that sound for less than 0.18 seconds use the `staccato` recordings too, unless they are `legato` or `tenuto`. The held recordings are too slow for them.
 - `Violins`, `Viola` and `Cello` are recordings of several players. `Violin` and `Contrabass` are one player.
 - `MezzoSoprano` uses the alto recordings, and `Baritone` the bass ones.
-- Music made with the recorded singers, saxophones or the piano must name who recorded them (CC BY). `muse sounds credits` shows the text.
-- Held notes last as long as you write: Muse repeats the steady part of the recording. Instruments that fade by themselves, such as a piano or a guitar, still fade.
+- Music made with the recorded singers, saxophones or the piano must name who recorded them (CC BY). `musica sounds credits` shows the text.
+- Held notes last as long as you write: Musica repeats the steady part of the recording. Instruments that fade by themselves, such as a piano or a guitar, still fade.
 - The banjo has recordings up to A#4. Its higher notes are made from them.
-- The piano also has a large version with 16 strengths of touch in place of 5: `muse sounds get Piano --large`. Muse uses it as soon as all of it is there.
+- The piano also has a large version with 16 strengths of touch in place of 5: `musica sounds get Piano --large`. Musica uses it as soon as all of it is there.
 
 | Command | What it does |
 |---|---|
-| `muse sounds` | Lists the recorded instruments, and what is still to download |
-| `muse sounds get song.muse` | Downloads only what a piece needs |
-| `muse sounds get Violin Cello`, `get all` | Downloads whole instruments. If it is stopped, the same command goes on |
-| `muse sounds update` | Checks every file, repairs damaged ones, and brings what is new for the instruments that you wanted |
-| `muse sounds remove Violin` | Deletes an instrument from this computer |
-| `muse sounds remove unused` | Deletes files of older versions, after asking you |
+| `musica sounds` | Lists the recorded instruments, and what is still to download |
+| `musica sounds get song.muse` | Downloads only what a piece needs |
+| `musica sounds get Violin Cello`, `get all` | Downloads whole instruments. If it is stopped, the same command goes on |
+| `musica sounds update` | Checks every file, repairs damaged ones, and brings what is new for the instruments that you wanted |
+| `musica sounds remove Violin` | Deletes an instrument from this computer |
+| `musica sounds remove unused` | Deletes files of older versions, after asking you |
 
-`muse play` and `muse render` offer to download what a piece needs. They only ask in a terminal, and never download without a yes. An update brings the recordings that belong to your version of Muse; newer ones come with a newer Muse.
+`musica play` and `musica render` offer to download what a piece needs. They only ask in a terminal, and never download without a yes. An update brings the recordings that belong to your version of Musica; newer ones come with a newer Musica.

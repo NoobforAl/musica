@@ -9,14 +9,14 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/docs"
-	"muselang/internal/analysis"
-	"muselang/internal/diag"
-	"muselang/internal/lint"
-	"muselang/internal/listening"
-	"muselang/internal/project"
-	"muselang/internal/source"
-	"muselang/internal/studio"
+	"musicalang/docs"
+	"musicalang/internal/analysis"
+	"musicalang/internal/diag"
+	"musicalang/internal/lint"
+	"musicalang/internal/listening"
+	"musicalang/internal/project"
+	"musicalang/internal/source"
+	"musicalang/internal/studio"
 )
 
 // settings reads the muse.toml that belongs to a piece.
@@ -32,7 +32,7 @@ func settings(song string, stderr io.Writer) (*project.Project, bool) {
 	return p, err == nil
 }
 
-// lintFiles reads the options of muse lint, and checks each file.
+// lintFiles reads the options of musica lint, and checks each file.
 func lintFiles(args []string, stdout, stderr io.Writer) int {
 	var files []string
 	profile, machine := "", false
@@ -109,28 +109,28 @@ func lintFile(name, profile string, machine bool, stdout, stderr io.Writer) bool
 	case 0:
 		fmt.Fprintf(stdout, "%s: no warnings\n", name)
 	case 1:
-		fmt.Fprintf(stdout, "%s: 1 warning. To learn more: muse explain %s\n", name, diags.Sorted()[0].Code)
+		fmt.Fprintf(stdout, "%s: 1 warning. To learn more: musica explain %s\n", name, diags.Sorted()[0].Code)
 	default:
-		fmt.Fprintf(stdout, "%s: %d warnings. To learn more: muse explain %s\n", name, n, diags.Sorted()[0].Code)
+		fmt.Fprintf(stdout, "%s: %d warnings. To learn more: musica explain %s\n", name, n, diags.Sorted()[0].Code)
 	}
 	return diags.Errors() == 0
 }
 
 func explain(args []string, stdout, stderr io.Writer) int {
 	if len(args) > 1 {
-		fmt.Fprintln(stderr, "Write one code: muse explain P201")
+		fmt.Fprintln(stderr, "Write one code: musica explain P201")
 		return 2
 	}
 	if len(args) == 0 {
-		fmt.Fprint(stdout, "Muse warns about these with muse lint:\n\n")
+		fmt.Fprint(stdout, "Musica warns about these with musica lint:\n\n")
 		for _, r := range lint.Rules {
 			fmt.Fprintf(stdout, "  %s  %s\n", r.Code, r.Title)
 		}
-		fmt.Fprint(stdout, "\nMuse tells about these with muse check --deep:\n\n")
+		fmt.Fprint(stdout, "\nMusica tells about these with musica check --deep:\n\n")
 		for _, r := range analysis.Rules {
 			fmt.Fprintf(stdout, "  %s  %s\n", r.Code, r.Title)
 		}
-		fmt.Fprint(stdout, "\nMuse tells about these with muse check --sound:\n\n")
+		fmt.Fprint(stdout, "\nMusica tells about these with musica check --sound:\n\n")
 		for _, r := range listening.Rules {
 			fmt.Fprintf(stdout, "  %s  %s\n", r.Code, r.Title)
 		}
@@ -140,7 +140,7 @@ func explain(args []string, stdout, stderr io.Writer) int {
 				fmt.Fprintf(stdout, "  %s  %s\n", m[0], m[1])
 			}
 		}
-		fmt.Fprint(stdout, "\nTo learn more, run: muse explain P201, or muse explain E301\n")
+		fmt.Fprint(stdout, "\nTo learn more, run: musica explain P201, or musica explain E301\n")
 		return 0
 	}
 	code := strings.ToUpper(args[0])
@@ -153,7 +153,7 @@ func explain(args []string, stdout, stderr io.Writer) int {
 	}
 	text, help, ok := docs.Message(code)
 	if !ok {
-		fmt.Fprintf(stderr, "Muse has no message with the code %q.\n", args[0])
+		fmt.Fprintf(stderr, "Musica has no message with the code %q.\n", args[0])
 		return 2
 	}
 	example, ok := docs.Example(code)

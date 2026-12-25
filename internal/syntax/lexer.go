@@ -6,8 +6,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"muselang/internal/diag"
-	"muselang/internal/source"
+	"musicalang/internal/diag"
+	"musicalang/internal/source"
 )
 
 // Kind is the kind of a token.
@@ -133,7 +133,7 @@ func Lex(f *source.File, diags *diag.List) []Token {
 			// The same sign again on this line is the same mistake.
 			if strings.HasPrefix(text[i:], ":=") {
 				diags.Add(diag.Diagnostic{
-					Code: "E104", File: f, Span: source.Span{Start: i, End: i + 2}, Message: "Muse does not use the sign :=.", Help: "Write = alone.",
+					Code: "E104", File: f, Span: source.Span{Start: i, End: i + 2}, Message: "Musica does not use the sign :=.", Help: "Write = alone.",
 					Fix: &diag.Fix{Title: "Change to =", Span: source.Span{Start: i, End: i + 2}, Text: "=", Best: true},
 				})
 			} else if name := out; r == '.' && len(name) > 0 && name[len(name)-1].Kind == Word && space {
@@ -145,7 +145,7 @@ func Lex(f *source.File, diags *diag.List) []Token {
 			} else if r == '”' && signSeen(out, '“', line) {
 				// the end of the text that was reported
 			} else if !signSeen(out, r, line) {
-				d := diag.Diagnostic{Code: "E104", File: f, Span: source.Span{Start: i, End: i + size}, Message: "Muse does not use the sign " + string(r) + ".", Help: help}
+				d := diag.Diagnostic{Code: "E104", File: f, Span: source.Span{Start: i, End: i + size}, Message: "Musica does not use the sign " + string(r) + ".", Help: help}
 				if plain := map[rune]string{'♯': "#", '♭': "b"}[r]; plain != "" {
 					d.Fix = &diag.Fix{Title: "Change to " + plain, Span: d.Span, Text: plain, Best: true}
 				}

@@ -5,10 +5,10 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/instrument"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/instrument"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 // kind says what a name is for.
@@ -29,7 +29,7 @@ const (
 // symbol is one thing with a name. Two symbols with the same name differ in file or place.
 type symbol struct {
 	kind kind
-	file string // empty for what comes with Muse
+	file string // empty for what comes with Musica
 	at   int    // where it is made
 	name string
 }
@@ -266,7 +266,7 @@ func (n *names) members(e *syntax.Ensemble) map[string]player {
 	return out
 }
 
-// group finds an ensemble by name. The ones of Muse have no file.
+// group finds an ensemble by name. The ones of Musica have no file.
 func (n *names) group(name string) (ensemble, bool) {
 	if e, ok := n.ensembles[name]; ok {
 		return e, true

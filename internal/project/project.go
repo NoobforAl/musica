@@ -13,12 +13,12 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"muselang/internal/analysis"
-	"muselang/internal/lint"
-	"muselang/internal/lint/playability"
-	"muselang/internal/listening"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/analysis"
+	"musicalang/internal/lint"
+	"musicalang/internal/lint/playability"
+	"musicalang/internal/listening"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 // Name is the file name of project settings.
@@ -133,7 +133,7 @@ func read(name, text string) (*Project, error) {
 		if n := syntax.Closest(key[len(key)-1], known); n != "" {
 			help = "Did you mean " + n + "?"
 		}
-		return nil, wrong(f, key, false, fmt.Sprintf("Muse does not know %q.", key.String()), help)
+		return nil, wrong(f, key, false, fmt.Sprintf("Musica does not know %q.", key.String()), help)
 	}
 	for _, name := range slices.Sorted(maps.Keys(p.Packages)) {
 		x, key := p.Packages[name], toml.Key{"packages", name}
@@ -150,7 +150,7 @@ func read(name, text string) (*Project, error) {
 	}
 	for code, s := range p.Lint.Severity {
 		if !lint.Known(code) && !analysis.Known(code) && !listening.Known(code) {
-			return nil, wrong(f, toml.Key{"lint", "severity", code}, false, "There is no rule "+code+".", "To see all rules, run: muse explain")
+			return nil, wrong(f, toml.Key{"lint", "severity", code}, false, "There is no rule "+code+".", "To see all rules, run: musica explain")
 		}
 		if !slices.Contains([]string{"error", "warning", "off"}, s) {
 			return nil, wrong(f, toml.Key{"lint", "severity", code}, true, fmt.Sprintf("%s cannot be %q.", code, s), `Write "error", "warning" or "off".`)
@@ -176,7 +176,7 @@ func read(name, text string) (*Project, error) {
 		for _, name := range slices.Sorted(maps.Keys(p.Deep.Weights[subject])) {
 			key, full := toml.Key{"deep", "weights", subject, name}, subject+"."+name
 			if !slices.Contains(analysis.Measurements(), full) {
-				help := "To see all measurements, run: muse check --deep --verbose"
+				help := "To see all measurements, run: musica check --deep --verbose"
 				if n := closest(full); n != "" {
 					help = "Did you mean " + n + "?"
 				}
@@ -217,7 +217,7 @@ func relative(folder string) bool {
 	return !strings.ContainsAny(folder, `\:`) && !strings.HasPrefix(folder, "/")
 }
 
-// Rules says how strict muse lint is in this project.
+// Rules says how strict musica lint is in this project.
 func (p *Project) Rules() lint.Options {
 	o := lint.Options{Profile: p.Lint.Profile, Sets: p.Lint.Rules}
 	if x := p.Lint.Limits; x.Piano != 0 || x.Frets != 0 || x.Breath != 0 {

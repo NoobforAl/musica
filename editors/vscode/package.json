@@ -1,9 +1,9 @@
 {
-	"name": "muse-language",
-	"displayName": "Muse",
-	"description": "Write music as text: help while you type, and a play button. For Muse, a text language for composing music.",
-	"version": "0.3.10",
-	"publisher": "muselang",
+	"name": "musica-language",
+	"displayName": "Musica",
+	"description": "Write music as text: help while you type, and a play button. For Musica, a text language for composing music.",
+	"version": "0.4.0",
+	"publisher": "musicalang",
 	"license": "Apache-2.0",
 	"icon": "images/icon.png",
 	"categories": [
@@ -22,9 +22,9 @@
 	"capabilities": {
 		"untrustedWorkspaces": {
 			"supported": "limited",
-			"description": "In a folder you do not trust, Muse ignores a muse.path set by that folder.",
+			"description": "In a folder you do not trust, Musica ignores a musica.path set by that folder.",
 			"restrictedConfigurations": [
-				"muse.path"
+				"musica.path"
 			]
 		},
 		"virtualWorkspaces": {
@@ -35,9 +35,9 @@
 	"contributes": {
 		"languages": [
 			{
-				"id": "muse",
+				"id": "musica",
 				"aliases": [
-					"Muse"
+					"Musica"
 				],
 				"extensions": [
 					".muse"
@@ -51,222 +51,222 @@
 		],
 		"grammars": [
 			{
-				"language": "muse",
+				"language": "musica",
 				"scopeName": "source.muse",
-				"path": "./syntaxes/muse.tmLanguage.json"
+				"path": "./syntaxes/musica.tmLanguage.json"
 			}
 		],
 		"snippets": [
 			{
-				"language": "muse",
-				"path": "./snippets/muse.json"
+				"language": "musica",
+				"path": "./snippets/musica.json"
 			}
 		],
 		"configurationDefaults": {
-			"[muse]": {
+			"[musica]": {
 				"editor.insertSpaces": true,
 				"editor.tabSize": 4
 			}
 		},
 		"commands": [
 			{
-				"command": "muse.newPiece",
+				"command": "musica.newPiece",
 				"title": "New Piece",
-				"shortTitle": "Muse Piece",
-				"category": "Muse",
+				"shortTitle": "Musica Piece",
+				"category": "Musica",
 				"icon": "$(new-file)"
 			},
 			{
-				"command": "muse.play",
+				"command": "musica.play",
 				"title": "Play",
-				"category": "Muse",
+				"category": "Musica",
 				"icon": "$(play)"
 			},
 			{
-				"command": "muse.playFromCursor",
+				"command": "musica.playFromCursor",
 				"title": "Play from the Cursor",
-				"category": "Muse",
+				"category": "Musica",
 				"icon": "$(debug-start)"
 			},
 			{
-				"command": "muse.stop",
+				"command": "musica.stop",
 				"title": "Stop",
-				"category": "Muse",
+				"category": "Musica",
 				"icon": "$(debug-stop)"
 			},
 			{
-				"command": "muse.showResult",
+				"command": "musica.showResult",
 				"title": "Show Result",
-				"category": "Muse"
+				"category": "Musica"
 			},
 			{
-				"command": "muse.viewCode",
+				"command": "musica.viewCode",
 				"title": "Show the Code",
-				"category": "Muse",
+				"category": "Musica",
 				"icon": "$(code)"
 			},
 			{
-				"command": "muse.viewBoth",
+				"command": "musica.viewBoth",
 				"title": "Show Code and Paper",
-				"category": "Muse",
+				"category": "Musica",
 				"icon": "$(split-horizontal)"
 			},
 			{
-				"command": "muse.viewPaper",
+				"command": "musica.viewPaper",
 				"title": "Show the Paper",
-				"category": "Muse",
+				"category": "Musica",
 				"icon": {
 					"light": "images/paper-light.svg",
 					"dark": "images/paper-dark.svg"
 				}
 			},
 			{
-				"command": "muse.export",
+				"command": "musica.export",
 				"title": "Export as Picture, PDF or Sound",
-				"category": "Muse",
+				"category": "Musica",
 				"icon": {
 					"light": "images/export-light.svg",
 					"dark": "images/export-dark.svg"
 				}
 			},
 			{
-				"command": "muse.deepCheck",
+				"command": "musica.deepCheck",
 				"title": "Deep Check",
-				"category": "Muse",
+				"category": "Musica",
 				"icon": "$(pulse)"
 			},
 			{
-				"command": "muse.getInstruments",
+				"command": "musica.getInstruments",
 				"title": "Download Instruments",
-				"category": "Muse",
+				"category": "Musica",
 				"icon": "$(cloud-download)"
 			},
 			{
-				"command": "muse.updateInstruments",
+				"command": "musica.updateInstruments",
 				"title": "Update Instruments",
-				"category": "Muse"
+				"category": "Musica"
 			},
 			{
-				"command": "muse.restartServer",
+				"command": "musica.restartServer",
 				"title": "Restart Language Server",
-				"category": "Muse"
+				"category": "Musica"
 			},
 			{
-				"command": "muse.showLog",
+				"command": "musica.showLog",
 				"title": "Show Log",
-				"category": "Muse"
+				"category": "Musica"
 			}
 		],
 		"menus": {
 			"editor/title": [
 				{
-					"command": "muse.play",
-					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result) && !muse.playing",
+					"command": "musica.play",
+					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result) && !musica.playing",
 					"group": "navigation@1"
 				},
 				{
-					"command": "muse.stop",
-					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result) && muse.playing",
+					"command": "musica.stop",
+					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result) && musica.playing",
 					"group": "navigation@1"
 				},
 				{
-					"command": "muse.viewCode",
-					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result) && muse.layout != code",
+					"command": "musica.viewCode",
+					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result) && musica.layout != code",
 					"group": "navigation@2"
 				},
 				{
-					"command": "muse.viewBoth",
-					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result) && muse.layout != both",
+					"command": "musica.viewBoth",
+					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result) && musica.layout != both",
 					"group": "navigation@3"
 				},
 				{
-					"command": "muse.viewPaper",
-					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result) && muse.layout != paper",
+					"command": "musica.viewPaper",
+					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result) && musica.layout != paper",
 					"group": "navigation@4"
 				},
 				{
-					"command": "muse.export",
-					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result)",
+					"command": "musica.export",
+					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result)",
 					"group": "navigation@5"
 				},
 				{
-					"command": "muse.deepCheck",
-					"when": "(resourceLangId == muse || activeWebviewPanelId == muse.result)",
-					"group": "1_muse@1"
+					"command": "musica.deepCheck",
+					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result)",
+					"group": "1_musica@1"
 				}
 			],
 			"commandPalette": [
 				{
-					"command": "muse.play",
-					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
+					"command": "musica.play",
+					"when": "editorLangId == musica || activeWebviewPanelId == musica.result"
 				},
 				{
-					"command": "muse.playFromCursor",
-					"when": "editorLangId == muse"
+					"command": "musica.playFromCursor",
+					"when": "editorLangId == musica"
 				},
 				{
-					"command": "muse.stop",
-					"when": "muse.playing"
+					"command": "musica.stop",
+					"when": "musica.playing"
 				},
 				{
-					"command": "muse.showResult",
-					"when": "editorLangId == muse"
+					"command": "musica.showResult",
+					"when": "editorLangId == musica"
 				},
 				{
-					"command": "muse.viewCode",
-					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
+					"command": "musica.viewCode",
+					"when": "editorLangId == musica || activeWebviewPanelId == musica.result"
 				},
 				{
-					"command": "muse.viewBoth",
-					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
+					"command": "musica.viewBoth",
+					"when": "editorLangId == musica || activeWebviewPanelId == musica.result"
 				},
 				{
-					"command": "muse.viewPaper",
-					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
+					"command": "musica.viewPaper",
+					"when": "editorLangId == musica || activeWebviewPanelId == musica.result"
 				},
 				{
-					"command": "muse.export",
-					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
+					"command": "musica.export",
+					"when": "editorLangId == musica || activeWebviewPanelId == musica.result"
 				},
 				{
-					"command": "muse.deepCheck",
-					"when": "editorLangId == muse || activeWebviewPanelId == muse.result"
+					"command": "musica.deepCheck",
+					"when": "editorLangId == musica || activeWebviewPanelId == musica.result"
 				}
 			],
 			"editor/context": [
 				{
-					"command": "muse.playFromCursor",
-					"when": "editorLangId == muse",
+					"command": "musica.playFromCursor",
+					"when": "editorLangId == musica",
 					"group": "navigation@1"
 				},
 				{
-					"command": "muse.deepCheck",
-					"when": "editorLangId == muse",
+					"command": "musica.deepCheck",
+					"when": "editorLangId == musica",
 					"group": "navigation@2"
 				}
 			],
 			"file/newFile": [
 				{
-					"command": "muse.newPiece",
+					"command": "musica.newPiece",
 					"group": "file"
 				}
 			]
 		},
 		"configuration": {
-			"title": "Muse",
+			"title": "Musica",
 			"properties": {
-				"muse.path": {
+				"musica.path": {
 					"type": "string",
 					"default": "",
 					"scope": "machine-overridable",
-					"markdownDescription": "Full path of another copy of the `muse` program. Leave it empty to use the included one."
+					"markdownDescription": "Full path of another copy of the `musica` program. Leave it empty to use the included one."
 				},
-				"muse.showMistakesInText": {
+				"musica.showMistakesInText": {
 					"type": "boolean",
 					"default": true,
 					"description": "Write each mistake and warning at the end of its line."
 				},
-				"muse.playability": {
+				"musica.playability": {
 					"type": "boolean",
 					"default": true,
 					"description": "Warn about music that people cannot play, such as a note that is too low for a violin."
@@ -275,60 +275,60 @@
 		},
 		"keybindings": [
 			{
-				"command": "muse.play",
+				"command": "musica.play",
 				"key": "f5",
-				"when": "(editorLangId == muse || activeWebviewPanelId == muse.result) && !inDebugMode && !muse.playing"
+				"when": "(editorLangId == musica || activeWebviewPanelId == musica.result) && !inDebugMode && !musica.playing"
 			},
 			{
-				"command": "muse.playFromCursor",
+				"command": "musica.playFromCursor",
 				"key": "ctrl+f5",
-				"when": "editorLangId == muse && !inDebugMode"
+				"when": "editorLangId == musica && !inDebugMode"
 			},
 			{
-				"command": "muse.stop",
+				"command": "musica.stop",
 				"key": "shift+f5",
-				"when": "(editorLangId == muse || activeWebviewPanelId == muse.result) && !inDebugMode && muse.playing"
+				"when": "(editorLangId == musica || activeWebviewPanelId == musica.result) && !inDebugMode && musica.playing"
 			}
 		],
 		"walkthroughs": [
 			{
 				"id": "start",
-				"title": "Write Your First Music with Muse",
+				"title": "Write Your First Music with Musica",
 				"description": "From a few words to notes on paper and sound.",
 				"icon": "images/icon.png",
 				"steps": [
 					{
 						"id": "write",
 						"title": "Write notes",
-						"description": "A piece is text: names of notes, and how long they are. Begin with a small one and change it.\n[New Piece](command:muse.newPiece)",
+						"description": "A piece is text: names of notes, and how long they are. Begin with a small one and change it.\n[New Piece](command:musica.newPiece)",
 						"media": {
 							"markdown": "media/start/write.md"
 						},
 						"completionEvents": [
-							"onCommand:muse.newPiece"
+							"onCommand:musica.newPiece"
 						]
 					},
 					{
 						"id": "play",
 						"title": "Listen",
-						"description": "Press F5, or the play button at the top right. The notes that sound are marked.\n[Play](command:muse.play)",
+						"description": "Press F5, or the play button at the top right. The notes that sound are marked.\n[Play](command:musica.play)",
 						"media": {
 							"markdown": "media/start/play.md"
 						},
 						"completionEvents": [
-							"onCommand:muse.play"
+							"onCommand:musica.play"
 						]
 					},
 					{
 						"id": "paper",
 						"title": "See it on paper",
-						"description": "Choose Code, Both or Paper. Click a note on the paper to go to its place in the code.\n[Show the Paper](command:muse.viewPaper)",
+						"description": "Choose Code, Both or Paper. Click a note on the paper to go to its place in the code.\n[Show the Paper](command:musica.viewPaper)",
 						"media": {
 							"image": "media/start/paper.png",
 							"altText": "A page of music that looks handwritten"
 						},
 						"completionEvents": [
-							"onCommand:muse.viewPaper"
+							"onCommand:musica.viewPaper"
 						]
 					},
 					{
@@ -342,13 +342,13 @@
 					{
 						"id": "export",
 						"title": "Share it",
-						"description": "Save pages as PNG, PDF or SVG, or save the sound.\n[Export](command:muse.export)",
+						"description": "Save pages as PNG, PDF or SVG, or save the sound.\n[Export](command:musica.export)",
 						"media": {
 							"image": "media/start/paper.png",
 							"altText": "A page of music that looks handwritten"
 						},
 						"completionEvents": [
-							"onCommand:muse.export"
+							"onCommand:musica.export"
 						]
 					}
 				]

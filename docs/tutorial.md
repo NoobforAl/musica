@@ -9,15 +9,15 @@ Every piece on this page works. Copy it, change it, and listen.
 Open a terminal in the folder where you want to work, and write:
 
 ```sh
-muse init my-song
+musica init my-song
 cd my-song
-muse play
+musica play
 ```
 
 You hear a short piano tune. It is in the file `song.muse`. Open that file in any plain text editor, such as Notepad:
 
-```muse
-// Your first piece. Change the notes, then run: muse play
+```musica
+// Your first piece. Change the notes, then run: musica play
 composition Song {
     instrument Piano
     tempo 100
@@ -31,15 +31,15 @@ composition Song {
 - `{` and `}` go around things that belong together.
 - `C4` is a note and its octave. Middle C is `C4`, and the A for tuning is `A4`.
 - Notes without a length share the measure evenly. Four notes in 4/4 are four quarters.
-- Text after `//` is for you. Muse does not read it.
+- Text after `//` is for you. Musica does not read it.
 
-**Try it:** change a note, save the file, and write `muse play` again. Press Ctrl+C to stop.
+**Try it:** change a note, save the file, and write `musica play` again. Press Ctrl+C to stop.
 
 ## 2. Lengths
 
 Write the length after the note:
 
-```muse
+```musica
 composition Lengths {
     instrument Piano
     tempo 90
@@ -70,7 +70,7 @@ Everyone makes mistakes. Suppose the first measure is too long:
 measure 1 { C4 half  E4 half  G4 quarter }
 ```
 
-`muse play` or `muse check` tells you where it is and what to try:
+`musica play` or `musica check` tells you where it is and what to try:
 
 ```text
 error[E301]: Measure 1 has 5 beats for the piano, but 4/4 has 4.
@@ -83,16 +83,16 @@ error[E301]: Measure 1 has 5 beats for the piano, but 4/4 has 4.
   |                                   ^^^^^^^^^^ 1 beat too many
   |
 help: Remove 1 beat, or move the last note to measure 2.
-  = more: muse explain E301
+  = more: musica explain E301
 ```
 
-`song.muse:6:35` is line 6, at the 35th sign. `^` marks what is wrong, and `-` marks what else has to do with it. If Muse can show the corrected line, it does.
+`song.muse:6:35` is line 6, at the 35th sign. `^` marks what is wrong, and `-` marks what else has to do with it. If Musica can show the corrected line, it does.
 
-To read more, write `muse explain E301`.
+To read more, write `musica explain E301`.
 
 ## 4. Chords, loudness and how to play
 
-```muse
+```musica
 composition Colours {
     instrument Piano
     tempo 80
@@ -114,7 +114,7 @@ composition Colours {
 
 Give each instrument a short name at the top. Then `vi.` means "the violin plays":
 
-```muse
+```musica
 use Violin as vi
 use Cello as vc
 
@@ -141,7 +141,7 @@ Everything in one measure sounds together. Each instrument must fill the measure
 
 You can also write one instrument after the other:
 
-```muse
+```musica
 use Violin as vi
 use Cello as vc
 
@@ -163,12 +163,12 @@ composition Duet {
 }
 ```
 
-It is the same music, so choose what you like. Muse can turn one into the other:
+It is the same music, so choose what you like. Musica can turn one into the other:
 
 ```sh
-muse view song.muse --by part
-muse view song.muse --only vc
-muse fmt song.muse --by measure
+musica view song.muse --by part
+musica view song.muse --only vc
+musica fmt song.muse --by measure
 ```
 
 `view` only shows it. `fmt` changes the file, never the music.
@@ -177,7 +177,7 @@ muse fmt song.muse --by measure
 
 A second line for the same instrument starts with `also` if it sounds together with the first:
 
-```muse
+```musica
 composition Hands {
     instrument Piano
     meter 4/4
@@ -197,7 +197,7 @@ composition Hands {
 
 Music repeats. For the same measures again, use `repeat`. For an idea that comes back on other notes, make a `pattern`:
 
-```muse
+```musica
 pattern Broken(root) {
     root  root + majorThird  root + perfectFifth  root + majorThird  each eighth
 }
@@ -219,7 +219,7 @@ composition Waves {
 
 Small ideas can have a name too. Say first what it is: `note`, `notes`, `chord`, `rhythm` or `number`.
 
-```muse
+```musica
 notes theme = D4 F4 A4 D5
 rhythm skipping = quarter. eighth quarter quarter
 number calm = 80
@@ -240,27 +240,27 @@ Ideas can stand in a file of their own. With `use "ideas"`, every file in the fo
 
 ## 8. Can a person play this?
 
-Muse can play anything. People cannot. Ask it:
+Musica can play anything. People cannot. Ask it:
 
 ```sh
-muse lint song.muse
+musica lint song.muse
 ```
 
 It warns about notes that an instrument does not have, and chords that no hand can hold. A warning never stops the music.
 
-Muse can also tell how your music is built: its key and chords, ideas that come back, the tension from measure to measure:
+Musica can also tell how your music is built: its key and chords, ideas that come back, the tension from measure to measure:
 
 ```sh
-muse check song.muse --deep
+musica check song.muse --deep
 ```
 
-It says what is usual and what is not. It does not say whether the music is good. With `--sound` in place of `--deep`, Muse listens to the finished sound: is somebody too soft to be heard? In VS Code, **Muse: Deep Check** shows the first one below the paper. [More about both](deep-check.md).
+It says what is usual and what is not. It does not say whether the music is good. With `--sound` in place of `--deep`, Musica listens to the finished sound: is somebody too soft to be heard? In VS Code, **Musica: Deep Check** shows the first one below the paper. [More about both](deep-check.md).
 
 ## 9. Pieces together
 
 One file can hold several pieces. `main` says how to play them:
 
-```muse
+```musica
 composition Tune {
     instrument Flute
     meter 4/4
@@ -288,26 +288,26 @@ main {
 }
 ```
 
-`play Tune { after Steps }` would wait until the other piece ends. To hear only one of them, write `muse play --piece Tune`.
+`play Tune { after Steps }` would wait until the other piece ends. To hear only one of them, write `musica play --piece Tune`.
 
 ## 10. Share it
 
 ```sh
-muse render song.muse song.mp3
-muse export midi song.muse song.mid
-muse score song.muse
-muse score song.muse --handwritten
-muse score song.muse --only guitar --fingers
-muse export musicxml song.muse
+musica render song.muse song.mp3
+musica export midi song.muse song.mid
+musica score song.muse
+musica score song.muse --handwritten
+musica score song.muse --only guitar --fingers
+musica export musicxml song.muse
 ```
 
 The first is a recording for anybody. The second opens in other music programs. The next three make sheet music that you can print from a browser; the second one looks as if someone wrote it with a pen, and the third shows one player with tablature or finger numbers. In the editor, choose a player above the paper: below it you see the instrument, and where the fingers go for each note. The last is sheet music for programs such as MuseScore.
 
-You can also start from music you already have: `muse import song.musicxml` or `muse import song.mid`.
+You can also start from music you already have: `musica import song.musicxml` or `musica import song.mid`.
 
-A recording works too: `muse import guitar.mp3 --instrument Guitar`. The result is a guess that you correct by hand. It is best with one instrument alone; singing is harder. If the tempo is wrong, add yours: `--tempo 75 --meter 6/8`.
+A recording works too: `musica import guitar.mp3 --instrument Guitar`. The result is a guess that you correct by hand. It is best with one instrument alone; singing is harder. If the tempo is wrong, add yours: `--tempo 75 --meter 6/8`.
 
-Muse has simple built-in sounds. Recorded instruments sound much better. `muse sounds get all` downloads all of them (about 4 GB), and `muse sounds get song.muse` only what your piece needs. In VS Code, use **Muse: Download Instruments**. Now and then, `muse sounds update` repairs them and brings new ones.
+Musica has simple built-in sounds. Recorded instruments sound much better. `musica sounds get all` downloads all of them (about 4 GB), and `musica sounds get song.muse` only what your piece needs. In VS Code, use **Musica: Download Instruments**. Now and then, `musica sounds update` repairs them and brings new ones.
 
 ## Now your own piece
 

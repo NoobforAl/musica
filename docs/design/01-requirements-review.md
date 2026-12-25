@@ -14,7 +14,7 @@ Labels used across these documents:
 
 ## Vision
 
-Muse is a declarative text language for composing music. One source produces sound, MIDI, sheet music and an analysis of whether people can play it. Its users are musicians first.
+Musica is a declarative text language for composing music. One source produces sound, MIDI, sheet music and an analysis of whether people can play it. Its users are musicians first.
 
 Much of this exists separately: LilyPond engraves, TidalCycles generates patterns, Alda plays text scores. The distinctive part is **playability analysis tied to exact source locations**, so the roadmap validates it early rather than leaving it to the end.
 
@@ -81,7 +81,7 @@ The brief uses Mozart's Requiem as its complexity benchmark. That work needs sev
 
 | ID | Assumption | Tested in |
 |---|---|---|
-| A1 | Musicians who do not program can read and edit Muse source | Phase 1, spike S1 |
+| A1 | Musicians who do not program can read and edit Musica source | Phase 1, spike S1 |
 | A2 | sfizz gives acceptable sound and repeatable offline output | Phase 1, spike S2 |
 | A3 | Guitar and piano feasibility can be computed quickly with few false alarms | Phase 1, spike S3 |
 | A4 | Exact rational time stays within 64-bit integers on real scores | Phase 1, spike S4 |
@@ -91,4 +91,6 @@ The brief uses Mozart's Requiem as its complexity benchmark. That work needs sev
 
 **[Fact]** Muse Group owns MuseScore, Audacity, Ultimate Guitar, StaffPad and MuseHub. MUSESCORE is a registered US trademark covering music software, and a MUSE GROUP application was filed in 2021 (its current status was not confirmed). Other projects are also called Muse, including Hack Club's JavaScript *music language* and an embeddable Rust scripting language.
 
-**[Decision]** Keep "Muse" as a working title. Do a proper trademark check before any public release, before registering domains, and before the `.muse` extension spreads. This is a risk flag, not legal advice.
+**[Decision]** Since 2026-12-26 the language is called **Musica**, and no longer Muse. The word is easy for musicians in many languages. The technical name is `musicalang`, because `musica` alone is taken nearly everywhere. Files keep the ending `.muse`, and the settings stay in `muse.toml` and `muse.lock`, so old pieces work as before.
+
+The name is a common word, so it is hard to find with a search and hard to protect. It is also close to MusicLang, a Python project. Do a proper trademark check before any public release. This is a risk flag, not legal advice.

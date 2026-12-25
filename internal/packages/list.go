@@ -14,8 +14,8 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"muselang/internal/diag"
-	"muselang/internal/project"
+	"musicalang/internal/diag"
+	"musicalang/internal/project"
 )
 
 // The muse.toml of a piece says which packages it needs, for people. muse.lock says exactly
@@ -82,14 +82,14 @@ func Differences(folder string) (list []diag.Diagnostic, err error) {
 		l := p.Find(name)
 		switch {
 		case l == nil:
-			say(name, "The package "+name+" is in muse.toml, but it is not here yet.", "Run: muse package fetch")
+			say(name, "The package "+name+" is in muse.toml, but it is not here yet.", "Run: musica package fetch")
 		case !l.Fits(set.Packages[name]):
-			say(name, fmt.Sprintf("muse.toml asks for another version of %s than the one that is here, %s.", name, l.Version), "Run: muse package fetch")
+			say(name, fmt.Sprintf("muse.toml asks for another version of %s than the one that is here, %s.", name, l.Version), "Run: musica package fetch")
 		}
 	}
 	for _, l := range p.Packages {
 		if _, ok := set.Packages[l.Name]; !ok {
-			say("", l.Name+" is here, but it is not in muse.toml.", "Run: muse package remove "+l.Name+", or muse package add and its address")
+			say("", l.Name+" is here, but it is not in muse.toml.", "Run: musica package remove "+l.Name+", or musica package add and its address")
 		}
 	}
 	return list, nil
@@ -133,7 +133,7 @@ func (p *Piece) walk(folder string) (*os.Root, error) {
 		info, err := root.Lstat(step)
 		if err == nil && info.Mode()&(fs.ModeSymlink|fs.ModeIrregular) != 0 {
 			_ = root.Close()
-			return nil, fmt.Errorf("the folder %s goes through a link, %s. Muse does not follow links here. Write the real folder", folder, step)
+			return nil, fmt.Errorf("the folder %s goes through a link, %s. Musica does not follow links here. Write the real folder", folder, step)
 		}
 		var next *os.Root
 		if err == nil {

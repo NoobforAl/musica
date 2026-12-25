@@ -13,17 +13,17 @@ import (
 	"testing"
 	"time"
 
-	"muselang/internal/importer"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/importer"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
-// The test program can play the part of muse-listen or of Essentia.
+// The test program can play the part of musica-listen or of Essentia.
 func TestMain(m *testing.M) {
 	switch os.Getenv("FAKE_LISTEN") {
 	case "":
 		os.Exit(m.Run())
-	case "both": // muse-listen first, then Essentia, which must only see the copy
+	case "both": // musica-listen first, then Essentia, which must only see the copy
 		if len(os.Args) == 5 {
 			_ = os.WriteFile(os.Args[4], []byte("copy"), 0o600)
 			fmt.Println(`{"notes":[[0.5,0.9,60,0.8,0.9],[1,1.4,62,0.8,0.9],[1.5,1.9,64,0.8,0.9]]}`)
@@ -58,17 +58,17 @@ func TestMain(m *testing.M) {
 const answer = `{"rhythm":{"bpm":133.2,"beats_position":[0.4,0.8]},"tonal":{
 	"key_edma":{"key":"C","scale":"major","strength":0.7},"key_krumhansl":{"key":"D#","scale":"major","strength":0.8}}}`
 
-// fake lets this test program answer in place of muse-listen. It returns a file to import.
+// fake lets this test program answer in place of musica-listen. It returns a file to import.
 func fake(t *testing.T, kind string) string {
 	t.Helper()
 	self, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("MUSE_LISTEN", self)
+	t.Setenv("MUSICA_LISTEN", self)
 	t.Setenv("FAKE_LISTEN", kind)
 	t.Setenv("PATH", "")
-	t.Setenv("MUSE_ESSENTIA", "")
+	t.Setenv("MUSICA_ESSENTIA", "")
 	file := filepath.Join(t.TempDir(), "آهنگ.wav")
 	if err := os.WriteFile(file, []byte("sound"), 0o600); err != nil {
 		t.Fatal(err)
@@ -116,11 +116,11 @@ func TestBadPrograms(t *testing.T) {
 }
 
 func TestEssentia(t *testing.T) {
-	o, err := ask(context.Background(), os.Getenv("MUSE_LISTEN"), fake(t, "essentia"))
+	o, err := ask(context.Background(), os.Getenv("MUSICA_LISTEN"), fake(t, "essentia"))
 	if err == nil {
 		t.Fatal("an empty name started", o)
 	}
-	o, err = ask(context.Background(), os.Getenv("MUSE_LISTEN"), filepath.Join(t.TempDir(), "song.wav"))
+	o, err = ask(context.Background(), os.Getenv("MUSICA_LISTEN"), filepath.Join(t.TempDir(), "song.wav"))
 	if err != nil || o.tempo != 133.2 || o.key.String() != "Eb major" {
 		t.Fatal(o, err)
 	}
@@ -141,14 +141,14 @@ func TestEssentia(t *testing.T) {
 		}
 	}
 	stranger := fake(t, "both")
-	t.Setenv("MUSE_ESSENTIA", os.Getenv("MUSE_LISTEN"))
+	t.Setenv("MUSICA_ESSENTIA", os.Getenv("MUSICA_LISTEN"))
 	heard, err := Import(context.Background(), stranger, Options{})
 	if err != nil || !strings.Contains(strings.Join(heard.Notes, "\n"), "Essentia hears something else: 133") {
 		t.Error(heard, err)
 	}
 	// If it fails, the import goes on.
 	file := fake(t, "notes")
-	t.Setenv("MUSE_ESSENTIA", filepath.Join(t.TempDir(), "nothing"))
+	t.Setenv("MUSICA_ESSENTIA", filepath.Join(t.TempDir(), "nothing"))
 	r, err := Import(context.Background(), file, Options{})
 	if err != nil || !strings.Contains(strings.Join(r.Notes, "\n"), "Essentia did not help") {
 		t.Error(r, err)
@@ -296,18 +296,18 @@ func TestMeter(t *testing.T) {
 func needListen(t *testing.T) {
 	t.Helper()
 	t.Setenv("PATH", "") // no Essentia
-	t.Setenv("MUSE_ESSENTIA", "")
-	path := os.Getenv("MUSE_LISTEN")
+	t.Setenv("MUSICA_ESSENTIA", "")
+	path := os.Getenv("MUSICA_LISTEN")
 	for _, end := range []string{"", ".exe"} {
-		built, _ := filepath.Abs("../../engine/build/release/muse-listen" + end)
+		built, _ := filepath.Abs("../../engine/build/release/musica-listen" + end)
 		if _, err := os.Stat(built); err == nil && path == "" {
 			path = built
 		}
 	}
 	if path == "" {
-		t.Skip("muse-listen is not built")
+		t.Skip("musica-listen is not built")
 	}
-	t.Setenv("MUSE_LISTEN", path)
+	t.Setenv("MUSICA_LISTEN", path)
 }
 
 // wav makes a file with 16-bit sound in one channel.

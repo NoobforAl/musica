@@ -10,7 +10,7 @@
 #include "voices/design.h"
 #include "voices/instrument.h"
 
-namespace muse::voices {
+namespace musica::voices {
 
 namespace {
 
@@ -61,13 +61,19 @@ private:
         const double n = partial;
         double size = 0;
         switch (shape) {
-        case Shape::saw: size = std::sqrt(6) / std::numbers::pi / n; break;
-        case Shape::square: size = partial % 2 == 1 ? std::sqrt(8) / std::numbers::pi / n : 0; break;
-        case Shape::triangle:
-            if (partial % 2 == 1)
-                size = std::sqrt(96) / (std::numbers::pi * std::numbers::pi) / (n * n) * (partial % 4 == 1 ? 1 : -1);
-            break;
-        default: size = partial == 1 ? 1 : 0;
+            case Shape::saw:
+                size = std::sqrt(6) / std::numbers::pi / n;
+                break;
+            case Shape::square:
+                size = partial % 2 == 1 ? std::sqrt(8) / std::numbers::pi / n : 0;
+                break;
+            case Shape::triangle:
+                if (partial % 2 == 1)
+                    size =
+                        std::sqrt(96) / (std::numbers::pi * std::numbers::pi) / (n * n) * (partial % 4 == 1 ? 1 : -1);
+                break;
+            default:
+                size = partial == 1 ? 1 : 0;
         }
         if (size == 0) return;
         for (size_t i = 0; i < kTable; ++i)
@@ -243,4 +249,4 @@ std::unique_ptr<Instrument> makeDesigned(const Design& design, int rate) {
     return std::make_unique<Designed>(design, rate);
 }
 
-} // namespace muse::voices
+} // namespace musica::voices

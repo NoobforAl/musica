@@ -1,7 +1,7 @@
-# Muse
+# Musica
 
 A text language for composing music. Early development: it plays music, checks it, draws sheet music, and saves it as sound, MIDI or MusicXML.
-"Muse" is a working title and will change.
+The language was called Muse before. Files still end in `.muse`.
 
 New here? Start with the [tutorial](docs/tutorial.md) and the [examples](examples/README.md), or [make an instrument](docs/making-instruments.md), or [share one](docs/packages.md). See [docs/README.md](docs/README.md) for the design and roadmap.
 
@@ -10,7 +10,7 @@ New here? Start with the [tutorial](docs/tutorial.md) and the [examples](example
 Needs Go 1.27+. The audio engine also needs CMake 3.28+, Ninja and a C++20 compiler. Every package used is listed in [docs/dependencies.md](docs/dependencies.md).
 
 ```sh
-make build   # the muse command, the audio engine and the VS Code extension
+make build   # the musica command, the audio engine and the VS Code extension
 make test    # all tests
 make lint    # check all code, changing nothing
 make fix     # fix and format all code, then report what is left
@@ -24,7 +24,7 @@ Add `-go` or `-cpp` for one language, such as `make test-go`. The VS Code extens
 
 | Folder | Contents |
 |---|---|
-| `cmd/muse` | Command-line tool |
+| `cmd/musica` | Command-line tool |
 | `internal` | Compiler, analysis and exporters (Go) |
 | `engine` | Audio engine (C++) |
 | `editors/vscode` | VS Code extension |

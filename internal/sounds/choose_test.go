@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"muselang/internal/plan"
-	"muselang/internal/timing"
+	"musicalang/internal/plan"
+	"musicalang/internal/timing"
 )
 
 func TestVowel(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"muselang/internal/source"
+	"musicalang/internal/source"
 )
 
 func at(f *source.File, text string) source.Span {
@@ -45,7 +45,7 @@ func TestMarks(t *testing.T) {
 	}
 }
 
-// Places in other files, at the end of a text and over several lines must not stop Muse.
+// Places in other files, at the end of a text and over several lines must not stop Musica.
 func TestStrangePlaces(t *testing.T) {
 	f, other := source.New("a.muse", "one\r\ntwo\r\n\r\nthree"), source.New("b.muse", "")
 	for start := 0; start <= len(f.Text); start++ {

@@ -1,4 +1,4 @@
-module muselang
+module musicalang
 
 go 1.27.4
 

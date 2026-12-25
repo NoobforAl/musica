@@ -1,28 +1,28 @@
-# Muse for VS Code
+# Musica for VS Code
 
-For writing `.muse` files. Muse is a text language for composing music.
+For writing `.muse` files. Musica is a text language for composing music.
 
 - **Play:** press the play button at the top right, or F5. The notes that sound are marked in the text. Ctrl+F5 plays from the cursor, Shift+F5 stops.
 - **Volume:** the slider beside the play button makes the sound softer or louder while you listen, and the speaker turns it off. It does not change the music or saved files.
 - **Help under the mouse:** hold the mouse over a word to see what it means, with an example. It works for keywords, instruments, patterns, files and notes.
 - **Mistakes** show as soon as you open a file and while you type: underlined, with the message at the end of the line. The status bar says how many there are; click there to go to the next one. Press Ctrl+. on one to see how to correct it.
-- **Suggestions** appear while you type, or press Ctrl+Space. They also have instruments and patterns from your other files and packages, and players you do not have yet. Choose one, and Muse adds the `use` line for you.
+- **Suggestions** appear while you type, or press Ctrl+Space. They also have instruments and patterns from your other files and packages, and players you do not have yet. Choose one, and Musica adds the `use` line for you.
 - **Rename** a player or a pattern everywhere with F2. Go to where it is made with F12.
 - **Snippets:** type `composition`, `measure`, `part` or `pattern` and press Tab.
 - **Code, Both, Paper:** three buttons at the top right show only the code, only the music on paper, or both side by side. The paper changes while you type. Click a note to go to its place in the code.
 - **How the paper looks:** at the top of the paper, choose **Handwritten**, like a page someone wrote with a pen, **Printed**, or **Blocks**, notes over time. Ctrl and the mouse wheel change the size.
 - **How to play it:** above the paper, choose one player. Its music stands alone, a guitar also gets tablature, and below you see the instrument: strings and frets, piano keys, valves, the slide, finger holes or drums, with the fingers for each note. It follows the music, the cursor and your clicks; the arrows beside it go note by note.
 - **Mistakes on the paper:** a note with a mistake has a full ring, one with a warning a dashed ring. Hold the mouse over it to read why. The list at the top says how to correct each one; click a line to go there.
-- **Deep check:** run `Muse: Deep Check` to see how your music is built, and choose a style to compare it with. Below the paper you see six ratings, how the tension rises and falls, and what Muse noticed. Click a measure or a finding to go there. The ratings say how usual the music is for the style, not how good it is.
-- **Export:** save the paper as PNG (300 points per inch), PDF, SVG or a web page, or save the sound as WAV, MP3, FLAC, Ogg, Opus or M4A. A sound can be as loud as on streaming services, or come with one file for each player. Sound needs the audio engine `muse-engine`, which comes with this extension.
+- **Deep check:** run `Musica: Deep Check` to see how your music is built, and choose a style to compare it with. Below the paper you see six ratings, how the tension rises and falls, and what Musica noticed. Click a measure or a finding to go there. The ratings say how usual the music is for the style, not how good it is.
+- **Export:** save the paper as PNG (300 points per inch), PDF, SVG or a web page, or save the sound as WAV, MP3, FLAC, Ogg, Opus or M4A. A sound can be as loud as on streaming services, or come with one file for each player. Sound needs the audio engine `musica-engine`, which comes with this extension.
 
-New here? Run `Muse: New Piece`, or open **Write Your First Music with Muse** on VS Code's Welcome page.
+New here? Run `Musica: New Piece`, or open **Write Your First Music with Musica** on VS Code's Welcome page.
 
-The first time, you hear simple sounds. Muse offers to download recorded instruments, which sound much better.
+The first time, you hear simple sounds. Musica offers to download recorded instruments, which sound much better.
 
 To add help to your own pattern, write a comment just above it:
 
-```muse
+```musica
 // Goes up a chord.
 pattern Climb(root) {
     root quarter  root + majorThird quarter  root + perfectFifth half
@@ -33,9 +33,9 @@ pattern Climb(root) {
 
 | Setting | Meaning |
 |---|---|
-| `muse.playability` | Warn about music that people cannot play. On at first. To say how good the player is, write a file `muse.toml` beside the music, with `[lint]` and `profile = "beginner"` |
-| `muse.showMistakesInText` | Write each mistake and warning at the end of its line. On at first |
-| `muse.path` | Use another copy of `muse` |
+| `musica.playability` | Warn about music that people cannot play. On at first. To say how good the player is, write a file `muse.toml` beside the music, with `[lint]` and `profile = "beginner"` |
+| `musica.showMistakesInText` | Write each mistake and warning at the end of its line. On at first |
+| `musica.path` | Use another copy of `musica` |
 
 ## What the colours mean
 
@@ -54,4 +54,4 @@ The colours of VS Code's dark theme. Other themes use their own.
 | Orange | Text, or one of a few choices | `"Violin I"`, `minor`, `left` |
 | Green | A comment | `// first theme` |
 
-If something does not work, run `Muse: Show Log`.
+If something does not work, run `Musica: Show Log`.

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/theory"
+	"musicalang/internal/theory"
 )
 
 // wind finds the valves, the slide or the holes for each note, and sets the picture. It
@@ -62,7 +62,7 @@ var woodwinds = map[string]woodwind{
 	"Bassoon": {chart: "bassoon", parts: bassoonParts, table: bassoon},
 	"Contrabassoon": {
 		chart: "bassoon", parts: contraParts, up: 12, table: contrabassoon,
-		notes: []string{"Contrabassoons differ from each other. Muse shows only the notes on which two charts agree."},
+		notes: []string{"Contrabassoons differ from each other. Musica shows only the notes on which two charts agree."},
 	},
 
 	"SopranoRecorder": {

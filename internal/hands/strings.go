@@ -5,8 +5,8 @@ import (
 	"math"
 	"slices"
 
-	"muselang/internal/instrument"
-	"muselang/internal/theory"
+	"musicalang/internal/instrument"
+	"musicalang/internal/theory"
 )
 
 // The search is kept small, so that a long piece on an instrument with many strings also ends.

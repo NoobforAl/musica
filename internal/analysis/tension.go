@@ -6,8 +6,8 @@ import (
 	"slices"
 	"sort"
 
-	"muselang/internal/ir"
-	"muselang/internal/timing"
+	"musicalang/internal/ir"
+	"musicalang/internal/timing"
 )
 
 // Tension is one measure of the tension curve. Every number goes from 0 to 1.

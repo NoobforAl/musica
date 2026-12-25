@@ -24,7 +24,7 @@ composition Two {
 `
 
 func TestListening(t *testing.T) {
-	name := "muse-engine"
+	name := "musica-engine"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -32,13 +32,13 @@ func TestListening(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if os.Getenv("MUSE_ENGINE") == "" {
-		t.Setenv("MUSE_ENGINE", path)
+	if os.Getenv("MUSICA_ENGINE") == "" {
+		t.Setenv("MUSICA_ENGINE", path)
 	}
-	_, err = os.Stat(os.Getenv("MUSE_ENGINE"))
+	_, err = os.Stat(os.Getenv("MUSICA_ENGINE"))
 	built := err == nil
-	t.Setenv("MUSE_SOUNDS", slowFolder(t))
-	t.Setenv("MUSE_SILENT", "1")
+	t.Setenv("MUSICA_SOUNDS", slowFolder(t))
+	t.Setenv("MUSICA_SILENT", "1")
 	t.Chdir(slowFolder(t))
 	if err := os.WriteFile("two.muse", []byte(twoPieces), 0o644); err != nil {
 		t.Fatal(err)
@@ -67,11 +67,11 @@ func TestListening(t *testing.T) {
 		{false, "play bad.muse", 1, "error"},
 		{false, "sounds", 0, "To download"},
 		{false, "sounds credits", 0, ""},
-		{false, "sounds", 0, "muse sounds get Piano --large"},
+		{false, "sounds", 0, "musica sounds get Piano --large"},
 		{false, "sounds update", 0, "no recordings on this computer yet"},
 		{false, "sounds get Violin --large", 2, "large version"},
 		{false, "sounds get Violin --big", 2, "unknown option --big"},
-		{false, "sounds get", 2, "muse sounds remove unused"},
+		{false, "sounds get", 2, "musica sounds remove unused"},
 		{false, "sounds remove all", 2, "delete this folder"},
 		{false, "sounds remove Kazoo", 2, "no recorded sound for Kazoo"},
 		{false, "sounds remove unused", 0, "nothing to delete"},
@@ -80,7 +80,7 @@ func TestListening(t *testing.T) {
 		{true, "render two.muse two.mp3 --piece One --from 2", 0, "Wrote two.mp3"},
 		{false, "render two.muse --loudness loud", 2, "--loudness -16"},
 		{false, "loudness two.muse --players", 2, "only a .muse file"},
-		{false, "play two.muse --piece One --loudness -14", 2, "for muse render"},
+		{false, "play two.muse --piece One --loudness -14", 2, "for musica render"},
 		{false, "export midi two.muse --room hall", 2, "only takes the options"},
 		{true, "render two.muse loud.wav --piece One --volume 1000%", 0, "try: --volume "},
 		{true, "render two.muse as.wav --piece One --loudness streaming --players", 0, "Loudness: -14.0 LUFS"},
@@ -99,7 +99,7 @@ func TestListening(t *testing.T) {
 			code = run(args, &out, &out)
 		}
 		if code != c.code || !strings.Contains(out.String(), c.want) {
-			t.Errorf("muse %s: code %d, want %d %q\n%s", c.args, code, c.code, c.want, &out)
+			t.Errorf("musica %s: code %d, want %d %q\n%s", c.args, code, c.code, c.want, &out)
 		}
 	}
 	if built {
@@ -118,7 +118,7 @@ func TestListening(t *testing.T) {
 			t.Error("a link was followed")
 		}
 	}
-	if left, _ := filepath.Glob(".muse-*"); len(left) > 0 {
+	if left, _ := filepath.Glob(".musica-*"); len(left) > 0 {
 		t.Error("left behind:", left)
 	}
 }

@@ -13,12 +13,12 @@ flowchart LR
   IR --> PERF["Performer"]
   PERF --> PLAN["Performance Plan<br/>flat, absolute time"]
   PLAN --> MIDI["MIDI export"]
-  PLAN -->|"stdin/stdout"| ENG["muse-engine (C++)"]
+  PLAN -->|"stdin/stdout"| ENG["musica-engine (C++)"]
   ENG --> SPK["Speakers"]
   ENG --> WAV["WAV / FLAC"]
 ```
 
-Everything is Go except `muse-engine` and `muse-plugin-host`. The engine starts one `muse-plugin-host` for each plugin that the person has allowed, and shares only a piece of memory with it. No other program of Muse loads code from someone else.
+Everything is Go except `musica-engine` and `musica-plugin-host`. The engine starts one `musica-plugin-host` for each plugin that the person has allowed, and shares only a piece of memory with it. No other program of Musica loads code from someone else.
 
 ## Compiler stages
 
@@ -171,7 +171,7 @@ flowchart LR
 - **Determinism.** Offline rendering uses fixed block sizes and seeded randomness. Target: bit-identical on one platform, within a tolerance across platforms.
 - **No bar or beat logic.** If the engine needs musical knowledge, the design is wrong.
 
-| Approach | Use in Muse |
+| Approach | Use in Musica |
 |---|---|
 | Sample playback | MVP |
 | Offline rendering | MVP |

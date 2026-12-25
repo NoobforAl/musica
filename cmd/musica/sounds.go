@@ -10,21 +10,21 @@ import (
 	"strings"
 	"time"
 
-	"muselang/internal/diag"
-	"muselang/internal/sounds"
-	"muselang/internal/studio"
+	"musicalang/internal/diag"
+	"musicalang/internal/sounds"
+	"musicalang/internal/studio"
 )
 
 const soundsHelp = `Write one of these:
-  muse sounds                      List the recorded instruments
-  muse sounds get song.muse        Download what a piece needs
-  muse sounds get Violin Cello     Download whole instruments
-  muse sounds get all              Download everything
-  muse sounds get Piano --large    Also the version with many more recordings
-  muse sounds update               Bring what is new, and repair what is damaged
-  muse sounds remove Violin        Delete the recordings of an instrument
-  muse sounds remove unused        Delete files that Muse does not use any more
-  muse sounds credits              Who recorded them`
+  musica sounds                      List the recorded instruments
+  musica sounds get song.muse        Download what a piece needs
+  musica sounds get Violin Cello     Download whole instruments
+  musica sounds get all              Download everything
+  musica sounds get Piano --large    Also the version with many more recordings
+  musica sounds update               Bring what is new, and repair what is damaged
+  musica sounds remove Violin        Delete the recordings of an instrument
+  musica sounds remove unused        Delete files that Musica does not use any more
+  musica sounds credits              Who recorded them`
 
 func soundsCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	d := &loader{catalog: sounds.Load(), stdout: stdout, stderr: stderr}
@@ -55,7 +55,7 @@ func soundsCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) int
 	return 2
 }
 
-// loader is one call of muse sounds.
+// loader is one call of musica sounds.
 type loader struct {
 	catalog        *sounds.Catalog
 	folder         string
@@ -85,7 +85,7 @@ func (d *loader) list() {
 			if missing := d.catalog.Lacks(d.folder, name, true); len(missing) > 0 {
 				state = studio.Megabytes(sounds.Size(missing)) + " to download"
 			}
-			fmt.Fprintf(d.stdout, "  %-20s  %-18s  with many more recordings: muse sounds get %s --large\n", "  large", state, name)
+			fmt.Fprintf(d.stdout, "  %-20s  %-18s  with many more recordings: musica sounds get %s --large\n", "  large", state, name)
 		}
 	}
 	fmt.Fprintf(d.stdout, "\nOn this computer: %s.", studio.Megabytes(d.catalog.Present(d.folder)))
@@ -100,7 +100,7 @@ func (d *loader) credits() {
 		s := d.catalog.Sources[d.catalog.Instruments[name].Source]
 		fmt.Fprintf(d.stdout, "%s: %s by %s, %s, %s\n", name, s.Name, s.Author, s.Licence, s.Page)
 		if s.Changes != "" {
-			fmt.Fprintf(d.stdout, "  Changed for Muse: %s\n", s.Changes)
+			fmt.Fprintf(d.stdout, "  Changed for Musica: %s\n", s.Changes)
 		}
 	}
 }
@@ -123,11 +123,11 @@ func (d *loader) get(args []string) int {
 	}
 	names, err := d.catalog.Find(names)
 	if err != nil {
-		fmt.Fprintf(d.stderr, "%s. To see all: muse sounds\n", strings.ToUpper(err.Error()[:1])+err.Error()[1:])
+		fmt.Fprintf(d.stderr, "%s. To see all: musica sounds\n", strings.ToUpper(err.Error()[:1])+err.Error()[1:])
 		return 2
 	}
 	if large && !slices.ContainsFunc(names, func(n string) bool { return d.catalog.Instruments[n].Large != nil }) {
-		fmt.Fprintln(d.stderr, "None of these has a large version. To see which do: muse sounds")
+		fmt.Fprintln(d.stderr, "None of these has a large version. To see which do: musica sounds")
 		return 2
 	}
 	var steps []sounds.Step
@@ -221,7 +221,7 @@ func (d *loader) update() int {
 	defer stop()
 	present := d.catalog.Present(d.folder)
 	if present == 0 && len(d.catalog.Kept(d.folder)) == 0 {
-		fmt.Fprintln(d.stdout, "There are no recordings on this computer yet. To get them all: muse sounds get all")
+		fmt.Fprintln(d.stdout, "There are no recordings on this computer yet. To get them all: musica sounds get all")
 		return 0
 	}
 	fmt.Fprintf(d.stdout, "Checking %s of recordings", studio.Megabytes(present))
@@ -253,7 +253,7 @@ func (d *loader) update() int {
 		fmt.Fprintln(d.stdout, "Everything is up to date.")
 	}
 	if old, err := d.catalog.Unused(d.folder); err == nil && len(old) > 0 {
-		fmt.Fprintf(d.stdout, "%s are not used any more. To delete them: muse sounds remove unused\n", studio.Megabytes(sizeOf(old)))
+		fmt.Fprintf(d.stdout, "%s are not used any more. To delete them: musica sounds remove unused\n", studio.Megabytes(sizeOf(old)))
 	}
 	return 0
 }
@@ -272,7 +272,7 @@ func (d *loader) remove(args []string) int {
 	}
 	names, err := d.catalog.Find(args)
 	if err != nil {
-		fmt.Fprintf(d.stderr, "%s. To see all: muse sounds\n", strings.ToUpper(err.Error()[:1])+err.Error()[1:])
+		fmt.Fprintf(d.stderr, "%s. To see all: musica sounds\n", strings.ToUpper(err.Error()[:1])+err.Error()[1:])
 		return 2
 	}
 	freed, also, err := d.catalog.Remove(d.folder, names)
@@ -297,7 +297,7 @@ func (d *loader) clean(stdin io.Reader) int {
 		fmt.Fprintln(d.stdout, "There is nothing to delete.")
 		return 0
 	}
-	fmt.Fprintf(d.stdout, "Muse does not use these %d files (%s):\n", len(old), studio.Megabytes(sizeOf(old)))
+	fmt.Fprintf(d.stdout, "Musica does not use these %d files (%s):\n", len(old), studio.Megabytes(sizeOf(old)))
 	for i, o := range old {
 		if i == 10 {
 			fmt.Fprintf(d.stdout, "  and %d more\n", len(old)-10)

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/timing"
+	"musicalang/internal/timing"
 )
 
 // beatOf is the beat that people count: a dotted quarter in 6/8, a quarter in 3/4.

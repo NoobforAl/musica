@@ -15,13 +15,13 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/engine"
-	"muselang/internal/export/midi"
-	"muselang/internal/plan"
-	"muselang/internal/plugins"
-	"muselang/internal/studio"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/engine"
+	"musicalang/internal/export/midi"
+	"musicalang/internal/plan"
+	"musicalang/internal/plugins"
+	"musicalang/internal/studio"
+	"musicalang/internal/timing"
 )
 
 // request is what the user asked to hear or save.
@@ -39,7 +39,7 @@ type request struct {
 	players  bool
 }
 
-// soundRequest reads the words after muse play, render or export midi.
+// soundRequest reads the words after musica play, render or export midi.
 func soundRequest(args []string) (*request, error) {
 	r := &request{volume: 1}
 	for i := 0; i < len(args); i++ {
@@ -184,7 +184,7 @@ func (r *request) useSounds(p *plan.Plan, stdin io.Reader, stdout, stderr io.Wri
 	}
 	warn(stdout, p.Warnings)
 	if len(missing.Files) > 0 {
-		fmt.Fprintf(stdout, "Simple built-in sounds are used for: %s.\nTo hear recorded ones (%s), run: muse sounds get %s\n",
+		fmt.Fprintf(stdout, "Simple built-in sounds are used for: %s.\nTo hear recorded ones (%s), run: musica sounds get %s\n",
 			missing.Instruments(), studio.Megabytes(missing.Size), quoted(r.song))
 	}
 	return false, nil
@@ -209,19 +209,19 @@ func clock(t timing.Flicks) string {
 	return fmt.Sprintf("%d:%02d", s/60, s%60)
 }
 
-// ---- muse export midi ----
+// ---- musica export midi ----
 
 func export(args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 && args[0] == "musicxml" {
 		return exportMusicXML(args[1:], stdout, stderr)
 	}
 	if len(args) == 0 || args[0] != "midi" {
-		fmt.Fprintln(stderr, "Write the format: muse export midi song.muse, or muse export musicxml song.muse")
+		fmt.Fprintln(stderr, "Write the format: musica export midi song.muse, or musica export musicxml song.muse")
 		return 2
 	}
 	r, err := soundRequest(args[1:])
 	if err == nil && (r.from != "" || r.volume != 1 || r.simple || r.room != "" || r.loudness != nil || r.players) {
-		err = errors.New("muse export midi only takes the options --piece and --feel")
+		err = errors.New("musica export midi only takes the options --piece and --feel")
 	}
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -242,7 +242,7 @@ func export(args []string, stdout, stderr io.Writer) int {
 		return errors.Join(err, f.Close())
 	})
 	if err != nil {
-		fmt.Fprintln(stderr, "Muse cannot write", name+":", err)
+		fmt.Fprintln(stderr, "Musica cannot write", name+":", err)
 		return 1
 	}
 	fmt.Fprintln(stdout, "Wrote", name)
@@ -258,7 +258,7 @@ func export(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// ---- muse render and muse play ----
+// ---- musica render and musica play ----
 
 // prepare does what render and play share. The caller must close the engine.
 func (r *request) prepare(stdin io.Reader, stdout, stderr io.Writer) (e *engine.Engine, p *plan.Plan, from timing.Flicks, ok bool) {
@@ -318,7 +318,7 @@ func render(args []string, stdout, stderr io.Writer) int {
 	wish := engine.Wish{From: from, Loudness: r.loudness, Tags: map[string]string{"title": p.Title, "comment": strings.Join(p.Credits, "\n")}}
 	m, err := studio.Render(e, wish, name, players, e.Stop)
 	if err != nil {
-		fmt.Fprintln(stderr, "Muse cannot write", name+":", err)
+		fmt.Fprintln(stderr, "Musica cannot write", name+":", err)
 		return 1
 	}
 	warn(stdout, m.Troubles)
@@ -330,7 +330,7 @@ func render(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stdout, "Loudness: %s\n", studio.Units(m.Loudness))
 	}
 	if r.loudness != nil && (m.Loudness == nil || math.Abs(*m.Loudness-*r.loudness) > 0.1) {
-		fmt.Fprintf(stdout, "Warning: Muse could not bring it to %.1f LUFS.\n", *r.loudness)
+		fmt.Fprintf(stdout, "Warning: Musica could not bring it to %.1f LUFS.\n", *r.loudness)
 	}
 	tooLoud(stdout, m.Held, r.volume)
 	return 0
@@ -347,7 +347,7 @@ func tooLoud(w io.Writer, held, volume float64) {
 func loudness(args []string, stdout, stderr io.Writer) int {
 	r, err := soundRequest(args)
 	if err == nil && (r.out != "" || r.loudness != nil || r.players) {
-		err = errors.New("muse loudness needs only a .muse file")
+		err = errors.New("musica loudness needs only a .muse file")
 	}
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -375,7 +375,7 @@ func loudness(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stdout, "  %-30s %s\n", x.Name, studio.Units(x.Loudness))
 		}
 	}
-	fmt.Fprintf(stdout, "\nStreaming services play music at about %.0f LUFS. For a file with that loudness: muse render %s --loudness streaming\n", studio.Streaming, quoted(r.song))
+	fmt.Fprintf(stdout, "\nStreaming services play music at about %.0f LUFS. For a file with that loudness: musica render %s --loudness streaming\n", studio.Streaming, quoted(r.song))
 	tooLoud(stdout, m.Held, r.volume)
 	return 0
 }
@@ -385,9 +385,9 @@ func play(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	switch {
 	case err != nil:
 	case r.out != "":
-		err = fmt.Errorf("muse play needs a .muse file, not %s", r.out)
+		err = fmt.Errorf("musica play needs a .muse file, not %s", r.out)
 	case r.loudness != nil || r.players:
-		err = errors.New("--loudness and --players are for muse render")
+		err = errors.New("--loudness and --players are for musica render")
 	}
 	if err != nil {
 		fmt.Fprintln(stderr, err)
@@ -401,7 +401,7 @@ func play(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt)
 	defer signal.Stop(stop)
-	if err := e.Play(from, os.Getenv("MUSE_SILENT") == ""); err != nil {
+	if err := e.Play(from, os.Getenv("MUSICA_SILENT") == ""); err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}

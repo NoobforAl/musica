@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/plan"
+	"musicalang/internal/plan"
 )
 
 func TestOwnSounds(t *testing.T) {

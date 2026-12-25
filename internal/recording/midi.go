@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // ticks is how finely MIDI counts a quarter note.

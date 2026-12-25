@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <tuple>
 
-namespace muse::plan {
+namespace musica::plan {
 
 namespace {
 
@@ -18,7 +18,7 @@ constexpr size_t kMaxPoints = 200'000;
 constexpr size_t kMaxFades = 8;
 constexpr size_t kMaxWaves = 8;
 constexpr size_t kMaxEffects = 16;
-constexpr size_t kMaxParams = 64; // of one plugin
+constexpr size_t kMaxParams = 64;   // of one plugin
 constexpr double kMostEchoes = 120; // seconds of all delays together
 constexpr size_t kMaxClips = 100'000;
 constexpr float kMostTone = 24; // decibels
@@ -105,9 +105,9 @@ Plugin readPlugin(const nlohmann::json& item) {
 
 std::vector<Effect> readEffects(const nlohmann::json& json) {
     static const std::map<std::string, Kind> kKinds = {
-        {"lowpass", Kind::lowpass},       {"highpass", Kind::highpass}, {"boost", Kind::boost}, {"compressor", Kind::compressor},
-        {"distortion", Kind::distortion}, {"chorus", Kind::chorus},     {"delay", Kind::delay},
-        {"plugin", Kind::plugin}};
+        {"lowpass", Kind::lowpass},       {"highpass", Kind::highpass},     {"boost", Kind::boost},
+        {"compressor", Kind::compressor}, {"distortion", Kind::distortion}, {"chorus", Kind::chorus},
+        {"delay", Kind::delay},           {"plugin", Kind::plugin}};
     struct Limit {
         const char* name;
         float usual, low, high;
@@ -167,7 +167,11 @@ Track readTrack(const nlohmann::json& item, const nlohmann::json& json) {
     if (item.contains("plugin")) track.plugin = readPlugin(item["plugin"]);
     if (item.contains("effects")) track.effects = readEffects(item["effects"]);
     static constexpr std::array<std::tuple<const char*, float, float>, 5> kChanging = {
-        {{"bass", -kMostTone, kMostTone}, {"middle", -kMostTone, kMostTone}, {"treble", -kMostTone, kMostTone}, {"even", 0, 1}, {"echo", 0, 10}}};
+        {{"bass", -kMostTone, kMostTone},
+         {"middle", -kMostTone, kMostTone},
+         {"treble", -kMostTone, kMostTone},
+         {"even", 0, 1},
+         {"echo", 0, 10}}};
     if (item.contains("changes"))
         for (size_t i = 0; i < kChanging.size(); ++i)
             if (const auto& [name, low, high] = kChanging[i]; item["changes"].contains(name))
@@ -242,4 +246,4 @@ Plan read(const nlohmann::json& json) {
     }
 }
 
-} // namespace muse::plan
+} // namespace musica::plan

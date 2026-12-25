@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"muselang/internal/ir"
-	"muselang/internal/theory"
+	"musicalang/internal/ir"
+	"musicalang/internal/theory"
 )
 
 // Options are what the user can choose.
@@ -16,7 +16,7 @@ type Options struct {
 	Weights map[string]float64 // by measurement, in place of those of the style
 }
 
-// Report is everything that Muse found out about a piece.
+// Report is everything that Musica found out about a piece.
 type Report struct {
 	Piece    string     `json:"piece"`
 	Style    string     `json:"style"`
@@ -58,7 +58,7 @@ type Section struct {
 	Name    string `json:"name"`
 	From    int    `json:"from"`
 	To      int    `json:"to"`
-	Written bool   `json:"written"` // or suggested by Muse
+	Written bool   `json:"written"` // or suggested by Musica
 }
 
 // Player says what a line does in the piece.
@@ -101,7 +101,7 @@ type analyzer struct {
 	count    counted
 }
 
-// ErrLarge is for music with more notes at the same time than Muse can compare.
+// ErrLarge is for music with more notes at the same time than Musica can compare.
 var ErrLarge = errors.New("the piece has too many notes that sound together for the deep check")
 
 // ErrStyle is for a style that does not exist.

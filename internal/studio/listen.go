@@ -10,11 +10,11 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/ir"
-	"muselang/internal/perform"
-	"muselang/internal/plan"
-	"muselang/internal/plugins"
-	"muselang/internal/sounds"
+	"musicalang/internal/ir"
+	"musicalang/internal/perform"
+	"musicalang/internal/plan"
+	"musicalang/internal/plugins"
+	"musicalang/internal/sounds"
 )
 
 // Plan makes what is heard: main if the file has one, unless a piece was chosen. name is the

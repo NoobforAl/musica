@@ -1,4 +1,4 @@
-// Starts muse-plugin-host and takes turns with it. link_windows.cpp and link_posix.cpp do the
+// Starts musica-plugin-host and takes turns with it. link_windows.cpp and link_posix.cpp do the
 // same thing for their systems.
 #pragma once
 
@@ -7,11 +7,11 @@
 
 #include "plugins/shared.h"
 
-namespace muse::plugins {
+namespace musica::plugins {
 
 enum class Answer : std::uint8_t { yes, gone, late };
 
-// Muse's side. The other program ends together with this, also in the middle of its work.
+// Musica's side. The other program ends together with this, also in the middle of its work.
 class Child {
 public:
     // Throws std::runtime_error if the program does not start. fill writes the first part of
@@ -33,14 +33,14 @@ private:
 // The host's side.
 class Parent {
 public:
-    // Takes what the command line gives. Throws std::runtime_error if it is not from Muse.
+    // Takes what the command line gives. Throws std::runtime_error if it is not from Musica.
     Parent(const char* memory, const char* first, const char* second);
     Parent(const Parent&) = delete;
     Parent& operator=(const Parent&) = delete;
     ~Parent();
 
     Shared& shared() const;
-    bool wait() const; // false when Muse is gone
+    bool wait() const; // false when Musica is gone
     void answer() const;
 
 private:
@@ -48,4 +48,4 @@ private:
     std::unique_ptr<System> system_;
 };
 
-} // namespace muse::plugins
+} // namespace musica::plugins

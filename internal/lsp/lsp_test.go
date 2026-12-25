@@ -16,12 +16,12 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"muselang/internal/diag"
-	"muselang/internal/instrument"
-	"muselang/internal/project"
-	"muselang/internal/source"
-	"muselang/internal/studio"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/instrument"
+	"musicalang/internal/project"
+	"musicalang/internal/source"
+	"musicalang/internal/studio"
+	"musicalang/internal/syntax"
 )
 
 func examples(t testing.TB) (folder string, files []string) {
@@ -39,7 +39,7 @@ func examples(t testing.TB) (folder string, files []string) {
 	return folder, files
 }
 
-// fromCommands are the mistakes that muse check and muse lint print, as code and line.
+// fromCommands are the mistakes that musica check and musica lint print, as code and line.
 func fromCommands(name, text string) (out []string) {
 	c := studio.Compile(name, text, studio.Loader(name, nil))
 	if c.Fine() {
@@ -163,7 +163,7 @@ func TestFixesForPlayability(t *testing.T) {
 func TestRandomEditing(t *testing.T) {
 	folder, files := examples(t)
 	bits := []string{"{", "}", "\n", " ", "\"", "//", "measure 9 {", "vi.", "C4 quarter", "use Violin as vi\n", "pattern X(a) {", "(", ")", "é", "🎵", "each eighth", "x3", ".", "+ 7", "|"}
-	seed, _ := strconv.ParseUint(os.Getenv("MUSE_SEED"), 10, 64) // for longer searches
+	seed, _ := strconv.ParseUint(os.Getenv("MUSICA_SEED"), 10, 64) // for longer searches
 	rounds := 60
 	if testing.Short() {
 		rounds = 10
@@ -333,7 +333,7 @@ func TestNames(t *testing.T) {
 		{"v^i. D5", "q", "it means quarter"},
 		{"v^i. D5", "dr", "cannot be used here"},
 		{"v^i. D5", "two words", "one word"},
-		{"use Vio^lin", "Fiddle", "comes with Muse"},
+		{"use Vio^lin", "Fiddle", "comes with Musica"},
 		{"Wa^ve(D5)", "wave", "capital letter"},
 		{"use \"lib/ba^sic\"", "x", "name of a file"},
 	} {
@@ -350,7 +350,7 @@ func TestNames(t *testing.T) {
 	}
 }
 
-// Files of a package stay as they are, or Muse would say that someone changed them.
+// Files of a package stay as they are, or Musica would say that someone changed them.
 func TestRenameInPackage(t *testing.T) {
 	folder, e, _, _ := folderWithPiece(t)
 	inside := filepath.Join(folder, "packages", "anna", "oud")
@@ -530,7 +530,7 @@ main {
 func TestMarkdownIsSafe(t *testing.T) {
 	c := card{[]string{"a_b", "![x](http://example.com) <b>"}, "Example", "C4\n```\n![x](y)"}
 	got := c.show(true).Value
-	want := "**a\\_b**  \n\\!\\[x\\]\\(http\\:\\/\\/example\\.com\\) \\<b\\>\n\nExample:\n\n````muse\nC4\n```\n![x](y)\n````"
+	want := "**a\\_b**  \n\\!\\[x\\]\\(http\\:\\/\\/example\\.com\\) \\<b\\>\n\nExample:\n\n````musica\nC4\n```\n![x](y)\n````"
 	if got != want {
 		t.Errorf("got  %q\nwant %q", got, want)
 	}
@@ -606,23 +606,23 @@ func TestUnsavedText(t *testing.T) {
 // withEngine makes the tests use the engine that was built here.
 func withEngine(t *testing.T) {
 	t.Helper()
-	path := os.Getenv("MUSE_ENGINE")
+	path := os.Getenv("MUSICA_ENGINE")
 	if path == "" {
-		name := "muse-engine"
+		name := "musica-engine"
 		if runtime.GOOS == "windows" {
 			name += ".exe"
 		}
 		path, _ = filepath.Abs(filepath.Join("..", "..", "engine", "build", "release", name))
-		t.Setenv("MUSE_ENGINE", path)
+		t.Setenv("MUSICA_ENGINE", path)
 	}
 	if _, err := os.Stat(path); err != nil {
-		t.Skip("muse-engine is not built")
+		t.Skip("musica-engine is not built")
 	}
 }
 
 func TestPlaying(t *testing.T) {
 	withEngine(t)
-	t.Setenv("MUSE_SOUNDS", t.TempDir())
+	t.Setenv("MUSICA_SOUNDS", t.TempDir())
 	_, e, song, _ := folderWithPiece(t)
 	var started struct {
 		Title   string
@@ -631,10 +631,10 @@ func TestPlaying(t *testing.T) {
 	}
 	spot := e.spotOf(song, "dr. ki^ck")
 	spot["fromCursor"] = true
-	e.c.notify("muse/volume", object{"volume": 0.25}) // before there is any music
-	e.ask("muse/play", spot, &started)
-	e.c.notify("muse/volume", object{"volume": -7}) // while it plays, and too low
-	e.c.notify("muse/volume", object{"volume": "loud"})
+	e.c.notify("musica/volume", object{"volume": 0.25}) // before there is any music
+	e.ask("musica/play", spot, &started)
+	e.c.notify("musica/volume", object{"volume": -7}) // while it plays, and too low
+	e.c.notify("musica/volume", object{"volume": "loud"})
 	if started.Title != "Song" || started.Length != 16 || !strings.Contains(started.Missing.Instruments, "Violin") {
 		t.Errorf("%+v", started)
 	}
@@ -646,7 +646,7 @@ func TestPlaying(t *testing.T) {
 			} else {
 				m = e.next("the music")
 			}
-			if m.Method == "muse/playback" {
+			if m.Method == "musica/playback" {
 				if err := jsonInto(m.Params, &p); err != nil {
 					t.Fatal(err)
 				}
@@ -661,15 +661,15 @@ func TestPlaying(t *testing.T) {
 	if p.Measure != 3 || p.In < 0 || p.In > 0.5 || p.Notes[0].URI != song || p.Notes[0].Range != rangeOf(source.New("", pieceText), spanOf("kick quarter")) {
 		t.Errorf("%+v", p)
 	}
-	e.ask("muse/play", e.spotOf(song, "^composition"), &started) // instead of the first
-	e.ask("muse/stop", object{}, nil)
+	e.ask("musica/play", e.spotOf(song, "^composition"), &started) // instead of the first
+	e.ask("musica/stop", object{}, nil)
 	for deadline := time.Now().Add(10 * time.Second); wait().State != "stopped"; {
 		if time.Now().After(deadline) {
 			t.Fatal("it did not stop")
 		}
 	}
 	e.c.notify("textDocument/didChange", object{"textDocument": object{"uri": song, "version": 2}, "contentChanges": []object{{"text": "composition"}}})
-	if p := e.try("muse/play", spot, nil); p == nil || !strings.Contains(p.Message, "mistakes") {
+	if p := e.try("musica/play", spot, nil); p == nil || !strings.Contains(p.Message, "mistakes") {
 		t.Error(p)
 	}
 }

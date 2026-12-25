@@ -3,7 +3,7 @@ package recording
 import (
 	"math"
 
-	"muselang/internal/theory"
+	"musicalang/internal/theory"
 )
 
 // findKey compares how long each note sounds with what is usual in the 24 keys. It returns nil

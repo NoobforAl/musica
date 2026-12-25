@@ -9,7 +9,7 @@ help: Add } at the end.
 4 | }
   | +
   |
-  = more: muse explain E101
+  = more: musica explain E101
 
 
 error[E102]: This } closes nothing.
@@ -19,7 +19,7 @@ error[E102]: This } closes nothing.
   |   ^
   |
 help: Remove it, or check whether a { is missing above.
-  = more: muse explain E102
+  = more: musica explain E102
 
 
 error[E103]: This text has no closing quote.
@@ -29,30 +29,30 @@ error[E103]: This text has no closing quote.
   |            ^^^^^^^^^^^^^^^^^^^^
   |
 help: Write "Di-es".
-  = more: muse explain E103
+  = more: musica explain E103
 
 
-error[E104]: Muse does not use the sign |.
+error[E104]: Musica does not use the sign |.
  --> test.muse:3:29
   |
 3 |     measure 1 { C4 D4 E4 F4 | G4 whole }
   |                             ^
   |
 help: Give each measure its own { }.
-  = more: muse explain E104
+  = more: musica explain E104
 
 
-error[E104]: Muse does not use the sign ;.
+error[E104]: Musica does not use the sign ;.
  --> test.muse:3:24
   |
 3 |     measure 1 { C4 half; D4 half; }
   |                        ^
   |
 help: Leave it out. A space or a new line is enough.
-  = more: muse explain E104
+  = more: musica explain E104
 
 
-error[E105]: Muse does not know the word "mesure".
+error[E105]: Musica does not know the word "mesure".
  --> test.muse:3:5
   |
 3 |     mesure 1 { C4 D4 E4 F4 }
@@ -63,7 +63,7 @@ help: Did you mean measure?
 3 |     measure 1 { C4 D4 E4 F4 }
   |     +++++++
   |
-  = more: muse explain E105
+  = more: musica explain E105
 
 
 error[E106]: There is no note H.
@@ -73,10 +73,10 @@ error[E106]: There is no note H.
   |                 ^^
   |
 help: Notes are A to G. The German H is B, and the German B is Bb.
-  = more: muse explain E106
+  = more: musica explain E106
 
 
-error[E107]: Muse does not know the length "quater".
+error[E107]: Musica does not know the length "quater".
  --> test.muse:3:20
   |
 3 |     measure 1 { C4 quater  D4 quarter  E4 half }
@@ -87,7 +87,7 @@ help: Did you mean quarter?
 3 |     measure 1 { C4 quarter  D4 quarter  E4 half }
   |                    +++++++
   |
-  = more: muse explain E107
+  = more: musica explain E107
 
 
 error[E108]: C12 is too high to exist.
@@ -97,7 +97,7 @@ error[E108]: C12 is too high to exist.
   |                 ^^^
   |
 help: The number after a note is the octave, 0 to 9. For a length, leave a space: C4 2.
-  = more: muse explain E108
+  = more: musica explain E108
 
 
 error[E201]: "vi" is not known.
@@ -111,7 +111,7 @@ help: Add this line at the top: use Violin as vi
 1 | use Violin as vi
   | ++++++++++++++++
   |
-  = more: muse explain E201
+  = more: musica explain E201
 
 
 error[E202]: "vi" already means Violin, from line 1.
@@ -123,7 +123,7 @@ error[E202]: "vi" already means Violin, from line 1.
   |              ^^ used again
   |
 help: Choose another short name for Viola, such as va.
-  = more: muse explain E202
+  = more: musica explain E202
 
 
 error[E203]: "q" cannot be a short name, because it means quarter.
@@ -133,20 +133,20 @@ error[E203]: "q" cannot be a short name, because it means quarter.
   |               ^
   |
 help: Choose another, such as vi.
-  = more: muse explain E203
+  = more: musica explain E203
 
 
-error[E203]: "rest" cannot be a short name, because it is a Muse word.
+error[E203]: "rest" cannot be a short name, because it is a Musica word.
  --> test.muse:1:15
   |
 1 | use Violin as rest
   |               ^^^^
   |
 help: Choose another, such as vi.
-  = more: muse explain E203
+  = more: musica explain E203
 
 
-error[E204]: Muse does not know the instrument Violinn.
+error[E204]: Musica does not know the instrument Violinn.
  --> test.muse:1:5
   |
 1 | use Violinn as vi
@@ -157,7 +157,7 @@ help: Did you mean Violin?
 1 | use Violin as vi
   |     ++++++
   |
-  = more: muse explain E204
+  = more: musica explain E204
 
 
 error[E205]: There is no file "patterns/missing.muse".
@@ -166,8 +166,8 @@ error[E205]: There is no file "patterns/missing.muse".
 1 | use "patterns/missing" as te
   |     ^^^^^^^^^^^^^^^^^^
   |
-help: The place is counted from the file you are writing. For a package, run: muse package fetch
-  = more: muse explain E205
+help: The place is counted from the file you are writing. For a package, run: musica package fetch
+  = more: musica explain E205
 
 
 error[E206]: There is no pattern called Arpegio.
@@ -177,7 +177,7 @@ error[E206]: There is no pattern called Arpegio.
   |                 ^^^^^^^
   |
 help: Write pattern Arpegio { }, or check the spelling.
-  = more: muse explain E206
+  = more: musica explain E206
 
 
 error[E251]: The pattern Endless uses itself, so it would never end.
@@ -187,7 +187,7 @@ error[E251]: The pattern Endless uses itself, so it would never end.
   |                 ^^^^^^^
   |
 help: Use repeat 4 { } to play something several times.
-  = more: muse explain E251
+  = more: musica explain E251
 
 
 error[E252]: Arpeggio needs 1 note, but was given none.
@@ -197,7 +197,7 @@ error[E252]: Arpeggio needs 1 note, but was given none.
   |                 ^^^^^^^^
   |
 help: Write Arpeggio(C4).
-  = more: muse explain E252
+  = more: musica explain E252
 
 
 error[E253]: Notes in a pattern need a length.
@@ -207,7 +207,7 @@ error[E253]: Notes in a pattern need a length.
   |     ^^
   |
 help: Add one for all of them: each eighth
-  = more: muse explain E253
+  = more: musica explain E253
 
 
 error[E301]: Measure 1 has 5 beats for the piano, but 4/4 has 4.
@@ -217,7 +217,7 @@ error[E301]: Measure 1 has 5 beats for the piano, but 4/4 has 4.
   |                                   ^^^^^^^^^^ 1 beat too many
   |
 help: Remove 1 beat, or move the last note to measure 2.
-  = more: muse explain E301
+  = more: musica explain E301
 
 
 error[E302]: Measure 1 has 3 beats for the piano, but 4/4 has 4.
@@ -231,7 +231,7 @@ help: Add 1 beat, such as rest quarter.
 3 |     measure 1 { C4 half  D4 quarter  rest quarter }
   |                                    ++++++++++++++
   |
-  = more: muse explain E302
+  = more: musica explain E302
 
 
 error[E303]: 3 notes cannot share 4 beats evenly.
@@ -241,7 +241,7 @@ error[E303]: 3 notes cannot share 4 beats evenly.
   |                 ^^^^^^^^ these have no length
   |
 help: Add a note, write the lengths, or write { C4 D4 E4 } whole for a triplet.
-  = more: muse explain E303
+  = more: musica explain E303
 
 
 error[E304]: D4 has no length, and measure 1 is already full.
@@ -251,7 +251,7 @@ error[E304]: D4 has no length, and measure 1 is already full.
   |                           ^^ no room for this
   |
 help: Shorten C4, or move D4 to measure 2.
-  = more: muse explain E304
+  = more: musica explain E304
 
 
 error[E305]: Measure 1 comes after measure 2.
@@ -263,7 +263,7 @@ error[E305]: Measure 1 comes after measure 2.
   |     ^^^^^^^^^
   |
 help: Put the measures in order.
-  = more: muse explain E305
+  = more: musica explain E305
 
 
 error[E306]: The last measure of this part has 3 beats, but 4/4 has 4.
@@ -277,7 +277,7 @@ help: Add 1 beat, such as rest quarter.
 3 |         C5 whole  D5 half  E5 quarter  rest quarter
   |                                      ++++++++++++++
   |
-  = more: muse explain E306
+  = more: musica explain E306
 
 
 error[E307]: Notes outside a measure need a length.
@@ -287,7 +287,7 @@ error[E307]: Notes outside a measure need a length.
   |         ^^
   |
 help: Write C5 quarter, or put the notes in measure { }.
-  = more: muse explain E307
+  = more: musica explain E307
 
 
 error[E308]: These notes are not in a measure.
@@ -297,7 +297,7 @@ error[E308]: These notes are not in a measure.
   |     ^^^^^^^^^^^
   |
 help: Write measure 1 { C4 D4 E4 F4 }.
-  = more: muse explain E308
+  = more: musica explain E308
 
 
 error[E309]: "each" has no notes before it.
@@ -307,7 +307,7 @@ error[E309]: "each" has no notes before it.
   |                 ^^^^
   |
 help: Write the notes first: C4 D4 E4 F4 each quarter
-  = more: muse explain E309
+  = more: musica explain E309
 
 
 error[E310]: This tie leads to a different note.
@@ -318,7 +318,7 @@ error[E310]: This tie leads to a different note.
   |                              ------- this comes next
   |
 help: A tie joins two notes of the same pitch. For a smooth change, write legato.
-  = more: muse explain E310
+  = more: musica explain E310
 
 
 error[E401]: The piano has two lines in measure 1.
@@ -330,7 +330,7 @@ error[E401]: The piano has two lines in measure 1.
   |         ^^^^^ the second line
   |
 help: Write "then" if this comes after the line above, or "also" if both sound together.
-  = more: muse explain E401
+  = more: musica explain E401
 
 
 error[E402]: This line has two players, vi and vc.
@@ -340,7 +340,7 @@ error[E402]: This line has two players, vi and vc.
   |                             ^^^
   |
 help: Give each player their own line.
-  = more: muse explain E402
+  = more: musica explain E402
 
 
 error[E403]: "then" has nothing before it.
@@ -350,7 +350,7 @@ error[E403]: "then" has nothing before it.
   |                 ^^^^^^^^^^
   |
 help: Remove "then".
-  = more: muse explain E403
+  = more: musica explain E403
 
 
 error[E404]: Who plays this?
@@ -360,7 +360,7 @@ error[E404]: Who plays this?
   |                 ^^^^^^^^^^^
   |
 help: Add instrument Piano to the composition, or start the line with a short name.
-  = more: muse explain E404
+  = more: musica explain E404
 
 
 error[E405]: tempo is for everyone, so it cannot be inside a part.
@@ -370,7 +370,7 @@ error[E405]: tempo is for everyone, so it cannot be inside a part.
   |               ^^^^^^^^^
   |
 help: Move it out of part vi.
-  = more: muse explain E405
+  = more: musica explain E405
 
 
 error[E406]: Loudness for the whole measure must come before the notes.
@@ -380,7 +380,7 @@ error[E406]: Loudness for the whole measure must come before the notes.
   |         ^^
   |
 help: Move ff to the first line, or write it before a note: vi. ff D5
-  = more: muse explain E406
+  = more: musica explain E406
 
 
 error[E407]: The violin plays nothing in measure 1, so there is nothing to copy.
@@ -390,7 +390,7 @@ error[E407]: The violin plays nothing in measure 1, so there is nothing to copy.
   |                 ^^^^^^^^^^^^^^^^^^^^^
   |
 help: Check the measure number.
-  = more: muse explain E407
+  = more: musica explain E407
 
 
 error[E408]: The piano is still playing Long from measure 1.
@@ -402,7 +402,7 @@ error[E408]: The piano is still playing Long from measure 1.
   |                 ^^^^^^^^
   |
 help: Long lasts 2 measures. Start this in measure 3.
-  = more: muse explain E408
+  = more: musica explain E408
 
 
 error[E501]: There are 3 syllables but only 2 notes.
@@ -412,7 +412,7 @@ error[E501]: There are 3 syllables but only 2 notes.
   |         ^^^^^^^^^^^^^^^
   |
 help: Add a note, or remove a syllable.
-  = more: muse explain E501
+  = more: musica explain E501
 
 
 error[E501]: There are 4 notes but only 2 syllables.
@@ -422,7 +422,7 @@ error[E501]: There are 4 notes but only 2 syllables.
   |         ^^^^^^^^^^^^^
   |
 help: To hold a syllable for one more note, write _: "Di- _ es _"
-  = more: muse explain E501
+  = more: musica explain E501
 
 
 error[E502]: These words have no notes above them.
@@ -432,7 +432,7 @@ error[E502]: These words have no notes above them.
   |         ^^^^^^^^^^^^^
   |
 help: Write the singer's notes first, then sings.
-  = more: muse explain E502
+  = more: musica explain E502
 
 
 error[E503]: The word "Di-" is never finished.
@@ -442,7 +442,7 @@ error[E503]: The word "Di-" is never finished.
   |         ^^^^^^^^^^^
   |
 help: Write the rest of the word, or remove the hyphen.
-  = more: muse explain E503
+  = more: musica explain E503
 
 
 error[E601]: String 6 is not played in a D chord.
@@ -452,17 +452,17 @@ error[E601]: String 6 is not played in a D chord.
   |                 ^^^^^^^^^^^^^^^
   |
 help: A D chord uses strings 4, 3, 2 and 1.
-  = more: muse explain E601
+  = more: musica explain E601
 
 
-error[E602]: Muse does not know the chord G#m9.
+error[E602]: Musica does not know the chord G#m9.
  --> test.muse:3:23
   |
 3 |     measure 1 { pluck G#m9 6 4 3 2 }
   |                       ^^^^
   |
 help: It knows chords such as D, Dm, D7, Dm7, Dmaj7, Ddim and Dsus4. For others, write the notes.
-  = more: muse explain E602
+  = more: musica explain E602
 
 
 error[E701]: A repeat needs a number of times, 1 or more.
@@ -472,7 +472,7 @@ error[E701]: A repeat needs a number of times, 1 or more.
   |     ^^^^^^^^
   |
 help: Write repeat 2 { }.
-  = more: muse explain E701
+  = more: musica explain E701
 
 
 error[E702]: There is no third time: this repeat plays 2 times.
@@ -482,7 +482,7 @@ error[E702]: There is no third time: this repeat plays 2 times.
   |         ^^^^^^^^
   |
 help: Write repeat 3, or ending 2.
-  = more: muse explain E702
+  = more: musica explain E702
 
 
 error[E703]: 4/3 is not a meter.
@@ -492,7 +492,7 @@ error[E703]: 4/3 is not a meter.
   |     ^^^^^^^^^
   |
 help: The second number is 1, 2, 4, 8, 16 or 32.
-  = more: muse explain E703
+  = more: musica explain E703
 
 
 error[E704]: The tempo must be more than 0.
@@ -502,7 +502,7 @@ error[E704]: The tempo must be more than 0.
   |     ^^^^^^^
   |
 help: A calm piece is around 70, a lively one around 130.
-  = more: muse explain E704
+  = more: musica explain E704
 
 
 error[E705]: There is no section called Bridge.
@@ -512,7 +512,7 @@ error[E705]: There is no section called Bridge.
   |                  ^^^^^^
   |
 help: This composition has: Verse.
-  = more: muse explain E705
+  = more: musica explain E705
 
 
 error[E109]: tempo needs a number.
@@ -522,7 +522,7 @@ error[E109]: tempo needs a number.
   |     ^^^^^
   |
 help: Write tempo 90
-  = more: muse explain E109
+  = more: musica explain E109
 
 
 error[E110]: "tempo" does not belong in a line of notes.
@@ -532,7 +532,7 @@ error[E110]: "tempo" does not belong in a line of notes.
   |         ^^^^^
   |
 help: Put it on its own line, outside the measure.
-  = more: muse explain E110
+  = more: musica explain E110
 
 
 error[E207]: There is no composition called Melodie.
@@ -546,7 +546,7 @@ help: Did you mean Melody?
 6 |     play Melody
   |          ++++++
   |
-  = more: muse explain E207
+  = more: musica explain E207
 
 
 error[E208]: There is no ensemble called StringTrio.
@@ -556,7 +556,7 @@ error[E208]: There is no ensemble called StringTrio.
   |             ^^^^^^^^^^
   |
 help: Write ensemble StringTrio { }, or use the file that has it.
-  = more: muse explain E208
+  = more: musica explain E208
 
 
 error[E254]: root needs a note here, but was given quarter.
@@ -569,10 +569,10 @@ error[E254]: root needs a note here, but was given quarter.
   |                 ----------------- used here
   |
 help: Give it a note, such as C4.
-  = more: muse explain E254
+  = more: musica explain E254
 
 
-error[E255]: Muse does not know the distance "perfectSixth".
+error[E255]: Musica does not know the distance "perfectSixth".
  --> test.muse:2:23
   |
 2 |     root half  root + perfectSixth half
@@ -582,7 +582,7 @@ error[E255]: Muse does not know the distance "perfectSixth".
   |                 --------- used here
   |
 help: Write perfectFifth, P5 or a number of semitones.
-  = more: muse explain E255
+  = more: musica explain E255
 
 
 error[E256]: A pattern does not say who plays it.
@@ -592,7 +592,7 @@ error[E256]: A pattern does not say who plays it.
   |     ^^^
   |
 help: Remove vi. here, and write it where the pattern is used.
-  = more: muse explain E256
+  = more: musica explain E256
 
 
 error[E311]: The length quarter has no note before it.
@@ -602,7 +602,7 @@ error[E311]: The length quarter has no note before it.
   |                 ^^^^^^^
   |
 help: Write the note first: C4 quarter
-  = more: muse explain E311
+  = more: musica explain E311
 
 
 error[E312]: There is no measure 5.
@@ -612,7 +612,7 @@ error[E312]: There is no measure 5.
   |     ^^^^^^^^^^^^
   |
 help: The last one is measure 1.
-  = more: muse explain E312
+  = more: musica explain E312
 
 
 error[E313]: Only some of these notes have a length.
@@ -622,7 +622,7 @@ error[E313]: Only some of these notes have a length.
   |                 ^^^^^^^^^^^^^^^^^^^^
   |
 help: Write a length for every note in { }, or for none.
-  = more: muse explain E313
+  = more: musica explain E313
 
 
 error[E409]: The violin already has notes in measure 1.
@@ -635,7 +635,7 @@ error[E409]: The violin already has notes in measure 1.
   |                    ^^^^^^^^ again
   |
 help: Write each measure of a player only once.
-  = more: muse explain E409
+  = more: musica explain E409
 
 
 error[E603]: Only a guitar can pluck a chord shape.
@@ -645,7 +645,7 @@ error[E603]: Only a guitar can pluck a chord shape.
   |                 ^^^^^^^^^^^^^^^
   |
 help: Write the notes instead: D4 A4 D5
-  = more: muse explain E603
+  = more: musica explain E603
 
 
 error[E706]: pickup must come before the first measure.
@@ -655,7 +655,7 @@ error[E706]: pickup must come before the first measure.
   |     ^^^^^^^^^^^^^^
   |
 help: Move it to the top of the composition.
-  = more: muse explain E706
+  = more: musica explain E706
 
 
 error[E707]: Some measures are in no section, so this order would leave them out.
@@ -665,7 +665,7 @@ error[E707]: Some measures are in no section, so this order would leave them out
   |     ^^^^^
   |
 help: Put every measure in a section.
-  = more: muse explain E707
+  = more: musica explain E707
 
 
 error[E802]: This composition has too many measures.
@@ -674,18 +674,18 @@ error[E802]: This composition has too many measures.
 3 |     measure 200000 { C4 whole }
   |     ^^^^^^^^^^^^^^
   |
-help: Muse allows 100000. Check the numbers and repeats.
-  = more: muse explain E802
+help: Musica allows 100000. Check the numbers and repeats.
+  = more: musica explain E802
 
 
-error[E209]: Muse only uses files in the folder of this piece, or in folders inside it.
+error[E209]: Musica only uses files in the folder of this piece, or in folders inside it.
  --> test.muse:1:5
   |
 1 | use "../shared/basic" as te
   |     ^^^^^^^^^^^^^^^^^
   |
 help: Copy the file there, then write its name: use "patterns/basic"
-  = more: muse explain E209
+  = more: musica explain E209
 
 
 error[E210]: Duet says in each line who plays, so "on Flute" changes nothing.
@@ -695,7 +695,7 @@ error[E210]: Duet says in each line who plays, so "on Flute" changes nothing.
   |                  ^^^^^
   |
 help: Remove it, or write those lines without a short name.
-  = more: muse explain E210
+  = more: musica explain E210
 
 
 error[E211]: main plays no other piece called Melodie.
@@ -709,7 +709,7 @@ help: Did you mean Melody?
 12 |         after Melody
    |               ++++++
    |
-   = more: muse explain E211
+   = more: musica explain E211
 
 
 error[E212]: One waits for itself, so it would never start.
@@ -719,7 +719,7 @@ error[E212]: One waits for itself, so it would never start.
    |     ^^^^^^^^
    |
 help: Give one of the pieces a start.
-   = more: muse explain E212
+   = more: musica explain E212
 
 
 error[E213]: There is no sound file "rain.wav".
@@ -729,7 +729,7 @@ error[E213]: There is no sound file "rain.wav".
   |          ^^^^^^^^^^
   |
 help: The place is counted from the file you are writing.
-  = more: muse explain E213
+  = more: musica explain E213
 
 
 error[E214]: volume is written twice.
@@ -741,7 +741,7 @@ error[E214]: volume is written twice.
   |         ^^^^^^ the second
   |
 help: Keep one of them.
-  = more: muse explain E214
+  = more: musica explain E214
 
 
 error[E708]: One is longer than 1 second, so it does not fit once.
@@ -751,37 +751,37 @@ error[E708]: One is longer than 1 second, so it does not fit once.
   |     ^^^^^^^^
   |
 help: Write for 1 second cut, or allow more time.
-  = more: muse explain E708
+  = more: musica explain E708
 
 
-error[E215]: Muse does not understand range A7 to G3.
+error[E215]: Musica does not understand range A7 to G3.
  --> test.muse:2:5
   |
 2 |     range A7 to G3
   |     ^^^^^
   |
 help: Write the lowest note first: range G3 to A7
-  = more: muse explain E215
+  = more: musica explain E215
 
 
-error[E215]: Muse does not understand octave 9.
+error[E215]: Musica does not understand octave 9.
  --> test.muse:1:28
   |
 1 | instrument X like Violin { octave 9 }
   |                            ^^^^^^
   |
 help: Write how many octaves to move, from -4 to 4, such as octave -1
-  = more: muse explain E215
+  = more: musica explain E215
 
 
-error[E215]: Muse does not understand names kick bucket.
+error[E215]: Musica does not understand names kick bucket.
  --> test.muse:1:16
   |
 1 | instrument X { names kick bucket }
   |                ^^^^^
   |
-help: The drums that Muse knows are: agogohigh, agogolow, bassdrum, bongohigh, bongolow, cabasa, cajon, cajonslap, claves, conga, cowbell, crash, cymbals, darbuka, darbukarim, framedrum, gong, guiro, hihat, kick, openhat, ride, rim, shaker, sleighbells, snare, suspended, tambourine, tom1, tom2, tom3, triangle, tumba, whip, woodblock.
-  = more: muse explain E215
+help: The drums that Musica knows are: agogohigh, agogolow, bassdrum, bongohigh, bongolow, cabasa, cajon, cajonslap, claves, conga, cowbell, crash, cymbals, darbuka, darbukarim, framedrum, gong, guiro, hihat, kick, openhat, ride, rim, shaker, sleighbells, snare, suspended, tambourine, tom1, tom2, tom3, triangle, tumba, whip, woodblock.
+  = more: musica explain E215
 
 
 error[E216]: X would be made from itself.
@@ -790,18 +790,18 @@ error[E216]: X would be made from itself.
 2 | instrument Two like X { }
   |                     ^
   |
-help: Start from an instrument of Muse, such as Violin.
-  = more: muse explain E216
+help: Start from an instrument of Musica, such as Violin.
+  = more: musica explain E216
 
 
-error[E217]: Muse does not know what the layer Magic sounds like.
+error[E217]: Musica does not know what the layer Magic sounds like.
  --> test.muse:1:22
   |
 1 | instrument X { layer Magic { volume 50% } }
   |                      ^^^^^
   |
 help: Name an instrument, such as layer Violin { }, or write tone bowed inside it.
-  = more: muse explain E217
+  = more: musica explain E217
 
 
 error[E217]: Two has layers itself, so it cannot be a layer.
@@ -811,7 +811,7 @@ error[E217]: Two has layers itself, so it cannot be a layer.
   |                      ^^^
   |
 help: Write its layers here instead.
-  = more: muse explain E217
+  = more: musica explain E217
 
 
 error[E218]: X would be silent at mf, because no layer plays then.
@@ -821,27 +821,27 @@ error[E218]: X would be silent at mf, because no layer plays then.
   |            ^
   |
 help: Let one layer reach further, such as loudness ppp to mf.
-  = more: muse explain E218
+  = more: musica explain E218
 
 
-error[E219]: Muse cannot read piano.wav as an instrument.
+error[E219]: Musica cannot read piano.wav as an instrument.
  --> test.muse:1:22
   |
 1 | instrument X { sound "piano.wav" }
   |                      ^^^^^^^^^^^
   |
 help: Use an SFZ, SF2 or SF3 file, such as sound "guitar.sfz"
-  = more: muse explain E219
+  = more: musica explain E219
 
 
-error[E209]: Muse only uses files in the folder of this piece, or in folders inside it.
+error[E209]: Musica only uses files in the folder of this piece, or in folders inside it.
  --> test.muse:1:22
   |
 1 | instrument X { sound "../piano.sfz" }
   |                      ^^^^^^^^^^^^^^
   |
 help: Copy the sound there, then write its name: sound "sounds/guitar.sfz"
-  = more: muse explain E209
+  = more: musica explain E209
 
 
 error[E202]: There are two instruments called X.
@@ -853,17 +853,17 @@ error[E202]: There are two instruments called X.
   |            ^ the second
   |
 help: Give one of them another name.
-  = more: muse explain E202
+  = more: musica explain E202
 
 
-error[E217]: X has 17 layers, but Muse plays 16 at most.
+error[E217]: X has 17 layers, but Musica plays 16 at most.
  --> test.muse:1:12
   |
 1 | instrument X {
   |            ^
   |
 help: Remove some of them.
-  = more: muse explain E217
+  = more: musica explain E217
 
 
 error[E404]: Who plays this?
@@ -873,7 +873,7 @@ error[E404]: Who plays this?
   |         ^^^^^^^^^
   |
 help: Write the short name of the player after also, such as also pf. C3 half
-  = more: muse explain E404
+  = more: musica explain E404
 
 
 error[E109]: bass needs up or down, and a percentage.
@@ -883,7 +883,7 @@ error[E109]: bass needs up or down, and a percentage.
   |                    ^^^^
   |
 help: Write bass down 30%
-  = more: muse explain E109
+  = more: musica explain E109
 
 
 error[E109]: room needs none, small, hall or church.
@@ -893,7 +893,7 @@ error[E109]: room needs none, small, hall or church.
   |     ^^^^^^^^^^^^
   |
 help: Write room hall
-  = more: muse explain E109
+  = more: musica explain E109
 
 
 error[E109]: volume needs a percentage from 0% to 100%.
@@ -903,7 +903,7 @@ error[E109]: volume needs a percentage from 0% to 100%.
   |     ^^^^^^^^^^^
   |
 help: Write volume 80%, or for a gradual change volume 100% to 40%
-  = more: muse explain E109
+  = more: musica explain E109
 
 
 error[E404]: Who moves to another side?
@@ -913,7 +913,7 @@ error[E404]: Who moves to another side?
   |     ^^^^^^^^
   |
 help: Start the line with a player, such as vi. pan left 30%
-  = more: muse explain E404
+  = more: musica explain E404
 
 
 error[E110]: "volume" cannot be inside a measure.
@@ -923,17 +923,17 @@ error[E110]: "volume" cannot be inside a measure.
   |                     ^^^^^^
   |
 help: Write it above the measure. For loud and soft playing there are p, f and cresc.
-  = more: muse explain E110
+  = more: musica explain E110
 
 
-error[E213]: Muse cannot play "rain.txt".
+error[E213]: Musica cannot play "rain.txt".
  --> test.muse:2:10
   |
 2 |     play "rain.txt"
   |          ^^^^^^^^^^
   |
 help: Use a sound file that ends with .wav, .flac, .mp3, .ogg, .opus or .m4a.
-  = more: muse explain E213
+  = more: musica explain E213
 
 
 error[E109]: even needs a percentage from 0% to 100%.
@@ -943,7 +943,7 @@ error[E109]: even needs a percentage from 0% to 100%.
   |                   ^^^^
   |
 help: Write even 40%
-  = more: muse explain E109
+  = more: musica explain E109
 
 
 error[E221]: lowpass cannot be 5 Hz.
@@ -953,17 +953,17 @@ error[E221]: lowpass cannot be 5 Hz.
   |                 ^^^^
   |
 help: Write a value from 20 Hz to 20000 Hz.
-  = more: muse explain E221
+  = more: musica explain E221
 
 
-error[E221]: Muse does not know what 20 counts here.
+error[E221]: Musica does not know what 20 counts here.
  --> test.muse:4:16
   |
 4 |         attack 20
   |                ^^
   |
 help: Write the unit after it: 20 ms
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E221]: This synth has no wave, so it is silent.
@@ -973,7 +973,7 @@ error[E221]: This synth has no wave, so it is silent.
   |     ^^^^^
   |
 help: Write a wave in it, such as wave saw 100%
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E221]: "sqare" does not belong to wave.
@@ -987,7 +987,7 @@ help: Did you mean square?
 3 |         wave square 40%
   |              ++++++
   |
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E221]: vibrato needs cents.
@@ -997,7 +997,7 @@ error[E221]: vibrato needs cents.
   |         ^^^^^^^
   |
 help: Write vibrato 5 Hz 20 cents
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E221]: attack is here twice.
@@ -1007,7 +1007,7 @@ error[E221]: attack is here twice.
   |         ^^^^^^
   |
 help: Remove one of them.
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E221]: feedback cannot be 100%.
@@ -1017,7 +1017,7 @@ error[E221]: feedback cannot be 100%.
   |                                                       ^^^^
   |
 help: Write a value from 0% to 95%.
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E221]: "ration" does not belong to compressor.
@@ -1031,7 +1031,7 @@ help: Did you mean ratio?
 1 | use Cello as vc { effects { compressor -18 dB ratio 4 } }
   |                                               +++++
   |
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E221]: boost needs decibels.
@@ -1041,7 +1041,7 @@ error[E221]: boost needs decibels.
   |                             ^^^^^
   |
 help: Write boost 2000 Hz 4 dB
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E222]: vc has no effect called lowpas.
@@ -1055,7 +1055,7 @@ help: Did you mean lowpass?
 4 |     at measure 1 vc. lowpass 2 kHz
   |                      +++++++
   |
-  = more: muse explain E222
+  = more: musica explain E222
 
 
 error[E222]: vc has no effect called chorus.
@@ -1065,7 +1065,7 @@ error[E222]: vc has no effect called chorus.
   |                      ^^^^^^
   |
 help: Write it where the player is made: use Cello as vc { effects { lowpass 300 Hz } }
-  = more: muse explain E222
+  = more: musica explain E222
 
 
 error[E222]: vc has more than one lowpass.
@@ -1075,7 +1075,7 @@ error[E222]: vc has more than one lowpass.
   |                      ^^^^^^^
   |
 help: Give one a name: lowpass … as sweep. Then write vc. sweep
-  = more: muse explain E222
+  = more: musica explain E222
 
 
 error[E221]: The time of a delay always stays the same.
@@ -1085,7 +1085,7 @@ error[E221]: The time of a delay always stays the same.
   |                      ^^^^^
   |
 help: Change how loud it is: delay 0% to 40%
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E221]: lowpass cannot be 90000 Hz.
@@ -1095,7 +1095,7 @@ error[E221]: lowpass cannot be 90000 Hz.
   |                                        ^^^^^^
   |
 help: Write a value from 20 Hz to 20000 Hz.
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E109]: bass needs a percentage.
@@ -1105,17 +1105,17 @@ error[E109]: bass needs a percentage.
   |                      ^^^^
   |
 help: Write bass down 30% to up 20%
-  = more: muse explain E109
+  = more: musica explain E109
 
 
-error[E221]: "chorus" cannot be the name of an effect, because it is a Muse word.
+error[E221]: "chorus" cannot be the name of an effect, because it is a Musica word.
  --> test.muse:1:47
   |
 1 | use Cello as vc { effects { lowpass 300 Hz as chorus } }
   |                                               ^^^^^^
   |
 help: Choose another, such as sweep.
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E221]: plugin needs a name in quotes.
@@ -1125,7 +1125,7 @@ error[E221]: plugin needs a name in quotes.
   |                             ^^^^^^
   |
 help: Write plugin "Surge XT" { "Filter 1 Cutoff" 40% }
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E221]: A setting of a plugin needs its name in quotes.
@@ -1135,7 +1135,7 @@ error[E221]: A setting of a plugin needs its name in quotes.
   |                                                  ^^^
   |
 help: Write it as the plugin does: plugin "Surge XT" { "Filter 1 Cutoff" 40% }
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E221]: "Mix" cannot be 130%.
@@ -1145,7 +1145,7 @@ error[E221]: "Mix" cannot be 130%.
   |                                                        ^^^^
   |
 help: Write a value from 0% to 100%.
-  = more: muse explain E221
+  = more: musica explain E221
 
 
 error[E221]: "Mixx" is not in the { } of this plugin.
@@ -1159,10 +1159,10 @@ help: Did you mean "Mix"?
 5 |     at measure 1 vc. plugin ""Mix"" 40%
   |                             +++++++
   |
-  = more: muse explain E221
+  = more: musica explain E221
 
 
-error[E104]: Muse does not use the sign :=.
+error[E104]: Musica does not use the sign :=.
  --> test.muse:1:12
   |
 1 | rhythm tap := 1 1 1 1
@@ -1173,7 +1173,7 @@ help: Write = alone.
 1 | rhythm tap = 1 1 1 1
   |            +
   |
-  = more: muse explain E104
+  = more: musica explain E104
 
 
 error[E223]: The kind of tap is missing.
@@ -1187,7 +1187,7 @@ help: Write rhythm tap = …
 1 | rhythm tap = 1 1 1 1
   | +++++++
   |
-  = more: muse explain E223
+  = more: musica explain E223
 
 
 error[E224]: tap is a rhythm, which needs lengths and rests, such as quarter eighth eighth.
@@ -1201,7 +1201,7 @@ help: If you mean this, change its kind: notes tap = …
 1 | notes tap = C4 D4
   | +++++
   |
-  = more: muse explain E224
+  = more: musica explain E224
 
 
 error[E224]: tap has only rests, so no note would ever sound.
@@ -1211,7 +1211,7 @@ error[E224]: tap has only rests, so no note would ever sound.
   |        ^^^
   |
 help: Add a length without rest.
-  = more: muse explain E224
+  = more: musica explain E224
 
 
 error[E226]: tap is a rhythm, but a note belongs here.
@@ -1224,7 +1224,7 @@ error[E226]: tap is a rhythm, but a note belongs here.
   |                 ^^^
   |
 help: Write each before it, after the notes: C4 D4 E4 F4 each tap
-  = more: muse explain E226
+  = more: musica explain E226
 
 
 error[E226]: bright is a chord, but a note belongs here.
@@ -1241,7 +1241,7 @@ help: Write chord before it: chord bright half
 5 |     measure 1 { chord bright whole }
   |                 ++++++
   |
-  = more: muse explain E226
+  = more: musica explain E226
 
 
 error[E227]: riff is only for Guitar, and Piano plays here.
@@ -1254,7 +1254,7 @@ error[E227]: riff is only for Guitar, and Piano plays here.
   |                 ^^^^ used by Piano
   |
 help: Choose another value, or add Piano after for.
-  = more: muse explain E227
+  = more: musica explain E227
 
 
 error[E228]: beat has drums, so only a drum instrument can play it.
@@ -1268,7 +1268,7 @@ help: Write who it is for: notes beat for DrumKit = …
 1 | notes beat for DrumKit = kick snare
   |           ++++++++++++
   |
-  = more: muse explain E228
+  = more: musica explain E228
 
 
 error[E229]: theme has several notes, so it is not clear what quarter is for.
@@ -1278,7 +1278,7 @@ error[E229]: theme has several notes, so it is not clear what quarter is for.
   |                       ^^^^^^^
   |
 help: For each note: theme each quarter. For all of them together: { theme } quarter.
-  = more: muse explain E229
+  = more: musica explain E229
 
 
 error[E110]: "up" changes several notes, but home is one note.
@@ -1288,7 +1288,7 @@ error[E110]: "up" changes several notes, but home is one note.
   |                      ^^
   |
 help: For one note, write home + octave
-  = more: muse explain E110
+  = more: musica explain E110
 
 
 error[E110]: "rhythm tap" must be at the top of the file, outside every block.
@@ -1298,10 +1298,10 @@ error[E110]: "rhythm tap" must be at the top of the file, outside every block.
   |     ^^^^^^^^^^
   |
 help: Move this line above the composition.
-  = more: muse explain E110
+  = more: musica explain E110
 
 
-error[E107]: Muse does not know the length "tab".
+error[E107]: Musica does not know the length "tab".
  --> test.muse:5:34
   |
 5 |     measure 1 { C4 D4 E4 F4 each tab }
@@ -1312,7 +1312,7 @@ help: Did you mean tap?
 5 |     measure 1 { C4 D4 E4 F4 each tap }
   |                                  +++
   |
-  = more: muse explain E107
+  = more: musica explain E107
 
 
 error[E251]: The value again uses itself, so it would never end.
@@ -1322,7 +1322,7 @@ error[E251]: The value again uses itself, so it would never end.
   |                  ^^^^^
   |
 help: Write its notes in full.
-  = more: muse explain E251
+  = more: musica explain E251
 
 
 error[E225]: The file "examples/patterns/basic" has nothing called Arpegio.
@@ -1336,7 +1336,7 @@ help: Did you mean Arpeggio?
 1 | use Arpeggio from "examples/patterns/basic"
   |     ++++++++
   |
-  = more: muse explain E225
+  = more: musica explain E225
 
 
 error[E230]: "examples/patterns" is a folder, so it cannot have one short name.
@@ -1346,7 +1346,7 @@ error[E230]: "examples/patterns" is a folder, so it cannot have one short name.
   |                            ^^
   |
 help: Leave out as te. Each file keeps its own name, such as basic.
-  = more: muse explain E230
+  = more: musica explain E230
 
 
 error[E231]: There is no rule P999.
@@ -1356,6 +1356,6 @@ error[E231]: There is no rule P999.
   |     ^^^^^^^^^^
   |
 help: Write the code of the message that you accept, such as P201.
-  = more: muse explain E231
+  = more: musica explain E231
 
 

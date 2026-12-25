@@ -5,13 +5,13 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // Values with a kind and a name, such as rhythm tap = 1 1 1 1.
@@ -50,7 +50,7 @@ func (s *scope) addValue(c *compiler, d *syntax.Named) {
 	if !d.Bad {
 		why := ""
 		if slices.Contains(settingNames, name) {
-			why = "it is a Muse word"
+			why = "it is a Musica word"
 		} else if slices.Contains(instrument.DrumNames(), name) {
 			why = "it is a drum"
 		}
@@ -574,7 +574,7 @@ func (pl *place) rhythm(it *syntax.Item) (out []step, ok bool) {
 		if c := syntax.Closest(name.Text, known); c != "" {
 			help = "Did you mean " + c + "?"
 		}
-		pl.fail(name.Span, "E107", fmt.Sprintf("Muse does not know the length %q.", name.Text), help)
+		pl.fail(name.Span, "E107", fmt.Sprintf("Musica does not know the length %q.", name.Text), help)
 		return nil, false
 	}
 	if v.Kind.Text != "rhythm" {

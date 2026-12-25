@@ -20,13 +20,13 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
-	"muselang/internal/diag"
-	"muselang/internal/format"
-	"muselang/internal/project"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/studio"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/format"
+	"musicalang/internal/project"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/studio"
+	"musicalang/internal/syntax"
 )
 
 // pause is how long the server waits after a change before it checks, so that fast typing
@@ -144,13 +144,13 @@ func (s *server) do(work func()) {
 	}
 }
 
-// safely keeps the server alive after a mistake in Muse itself. The editor would start it
+// safely keeps the server alive after a mistake in Musica itself. The editor would start it
 // again, but the music would stop and the mistake would look like one of the user.
 func (s *server) safely(do func()) (err error) {
 	defer func() {
 		if e := recover(); e != nil {
 			s.log.Printf("internal mistake: %v\n%s", e, debug.Stack())
-			err = &problem{internal, "Muse made a mistake here. The log has the details."}
+			err = &problem{internal, "Musica made a mistake here. The log has the details."}
 		}
 	}()
 	do()
@@ -236,14 +236,14 @@ func (s *server) notification(m *message, p params) {
 	case "workspace/didChangeConfiguration":
 		var c struct {
 			Settings struct {
-				Muse options `json:"muse"`
+				Musica options `json:"musica"`
 			} `json:"settings"`
 		}
 		if json.Unmarshal(m.Params, &c) == nil {
-			s.set(c.Settings.Muse)
+			s.set(c.Settings.Musica)
 			s.changed(nil)
 		}
-	case "muse/volume":
+	case "musica/volume":
 		var v struct {
 			Volume *float64 `json:"volume"`
 		}
@@ -298,23 +298,23 @@ func (s *server) request(m *message, p params) (result any, waits bool, err erro
 		s.ended = true
 		s.player.halt()
 		return nil, false, nil
-	case "muse/stop":
+	case "musica/stop":
 		s.stopMusic()
 		return nil, false, nil
-	case "muse/instruments":
+	case "musica/instruments":
 		result, err = s.instruments()
 		return result, false, err
-	case "muse/getInstruments":
+	case "musica/getInstruments":
 		return nil, true, s.getInstruments(m)
-	case "muse/updateInstruments":
+	case "musica/updateInstruments":
 		return nil, true, s.updateInstruments(m)
 	}
 	f := s.files[p.TextDocument.URI]
 	if f == nil {
-		if strings.HasPrefix(m.Method, "textDocument/") || strings.HasPrefix(m.Method, "muse/") {
+		if strings.HasPrefix(m.Method, "textDocument/") || strings.HasPrefix(m.Method, "musica/") {
 			return nil, false, &problem{badParams, "this file is not open"}
 		}
-		return nil, false, &problem{noMethod, "Muse does not know " + m.Method}
+		return nil, false, &problem{noMethod, "Musica does not know " + m.Method}
 	}
 	switch m.Method {
 	case "textDocument/formatting":
@@ -342,29 +342,29 @@ func (s *server) request(m *message, p params) (result any, waits bool, err erro
 		return s.fixes(f, p.Context.Diagnostics), false, nil
 	case "textDocument/documentSymbol":
 		return outline(s.check(f).File), false, nil
-	case "muse/music":
+	case "musica/music":
 		c := s.check(f)
 		if !c.Fine() {
 			return object{"music": nil}, false, nil
 		}
 		return object{"music": c.Music}, false, nil
-	case "muse/score":
+	case "musica/score":
 		return nil, true, s.score(f, m)
-	case "muse/styles":
+	case "musica/styles":
 		r, err := s.styles(f)
 		return r, false, err
-	case "muse/deep":
+	case "musica/deep":
 		return nil, true, s.deep(f, m)
-	case "muse/play":
+	case "musica/play":
 		return nil, true, s.play(f, m)
-	case "muse/soundReady":
+	case "musica/soundReady":
 		return nil, true, s.soundReady(f, m)
-	case "muse/saveSound":
+	case "musica/saveSound":
 		return nil, true, s.saveSound(f, m)
-	case "muse/getSounds":
+	case "musica/getSounds":
 		return nil, true, s.getSounds(f, m)
 	}
-	return nil, false, &problem{noMethod, "Muse does not know " + m.Method}
+	return nil, false, &problem{noMethod, "Musica does not know " + m.Method}
 }
 
 func (s *server) initialize(raw json.RawMessage) (any, error) {
@@ -407,7 +407,7 @@ func (s *server) initialize(raw json.RawMessage) (any, error) {
 	s.watch = p.Capabilities.Workspace.Watch.Dynamic
 	s.ready = true
 	return object{
-		"serverInfo": object{"name": "muse", "version": s.Version},
+		"serverInfo": object{"name": "musica", "version": s.Version},
 		"capabilities": object{
 			"textDocumentSync":           object{"openClose": true, "change": 2, "save": true},
 			"documentFormattingProvider": true,
@@ -419,7 +419,7 @@ func (s *server) initialize(raw json.RawMessage) (any, error) {
 			"documentSymbolProvider":     true,
 			"renameProvider":             object{"prepareProvider": true},
 			"codeActionProvider":         object{"codeActionKinds": []string{"quickfix"}},
-			"experimental":               object{"museMusic": true, "musePlay": true, "museScore": true, "museSave": true, "museDeep": true},
+			"experimental":               object{"musicaMusic": true, "musicaPlay": true, "museScore": true, "musicaSave": true, "musicaDeep": true},
 		},
 	}, nil
 }
@@ -542,7 +542,7 @@ func (s *server) showMistakes() {
 	}
 }
 
-// mistakes are those that muse check and muse lint find.
+// mistakes are those that musica check and musica lint find.
 func (s *server) mistakes(f *file) []diagnostic {
 	c := s.check(f)
 	all := &diag.List{}
@@ -553,7 +553,7 @@ func (s *server) mistakes(f *file) []diagnostic {
 	if f.saved {
 		set, err := project.Find(filepath.Dir(f.name))
 		if err != nil {
-			x := diagnostic{Severity: 1, Source: "muse", Message: diag.Clean(err.Error())}
+			x := diagnostic{Severity: 1, Source: "musica", Message: diag.Clean(err.Error())}
 			var bad *project.Mistake
 			if errors.As(err, &bad) {
 				x.Code = bad.Code
@@ -574,7 +574,7 @@ func (s *server) mistakes(f *file) []diagnostic {
 
 func (s *server) diagnostic(c *studio.Checked, d diag.Diagnostic) diagnostic {
 	here := c.File.Source
-	x := diagnostic{Severity: map[diag.Severity]int{diag.Error: 1, diag.Warning: 2, diag.Info: 3}[d.Severity], Code: d.Code, Source: "muse"}
+	x := diagnostic{Severity: map[diag.Severity]int{diag.Error: 1, diag.Warning: 2, diag.Info: 3}[d.Severity], Code: d.Code, Source: "musica"}
 	lines := []string{d.Message}
 	for _, more := range []string{d.Where, d.Why} {
 		if more != "" {
@@ -641,7 +641,7 @@ func (s *server) wayTo(c *studio.Checked, d diag.Diagnostic) source.Span {
 	return first
 }
 
-// tidy is muse fmt. A file with mistakes in its words stays as it is.
+// tidy is musica fmt. A file with mistakes in its words stays as it is.
 func (s *server) tidy(f *file) []textEdit {
 	diags := &diag.List{}
 	src := source.New(f.name, f.text)

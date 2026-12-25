@@ -65,7 +65,7 @@ export function placeNotes(piece: Piece): { notes: PlacedNote[]; complete: boole
 			}
 			case 'instance':
 				return walk(node.body, at, scale);
-			default: // a loudness word, or a kind added to Muse later
+			default: // a loudness word, or a kind added to Musica later
 				return at;
 		}
 	}

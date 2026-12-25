@@ -5,7 +5,7 @@
 #include <memory>
 #include <string>
 
-namespace muse::voices {
+namespace musica::voices {
 
 // The most samples asked for at once.
 constexpr int kBlock = 256;
@@ -40,4 +40,4 @@ std::unique_ptr<Instrument> makeSynth(const std::string& tone, int rate);
 // Recorded sounds from an SFZ file, or from its text if there is one. Throws std::runtime_error if it cannot be used.
 std::unique_ptr<Instrument> makeSampler(const std::string& sfz, const std::string& text, int rate);
 
-} // namespace muse::voices
+} // namespace musica::voices

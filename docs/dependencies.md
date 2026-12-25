@@ -1,4 +1,4 @@
-# Packages Muse Uses
+# Packages Musica Uses
 
 Every third-party package in the project, checked on 2026-12-24. None of them needs payment, and none is GPL or AGPL. Two are LGPL, **FFmpeg and Verovio**, and have rules to follow: [FFmpeg](#ffmpeg-rules), [Verovio](#sheet-music).
 
@@ -21,7 +21,7 @@ Everything else in Go uses the standard library: the parser, the checker, JSON, 
 |---|---|---|---|---|
 | [miniaudio](https://github.com/mackron/miniaudio) | 0.11.26 | MIT-0 or public domain | Speakers, and plain WAV files | 3 |
 | [FFmpeg](https://ffmpeg.org) | 9.1, [LGPL shared build](https://github.com/FFmpeg-Builds/FFmpeg-Builds) of 2026-11-30 | LGPL-3.0 | Reading and writing MP3, AAC, Opus, Ogg, FLAC; sound from video files; changing the sample rate | 3 |
-| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | 1.28.3, official build | MIT | Runs the model in `muse-listen`. Not 1.29 or later: those builds send usage reports to Microsoft | After 10 |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | 1.28.3, official build | MIT | Runs the model in `musica-listen`. Not 1.29 or later: those builds send usage reports to Microsoft | After 10 |
 | [Basic Pitch](https://github.com/spotify/basic-pitch) | 0.4.0, model and method | Apache-2.0 | Finds the notes in a recording | After 10 |
 | [sfizz](https://github.com/sfztools/sfizz) | Commit `d55c538`, 2026-12-23 | BSD-2-Clause | Playing instruments from recorded sounds (SFZ) | 3 |
 | [nlohmann/json](https://github.com/nlohmann/json) | 3.12.0 | MIT | Reading the music sent by the Go program | 3 |
@@ -67,24 +67,24 @@ Numbers cannot say whether an instrument sounds *beautiful*. That depends on the
 
 The clef in the icon of the extension is a shape from Leipzig, the music font of Verovio (SIL Open Font License 1.1).
 
-Verovio stays **a program of its own**, `verovio`, which Muse starts, so people can replace it. The packages include its licence and say where its source is. The fonts are included unchanged, with their licence. Without Verovio (`-DMUSE_VEROVIO=OFF`), everything works but `muse score` and the sheet music in the editor.
+Verovio stays **a program of its own**, `verovio`, which Musica starts, so people can replace it. The packages include its licence and say where its source is. The fonts are included unchanged, with their licence. Without Verovio (`-DMUSICA_VEROVIO=OFF`), everything works but `musica score` and the sheet music in the editor.
 
 ### FFmpeg rules
 
-FFmpeg's licence depends on how it was built. For Muse:
+FFmpeg's licence depends on how it was built. For Musica:
 
 1. **Only an LGPL build**, never one made with `--enable-gpl`. A test fails if the licence is wrong. Many ready-made copies, including the common Windows download and probably Homebrew's, are GPL.
 2. **Keep it as separate files** (`.dll`, `.so`), so that people can replace it.
-3. **When releasing Muse:** include its licence, say that Muse uses it, and offer the source code of that exact build.
+3. **When releasing Musica:** include its licence, say that Musica uses it, and offer the source code of that exact build.
 4. AAC (`.m4a`) may need a patent licence in some countries for a commercial product **[Background]**. Ask a specialist, or leave AAC out.
 
-FFmpeg opens files from strangers, so Muse accepts only plain sound files. Playlists are refused, because they can open other files or internet addresses; a test checks this.
+FFmpeg opens files from strangers, so Musica accepts only plain sound files. Playlists are refused, because they can open other files or internet addresses; a test checks this.
 
-This build also contains video features that Muse does not need, which makes it large. Before the first release, make a smaller sound-only build. The download used here is kept by its publisher for about two years, so that must happen before late 2028.
+This build also contains video features that Musica does not need, which makes it large. Before the first release, make a smaller sound-only build. The download used here is kept by its publisher for about two years, so that must happen before late 2028.
 
 ### Brought in by sfizz
 
-Abseil, SIMDe, pugixml, WavPack, dr_libs and libaiff are downloaded; the others are part of sfizz's own code. Their notices must also be included when Muse is released.
+Abseil, SIMDe, pugixml, WavPack, dr_libs and libaiff are downloaded; the others are part of sfizz's own code. Their notices must also be included when Musica is released.
 
 | Licence | Packages |
 |---|---|
@@ -105,7 +105,7 @@ Only `vscode-languageclient`, with the packages it brings, is part of the releas
 
 | Package | Version | Licence | Used for | Phase |
 |---|---|---|---|---|
-| [vscode-languageclient](https://github.com/microsoft/vscode-languageserver-node) | 12.0.0 | MIT | Talking to `muse lsp` | 8 |
+| [vscode-languageclient](https://github.com/microsoft/vscode-languageserver-node) | 12.0.0 | MIT | Talking to `musica lsp` | 8 |
 | [typescript](https://github.com/microsoft/TypeScript) | 7.1.2 | Apache-2.0 | Checking the code | 8 |
 | [@biomejs/biome](https://github.com/biomejs/biome) | 2.6.11 | MIT or Apache-2.0 | Linting and formatting the code | 8 |
 | [esbuild](https://github.com/evanw/esbuild) | 0.28.2 | MIT | Joining the code into one file | 8 |
@@ -116,7 +116,7 @@ Only `vscode-languageclient`, with the packages it brings, is part of the releas
 
 ## Essentia
 
-[Essentia](https://essentia.upf.edu) (AGPL-3.0) is not part of Muse and must never be linked, shipped or downloaded by it. If a person installed it, `muse import` starts it as a separate program for a second opinion on tempo and key. `MUSE_ESSENTIA` names the program, or it is `essentia_streaming_extractor_music` on the PATH.
+[Essentia](https://essentia.upf.edu) (AGPL-3.0) is not part of Musica and must never be linked, shipped or downloaded by it. If a person installed it, `musica import` starts it as a separate program for a second opinion on tempo and key. `MUSICA_ESSENTIA` names the program, or it is `essentia_streaming_extractor_music` on the PATH.
 
 ## Not added yet
 
@@ -137,15 +137,15 @@ go test ./internal/deps/
 cmake -S engine -B engine/build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
 ninja -C engine/build/release
 
-engine/build/release/muse-tests              # all tests
-engine/build/release/muse-tests "[speakers]" # opens your speakers, plays silence
-engine/build/release/muse-tests "[speed]"    # measures speed
+engine/build/release/musica-tests              # all tests
+engine/build/release/musica-tests "[speakers]" # opens your speakers, plays silence
+engine/build/release/musica-tests "[speed]"    # measures speed
 
 # Convert a sound file
-engine/build/release/muse-engine convert song.wav song.mp3
+engine/build/release/musica-engine convert song.wav song.mp3
 ```
 
-On macOS, also give `-DMUSE_FFMPEG_ROOT=` with the folder of your own LGPL build.
+On macOS, also give `-DMUSICA_FFMPEG_ROOT=` with the folder of your own LGPL build.
 
 Every C++ download, including the ones for sfizz, is fixed to an exact commit and checked against a SHA-256 sum. If a file changes, the build stops.
 

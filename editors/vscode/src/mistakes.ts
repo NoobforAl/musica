@@ -10,7 +10,7 @@ export class Mistakes implements vscode.Disposable {
 	readonly #error = style('editorError.foreground');
 	readonly #warning = style('editorWarning.foreground');
 	readonly #status = vscode.window.createStatusBarItem(
-		'muse.mistakes',
+		'musica.mistakes',
 		vscode.StatusBarAlignment.Left
 	);
 	readonly #listeners: vscode.Disposable[];
@@ -18,7 +18,7 @@ export class Mistakes implements vscode.Disposable {
 	readonly shown = new Map<string, Found[]>();
 
 	constructor() {
-		this.#status.name = 'Muse Mistakes';
+		this.#status.name = 'Musica Mistakes';
 		this.#status.command = {
 			command: 'editor.action.marker.next',
 			title: 'Go to the Next Mistake',
@@ -30,7 +30,7 @@ export class Mistakes implements vscode.Disposable {
 			vscode.window.onDidChangeVisibleTextEditors(all),
 			vscode.window.onDidChangeActiveTextEditor(all),
 			vscode.workspace.onDidChangeConfiguration((e) => {
-				if (e.affectsConfiguration(`muse.${setting}`)) {
+				if (e.affectsConfiguration(`musica.${setting}`)) {
 					all();
 				}
 			}),
@@ -45,13 +45,13 @@ export class Mistakes implements vscode.Disposable {
 	#showAll(): void {
 		this.shown.clear();
 		for (const editor of vscode.window.visibleTextEditors) {
-			if (editor.document.languageId === 'muse') {
+			if (editor.document.languageId === 'musica') {
 				this.#show(editor);
 			}
 		}
 		const active = vscode.window.activeTextEditor?.document;
 		let text = '';
-		if (active?.languageId === 'muse') {
+		if (active?.languageId === 'musica') {
 			text = count(read(active));
 		}
 		this.#status.text = `$(warning) ${text}`;
@@ -66,7 +66,7 @@ export class Mistakes implements vscode.Disposable {
 	#show(editor: vscode.TextEditor): void {
 		const { document } = editor;
 		let lines: Found[] = [];
-		if (vscode.workspace.getConfiguration('muse', document).get(setting, true)) {
+		if (vscode.workspace.getConfiguration('musica', document).get(setting, true)) {
 			lines = texts(read(document));
 		}
 		this.shown.set(String(document.uri), lines);

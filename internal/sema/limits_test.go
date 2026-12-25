@@ -8,9 +8,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"muselang/internal/diag"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 // quickly fails if do takes too long, without waiting for it to end.
@@ -31,7 +31,7 @@ func load(text string, read Load) *diag.List {
 	return diags
 }
 
-// A shared piece must not make Muse open files outside its folder or on another computer.
+// A shared piece must not make Musica open files outside its folder or on another computer.
 func TestUseStaysInFolder(t *testing.T) {
 	for _, name := range []string{`\\server\share\x`, `//server/share/x`, `/etc/x`, `C:/x`, `C:x`, `../x`, `a/../../x`, `a\..\..\x`} {
 		l := load("use \""+name+"\" as te\n", func(n string) (string, error) {

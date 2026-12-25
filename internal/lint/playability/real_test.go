@@ -11,9 +11,9 @@ import (
 // Recordings of real guitarists, with one note on each line: start, end and key. A # starts
 // the next recording. What they played can be played, so every problem is a false alarm.
 func TestRealGuitarists(t *testing.T) {
-	name := os.Getenv("MUSE_GUITAR")
+	name := os.Getenv("MUSICA_GUITAR")
 	if name == "" {
-		t.Skip("MUSE_GUITAR is not set")
+		t.Skip("MUSICA_GUITAR is not set")
 	}
 	f, err := os.Open(name)
 	if err != nil {

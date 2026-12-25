@@ -9,12 +9,12 @@ import (
 	"strings"
 	"sync"
 
-	"muselang/internal/diag"
-	"muselang/internal/engine"
-	"muselang/internal/ir"
-	"muselang/internal/plan"
-	"muselang/internal/project"
-	"muselang/internal/studio"
+	"musicalang/internal/diag"
+	"musicalang/internal/engine"
+	"musicalang/internal/ir"
+	"musicalang/internal/plan"
+	"musicalang/internal/project"
+	"musicalang/internal/studio"
 )
 
 // soundFiles are the kinds of sound files that the engine writes, by the end of the name.

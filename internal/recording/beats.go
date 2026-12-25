@@ -242,7 +242,7 @@ func distance(list []event, shortest, widest float64) float64 {
 	for tempo := 60 / widest; tempo <= 60/shortest; tempo *= 1.005 {
 		g := 60 / tempo
 		// A beat has halves and quarters more often than thirds, and four make a measure. And
-		// people feel a beat of about 115 best. With these numbers, Muse finds the tempo of 280
+		// people feel a beat of about 115 best. With these numbers, Musica finds the tempo of 280
 		// of the 360 pieces of GuitarSet, and twice or half of it for 38 more.
 		away := math.Log2(tempo / usual)
 		score := (fits(g) + fits(g/2)/2 + fits(g/4)/2 + fits(4*g)/2) * math.Exp(-away*away/2/0.7/0.7)

@@ -11,13 +11,13 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/diag"
-	"muselang/internal/engine"
-	"muselang/internal/export/musicxml"
-	"muselang/internal/ir"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/engine"
+	"musicalang/internal/export/musicxml"
+	"musicalang/internal/ir"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 func piece(t *testing.T, text string) *ir.Piece {
@@ -33,17 +33,17 @@ func piece(t *testing.T, text string) *ir.Piece {
 // needVerovio skips a test on computers where only the Go part was built.
 func needVerovio(t *testing.T) {
 	t.Helper()
-	if os.Getenv("MUSE_VEROVIO") != "" {
+	if os.Getenv("MUSICA_VEROVIO") != "" {
 		return
 	}
 	path := "../../engine/build/release/verovio"
 	for _, end := range []string{"", ".exe"} {
 		if _, err := os.Stat(path + end); err == nil {
-			t.Setenv("MUSE_VEROVIO", path+end)
+			t.Setenv("MUSICA_VEROVIO", path+end)
 			return
 		}
 	}
-	if _, err := engine.Program("verovio", "MUSE_VEROVIO", ""); err != nil {
+	if _, err := engine.Program("verovio", "MUSICA_VEROVIO", ""); err != nil {
 		t.Skip("verovio is not built")
 	}
 }
@@ -89,7 +89,7 @@ func TestDraw(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if out := os.Getenv("MUSE_OUT"); out != "" {
+	if out := os.Getenv("MUSICA_OUT"); out != "" {
 		if err := os.WriteFile(out, []byte(s.Pages[0]), 0o600); err != nil {
 			t.Fatal(err)
 		}

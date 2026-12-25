@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sort"
 
-	"muselang/internal/timing"
+	"musicalang/internal/timing"
 )
 
 // How players slow down, in percent of the tempo. These places and sizes come from 1036

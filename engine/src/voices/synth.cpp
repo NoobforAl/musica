@@ -10,7 +10,7 @@
 
 #include "voices/instrument.h"
 
-namespace muse::voices {
+namespace musica::voices {
 
 namespace {
 
@@ -225,4 +225,4 @@ std::unique_ptr<Instrument> makeSynth(const std::string& tone, int rate) {
     return std::make_unique<Synth>(found == kTones.end() ? kTones.at("struck") : found->second, rate);
 }
 
-} // namespace muse::voices
+} // namespace musica::voices

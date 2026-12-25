@@ -12,11 +12,11 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/analysis"
-	"muselang/internal/ir"
-	"muselang/internal/lint"
-	"muselang/internal/plan"
-	"muselang/internal/timing"
+	"musicalang/internal/analysis"
+	"musicalang/internal/ir"
+	"musicalang/internal/lint"
+	"musicalang/internal/plan"
+	"musicalang/internal/timing"
 )
 
 // Player is what one player sounds like without the others.
@@ -36,7 +36,7 @@ type Input struct {
 	Accepted func(code string, at timing.Flicks) bool
 }
 
-// Report is what Muse heard.
+// Report is what Musica heard.
 type Report struct {
 	Piece    string              `json:"piece"`
 	Loudness *float64            `json:"loudness"` // in LUFS; null for silence
@@ -115,7 +115,7 @@ type start struct {
 // ErrSound is for a file that the engine cannot have written.
 var ErrSound = errors.New("this sound cannot be read")
 
-// ErrLarge is for more music than Muse can listen to at once.
+// ErrLarge is for more music than Musica can listen to at once.
 var ErrLarge = errors.New("the piece is too long, or has too many players, for the sound check")
 
 // Check listens to a piece.

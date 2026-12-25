@@ -15,13 +15,13 @@ import (
 	"testing"
 	"time"
 
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/samples"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/samples"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/timing"
 )
 
 const root = "../../"

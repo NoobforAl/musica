@@ -5,12 +5,12 @@ import (
 	"encoding/json"
 	"slices"
 
-	"muselang/internal/diag"
-	"muselang/internal/engrave"
-	"muselang/internal/export/musicxml"
-	"muselang/internal/hands"
-	"muselang/internal/ir"
-	"muselang/internal/studio"
+	"musicalang/internal/diag"
+	"musicalang/internal/engrave"
+	"musicalang/internal/export/musicxml"
+	"musicalang/internal/hands"
+	"musicalang/internal/ir"
+	"musicalang/internal/studio"
 )
 
 // maxDrawn is how many pieces of one file are drawn.

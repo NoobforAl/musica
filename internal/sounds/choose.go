@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/plan"
-	"muselang/internal/timing"
+	"musicalang/internal/plan"
+	"musicalang/internal/timing"
 )
 
 // maxTracks is the most tracks that the engine takes.
@@ -39,7 +39,7 @@ func (c *Catalog) Use(p *plan.Plan, folder string) map[string][]File {
 }
 
 // assign chooses a sound file for each note, as if all recordings were there, but not for the
-// instruments in without. It returns the texts of the sound files that Muse brings itself.
+// instruments in without. It returns the texts of the sound files that Musica brings itself.
 func (c *Catalog) assign(p *plan.Plan, folder string, without map[string][]File) map[string]brought {
 	texts := map[string]brought{}
 	notes := make([][]int, len(p.Tracks))

@@ -6,7 +6,7 @@ What the editor shows when the mouse is over a word: what it means, and an examp
 
 A piece of music. Everything about it stands between { and }.
 
-```muse
+```musica
 composition Nocturne {
     instrument Piano
     measure 1 { C4 E4 G4 C5 }
@@ -17,7 +17,7 @@ composition Nocturne {
 
 Everything that one instrument or singer plays, in one place.
 
-```muse
+```musica
 part vi {
     measure 1 { D5 half  A4 half }
     measure 2 { D5 whole }
@@ -28,7 +28,7 @@ part vi {
 
 One measure of music, also called a bar. The number is optional. Its notes must fill it exactly.
 
-```muse
+```musica
 measure 1 { C4 D4 E4 F4 }
 ```
 
@@ -36,7 +36,7 @@ measure 1 { C4 D4 E4 F4 }
 
 Play again. Around measures it repeats them; inside a line it repeats notes.
 
-```muse
+```musica
 repeat 2 {
     measure 1 { C4 D4 E4 F4 }
 }
@@ -46,7 +46,7 @@ repeat 2 {
 
 Play this piece several times.
 
-```muse
+```musica
 play Melody { repeat 2 }
 ```
 
@@ -54,7 +54,7 @@ play Melody { repeat 2 }
 
 A different ending for each time of a repeat.
 
-```muse
+```musica
 repeat 2 {
     measure 1 { C4 D4 E4 F4 }
     ending 1 { measure 2 { G4 whole } }
@@ -66,7 +66,7 @@ repeat 2 {
 
 A part of the piece with a name, such as a verse. With order you choose how they follow each other.
 
-```muse
+```musica
 section Verse { measure 1 { C4 D4 E4 F4 } }
 section Chorus { measure 2 { G4 whole } }
 order Verse, Chorus, Verse
@@ -76,7 +76,7 @@ order Verse, Chorus, Verse
 
 The order in which the sections are played.
 
-```muse
+```musica
 section Verse { measure 1 { C4 D4 E4 F4 } }
 section Chorus { measure 2 { G4 whole } }
 order Verse, Chorus, Verse
@@ -86,7 +86,7 @@ order Verse, Chorus, Verse
 
 Music to use again. The names in ( ) are inputs, which you choose each time you use it.
 
-```muse
+```musica
 pattern Climb(root) {
     root quarter
     root + majorThird quarter
@@ -104,7 +104,7 @@ composition Song {
 
 Plays several pieces together or one after the other.
 
-```muse
+```musica
 main {
     play Intro
     play Melody { after Intro }
@@ -115,7 +115,7 @@ main {
 
 Plays a composition or a pattern in main. Between { and } you say how.
 
-```muse
+```musica
 play Melody { after Intro  volume 80% }
 ```
 
@@ -123,7 +123,7 @@ play Melody { after Intro  volume 80% }
 
 Who made the piece, and where it comes from.
 
-```muse
+```musica
 credits {
     composer "W. A. Mozart"
     license "CC0-1.0"
@@ -134,7 +134,7 @@ credits {
 
 Who plays, if there is only one player.
 
-```muse
+```musica
 instrument Piano
 measure 1 { C4 E4 G4 C5 }
 ```
@@ -143,7 +143,7 @@ measure 1 { C4 E4 G4 C5 }
 
 Makes an instrument of your own. After like comes the instrument that it starts from.
 
-```muse
+```musica
 instrument LowGuitar like Guitar {
     strings D2 A2 D3 G3 B3 E4
 }
@@ -153,7 +153,7 @@ instrument LowGuitar like Guitar {
 
 One of several sounds that play together in one instrument.
 
-```muse
+```musica
 instrument Dream {
     layer Piano { volume 100% }
     layer Violins { volume 40% }
@@ -164,7 +164,7 @@ instrument Dream {
 
 A group of players with short names. A composition gets them with the word players.
 
-```muse
+```musica
 ensemble Duo {
     Violin as high
     Cello as low
@@ -183,7 +183,7 @@ composition Song {
 
 Gives an instrument or a singer a short name, or brings in patterns and values from another file or a whole folder.
 
-```muse
+```musica
 use Violin as violin1
 
 composition Song {
@@ -195,7 +195,7 @@ composition Song {
 
 One note with a name of its own. Use the name wherever a note can stand. The name starts with a small letter.
 
-```muse
+```musica
 note home = D4
 
 composition Song {
@@ -208,7 +208,7 @@ composition Song {
 
 Several notes with a name, with or without lengths. Then use only the name, or add each and a length. With for, only some instruments may play them.
 
-```muse
+```musica
 notes theme = D4 F4 A4 D5
 
 composition Song {
@@ -222,7 +222,7 @@ composition Song {
 
 Notes that sound together, with a name. Write chord before the name to play them.
 
-```muse
+```musica
 chord bright = D4 F#4 A4
 
 composition Song {
@@ -235,7 +235,7 @@ composition Song {
 
 Lengths and rests with a name. Write it after each: the notes get these lengths in order, and the rhythm starts again when there are more notes.
 
-```muse
+```musica
 rhythm skipping = quarter. eighth quarter quarter
 
 composition Song {
@@ -248,7 +248,7 @@ composition Song {
 
 A number or a percentage with a name, for the tempo, a volume or a distance.
 
-```muse
+```musica
 number fast = 140
 
 composition Song {
@@ -262,7 +262,7 @@ composition Song {
 
 Only these instruments may use the value. Drums always need it.
 
-```muse
+```musica
 notes beat for DrumKit = kick hihat snare hihat
 use DrumKit as dr
 
@@ -275,7 +275,7 @@ composition Song {
 
 Takes single names from another file, so that they need no short name before them: use Arpeggio, tap from "patterns/basic".
 
-```muse
+```musica
 // use Arpeggio, tap from "patterns/basic"
 use Violin as vi
 ```
@@ -284,7 +284,7 @@ use Violin as vi
 
 Comes before a short name.
 
-```muse
+```musica
 use Cello as cello1
 ```
 
@@ -292,7 +292,7 @@ use Cello as cello1
 
 Names the instrument that yours starts from. You only write what is different.
 
-```muse
+```musica
 instrument SoftPiano like Piano { volume 60% }
 ```
 
@@ -300,7 +300,7 @@ instrument SoftPiano like Piano { volume 60% }
 
 Brings in everyone of an ensemble, with their short names.
 
-```muse
+```musica
 players StringQuartet
 measure 1 {
     violin1. D5 whole
@@ -312,20 +312,20 @@ measure 1 {
 
 How fast the music is, in quarter notes per minute. You can also name another length.
 
-```muse
+```musica
 tempo 90
 measure 1 { C4 D4 E4 F4 }
 ```
 
 ## feel
 
-How the music is played. Without it, Muse plays exactly what is written.
+How the music is played. Without it, Musica plays exactly what is written.
 
 natural: like a careful person. The melody comes out, high notes are a little louder, and the players take a little time before a long note, a rest and the end.
 
 swing: eighth notes go long, short, long, short, as in jazz.
 
-```muse
+```musica
 feel natural
 measure 1 { C4 E4 G4 half }
 ```
@@ -334,7 +334,7 @@ measure 1 { C4 E4 G4 half }
 
 With own before it: this piece keeps its own tempo.
 
-```muse
+```musica
 play Melody { own tempo }
 ```
 
@@ -342,7 +342,7 @@ play Melody { own tempo }
 
 How many beats a measure has. In 3/4 it has three quarter notes.
 
-```muse
+```musica
 meter 3/4
 measure 1 { C4 E4 G4 }
 ```
@@ -351,7 +351,7 @@ measure 1 { C4 E4 G4 }
 
 The key signature on the printed page. It never changes a note: F# is always written F#.
 
-```muse
+```musica
 key D major
 measure 1 { D4 F#4 A4 D5 }
 ```
@@ -360,7 +360,7 @@ measure 1 { D4 F#4 A4 D5 }
 
 The kind of key, written after its note.
 
-```muse
+```musica
 key E minor
 measure 1 { E4 G4 B4 E5 }
 ```
@@ -369,7 +369,7 @@ measure 1 { E4 G4 B4 E5 }
 
 A short measure before the first full one.
 
-```muse
+```musica
 pickup quarter
 measure { G4 }
 measure 1 { C5 whole }
@@ -379,7 +379,7 @@ measure 1 { C5 whole }
 
 The language of the sung words.
 
-```muse
+```musica
 language Latin
 measure 1 { so. A4 "A-" half  G4 "men" half }
 ```
@@ -388,7 +388,7 @@ measure 1 { so. A4 "A-" half  G4 "men" half }
 
 Who composed the piece.
 
-```muse
+```musica
 by "W. A. Mozart"
 measure 1 { C4 whole }
 ```
@@ -397,7 +397,7 @@ measure 1 { C4 whole }
 
 Sets something at a measure, from outside of it.
 
-```muse
+```musica
 measure 1 { C4 whole }
 measure 2 { C4 whole }
 at measure 2 tempo 120
@@ -407,7 +407,7 @@ at measure 2 tempo 120
 
 A name for an effect, if a player has two of a kind. Any name works. With it, or with the kind of the effect, a value can change during the piece.
 
-```muse
+```musica
 use Violin as violin2 { effects { lowpass 300 Hz as sweep  lowpass 9 kHz } }
 composition Sweep {
     at measure 1 to 2 violin2. sweep 300 Hz to 4000 Hz
@@ -420,7 +420,7 @@ composition Sweep {
 
 Accepts a warning in the next measure. Write why.
 
-```muse
+```musica
 allow P202 "two flutes play this"
 measure 1 { fl. chord C5 E5 whole }
 ```
@@ -429,7 +429,7 @@ measure 1 { fl. chord C5 E5 whole }
 
 A slow change from one tempo to another, or a last measure after at.
 
-```muse
+```musica
 tempo 90 to 120
 measure 1 { C4 D4 E4 F4 }
 ```
@@ -438,7 +438,7 @@ measure 1 { C4 D4 E4 F4 }
 
 Goes between the lowest and the highest note.
 
-```muse
+```musica
 instrument MyFlute like Flute { range C4 to C7 }
 ```
 
@@ -446,7 +446,7 @@ instrument MyFlute like Flute { range C4 to C7 }
 
 A singer: woman or man, and high, middle or low.
 
-```muse
+```musica
 use human(woman, high) as singer1
 ```
 
@@ -454,7 +454,7 @@ use human(woman, high) as singer1
 
 Choose the voice of a singer in human( ).
 
-```muse
+```musica
 use human(man, low) as singer2
 ```
 
@@ -462,7 +462,7 @@ use human(man, low) as singer2
 
 The name on the printed page.
 
-```muse
+```musica
 use Violin as violin1 { label "Violin I" }
 ```
 
@@ -470,7 +470,7 @@ use Violin as violin1 { label "Violin I" }
 
 Goes on with the line above, for the same player.
 
-```muse
+```musica
 vi. D5 half
 then vi. A4 half
 ```
@@ -479,7 +479,7 @@ then vi. A4 half
 
 Sounds together with the line above, for the same player. Good for the left hand on a piano.
 
-```muse
+```musica
 pf. C5 half  G4 half
 also pf. C3 whole
 ```
@@ -488,7 +488,7 @@ also pf. C3 whole
 
 The words for the line above, one syllable for each note. A hyphen goes on with the word.
 
-```muse
+```musica
 so. A4 half  G4 half
 sings "A-men"
 ```
@@ -497,7 +497,7 @@ sings "A-men"
 
 Words of another verse for the same notes.
 
-```muse
+```musica
 so. A4 half  G4 half
 sings "A-men"
 sings verse 2 "Glo-ria"
@@ -507,7 +507,7 @@ sings verse 2 "Glo-ria"
 
 Gives one length to all notes before it.
 
-```muse
+```musica
 C4 D4 E4 F4 G4 A4 B4 C5 each eighth
 ```
 
@@ -515,7 +515,7 @@ C4 D4 E4 F4 G4 A4 B4 C5 each eighth
 
 Silence. It needs a length, like a note.
 
-```muse
+```musica
 C4 half  rest quarter  G4 quarter
 ```
 
@@ -523,7 +523,7 @@ C4 half  rest quarter  G4 quarter
 
 Notes that sound together.
 
-```muse
+```musica
 chord C4 E4 G4 half  chord F4 A4 C5 half
 ```
 
@@ -531,16 +531,16 @@ chord C4 E4 G4 half  chord F4 A4 C5 half
 
 The same as this player's measure before, or as another one.
 
-```muse
+```musica
 measure 1 { C4 D4 E4 F4 }
 measure 2 { same as measure 1 }
 ```
 
 ## pluck
 
-For guitar: hold a chord, and play these strings one after the other. String 1 is the thinnest. Without strings, the whole chord sounds together. Muse finds the frets.
+For guitar: hold a chord, and play these strings one after the other. String 1 is the thinnest. Without strings, the whole chord sounds together. Musica finds the frets.
 
-```muse
+```musica
 gt. pluck Em half strum  pluck D 4 3 2 1 each eighth
 ```
 
@@ -548,7 +548,7 @@ gt. pluck Em half strum  pluck D 4 3 2 1 each eighth
 
 The loudness of one note only.
 
-```muse
+```musica
 C4 quarter  E4 quarter with f  G4 half
 ```
 
@@ -556,7 +556,7 @@ C4 quarter  E4 quarter with f  G4 half
 
 Soft. ppp is the softest. It stays until the next loudness word.
 
-```muse
+```musica
 p C4 half  E4 half
 ```
 
@@ -564,7 +564,7 @@ p C4 half  E4 half
 
 Neither soft nor loud. Without any loudness word, music is mf.
 
-```muse
+```musica
 mf C4 half  E4 half
 ```
 
@@ -572,7 +572,7 @@ mf C4 half  E4 half
 
 Loud. fff is the loudest. It stays until the next loudness word.
 
-```muse
+```musica
 f C4 half  E4 half
 ```
 
@@ -580,7 +580,7 @@ f C4 half  E4 half
 
 Slowly louder, until the next loudness word.
 
-```muse
+```musica
 p cresc C4 D4 E4 F4 each quarter
 ```
 
@@ -588,7 +588,7 @@ p cresc C4 D4 E4 F4 each quarter
 
 Slowly softer, until the next loudness word.
 
-```muse
+```musica
 f dim F4 E4 D4 C4 each quarter
 ```
 
@@ -596,7 +596,7 @@ f dim F4 E4 D4 C4 each quarter
 
 Joins this note to the next one, so they sound as one long note.
 
-```muse
+```musica
 C5 half tie  C5 half
 ```
 
@@ -604,7 +604,7 @@ C5 half tie  C5 half
 
 Repeats the note very fast. On strings it sounds like trembling.
 
-```muse
+```musica
 vi. A4 whole tremolo
 ```
 
@@ -612,7 +612,7 @@ vi. A4 whole tremolo
 
 Changes quickly between the note and the one above it.
 
-```muse
+```musica
 vi. A4 whole trill
 ```
 
@@ -620,7 +620,7 @@ vi. A4 whole trill
 
 Short, with a little silence after it.
 
-```muse
+```musica
 C5 D5 E5 F5 each quarter staccato
 ```
 
@@ -628,7 +628,7 @@ C5 D5 E5 F5 each quarter staccato
 
 Stronger than the notes around it.
 
-```muse
+```musica
 C5 quarter accent  D5 quarter  E5 half
 ```
 
@@ -636,7 +636,7 @@ C5 quarter accent  D5 quarter  E5 half
 
 Held for its full length.
 
-```muse
+```musica
 C5 half tenuto  E5 half tenuto
 ```
 
@@ -644,7 +644,7 @@ C5 half tenuto  E5 half tenuto
 
 Smooth, without a gap before the next note.
 
-```muse
+```musica
 C5 D5 E5 F5 each quarter legato
 ```
 
@@ -652,7 +652,7 @@ C5 D5 E5 F5 each quarter legato
 
 Plucked with a finger, on a violin and other bowed strings.
 
-```muse
+```musica
 vi. D4 F#4 A4 D5 each quarter pizzicato
 ```
 
@@ -660,7 +660,7 @@ vi. D4 F#4 A4 D5 each quarter pizzicato
 
 Played with the bow again, after plucked notes.
 
-```muse
+```musica
 vi. D4 half pizzicato  A4 half bowed
 ```
 
@@ -668,7 +668,7 @@ vi. D4 half pizzicato  A4 half bowed
 
 With a mute, which makes the sound softer and darker.
 
-```muse
+```musica
 tpt. C5 whole muted
 ```
 
@@ -676,7 +676,7 @@ tpt. C5 whole muted
 
 Waits on this note for longer than it is written.
 
-```muse
+```musica
 C5 half  G4 half hold
 ```
 
@@ -684,7 +684,7 @@ C5 half  G4 half hold
 
 The notes of a chord quickly one after the other, as on a guitar.
 
-```muse
+```musica
 gt. chord E2 B2 E3 G3 whole strum
 ```
 
@@ -692,7 +692,7 @@ gt. chord E2 B2 E3 G3 whole strum
 
 As long as four quarter notes. The letter w means the same.
 
-```muse
+```musica
 C4 whole
 ```
 
@@ -700,7 +700,7 @@ C4 whole
 
 As long as two quarter notes. The letter h means the same.
 
-```muse
+```musica
 C4 half  E4 half
 ```
 
@@ -708,7 +708,7 @@ C4 half  E4 half
 
 One beat in 4/4. The letter q means the same.
 
-```muse
+```musica
 C4 quarter  D4 quarter  E4 half
 ```
 
@@ -716,7 +716,7 @@ C4 quarter  D4 quarter  E4 half
 
 Half of a quarter note. The letter e means the same.
 
-```muse
+```musica
 C4 D4 E4 F4 G4 A4 B4 C5 each eighth
 ```
 
@@ -724,7 +724,7 @@ C4 D4 E4 F4 G4 A4 B4 C5 each eighth
 
 A quarter of a quarter note. The letter s means the same.
 
-```muse
+```musica
 C4 D4 E4 F4 each sixteenth  G4 half.
 ```
 
@@ -732,7 +732,7 @@ C4 D4 E4 F4 each sixteenth  G4 half.
 
 An eighth of a quarter note. The letter t means the same.
 
-```muse
+```musica
 C4 D4 E4 F4 G4 A4 B4 C5 each thirtysecond  G4 half.
 ```
 
@@ -740,7 +740,7 @@ C4 D4 E4 F4 G4 A4 B4 C5 each thirtysecond  G4 half.
 
 Moves a whole pattern higher or lower.
 
-```muse
+```musica
 Motif up perfectFifth  Motif down octave
 ```
 
@@ -748,7 +748,7 @@ Motif up perfectFifth  Motif down octave
 
 Plays a pattern backwards.
 
-```muse
+```musica
 Motif reversed  G4 half
 ```
 
@@ -756,7 +756,7 @@ Motif reversed  G4 half
 
 Turns a pattern upside down around a note.
 
-```muse
+```musica
 Motif mirrored D4  G4 half
 ```
 
@@ -764,7 +764,7 @@ Motif mirrored D4  G4 half
 
 Makes every note of a pattern longer.
 
-```muse
+```musica
 Motif stretched 2
 ```
 
@@ -772,7 +772,7 @@ Motif stretched 2
 
 A distance of 1 semitone, as from E to F.
 
-```muse
+```musica
 Around(minorSecond)
 ```
 
@@ -780,7 +780,7 @@ Around(minorSecond)
 
 A distance of 2 semitones, as from C to D.
 
-```muse
+```musica
 Around(majorSecond)
 ```
 
@@ -788,7 +788,7 @@ Around(majorSecond)
 
 A distance of 3 semitones, as from D to F. It makes a chord sound minor.
 
-```muse
+```musica
 Around(minorThird)
 ```
 
@@ -796,7 +796,7 @@ Around(minorThird)
 
 A distance of 4 semitones, as from C to E. It makes a chord sound major.
 
-```muse
+```musica
 Around(majorThird)
 ```
 
@@ -804,7 +804,7 @@ Around(majorThird)
 
 A distance of 5 semitones, as from C to F.
 
-```muse
+```musica
 Around(perfectFourth)
 ```
 
@@ -812,7 +812,7 @@ Around(perfectFourth)
 
 A distance of 7 semitones, as from C to G.
 
-```muse
+```musica
 Around(perfectFifth)
 ```
 
@@ -820,7 +820,7 @@ Around(perfectFifth)
 
 A distance of 8 semitones, as from E to C.
 
-```muse
+```musica
 Around(minorSixth)
 ```
 
@@ -828,7 +828,7 @@ Around(minorSixth)
 
 A distance of 9 semitones, as from C to A.
 
-```muse
+```musica
 Around(majorSixth)
 ```
 
@@ -836,7 +836,7 @@ Around(majorSixth)
 
 A distance of 10 semitones, as from D to C.
 
-```muse
+```musica
 Around(minorSeventh)
 ```
 
@@ -844,7 +844,7 @@ Around(minorSeventh)
 
 A distance of 11 semitones, as from C to B.
 
-```muse
+```musica
 Around(majorSeventh)
 ```
 
@@ -852,7 +852,7 @@ Around(majorSeventh)
 
 A distance of 12 semitones: the next note with the same name.
 
-```muse
+```musica
 Around(octave)
 ```
 
@@ -860,7 +860,7 @@ Around(octave)
 
 Moves a sound higher or lower by whole octaves.
 
-```muse
+```musica
 instrument Bells like Glockenspiel { octave -1 }
 ```
 
@@ -868,7 +868,7 @@ instrument Bells like Glockenspiel { octave -1 }
 
 Chooses who plays.
 
-```muse
+```musica
 play Motif on Piano
 ```
 
@@ -876,7 +876,7 @@ play Motif on Piano
 
 When this piece begins: at a measure or after some seconds.
 
-```muse
+```musica
 play Melody { start measure 3 }
 ```
 
@@ -884,7 +884,7 @@ play Melody { start measure 3 }
 
 Begins when another piece ends.
 
-```muse
+```musica
 play Melody { after Intro }
 ```
 
@@ -892,7 +892,7 @@ play Melody { after Intro }
 
 Where the sound comes from: left, right or center.
 
-```muse
+```musica
 use Violin as violin1 { pan left 30% }
 ```
 
@@ -900,7 +900,7 @@ use Violin as violin1 { pan left 30% }
 
 Where the sound comes from. The number says how far.
 
-```muse
+```musica
 use Violin as violin1 { pan right 40% }
 ```
 
@@ -908,7 +908,7 @@ use Violin as violin1 { pan right 40% }
 
 How loud a player or a piece is, next to the others. In a composition it can change, for one player or for everyone. Loud and soft playing is written with p, f and cresc.
 
-```muse
+```musica
 use Violin as vi { volume 80% }
 composition Song {
     at measure 2 vi. volume 40% to 80%
@@ -921,7 +921,7 @@ composition Song {
 
 The room around the players: none, small, hall or church. For one player, a percentage says how much of the room is heard: 0% is very near, 200% is far away. A player can also have a room of their own.
 
-```muse
+```musica
 use Flute as fl { room 200% }
 use Soprano as so2 { room church 80% }
 composition Song {
@@ -934,7 +934,7 @@ composition Song {
 
 The tone, as with the knobs of an amplifier. bass is for low sounds and treble for high ones, and middle is between them.
 
-```muse
+```musica
 use Cello as cello1 { bass down 30%  treble up 20% }
 ```
 
@@ -942,7 +942,7 @@ use Cello as cello1 { bass down 30%  treble up 20% }
 
 The tone between bass and treble, where most voices are.
 
-```muse
+```musica
 play Melody { middle up 20% }
 ```
 
@@ -950,7 +950,7 @@ play Melody { middle up 20% }
 
 Brings the loud and the soft notes of a player closer to each other, so that no note is lost.
 
-```muse
+```musica
 use Guitar as guitar1 { even 40% }
 ```
 
@@ -958,7 +958,7 @@ use Guitar as guitar1 { even 40% }
 
 How loud this instrument or layer is.
 
-```muse
+```musica
 instrument SoftPiano like Piano { volume 60% }
 ```
 
@@ -966,7 +966,7 @@ instrument SoftPiano like Piano { volume 60% }
 
 Repeats a piece until a time is full, but only complete times.
 
-```muse
+```musica
 play Melody { for 30 seconds }
 ```
 
@@ -974,7 +974,7 @@ play Melody { for 30 seconds }
 
 Stops exactly at the time, also in the middle of the music.
 
-```muse
+```musica
 play Melody { for 30 seconds cut }
 ```
 
@@ -982,7 +982,7 @@ play Melody { for 30 seconds cut }
 
 A time that does not depend on the tempo.
 
-```muse
+```musica
 play Melody { start 2.5 seconds }
 ```
 
@@ -990,7 +990,7 @@ play Melody { start 2.5 seconds }
 
 With tempo after it: this piece keeps its own tempo.
 
-```muse
+```musica
 play Melody { own tempo }
 ```
 
@@ -998,7 +998,7 @@ play Melody { own tempo }
 
 Grows slowly out of silence, or back into it. It can stand in play, in main and in a composition.
 
-```muse
+```musica
 play Melody { fade in 3 seconds }
 ```
 
@@ -1006,7 +1006,7 @@ play Melody { fade in 3 seconds }
 
 The lowest and the highest note.
 
-```muse
+```musica
 instrument MyFlute like Flute { range C4 to C7 }
 ```
 
@@ -1014,7 +1014,7 @@ instrument MyFlute like Flute { range C4 to C7 }
 
 The sign at the start of the printed line: treble, bass, alto, tenor or percussion.
 
-```muse
+```musica
 instrument LowFlute like Flute { clef bass }
 ```
 
@@ -1022,15 +1022,15 @@ instrument LowFlute like Flute { clef bass }
 
 For instruments that are printed higher or lower than they sound.
 
-```muse
+```musica
 instrument HornInF like Horn { written up P5 }
 ```
 
 ## kind
 
-How one person plays it. Muse uses this for its warnings: fretted, keyboard, bowed, wind, drums or fixed.
+How one person plays it. Musica uses this for its warnings: fretted, keyboard, bowed, wind, drums or fixed.
 
-```muse
+```musica
 instrument Lute {
     kind fretted
     strings E2 A2 D3 G3 B3 E4
@@ -1042,7 +1042,7 @@ instrument Lute {
 
 The open strings, from the thickest to the thinnest.
 
-```muse
+```musica
 instrument LowGuitar like Guitar { strings D2 A2 D3 G3 B3 E4 }
 ```
 
@@ -1050,7 +1050,7 @@ instrument LowGuitar like Guitar { strings D2 A2 D3 G3 B3 E4 }
 
 How many frets the neck has.
 
-```muse
+```musica
 instrument ShortGuitar like Guitar { frets 12 }
 ```
 
@@ -1058,7 +1058,7 @@ instrument ShortGuitar like Guitar { frets 12 }
 
 The names of the drums that this instrument has.
 
-```muse
+```musica
 instrument SmallKit like DrumKit { names kick snare hihat }
 ```
 
@@ -1066,7 +1066,7 @@ instrument SmallKit like DrumKit { names kick snare hihat }
 
 The simple built-in sound: struck, plucked, bowed, blown, reed, brass, organ, voice or drums.
 
-```muse
+```musica
 instrument Toy { tone plucked }
 ```
 
@@ -1074,7 +1074,7 @@ instrument Toy { tone plucked }
 
 The number of the sound in other music programs, from 1 to 128. In an SF2 file it chooses the instrument.
 
-```muse
+```musica
 instrument Toy { tone plucked  midi 25 }
 ```
 
@@ -1082,7 +1082,7 @@ instrument Toy { tone plucked  midi 25 }
 
 A sound file of your own: SFZ, SF2 or SF3. It lies in the folder of the piece.
 
-```muse
+```musica
 instrument MyPiano like Piano { sound "sounds/my-piano.sfz" }
 ```
 
@@ -1090,7 +1090,7 @@ instrument MyPiano like Piano { sound "sounds/my-piano.sfz" }
 
 A sound file for one way of playing.
 
-```muse
+```musica
 instrument MyViolin like Violin { technique pizzicato "sounds/plucked.sfz" }
 ```
 
@@ -1098,7 +1098,7 @@ instrument MyViolin like Violin { technique pizzicato "sounds/plucked.sfz" }
 
 When a layer plays: from one loudness to another.
 
-```muse
+```musica
 instrument Growing {
     layer Flute { loudness ppp to mp }
     layer Trumpet { loudness mf to fff }
@@ -1109,7 +1109,7 @@ instrument Growing {
 
 Who wrote the music.
 
-```muse
+```musica
 credits { composer "Clara Schumann" }
 ```
 
@@ -1117,7 +1117,7 @@ credits { composer "Clara Schumann" }
 
 Who wrote the sung words.
 
-```muse
+```musica
 credits { words "Emily Dickinson" }
 ```
 
@@ -1125,7 +1125,7 @@ credits { words "Emily Dickinson" }
 
 Who finished the work of someone else.
 
-```muse
+```musica
 credits { completed "F. X. Suessmayr" }
 ```
 
@@ -1133,7 +1133,7 @@ credits { completed "F. X. Suessmayr" }
 
 Who changed the piece for other players.
 
-```muse
+```musica
 credits { arranger "Your Name" }
 ```
 
@@ -1141,7 +1141,7 @@ credits { arranger "Your Name" }
 
 The edition or file that this was copied from.
 
-```muse
+```musica
 credits {
     based on "An old edition" { publisher "Mutopia" }
 }
@@ -1151,7 +1151,7 @@ credits {
 
 Who prepared the printed edition.
 
-```muse
+```musica
 credits { editor "Your Name" }
 ```
 
@@ -1159,7 +1159,7 @@ credits { editor "Your Name" }
 
 Who typed the printed edition.
 
-```muse
+```musica
 credits { typesetter "Your Name" }
 ```
 
@@ -1167,7 +1167,7 @@ credits { typesetter "Your Name" }
 
 Who published the edition.
 
-```muse
+```musica
 credits { publisher "Mutopia" }
 ```
 
@@ -1175,7 +1175,7 @@ credits { publisher "Mutopia" }
 
 Where the music was found.
 
-```muse
+```musica
 credits { source "A book in the library" }
 ```
 
@@ -1183,7 +1183,7 @@ credits { source "A book in the library" }
 
 Where it can be found on the internet.
 
-```muse
+```musica
 credits { address "https://www.mutopiaproject.org" }
 ```
 
@@ -1191,7 +1191,7 @@ credits { address "https://www.mutopiaproject.org" }
 
 What others may do with the piece.
 
-```muse
+```musica
 credits { license "CC BY 4.0" }
 ```
 
@@ -1199,7 +1199,7 @@ credits { license "CC BY 4.0" }
 
 What you changed.
 
-```muse
+```musica
 credits { changes "Shorter ending" }
 ```
 
@@ -1207,7 +1207,7 @@ credits { changes "Shorter ending" }
 
 Anything else that people should know.
 
-```muse
+```musica
 credits { remark "For my sister" }
 ```
 
@@ -1215,7 +1215,7 @@ credits { remark "For my sister" }
 
 Comes after based: the edition or file that this was copied from.
 
-```muse
+```musica
 credits {
     based on "An old edition" { publisher "Mutopia" }
 }
@@ -1225,7 +1225,7 @@ credits {
 
 Printed higher or lower than it sounds. After it comes the distance.
 
-```muse
+```musica
 instrument HornInF like Horn { written up P5 }
 ```
 
@@ -1233,7 +1233,7 @@ instrument HornInF like Horn { written up P5 }
 
 One of the simple built-in sounds, for when there is no recording.
 
-```muse
+```musica
 instrument Toy { tone plucked }
 ```
 
@@ -1241,7 +1241,7 @@ instrument Toy { tone plucked }
 
 A kind of instrument, and also one of the simple built-in sounds.
 
-```muse
+```musica
 instrument MyViola like Viola { tone bowed }
 ```
 
@@ -1249,7 +1249,7 @@ instrument MyViola like Viola { tone bowed }
 
 How one person plays it. A wind instrument has one note at a time. Fixed means that it only has its own notes, like a harp.
 
-```muse
+```musica
 instrument MyOboe like Oboe { kind wind }
 ```
 
@@ -1257,7 +1257,7 @@ instrument MyOboe like Oboe { kind wind }
 
 The sign at the start of the printed line.
 
-```muse
+```musica
 instrument LowFlute like Flute { clef bass }
 ```
 
@@ -1265,7 +1265,7 @@ instrument LowFlute like Flute { clef bass }
 
 A sound that you design yourself, from waves and filters. It needs at least one wave.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1279,7 +1279,7 @@ instrument Pad {
 
 One wave of the sound: sine, triangle, saw, square or noise. The percentage says how strong it is next to the others.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw 100%
@@ -1292,7 +1292,7 @@ instrument Pad {
 
 The softest and purest wave, like a whistle.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave sine
@@ -1304,7 +1304,7 @@ instrument Pad {
 
 A soft wave, a little brighter than sine, like a simple flute.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave triangle
@@ -1316,7 +1316,7 @@ instrument Pad {
 
 A bright, full wave. With a lowpass it is good for strings, brass and bass.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1329,7 +1329,7 @@ instrument Pad {
 
 A hollow wave, like a clarinet or an old computer game.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave square
@@ -1341,7 +1341,7 @@ instrument Pad {
 
 A wave without a pitch, like wind or breath.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave sine
@@ -1354,7 +1354,7 @@ instrument Pad {
 
 Moves this wave up or down by octaves.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1367,7 +1367,7 @@ instrument Pad {
 
 Makes a wave wider: it sounds twice, a little lower on the left and a little higher on the right.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw detune 8 cents
@@ -1379,7 +1379,7 @@ instrument Pad {
 
 How long a note takes until it is loudest.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1392,7 +1392,7 @@ instrument Pad {
 
 How long it takes from the loudest moment to the loudness of sustain.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1405,7 +1405,7 @@ instrument Pad {
 
 How loud a held note stays. With 0% it dies away, like a plucked string.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1418,7 +1418,7 @@ instrument Pad {
 
 How long a note takes to die away after its end.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1431,7 +1431,7 @@ instrument Pad {
 
 Takes away what is above this frequency, so the sound gets darker.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1444,7 +1444,7 @@ instrument Pad {
 
 Takes away what is below this frequency, so the sound gets thinner.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1457,7 +1457,7 @@ instrument Pad {
 
 Makes the sound stronger just at the frequency of a filter. At 100% it almost whistles.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1470,7 +1470,7 @@ instrument Pad {
 
 Moves the pitch up and down: how many times in a second, and how far.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1483,7 +1483,7 @@ instrument Pad {
 
 Hertz: how many times something moves in a second. The note A4 is 440 Hz. For large numbers there is kHz.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1496,7 +1496,7 @@ instrument Pad {
 
 Milliseconds. 1000 ms are one second.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw
@@ -1509,7 +1509,7 @@ instrument Pad {
 
 A very small distance between pitches. 100 cents are one semitone.
 
-```muse
+```musica
 instrument Pad {
     synth {
         wave saw detune 8 cents
@@ -1521,7 +1521,7 @@ instrument Pad {
 
 Changes how a player, a piece or everything sounds, in the order in which you write it. It can stand in `use`, in `play` and in `main`.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { highpass 80 Hz  delay eighth 35% }
 }
@@ -1531,7 +1531,7 @@ use Violin as violin1 {
 
 Takes away what is above this frequency, so the sound gets darker.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { lowpass 1200 Hz sharp 30% }
 }
@@ -1541,7 +1541,7 @@ use Violin as violin1 {
 
 Takes away what is below this frequency, such as rumbling.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { highpass 80 Hz }
 }
@@ -1551,7 +1551,7 @@ use Violin as violin1 {
 
 Makes the sound louder around a frequency, or softer with a minus.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { boost 300 Hz -4 dB }
 }
@@ -1561,7 +1561,7 @@ use Violin as violin1 {
 
 Turns down what is louder than this, so loud and soft come closer. 0 dB is the loudest a sound file can be.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { compressor -18 dB ratio 4 gain 3 dB }
 }
@@ -1571,7 +1571,7 @@ use Violin as violin1 {
 
 How strongly a compressor works. With 4, what is 4 dB too loud becomes 1 dB too loud.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { compressor -18 dB ratio 4 }
 }
@@ -1581,7 +1581,7 @@ use Violin as violin1 {
 
 How fast a compressor turns the sound down, and how fast it comes back.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { compressor -18 dB attack 10 ms release 120 ms }
 }
@@ -1591,7 +1591,7 @@ use Violin as violin1 {
 
 Makes the sound louder after a compressor.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { compressor -18 dB ratio 4 gain 6 dB }
 }
@@ -1601,7 +1601,7 @@ use Violin as violin1 {
 
 The rough sound of an amplifier that is turned up too far.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { distortion 30% }
 }
@@ -1611,7 +1611,7 @@ use Violin as violin1 {
 
 Makes one player sound like several who are never quite together.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { chorus 30% }
 }
@@ -1621,7 +1621,7 @@ use Violin as violin1 {
 
 Echoes: after which time, and how loud. A note length follows the tempo.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { delay eighth 35% feedback 40% }
 }
@@ -1631,7 +1631,7 @@ use Violin as violin1 {
 
 How much of each echo comes back again. With 0% there is one echo.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { delay 250 ms 35% feedback 50% }
 }
@@ -1641,7 +1641,7 @@ use Violin as violin1 {
 
 Makes the sound stronger just at the frequency of a filter.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { lowpass 800 Hz sharp 60% }
 }
@@ -1651,7 +1651,7 @@ use Violin as violin1 {
 
 Hertz: how many times something moves in a second. The note A4 is 440 Hz. For large numbers there is kHz.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { lowpass 2 kHz  highpass 80 Hz }
 }
@@ -1661,7 +1661,7 @@ use Violin as violin1 {
 
 Decibels: 6 dB more is twice the size of the sound wave, and 10 dB more sounds about twice as loud.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { boost 2000 Hz 4 dB }
 }
@@ -1671,7 +1671,7 @@ use Violin as violin1 {
 
 Milliseconds. 1000 ms are one second.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { delay 250 ms 35% }
 }
@@ -1679,9 +1679,9 @@ use Violin as violin1 {
 
 ## plugin
 
-Plays the notes with a CLAP plugin of this computer, in place of the sounds of Muse. The name and its settings stand in quotes. You allow a plugin once, with `muse plugins allow`. On a computer without it, the instrument keeps its usual sound.
+Plays the notes with a CLAP plugin of this computer, in place of the sounds of Musica. The name and its settings stand in quotes. You allow a plugin once, with `musica plugins allow`. On a computer without it, the instrument keeps its usual sound.
 
-```muse
+```musica
 instrument Lead like Piano {
     plugin "Surge XT" { "Filter 1 Cutoff" 40% }
 }
@@ -1689,9 +1689,9 @@ instrument Lead like Piano {
 
 ## plugin in effects
 
-Sends the sound through a CLAP plugin of this computer. You allow a plugin once, with `muse plugins allow`. On a computer without it, this effect is left out.
+Sends the sound through a CLAP plugin of this computer. You allow a plugin once, with `musica plugins allow`. On a computer without it, this effect is left out.
 
-```muse
+```musica
 use Violin as violin1 {
     effects { plugin "My Reverb" { "Mix" 30% } }
 }

@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strconv"
 
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/timing"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/timing"
 )
 
 // feel is what players add to the written notes. The zero value adds nothing.

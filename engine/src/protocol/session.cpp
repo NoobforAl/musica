@@ -16,7 +16,7 @@
 #include "plugins/plugin.h"
 #include "schedule/renderer.h"
 
-namespace muse::protocol {
+namespace musica::protocol {
 
 namespace {
 
@@ -178,7 +178,7 @@ int serve(std::istream& in, std::ostream& out, const std::string& engineVersion)
             session.say({{"type", "error"}, {"message", error.what()}, {"fatal", false}});
         }
     }
-    return 0; // muse has gone
+    return 0; // musica has gone
 }
 
-} // namespace muse::protocol
+} // namespace musica::protocol

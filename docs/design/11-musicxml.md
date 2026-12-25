@@ -1,6 +1,6 @@
 # 11. MusicXML
 
-MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and Verovio. It is an **import and export format, not the internal format**.
+MusicXML is how Musica exchanges sheet music with MuseScore, Dorico, Sibelius and Verovio. It is an **import and export format, not the internal format**.
 
 ## Status
 
@@ -11,11 +11,11 @@ MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and 
 
 **[Decision]** Export 4.0 `score-partwise`. Import 3.x and 4.0, both plain and compressed. Never export timewise.
 
-**Built** on 2026-12-24: `muse export musicxml`, `muse score` and `muse import`. What is left is in [open checks](../open-checks.md#left-for-later-in-sheet-music).
+**Built** on 2026-12-24: `musica export musicxml`, `musica score` and `musica import`. What is left is in [open checks](../open-checks.md#left-for-later-in-sheet-music).
 
 ## Why not use it internally?
 
-| Muse needs | MusicXML |
+| Musica needs | MusicXML |
 |---|---|
 | Parameterised patterns | None |
 | Arrangements of pieces with different tempos | None |
@@ -36,14 +36,14 @@ MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and 
 
 **[Fact]** `go-muse/musicxml` describes itself as pre-1.0, developed with substantial AI assistance, and advises evaluation before production use. It [passed the W3C suite](../phase1/experiments.md#go-musemusicxml-022) in our test on 2026-12-24. Because it is young, it only checks our files. It is unrelated to this project despite its name, and is one more example of the naming problem.
 
-## How Muse maps to MusicXML
+## How Musica maps to MusicXML
 
-| Muse | MusicXML | Note |
+| Musica | MusicXML | Note |
 |---|---|---|
 | Piece | `score-partwise` | |
 | Part | `part` and `score-part` | |
 | Bar | `measure` | A pickup uses `implicit="yes"` |
-| View | Always written `score-partwise` | Muse's own view does not matter |
+| View | Always written `score-partwise` | Musica's own view does not matter |
 | `C#4` | `step` C, `alter` 1, `octave` 4 | Spelling is kept |
 | Sharps and flats to print | `accidental` | **Required.** Verovio does not work it out from `alter`; without it, C# is printed as C |
 | Beams | `beam` | Also required. Group within a beat |
@@ -62,11 +62,11 @@ MusicXML is how Muse exchanges sheet music with MuseScore, Dorico, Sibelius and 
 | Credits | `identification`: `creator`, `rights`, `source`, `relation` | The rest in `miscellaneous` |
 | `gate`, `sound` | `attack` and `release` where possible | Often ignored by other programs |
 
-**Lost on export:** pattern names and parameters (the notes are kept), arrangements, clips, layers, gain and pan. Muse lists these in its export report.
+**Lost on export:** pattern names and parameters (the notes are kept), arrangements, clips, layers, gain and pan. Musica lists these in its export report.
 
 ### Time
 
-MusicXML durations are integers, counted in `divisions` per quarter note. Muse uses exact fractions.
+MusicXML durations are integers, counted in `divisions` per quarter note. Musica uses exact fractions.
 
 1. Collect the denominators of all durations in the part.
 2. Use their least common multiple to choose one `divisions` value for the whole part. The specification recommends a single value for compatibility.
@@ -76,9 +76,9 @@ Example: sixteenths, triplet eighths and septuplet eighths in one part need 4, 3
 
 ### Transposition
 
-`transpose` states what to add to the **written** pitch to reach the **sounding** pitch. Muse source holds sounding pitch, so export does the reverse: write the transposed note and declare the way back.
+`transpose` states what to add to the **written** pitch to reach the **sounding** pitch. Musica source holds sounding pitch, so export does the reverse: write the transposed note and declare the way back.
 
-| Instrument | Muse source | Written | `transpose` |
+| Instrument | Musica source | Written | `transpose` |
 |---|---|---|---|
 | B♭ clarinet | Bb4 | C5 | `diatonic` −1, `chromatic` −2 |
 | Guitar | E2 | E3 | `chromatic` 0, `octave-change` −1 |
@@ -87,7 +87,7 @@ Key signatures must be transposed too.
 
 ## Import
 
-Import produces **readable Muse source**, not only an IR.
+Import produces **readable Musica source**, not only an IR.
 
 1. Accept `.musicxml`, `.xml` and `.mxl`. An `.mxl` is a zip whose `META-INF/container.xml` names the main file.
 2. Turn off external entities, and limit size and nesting.
@@ -101,7 +101,7 @@ Imported files often have bars of the wrong length. Import must continue, flag t
 
 ## What survives a round trip
 
-Muse → MusicXML → Muse gives the same music for all examples: notes with their spelling, lengths, tuplets, ties, chords, layers, meters, keys, tempos, loudness, articulations, repeats with endings, sung text, sections and credits.
+Musica → MusicXML → Musica gives the same music for all examples: notes with their spelling, lengths, tuplets, ties, chords, layers, meters, keys, tempos, loudness, articulations, repeats with endings, sung text, sections and credits.
 
 Through MIDI, only what is heard survives: which keys are pressed, when, for how long and how hard. Spelling, layers and repeats are guessed or written out.
 
@@ -113,7 +113,7 @@ Through MIDI, only what is heard survives: which keys are pressed, when, for how
 
 ## The handwritten page
 
-`muse score --handwritten`, and the first view in the editor, draw the page with the fonts Petaluma and Petaluma Script. Then `internal/engrave/hand.go` makes it uneven, as a pen does: lines are not quite straight, beams differ in thickness, and note heads and signs are turned and moved a little. The same shape always gets the same unevenness.
+`musica score --handwritten`, and the first view in the editor, draw the page with the fonts Petaluma and Petaluma Script. Then `internal/engrave/hand.go` makes it uneven, as a pen does: lines are not quite straight, beams differ in thickness, and note heads and signs are turned and moved a little. The same shape always gets the same unevenness.
 
 ## Interoperability
 
@@ -121,7 +121,7 @@ User reports describe text and page-size changes in MuseScore round trips, tuple
 
 - Export **no layout** beyond breaks the user asked for. Let the receiving program lay out the page.
 - Test in at least MuseScore and Verovio for every release, and in Dorico and Sibelius when possible.
-- Do not promise a perfect round trip through another program. Promise it only for Muse → MusicXML → Muse, for a listed subset.
+- Do not promise a perfect round trip through another program. Promise it only for Musica → MusicXML → Musica, for a listed subset.
 
 **[Fact]** Verovio reads `.mxl` files only in simple single-file form, so pass it uncompressed XML.
 
@@ -130,7 +130,7 @@ User reports describe text and page-size changes in MuseScore round trips, tuple
 | Test | Pass condition |
 |---|---|
 | Schema | Every exported file validates against the 4.0 XSD |
-| Round trip | Muse → XML → Muse gives the same notes, spelling, rhythm, voices, ties and dynamics |
+| Round trip | Musica → XML → Musica gives the same notes, spelling, rhythm, voices, ties and dynamics |
 | W3C suite | No crashes; expected results recorded for each file |
 | Cross-check | music21 reads the same pitches and durations |
 | Visual | Verovio SVGs reviewed by a person when they change |

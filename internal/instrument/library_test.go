@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/theory"
+	"musicalang/internal/theory"
 )
 
 func TestLibrary(t *testing.T) {

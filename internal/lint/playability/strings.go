@@ -3,7 +3,7 @@ package playability
 import (
 	"math"
 
-	"muselang/internal/instrument"
+	"musicalang/internal/instrument"
 )
 
 // Neck is an instrument with strings.

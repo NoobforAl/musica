@@ -4,7 +4,7 @@
 #include <array>
 #include <cstddef>
 
-namespace muse::effects {
+namespace musica::effects {
 
 // One filter for left and right.
 class Filter {
@@ -60,4 +60,4 @@ private:
     double gain_ = 0; // decibels
 };
 
-} // namespace muse::effects
+} // namespace musica::effects

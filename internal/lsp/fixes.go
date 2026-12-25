@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/theory"
+	"musicalang/internal/diag"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/theory"
 )
 
 var range101 = regexp.MustCompile(`^The (lowest|highest) note is `)
@@ -18,7 +18,7 @@ func (s *server) fixes(f *file, found []diagnostic) []codeAction {
 	out := []codeAction{}
 	src := source.New(f.name, f.text)
 	for _, d := range found {
-		if d.Source != "muse" {
+		if d.Source != "musica" {
 			continue
 		}
 		span := source.Span{Start: offset(src, d.Range.Start), End: offset(src, d.Range.End)}

@@ -1,5 +1,5 @@
-// Package library holds the instruments and ensembles that come with Muse. They are written
-// in Muse, in the same way as anybody's own instruments.
+// Package library holds the instruments and ensembles that come with Musica. They are written
+// in Musica, in the same way as anybody's own instruments.
 package library
 
 import "embed"

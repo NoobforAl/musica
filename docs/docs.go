@@ -32,7 +32,7 @@ var mistakes string
 type Mistake struct {
 	Code   string
 	Source string
-	Right  string // corrected, or empty if Muse corrects it by itself
+	Right  string // corrected, or empty if Musica corrects it by itself
 }
 
 var examples = sync.OnceValue(func() (all []Mistake) {

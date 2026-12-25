@@ -23,7 +23,7 @@ import (
 //go:embed catalog.json
 var catalogJSON []byte
 
-// Catalog lists the recorded instruments that Muse knows. Every file has a fixed version
+// Catalog lists the recorded instruments that Musica knows. Every file has a fixed version
 // and a SHA-256 sum, so what is downloaded is what was tested.
 type Catalog struct {
 	Sources     map[string]Source     `json:"sources"`
@@ -37,7 +37,7 @@ type Source struct {
 	Licence string `json:"licence"`
 	Page    string `json:"page"`
 	Files   string `json:"files"`             // address of the folder with the files
-	Changes string `json:"changes,omitempty"` // what Muse does differently
+	Changes string `json:"changes,omitempty"` // what Musica does differently
 }
 
 // Instrument is one recorded instrument.
@@ -55,7 +55,7 @@ type File struct {
 	Path   string `json:"path"`
 	Size   int64  `json:"size"`
 	SHA256 string `json:"sha256"`
-	Text   string `json:"text,omitempty"` // the content, for small files that Muse brings itself
+	Text   string `json:"text,omitempty"` // the content, for small files that Musica brings itself
 
 	// For a file inside a zip file: only this part of it is downloaded.
 	Zip    string `json:"zip,omitempty"`
@@ -78,7 +78,7 @@ func (f File) download() int64 {
 	return f.Size
 }
 
-// Load returns the catalog that is part of Muse.
+// Load returns the catalog that is part of Musica.
 func Load() *Catalog {
 	c := &Catalog{}
 	if err := json.Unmarshal(catalogJSON, c); err != nil {
@@ -101,13 +101,23 @@ func (c *Catalog) Names() []string {
 	return out
 }
 
-// Folder is where sounds are kept. MUSE_SOUNDS changes it.
+// Folder is where sounds are kept. MUSICA_SOUNDS changes it.
 func Folder() (string, error) {
-	if f := os.Getenv("MUSE_SOUNDS"); f != "" {
+	if f := os.Getenv("MUSICA_SOUNDS"); f != "" {
 		return filepath.Abs(f)
 	}
 	base, err := os.UserCacheDir()
-	return filepath.Join(base, "muse", "sounds"), err
+	folder := filepath.Join(base, "musica", "sounds")
+	// Musica was called Muse. Sounds that were downloaded then do not need a second download.
+	if old := filepath.Join(base, "muse", "sounds"); !isFolder(folder) && isFolder(old) {
+		folder = old
+	}
+	return folder, err
+}
+
+func isFolder(name string) bool {
+	info, err := os.Stat(name)
+	return err == nil && info.IsDir()
 }
 
 func (i Instrument) place(folder, path string) string {
@@ -122,7 +132,7 @@ func (c *Catalog) Missing(folder, name string) []File {
 
 func (i Instrument) missing(folder string, files []File) (out []File) {
 	for _, f := range files {
-		if f.Text != "" { // Muse brings these itself, and gives them to the engine
+		if f.Text != "" { // Musica brings these itself, and gives them to the engine
 			continue
 		}
 		if info, err := os.Stat(i.place(folder, f.Path)); err != nil || info.Size() != f.Size {

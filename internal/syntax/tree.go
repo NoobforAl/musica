@@ -1,6 +1,6 @@
 package syntax
 
-import "muselang/internal/source"
+import "musicalang/internal/source"
 
 // The tree keeps what was written, without judging it: names and lengths are checked by
 // package sema. Comments and spacing stay in File.Tokens, which the formatter uses.

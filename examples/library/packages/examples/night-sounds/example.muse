@@ -1,4 +1,4 @@
-// Shows the package. To hear it, run: muse play example.muse
+// Shows the package. To hear it, run: musica play example.muse
 use "night-sounds" as lib
 use NightPad as pad
 use NightBell as bell

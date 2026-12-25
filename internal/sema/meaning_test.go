@@ -11,12 +11,12 @@ import (
 	"testing"
 	"time"
 
-	"muselang/internal/diag"
-	"muselang/internal/format"
-	"muselang/internal/ir"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/format"
+	"musicalang/internal/ir"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/timing"
 )
 
 var update = flag.Bool("update", false, "write the golden files again")
@@ -358,7 +358,7 @@ func TestFormat(t *testing.T) {
 	for name, text := range files(t) {
 		checkFormat(t, name, text)
 		if got := format.File(syntax.Parse(source.New(name, text), &diag.List{})); got != text {
-			t.Errorf("%s is not laid out as muse fmt does it", name)
+			t.Errorf("%s is not laid out as musica fmt does it", name)
 		}
 	}
 	const messy = "\n\ncomposition A{ // first\n\n\ninstrument Piano\n\tmeasure 1 {C4 whole}\n\n\n\nmeasure 2 { C4   whole\n}}"

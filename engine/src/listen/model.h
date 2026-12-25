@@ -7,7 +7,7 @@
 
 #include "listen/notes.h"
 
-namespace muse::listen {
+namespace musica::listen {
 
 class Model {
 public:
@@ -25,4 +25,4 @@ private:
     std::unique_ptr<Runtime> runtime_;
 };
 
-} // namespace muse::listen
+} // namespace musica::listen

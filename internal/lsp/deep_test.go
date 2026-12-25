@@ -31,13 +31,13 @@ func TestDeep(t *testing.T) {
 		Styles []styleName
 		Usual  string
 	}
-	e.ask("muse/styles", object{"textDocument": object{"uri": song}}, &names)
+	e.ask("musica/styles", object{"textDocument": object{"uri": song}}, &names)
 	if len(names.Styles) < 8 || names.Usual != "general" || names.Styles[0].About == "" {
 		t.Errorf("%+v", names)
 	}
 
 	var got deepAnswer
-	e.ask("muse/deep", object{"textDocument": object{"uri": song}}, &got)
+	e.ask("musica/deep", object{"textDocument": object{"uri": song}}, &got)
 	if got.Version != 1 || got.Style != "general" || len(got.Files) != 2 || !strings.Contains(strings.Join(got.Files, " "), basic) {
 		t.Errorf("version %d, style %s, files %v", got.Version, got.Style, got.Files)
 	}
@@ -63,7 +63,7 @@ func TestDeep(t *testing.T) {
 	// Findings are notes, with their places, and the style decides which ones there are.
 	leaps := "composition L {\n    instrument Violin\n    measure 1 { C4 quarter A5 quarter C5 quarter B5 quarter }\n    measure 2 { C5 whole }\n}\n"
 	jumps := e.open(filepath.Join(folder, "leaps.muse"), leaps)
-	e.ask("muse/deep", object{"textDocument": object{"uri": jumps}, "style": "jazz"}, &got)
+	e.ask("musica/deep", object{"textDocument": object{"uri": jumps}, "style": "jazz"}, &got)
 	if got.Style != "jazz" || len(got.Findings) == 0 {
 		t.Fatalf("%s: %+v", got.Style, got.Findings)
 	}
@@ -75,7 +75,7 @@ func TestDeep(t *testing.T) {
 
 	refused := func(params object, want string) {
 		t.Helper()
-		if p := e.try("muse/deep", params, nil); p == nil || !strings.Contains(p.Message, want) {
+		if p := e.try("musica/deep", params, nil); p == nil || !strings.Contains(p.Message, want) {
 			t.Errorf("%+v, not %s", p, want)
 		}
 	}
@@ -96,11 +96,11 @@ func TestDeepStops(t *testing.T) {
 	}
 	b.WriteString("}\n")
 	long := e.open(filepath.Join(folder, "long.muse"), numbered(b.String()))
-	e.ask("muse/music", object{"textDocument": object{"uri": long}}, nil)
+	e.ask("musica/music", object{"textDocument": object{"uri": long}}, nil)
 	send := func() json.RawMessage {
 		e.id++
 		id := json.RawMessage(fmt.Sprint(e.id))
-		e.c.write(&message{ID: id, Method: "muse/deep", Params: encode(object{"textDocument": object{"uri": long}})})
+		e.c.write(&message{ID: id, Method: "musica/deep", Params: encode(object{"textDocument": object{"uri": long}})})
 		return id
 	}
 	early := map[string]*message{} // both are stopped, so the answers come in any order
@@ -121,7 +121,7 @@ func TestDeepStops(t *testing.T) {
 		}
 	}
 	var got deepAnswer
-	e.ask("muse/deep", object{"textDocument": object{"uri": long}}, &got)
+	e.ask("musica/deep", object{"textDocument": object{"uri": long}}, &got)
 	if len(got.Pieces) != 1 || len(got.Pieces[0].Tension) != 6000 {
 		t.Error("the check after a stopped one is not complete")
 	}

@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"muselang/internal/engine"
-	"muselang/internal/plan"
+	"musicalang/internal/engine"
+	"musicalang/internal/plan"
 )
 
 // PlayerFile is the sound file of one player alone.

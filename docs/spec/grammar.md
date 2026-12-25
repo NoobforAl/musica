@@ -1,10 +1,10 @@
 # Grammar
 
-How Muse is written. **Draft:** the phase 1 user test may change it. Every word is explained in [keywords](keywords.md), exact rules are in [meaning](meaning.md), and the [examples](../../examples/README.md) show it in use.
+How Musica is written. **Draft:** the phase 1 user test may change it. Every word is explained in [keywords](keywords.md), exact rules are in [meaning](meaning.md), and the [examples](../../examples/README.md) show it in use.
 
 ## The idea
 
-```muse
+```musica
 use Violin as vi
 use Cello as vc
 
@@ -61,7 +61,7 @@ flowchart TD
 4. **Notes with no length** share what is left of the measure equally: in 4/4, `C4 C4 G4 half` is quarter, quarter, half.
 5. **`{ }` with a length** shares that length: `{ C5 D5 E5 } quarter` is a triplet.
 
-Each instrument must fill the measure exactly, or play nothing in it. If not, Muse names the measure and the instrument.
+Each instrument must fill the measure exactly, or play nothing in it. If not, Musica names the measure and the instrument.
 
 Sharing must give an ordinary length. Three notes alone in a 4/4 measure are an error, because usually one was forgotten.
 
@@ -71,12 +71,12 @@ Sharing must give an ordinary length. Three notes alone in a 4/4 measure are an 
 - Spaces after the dot are allowed, to line up columns.
 - In a measure, all lines start together. A second line for the same player needs `then` (after the line above) or `also` (at the same time, such as a left hand).
 - One line has one player.
-- A `part` can hold notes without `measure`. They follow each other and Muse counts the measures, so every note needs a length.
+- A `part` can hold notes without `measure`. They follow each other and Musica counts the measures, so every note needs a length.
 - With `instrument Piano` in the composition, or inside a `part`, no short name is needed.
 
 ### Naming players
 
-```muse
+```musica
 use Violin as violin1 { label "Violin I"   pan left 30%  volume 90% }
 use Violin as violin2 { label "Violin II" }
 ```
@@ -85,7 +85,7 @@ use Violin as violin2 { label "Violin II" }
 
 ## By measure or by part?
 
-Both describe the same music, and Muse can turn one into the other. See [views](../design/12-views-and-model.md).
+Both describe the same music, and Musica can turn one into the other. See [views](../design/12-views-and-model.md).
 
 | By measure: what sounds together | By part: one player's line |
 |---|---|
@@ -110,11 +110,11 @@ If several cover a note, the one that started last wins. See the [exact rules](.
 - Letters or Do Re Mi, mixed freely: `vi.E5` and `vi.Mi5` are the same note.
 - `#` is sharp and `b` is flat: `F#5`, `Bb3`.
 - **A note is exactly what you write.** In G major, still write `F#4`; `F4` is F natural. `key` only changes the printed page.
-- Without a number, a note uses the octave of the note before it on the line: `D5 F A` is D5 F5 A5. The first note on a line should have a number; without one, Muse uses octave 4, or 3 for low instruments.
+- Without a number, a note uses the octave of the note before it on the line: `D5 F A` is D5 F5 A5. The first note on a line should have a number; without one, Musica uses octave 4, or 3 for low instruments.
 
 ## Singing
 
-```muse
+```musica
 composition Chant {
     meter 4/4
 
@@ -127,7 +127,7 @@ composition Chant {
 
 Short phrases can sit beside the notes, as above: the note, what is sung, then the length. For longer text, write the words under the line:
 
-```muse
+```musica
 use Soprano as soprano
 
 composition "Dies irae" {
@@ -149,7 +149,7 @@ composition "Dies irae" {
 - The number of syllables must match the number of notes.
 - Beside notes, a hyphen at the end shows that the word continues: `"Mi-" "o"`.
 - Beside notes, a note with no text continues the last syllable.
-- Text with no note repeats the last note: `"Haaaa" 1`. If there was none yet, Muse picks a comfortable note for that voice and says which.
+- Text with no note repeats the last note: `"Haaaa" 1`. If there was none yet, Musica picks a comfortable note for that voice and says which.
 
 | Write | Voice name |
 |---|---|
@@ -342,7 +342,7 @@ name         = CAPNAME | LOWNAME ;
 6. Measure numbers are optional. A skipped number means silence, and so does a part that ends early. Going backwards is an error.
 7. A pattern must state its lengths, unless it is written in measures.
 8. Text right after a note belongs to that note.
-9. `note`, `notes`, `rhythm` and `number` are words of Muse only at the start of a line outside every block. Elsewhere they can be names.
+9. `note`, `notes`, `rhythm` and `number` are words of Musica only at the start of a line outside every block. Elsewhere they can be names.
 10. Where the grammar asks for a number or a percentage after a setting, the name of a `number` can stand too.
 11. A loudness word alone on a line covers a block (`wide` in the grammar). In a measure it must come before the notes.
 12. A `tie` must lead to the same note, by the same player, straight after it.
@@ -353,7 +353,7 @@ name         = CAPNAME | LOWNAME ;
 
 ## Layout
 
-`muse fmt` tidies a file and never changes the music. It uses four spaces for each block and at most one empty line. A block on several lines has its `{` at the end of a line and its `}` alone. The spaces between notes stay as you wrote them, so you can line up columns.
+`musica fmt` tidies a file and never changes the music. It uses four spaces for each block and at most one empty line. A block on several lines has its `{` at the end of a line and its `}` alone. The spaces between notes stay as you wrote them, so you can line up columns.
 
 ## Open points
 

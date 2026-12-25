@@ -5,15 +5,15 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/diag"
-	"muselang/internal/format"
-	"muselang/internal/ir"
-	"muselang/internal/lint"
-	"muselang/internal/perform"
-	"muselang/internal/plan"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/format"
+	"musicalang/internal/ir"
+	"musicalang/internal/lint"
+	"musicalang/internal/perform"
+	"musicalang/internal/plan"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 // Every piece in the guides must work, be tidy, and be possible to play.
@@ -26,7 +26,7 @@ func pieces(t *testing.T, name string, least int) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	blocks := strings.Split(strings.ReplaceAll(string(b), "\r\n", "\n"), "```muse\n")[1:]
+	blocks := strings.Split(strings.ReplaceAll(string(b), "\r\n", "\n"), "```musica\n")[1:]
 	if len(blocks) < least {
 		t.Fatal("pieces not found")
 	}

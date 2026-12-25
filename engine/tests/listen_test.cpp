@@ -3,9 +3,9 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-using muse::listen::findNotes;
-using muse::listen::Heard;
-using muse::listen::kKeys;
+using musica::listen::findNotes;
+using musica::listen::Heard;
+using musica::listen::kKeys;
 
 namespace {
 

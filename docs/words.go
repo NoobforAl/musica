@@ -22,7 +22,7 @@ func readWords() map[string]Word {
 			continue // about the page
 		}
 		names, rest, _ := strings.Cut(entry, "\n\n")
-		meaning, rest, _ := strings.Cut(rest, "\n\n```muse\n")
+		meaning, rest, _ := strings.Cut(rest, "\n\n```musica\n")
 		example, _, _ := strings.Cut(rest, "\n```")
 		w := Word{meaning, example}
 		names, block, limited := strings.Cut(names, " in ")

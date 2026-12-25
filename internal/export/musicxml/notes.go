@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strings"
 
-	"muselang/internal/ir"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/ir"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 type rat = timing.Rat

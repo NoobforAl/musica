@@ -11,7 +11,7 @@ func TestSetPackage(t *testing.T) {
 	for _, c := range []struct {
 		text string
 		x    *Package
-		want string // empty if Muse cannot do it
+		want string // empty if Musica cannot do it
 	}{
 		{"", oud, "[packages]\n" + line + "\n"},
 		{"# mine\n[project]\nname = \"a\" # b", oud, "# mine\n[project]\nname = \"a\" # b\n\n[packages]\n" + line + "\n"},

@@ -7,11 +7,11 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/plan"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/plan"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // maxNotes is the most notes a plan may have, after tremolos and repeats.

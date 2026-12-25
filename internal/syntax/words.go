@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/theory"
+	"musicalang/internal/theory"
 )
 
 func set(words string) map[string]bool {
@@ -52,7 +52,7 @@ func Taken(word string) string {
 	}
 	for _, m := range []map[string]bool{blockWords, settingWords, loudWords, markWords, lineWords, creditWords, otherWords, lengthWords} {
 		if m[word] {
-			return "it is a Muse word"
+			return "it is a Musica word"
 		}
 	}
 	if timesForm.MatchString(word) {
@@ -81,7 +81,7 @@ func Inside(block string) []string { return slices.Sorted(maps.Keys(inside[block
 // OwnBlock reports whether a word has a block of its own inside another block, such as synth.
 func OwnBlock(word string) bool { return ownBlocks[word] != nil }
 
-// saidAs lists words that musicians or other programs use for a word of Muse.
+// saidAs lists words that musicians or other programs use for a word of Musica.
 var saidAs = map[string]string{
 	"semibreve": "whole", "minim": "half", "crotchet": "quarter", "quaver": "eighth", "semiquaver": "sixteenth", "demisemiquaver": "thirtysecond",
 	"crescendo": "cresc", "decrescendo": "dim", "diminuendo": "dim", "decresc": "dim",

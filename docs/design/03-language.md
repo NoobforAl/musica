@@ -32,7 +32,7 @@ This page explains *why* the language looks as it does. For how to write it, see
 
 ## Meaning
 
-- **Pitch.** C4 is middle C and A4 is 440 Hz. A note is written as it *sounds*. Muse transposes it when printing a part. C# and Db stay different notes.
+- **Pitch.** C4 is middle C and A4 is 440 Hz. A note is written as it *sounds*. Musica transposes it when printing a part. C# and Db stay different notes.
 - **Length** is exact, so triplets never drift.
 - **`staccato` and similar words** change how a note is played, not its length on paper.
 - **Repeats** always have a number, so a piece always ends. `play Rain { for 30 seconds }` plays only complete repeats unless you add `cut`.
@@ -45,7 +45,7 @@ Other design documents use *arrangement* for what `main` describes, and *piece* 
 
 ## Singing
 
-```muse
+```musica
 composition Chant {
     meter 4/4
 
@@ -75,7 +75,7 @@ Checked on GitHub in December 2026; none has been tried yet. **Each voice has it
 
 ## A playability warning
 
-```muse
+```musica
 composition Impossible {
     instrument Guitar
     meter 4/4
@@ -109,7 +109,7 @@ license = "CC-BY-4.0"       # for your music
 P201 = "error"              # or "warning", or "off"
 ```
 
-Muse reads the `muse.toml` in the folder of the piece, or in the closest folder above it. `edition`, `[dependencies]` and a lint `profile` are planned for phases 6 and 9; until then Muse says that it does not know them. Only larger projects need the file. Music never goes in it.
+Musica reads the `muse.toml` in the folder of the piece, or in the closest folder above it. `edition`, `[dependencies]` and a lint `profile` are planned for phases 6 and 9; until then Musica says that it does not know them. Only larger projects need the file. Music never goes in it.
 
 ## Tested so far
 

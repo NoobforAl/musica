@@ -24,7 +24,7 @@
 
 extern char** environ;
 
-namespace muse::plugins {
+namespace musica::plugins {
 
 namespace {
 
@@ -59,10 +59,10 @@ std::filesystem::path host() {
     std::uint32_t size = path.size();
     if (_NSGetExecutablePath(path.data(), &size) != 0) return {};
     std::error_code ignored;
-    return std::filesystem::canonical(path.data(), ignored).parent_path() / "muse-plugin-host";
+    return std::filesystem::canonical(path.data(), ignored).parent_path() / "musica-plugin-host";
 #else
     std::error_code ignored;
-    return std::filesystem::read_symlink("/proc/self/exe", ignored).parent_path() / "muse-plugin-host";
+    return std::filesystem::read_symlink("/proc/self/exe", ignored).parent_path() / "musica-plugin-host";
 #endif
 }
 
@@ -89,7 +89,10 @@ Answer hear(int socket, int milliseconds) {
     const auto until = Clock::now() + std::chrono::milliseconds(milliseconds);
     pollfd one{socket, POLLIN, 0};
     for (;;) {
-        const int left = milliseconds < 0 ? -1 : int(std::max<std::int64_t>(0, std::chrono::ceil<std::chrono::milliseconds>(until - Clock::now()).count()));
+        const int left = milliseconds < 0
+                             ? -1
+                             : int(std::max<std::int64_t>(
+                                   0, std::chrono::ceil<std::chrono::milliseconds>(until - Clock::now()).count()));
         const int ready = poll(&one, 1, left);
         if (ready == 0) return Answer::late;
         if (ready < 0 && errno == EINTR) continue;
@@ -122,10 +125,10 @@ struct Child::System {
 Child::Child(void (*fill)(Shared&, const void*), const void* from) : system_(std::make_unique<System>()) {
     auto& s = *system_;
     const auto need = [](bool ok) {
-        if (!ok) throw std::runtime_error("the program for plugins (muse-plugin-host) does not start");
+        if (!ok) throw std::runtime_error("the program for plugins (musica-plugin-host) does not start");
     };
     static std::atomic<int> counter = 0;
-    const std::string name = "/muse-" + std::to_string(getpid()) + "-" + std::to_string(++counter);
+    const std::string name = "/musica-" + std::to_string(getpid()) + "-" + std::to_string(++counter);
     const int memory = shm_open(name.c_str(), O_RDWR | O_CREAT | O_EXCL, 0600);
     shm_unlink(name.c_str()); // nobody else can find it
     need(s.file.set(memory) && ftruncate(s.file, sizeof(Shared)) == 0);
@@ -188,7 +191,8 @@ struct Parent::System {
 Parent::Parent(const char* memory, const char* first, const char*) : system_(std::make_unique<System>()) {
     system_->socket = std::atoi(first);
     system_->memory = map(std::atoi(memory));
-    if (!system_->memory || system_->memory->layout != kLayout) throw std::runtime_error("this program is only for muse-engine");
+    if (!system_->memory || system_->memory->layout != kLayout)
+        throw std::runtime_error("this program is only for musica-engine");
     // What the plugin starts must not hold on to these.
     fcntl(std::atoi(memory), F_SETFD, FD_CLOEXEC);
     fcntl(system_->socket, F_SETFD, FD_CLOEXEC);
@@ -199,4 +203,4 @@ Shared& Parent::shared() const { return *system_->memory; }
 bool Parent::wait() const { return hear(system_->socket, -1) == Answer::yes; }
 void Parent::answer() const { tell(system_->socket); }
 
-} // namespace muse::plugins
+} // namespace musica::plugins

@@ -1,17 +1,17 @@
 # Deep Check
 
-`muse check` tells whether a piece is written correctly. `muse lint` tells whether people can play it. The deep check looks at how the music is *built*: harmony, melody, rhythm, structure, tension and coherence.
+`musica check` tells whether a piece is written correctly. `musica lint` tells whether people can play it. The deep check looks at how the music is *built*: harmony, melody, rhythm, structure, tension and coherence.
 
 ```sh
-muse check song.muse --deep
-muse check song.muse --deep --style jazz
-muse check song.muse --deep --verbose       # every measurement, and the tension of each measure
-muse check song.muse --deep --json          # for other programs; --format json means the same
+musica check song.muse --deep
+musica check song.muse --deep --style jazz
+musica check song.muse --deep --verbose       # every measurement, and the tension of each measure
+musica check song.muse --deep --json          # for other programs; --format json means the same
 ```
 
 It has two parts: the written music, and [the finished sound](#the-finished-sound). It never changes the piece, and it needs no internet. The same piece always gives the same result.
 
-In VS Code, run **Muse: Deep Check** and choose a style. The findings are underlined in the text. Below the paper you see the ratings, the tension of each measure as a curve, and the list of findings. Click a measure or a finding to go there. After a change in the music, Muse says that the result is an old one, until you check again. The finished sound can be checked only with the command `muse check --sound`.
+In VS Code, run **Musica: Deep Check** and choose a style. The findings are underlined in the text. Below the paper you see the ratings, the tension of each measure as a curve, and the list of findings. Click a measure or a finding to go there. After a change in the music, Musica says that the result is an old one, until you check again. The finished sound can be checked only with the command `musica check --sound`.
 
 ## What it tells, and what it does not
 
@@ -24,7 +24,7 @@ In VS Code, run **Muse: Deep Check** and choose a style. The findings are underl
 | Observation | A named rule of music finds it | "Violin I and Violin II move in parallel fifths" |
 | Interpretation | Others can hear it in another way | "The tension is highest here" |
 
-- Findings are notes, not mistakes. `muse explain M101` tells more about one.
+- Findings are notes, not mistakes. `musica explain M101` tells more about one.
 - `allow M101 "on purpose"` before a measure accepts a finding. It then does not lower a rating either.
 - At most five findings of the same kind are shown. The last one says how many more there are.
 
@@ -62,7 +62,7 @@ A rating is made of measurements. Each has a usual range for the style. Inside t
 
 "Variety in bits" is the entropy: 0 if all are equal, 1 for two kinds that are equally common.
 
-**The least amount of music:** harmony needs 12 notes and 3 chords; melody 8 notes in a melody; rhythm 16 notes; structure 8 measures; coherence 8 measures and 16 notes in a melody; tension 32 measures. With fewer, Muse gives no number.
+**The least amount of music:** harmony needs 12 notes and 3 chords; melody 8 notes in a melody; rhythm 16 notes; structure 8 measures; coherence 8 measures and 16 notes in a melody; tension 32 measures. With fewer, Musica gives no number.
 
 ## Styles
 
@@ -90,7 +90,7 @@ harmony.dissonance = 0.5
 M204 = "off"                # or "warning", or "error"
 ```
 
-With `"error"`, `muse check --deep` ends with exit code 1.
+With `"error"`, `musica check --deep` ends with exit code 1.
 
 ## Each instrument in its own way
 
@@ -104,7 +104,7 @@ With `"error"`, `muse check --deep` ends with exit code 1.
 | Winds and brass | A rest to breathe ends a phrase |
 | An instrument that plays along with another | Its octaves are doubling, not parallels |
 
-First, Muse finds out what each line does: melody, chords, bass, held notes, middle voice or drums. Melody is judged only where there is a melody.
+First, Musica finds out what each line does: melody, chords, bass, held notes, middle voice or drums. Melody is judged only where there is a melody.
 
 ## All findings
 
@@ -135,7 +135,7 @@ First, Muse finds out what each line does: melody, chords, bass, held notes, mid
 
 The piece is read as it is written, without playing repeats. All places and lengths are exact fractions.
 
-**Chords.** The time is cut wherever a note starts or ends. For every possible group of slices, Muse compares the notes with twelve chord shapes, and takes the best division of the whole piece (after Pardo and Birmingham, 2002). Each slice gives a point for notes in the chord and takes one for the others, but counts at most as a quarter note. These cost something: a missing chord note (0.4), a new chord (0.1), a change inside a beat (0.3), a bass that is not the root (0.05), and rare shapes (0.1 to 1.05). The written names decide between chords with the same keys, such as G# B D F and B D F Ab. A melody alone gets no chords.
+**Chords.** The time is cut wherever a note starts or ends. For every possible group of slices, Musica compares the notes with twelve chord shapes, and takes the best division of the whole piece (after Pardo and Birmingham, 2002). Each slice gives a point for notes in the chord and takes one for the others, but counts at most as a quarter note. These cost something: a missing chord note (0.4), a new chord (0.1), a change inside a beat (0.3), a bass that is not the root (0.05), and rare shapes (0.1 to 1.05). The written names decide between chords with the same keys, such as G# B D F and B D F Ab. A melody alone gets no chords.
 
 **Key.** The notes are compared with what listeners found usual in each key (Krumhansl and Kessler, 1982). The written key counts first. A change of key must be worth its cost (0.3), so one strange chord is no modulation, and four measures are needed to mention it.
 
@@ -166,7 +166,7 @@ A cadence takes away 0.15 (full), 0.1 (plagal) or 0.05 (half). Some styles have 
 
 ## Does it work?
 
-Measured on 2026-12-25 with 485 real scores that come with music21. They were used on one computer only and are not part of Muse.
+Measured on 2026-12-25 with 485 real scores that come with music21. They were used on one computer only and are not part of Musica.
 
 **Real music against spoiled music.** Each piece was spoiled in four ways. A useful rating must fall. The table shows the middle rating, general style:
 
@@ -181,7 +181,7 @@ Measured on 2026-12-25 with 485 real scores that come with music21. They were us
 
 Bold means: the rating does not notice it. Some of that is right, because mixed notes keep their rhythm. Some is a real weakness:
 
-- **When whole measures change places, only tension notices it clearly.** Each measure is still fine in itself. Muse hardly judges whether measures follow each other well.
+- **When whole measures change places, only tension notices it clearly.** Each measure is still fine in itself. Musica hardly judges whether measures follow each other well.
 - **Melody does not notice notes that are wrong by one or two semitones** in the general style. Harmony does.
 - **Tension is the weakest rating.** In pieces of fewer than 32 measures it could not tell real from mixed music, so it gives no number there. In baroque music it hardly works: real 64, lengths mixed 99. Baroque scores have few loudness words, and the tension moves less evenly.
 
@@ -195,18 +195,18 @@ Bold means: the rating does not notice it. Some of that is right, because mixed 
 | Key of the piece | 10 of 12 |
 | Key at each place | 64% |
 
-The costs of the chord search were chosen with these 12 chorales, so expect less in other music. Musicians change the key more often than Muse, sometimes for three chords. So a missing M102 does not mean that the key stays the same.
+The costs of the chord search were chosen with these 12 chorales, so expect less in other music. Musicians change the key more often than Musica, sometimes for three chords. So a missing M102 does not mean that the key stays the same.
 
 **Speed**, on one PC: 10,000 notes in 0.11 seconds, 100,000 in 1.2 seconds.
 
 ## The finished sound
 
 ```sh
-muse check song.muse --sound
-muse check song.muse --sound --verbose     # how well each player is heard
+musica check song.muse --sound
+musica check song.muse --sound --verbose     # how well each player is heard
 ```
 
-Muse plays the piece without speakers, each player apart, and listens to the result. It works together with `--deep` too. It downloads nothing: if recorded instruments are missing, it judges the built-in sounds and says so.
+Musica plays the piece without speakers, each player apart, and listens to the result. It works together with `--deep` too. It downloads nothing: if recorded instruments are missing, it judges the built-in sounds and says so.
 
 | Code | About | When |
 |---|---|---|
@@ -220,14 +220,14 @@ Muse plays the piece without speakers, each player apart, and listens to the res
 
 **Does it work?** Made-up sounds with known answers are all judged correctly, and so are pieces with deliberate problems. The 18 examples give no finding. The limits in the table are our own judgement, and nobody has compared them with what listeners say.
 
-The sound of all players together may take 2 GB on the disk for a short time. That is about 13 minutes for ten players. For longer pieces, Muse gives no result.
+The sound of all players together may take 2 GB on the disk for a short time. That is about 13 minutes for ten players. For longer pieces, Musica gives no result.
 
 ## Limits
 
 - The ranges for jazz, contemporary, minimalist and experimental music are our judgement. No scores were measured. Musicians must [check them](open-checks.md).
 - Chords with a ninth or more are named by their inner chord.
 - Each piece is judged alone, also when `main` plays several together.
-- Up to 200,000 notes are read, and the first 2,000 measures are compared with each other. Muse says when it stops there. If more than 3,000,000 tones sound together, counted for each slice, it gives no result.
+- Up to 200,000 notes are read, and the first 2,000 measures are compared with each other. Musica says when it stops there. If more than 3,000,000 tones sound together, counted for each slice, it gives no result.
 - Words of songs are used only for the ends of phrases.
 
 ## Sources

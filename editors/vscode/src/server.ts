@@ -1,4 +1,4 @@
-// Runs `muse lsp`. Mistakes, formatting, completion, hover, rename and quick fixes need no
+// Runs `musica lsp`. Mistakes, formatting, completion, hover, rename and quick fixes need no
 // code here: the client offers whatever the server says it can do.
 
 import * as vscode from 'vscode';
@@ -59,19 +59,19 @@ export class Server implements vscode.Disposable {
 	async start(program: Program): Promise<void> {
 		await this.stop();
 		const client = new LanguageClient(
-			'muse',
-			'Muse',
+			'musica',
+			'Musica',
 			{ command: program.command, args: ['lsp'] },
 			{
 				documentSelector: [
-					{ language: 'muse', scheme: 'file' },
-					{ language: 'muse', scheme: 'untitled' },
+					{ language: 'musica', scheme: 'file' },
+					{ language: 'musica', scheme: 'untitled' },
 				],
 				outputChannel: this.#log,
 				initializationOptions: {
-					playability: vscode.workspace.getConfiguration('muse').get('playability', true),
+					playability: vscode.workspace.getConfiguration('musica').get('playability', true),
 				},
-				synchronize: { configurationSection: 'muse' },
+				synchronize: { configurationSection: 'musica' },
 				// After a crash the client starts the server again, and gives up if it keeps crashing.
 				connectionOptions: { maxRestartCount: 4 },
 			}
@@ -100,7 +100,7 @@ export class Server implements vscode.Disposable {
 		return (await this.#ask<MusicResult>(musicRequest, document)).music;
 	}
 
-	/** Without a player, Muse decides: a piece for one player shows how it is played. */
+	/** Without a player, Musica decides: a piece for one player shows how it is played. */
 	score(document: vscode.TextDocument, hand: boolean, player?: string): Promise<ScoreResult> {
 		return this.#ask(scoreRequest, document, { hand, player });
 	}
@@ -183,7 +183,7 @@ export class Server implements vscode.Disposable {
 	/** Asks for something that belongs to no file. */
 	async #plain<T>(request: string, params: object, cancel?: vscode.CancellationToken): Promise<T> {
 		if (!this.#client || !this.running) {
-			throw new Error('Muse is not running. See Muse: Show Log.');
+			throw new Error('Musica is not running. See Musica: Show Log.');
 		}
 		if (cancel) {
 			return this.#client.sendRequest<T>(request, params, cancel);
@@ -214,7 +214,7 @@ export class Server implements vscode.Disposable {
 		cancel?: vscode.CancellationToken
 	): Promise<T> {
 		if (!this.#client || !this.running) {
-			return Promise.reject(new Error('Muse is not running. See Muse: Show Log.'));
+			return Promise.reject(new Error('Musica is not running. See Musica: Show Log.'));
 		}
 		const uri = this.#client.code2ProtocolConverter.asUri(document.uri);
 		const params = { textDocument: { uri }, ...rest };

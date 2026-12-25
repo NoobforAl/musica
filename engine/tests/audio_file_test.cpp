@@ -12,7 +12,7 @@
 #include <iterator>
 #include <string>
 
-using namespace muse::media;
+using namespace musica::media;
 using Catch::Matchers::ContainsSubstring;
 using Catch::Matchers::MessageMatches;
 using Catch::Matchers::WithinAbs;
@@ -21,7 +21,7 @@ namespace fs = std::filesystem;
 namespace {
 
 fs::path temp(const fs::path& name) {
-    const auto folder = fs::temp_directory_path() / "muse-audio-file-test";
+    const auto folder = fs::temp_directory_path() / "musica-audio-file-test";
     fs::create_directories(folder);
     return folder / name;
 }

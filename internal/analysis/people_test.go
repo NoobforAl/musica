@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 var (
@@ -51,12 +51,12 @@ func degree(s string, minor bool) int {
 	return (up + strings.Count(m[1], "#") - strings.Count(m[1], "b") + 12) % 12
 }
 
-// Musicians wrote down the chords and keys of these chorales. MUSE_ANALYSES is a folder with
-// their files in the form RomanText; MUSE_SCORES has the notes.
+// Musicians wrote down the chords and keys of these chorales. MUSICA_ANALYSES is a folder with
+// their files in the form RomanText; MUSICA_SCORES has the notes.
 func TestLikePeople(t *testing.T) {
-	folder := os.Getenv("MUSE_ANALYSES")
+	folder := os.Getenv("MUSICA_ANALYSES")
 	if folder == "" {
-		t.Skip("set MUSE_ANALYSES and MUSE_SCORES")
+		t.Skip("set MUSICA_ANALYSES and MUSICA_SCORES")
 	}
 	files, _ := filepath.Glob(filepath.Join(folder, "bach*.rntxt"))
 	all := scores(t)
@@ -152,10 +152,10 @@ func TestLikePeople(t *testing.T) {
 				right++
 			} else if shown < 60 {
 				shown++
-				t.Logf("%s in %s, Muse %s in %s", x.text, x.key, c.name, k)
+				t.Logf("%s in %s, Musica %s in %s", x.text, x.key, c.name, k)
 			}
 		}
-		t.Logf("%s: %d of %d roots; first key %s, Muse %s, without the written one %s", m[1], right-good, chords-had, first, a.home, a.fits[0].Key)
+		t.Logf("%s: %d of %d roots; first key %s, Musica %s, without the written one %s", m[1], right-good, chords-had, first, a.home, a.fits[0].Key)
 		if a.home.Lowest() == first.Lowest() && a.home.Minor == first.Minor {
 			home++
 		}

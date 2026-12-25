@@ -54,7 +54,7 @@ var brasses = map[string]func(p *Part){
 	"BassTrombone": func(p *Part) {
 		p.Picture = Slide
 		p.Notes = append(p.Notes, "The thumb is the F trigger. With it the positions are longer than without it.",
-			"B1 needs a second trigger, and those differ, so Muse shows no position for it.")
+			"B1 needs a second trigger, and those differ, so Musica shows no position for it.")
 		p.slide(trigger)
 	},
 }

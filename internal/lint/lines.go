@@ -5,10 +5,10 @@ import (
 	"slices"
 	"sort"
 
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // These rules look at more than one player, or at taste. They are off until muse.toml asks.

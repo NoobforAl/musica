@@ -12,9 +12,9 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/plan"
-	"muselang/internal/source"
-	"muselang/internal/timing"
+	"musicalang/internal/plan"
+	"musicalang/internal/source"
+	"musicalang/internal/timing"
 )
 
 const rate = 32_000

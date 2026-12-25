@@ -8,13 +8,13 @@ import (
 	"strings"
 	"unicode"
 
-	"muselang/internal/source"
+	"musicalang/internal/source"
 )
 
 // Style says how messages look.
 type Style struct {
 	Color bool
-	Brief bool // without the line about muse explain
+	Brief bool // without the line about musica explain
 }
 
 const (
@@ -92,7 +92,7 @@ func (s Style) Print(w io.Writer, d Diagnostic) {
 		p.line("", "")
 	}
 	if !s.Brief {
-		p.note("more: muse explain " + d.Code)
+		p.note("more: musica explain " + d.Code)
 	}
 	fmt.Fprintln(w)
 }

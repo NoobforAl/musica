@@ -1,4 +1,4 @@
-// Expected: error. "vi" is not known. Muse suggests: use Violin as vi.
+// Expected: error. "vi" is not known. Musica suggests: use Violin as vi.
 composition Unknown {
     meter 4/4
     measure 1 { vi.D5 whole }

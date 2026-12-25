@@ -23,7 +23,7 @@ Repository data (licence, last activity, release) was read from the GitHub API o
 
 **[Fact]** TidalCycles moved development to Codeberg and its GitHub repository is archived. Use <https://codeberg.org/uzu/tidal>.
 
-### What this means for Muse
+### What this means for Musica
 
 1. **Separating the language from the audio process is proven.** SuperCollider and Alda both do it.
 2. **Never embed a general-purpose language in scores.** Alda paid for that with a rewrite.
@@ -43,11 +43,11 @@ This section covers the main engine choices. [Audio tools](10-audio-tools.md) ad
 | **miniaudio** | Public domain or MIT-0 | 0.11.26, October 2026 | **Use.** Device I/O, decoding WAV/FLAC/MP3, node graph. Encodes WAV only |
 | **sfizz** | BSD-2-Clause | Commits in December 2026, but last tagged release 1.2.3 is from January 2024 | **Use**, pinned to a tested commit. SFZ playback |
 | **liquidsfz** | MPL-2.0 | 0.4.2, October 2026 | Fallback for sfizz |
-| **FluidSynth** | LGPL-2.1 | 2.6.4, December 2026 | Not used: Muse reads SF2/SF3 itself |
+| **FluidSynth** | LGPL-2.1 | 2.6.4, December 2026 | Not used: Musica reads SF2/SF3 itself |
 | **TinySoundFont** | MIT | November 2026 | Fallback for SF2. Upstream refuses AI-written contributions |
 | **PortAudio** | MIT-style | Active; last release 2021 | Not needed; overlaps miniaudio |
 | **RtAudio** | MIT-style | Active; last release 2023 | Not needed; overlaps miniaudio |
-| **JUCE** | AGPLv3 or commercial | 9.0.7, December 2026 | **Avoid.** Its strengths are GUI and plugins, which Muse does not need early |
+| **JUCE** | AGPLv3 or commercial | 9.0.7, December 2026 | **Avoid.** Its strengths are GUI and plugins, which Musica does not need early |
 
 ### Plugin formats
 
@@ -81,7 +81,7 @@ JUCE staff posts for version 8 list Starter up to $20,000 yearly revenue, Indie 
 | VCSL | CC0-1.0 | about 4.0 GB |
 | Salamander Grand Piano | CC BY 3.0 (attribution required) | about 0.7 GB |
 
-The VSCO 2 authors reportedly ask that the samples not be resold. CC0 does not enforce that request, but Muse should respect it.
+The VSCO 2 authors reportedly ask that the samples not be resold. CC0 does not enforce that request, but Musica should respect it.
 
 These sizes are the reason audio assets are never bundled with instrument metadata.
 
@@ -132,7 +132,7 @@ Messages between processes are not time-critical, because the engine receives th
 
 ## 7. LLVM
 
-**[Decision] Not used.** Muse compiles to data, not machine code. LLVM would help only with user-written DSP or very heavy real-time generation, and Faust already covers the first.
+**[Decision] Not used.** Musica compiles to data, not machine code. LLVM would help only with user-written DSP or very heavy real-time generation, and Faust already covers the first.
 
 ## 8. Tooling and packages
 

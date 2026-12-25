@@ -14,7 +14,7 @@ extern "C" {
 #include <memory>
 #include <stdexcept>
 
-namespace muse::media {
+namespace musica::media {
 namespace {
 
 [[noreturn]] void fail(const std::string& what, int code = 0) {
@@ -32,7 +32,7 @@ int check(int code, const std::string& what) {
     return code;
 }
 
-// FFmpeg prints its own technical messages. Muse reports errors itself.
+// FFmpeg prints its own technical messages. Musica reports errors itself.
 [[maybe_unused]] const bool quiet = (av_log_set_level(AV_LOG_QUIET), true);
 
 // Frees FFmpeg objects automatically.
@@ -152,7 +152,7 @@ Audio readAudio(const std::filesystem::path& file, int rate, double longest) {
 
     const AVCodec* decoder = nullptr;
     const int index = av_find_best_stream(input.get(), AVMEDIA_TYPE_AUDIO, -1, -1, &decoder, 0);
-    if (index < 0 || !decoder) fail("no sound that Muse can read in " + name);
+    if (index < 0 || !decoder) fail("no sound that Musica can read in " + name);
     AVStream* stream = input->streams[index];
 
     Codec codec(avcodec_alloc_context3(decoder));
@@ -306,4 +306,4 @@ std::string ffmpegLicense() {
     return avutil_license();
 }
 
-} // namespace muse::media
+} // namespace musica::media

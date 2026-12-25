@@ -1,6 +1,6 @@
 # Meaning
 
-What Muse source means, exactly. [Grammar](grammar.md) says how to write it, and [messages](messages.md) lists what can go wrong. **Version 0.1, draft:** it is frozen after the [musician test](../phase1/README.md).
+What Musica source means, exactly. [Grammar](grammar.md) says how to write it, and [messages](messages.md) lists what can go wrong. **Version 0.1, draft:** it is frozen after the [musician test](../phase1/README.md).
 
 For whoever builds the compiler. Musicians do not need this page.
 
@@ -50,7 +50,7 @@ Rule 2 differs from printed music, so the musician test checks it.
 3. Endings come last in the repeat, in order.
 4. Each time starts with the loudness and tempo it had the first time.
 5. In a part, only that player repeats. Repeats of different lengths may run beside each other.
-6. **Measure numbers follow the printed score.** A repeat for everyone is printed once, so its measures count once: after `repeat 2 { measure 3 { … } }` comes measure 4. Muse says "measure 3, second time" when it matters.
+6. **Measure numbers follow the printed score.** A repeat for everyone is printed once, so its measures count once: after `repeat 2 { measure 3 { … } }` comes measure 4. Musica says "measure 3, second time" when it matters.
 7. A repeat inside one part cannot be printed with repeat signs while others play on, so its measures count every time: after `repeat 2 { measure 1 { … } }` in a part comes measure 3. A number inside it means the first time.
 
 ## Together or in order
@@ -69,7 +69,7 @@ The composition is as long as its longest part. **What stands below parts comes 
 ## Main
 
 1. All pieces begin together, unless `start` or `after` says otherwise. `after Song` means the closest `play Song` above, or below if there is none above. It waits for the end of the last repeat.
-2. A `tempo` in `main` is for every piece. Tempo changes inside a piece are then not heard, and Muse says so (I102). With `own tempo`, a piece keeps its own.
+2. A `tempo` in `main` is for every piece. Tempo changes inside a piece are then not heard, and Musica says so (I102). With `own tempo`, a piece keeps its own.
 3. Without a `tempo` in `main`, each piece keeps its own.
 4. `start measure 3` counts the measures of `main`. They are those of the first piece in the list, as played: a repeat counts each time. A `meter` in `main` replaces them.
 5. `for 30 seconds` counts seconds as they are heard, and plays complete times only. If not even one fits, that is a mistake (E708). With `cut`, the piece stops exactly there, also in the middle of a note.

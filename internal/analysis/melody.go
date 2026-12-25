@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/instrument"
-	"muselang/internal/theory"
+	"musicalang/internal/instrument"
+	"musicalang/internal/theory"
 )
 
 // phrase is a group of events of one melody.

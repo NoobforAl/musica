@@ -10,9 +10,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"muselang/internal/instrument"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/instrument"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // Grids are the shortest notes that a MIDI file can be rounded to.
@@ -64,7 +64,7 @@ const (
 )
 
 // Guessed is the first note of every import from MIDI.
-const Guessed = "A MIDI file only says when keys go down and up. Muse guessed the lengths, sharps and flats, so please check them."
+const Guessed = "A MIDI file only says when keys go down and up. Musica guessed the lengths, sharps and flats, so please check them."
 
 // MIDI reads a MIDI file. It holds when keys go down and up, but no note lengths, voices or
 // spelling, so those are guessed. grid is the shortest note to round to; "" means sixteenth.
@@ -316,7 +316,7 @@ func (m *played) bars(s *song) (starts []int64) {
 		for next < len(m.meters) && m.meters[next].at <= at {
 			meter = m.meters[next].meter
 			if m.meters[next].at < at {
-				s.tell("the meter changes inside a measure, which Muse does not have. It changes at the next one.", len(starts))
+				s.tell("the meter changes inside a measure, which Musica does not have. It changes at the next one.", len(starts))
 			}
 			next++
 		}

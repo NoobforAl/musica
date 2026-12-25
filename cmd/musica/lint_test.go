@@ -15,7 +15,7 @@ func TestLint(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	muse := func(args string) (int, string) {
+	musica := func(args string) (int, string) {
 		var out bytes.Buffer
 		code := run(strings.Fields(args), &out, &out)
 		return code, out.String()
@@ -36,7 +36,7 @@ func TestLint(t *testing.T) {
 		{"[lint.limits]\npiano = 99\n", 1, []string{"1 to 24 semitones"}},
 	} {
 		write("muse.toml", c.toml)
-		code, out := muse("lint hard.muse")
+		code, out := musica("lint hard.muse")
 		if code != c.code {
 			t.Errorf("%q: code %d", c.toml, code)
 		}
@@ -54,23 +54,23 @@ func TestLint(t *testing.T) {
 		"lint --profile=beginner --json wide.muse": `"code":"P204"`,
 		"lint --profile expert wide.muse":          "the profile can be",
 	} {
-		if _, out := muse(args); !strings.Contains(out, want) {
-			t.Errorf("muse %s: %s", args, out)
+		if _, out := musica(args); !strings.Contains(out, want) {
+			t.Errorf("musica %s: %s", args, out)
 		}
 	}
 	// A word that the instrument does not have is a warning, and the music still plays.
 	write("ways.muse", "use Piano as pf\nuse Violin as vi\ncomposition X {\n    measure 1 {\n        pf. D4 whole pizzicato\n        vi. chord G3 D4 whole strum\n    }\n}\n")
 	for toml, want := range map[string]int{"": 0, "[lint.severity]\nP209 = \"error\"\n": 1} {
 		write("muse.toml", toml)
-		code, out := muse("lint ways.muse")
+		code, out := musica("lint ways.muse")
 		word := map[int]string{0: "warning", 1: "error"}[want]
 		if code != want || !strings.Contains(out, word+"[P209]: pizzicato does nothing on a piano") || !strings.Contains(out, word+"[P209]: strum does nothing on a violin") {
 			t.Errorf("%q: code %d\n%s", toml, code, out)
 		}
-		if code, out := muse("export midi ways.muse"); code != 0 {
+		if code, out := musica("export midi ways.muse"); code != 0 {
 			t.Error("it does not play:", out)
 		}
-		if code, out := muse("export musicxml ways.muse"); code != 0 {
+		if code, out := musica("export musicxml ways.muse"); code != 0 {
 			t.Error(out)
 		}
 		if b, _ := os.ReadFile("ways.musicxml"); len(b) == 0 || bytes.Contains(b, []byte("pizz")) || bytes.Contains(b, []byte("arpeggiate")) {
@@ -80,12 +80,12 @@ func TestLint(t *testing.T) {
 	for args, want := range map[string]string{
 		"explain": "P203", "explain p201": "allow P201", "explain E301": "Corrected:", "explain E107": "C4 quarter  D4", "explain E901": "muse.toml", "explain E104": "the sign |.", "explain X1": "no message",
 	} {
-		if _, out := muse(args); !strings.Contains(out, want) {
-			t.Errorf("muse %s: %s", args, out)
+		if _, out := musica(args); !strings.Contains(out, want) {
+			t.Errorf("musica %s: %s", args, out)
 		}
 	}
 	write("muse.toml", "[project]\nauthors = [\"Me\"]\nlicense = \"CC0\"\n")
-	if _, out := muse("export midi hard.muse"); !strings.Contains(out, "Wrote hard.mid") {
+	if _, out := musica("export midi hard.muse"); !strings.Contains(out, "Wrote hard.mid") {
 		t.Error(out)
 	}
 	if b, _ := os.ReadFile("hard.mid"); !bytes.Contains(b, []byte("composer: Me")) || !bytes.Contains(b, []byte("license: CC0")) {
@@ -100,7 +100,7 @@ func TestCheckDeep(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	muse := func(args string) (int, string, string) {
+	musica := func(args string) (int, string, string) {
 		var out, problems bytes.Buffer
 		code := run(strings.Fields(args), &out, &problems)
 		return code, out.String(), problems.String()
@@ -109,7 +109,7 @@ func TestCheckDeep(t *testing.T) {
 	write("song.muse", strings.Replace(song, "%s", "", 1))
 	write("fine.muse", strings.Replace(song, "%s", "    allow M101 \"meant\"\n", 1))
 	write("bad.muse", "composition X { measure 1 { H4 } }\n")
-	_, plain, _ := muse("check song.muse")
+	_, plain, _ := musica("check song.muse")
 	if plain != "song.muse: no mistakes\n  Song: measures played 1, players 2, time 0:02\n" {
 		t.Error(plain) // without --deep, nothing changes
 	}
@@ -129,7 +129,7 @@ func TestCheckDeep(t *testing.T) {
 		{"check --deep song.muse", "[lint.severity]\nM101 = \"off\"\n", 0, "judged as general", "M101"},
 		{"check --deep fine.muse", "", 0, "judged as general", "M101"},
 		{"check --deep --style polka song.muse", "", 2, "the style can be baroque, classical", ""},
-		{"check --style jazz song.muse", "", 2, "muse check --deep", ""},
+		{"check --style jazz song.muse", "", 2, "musica check --deep", ""},
 		{"check --deep --format xml song.muse", "", 2, "text or json", ""},
 		{"check --deep bad.muse", "", 1, "H4", "judged"},
 		{"check --deep --json bad.muse", "", 1, `"severity":"error"`, `"deep"`},
@@ -137,14 +137,14 @@ func TestCheckDeep(t *testing.T) {
 		{"explain", "", 0, "M601", ""},
 	} {
 		write("muse.toml", c.toml)
-		code, out, problems := muse(c.args)
+		code, out, problems := musica(c.args)
 		if out += problems; code != c.code || !strings.Contains(out, c.want) || c.not != "" && strings.Contains(out, c.not) {
-			t.Errorf("muse %s with %q: code %d\n%s", c.args, c.toml, code, out)
+			t.Errorf("musica %s with %q: code %d\n%s", c.args, c.toml, code, out)
 		}
 	}
 	write("muse.toml", "")
-	_, one, _ := muse("check --deep --json song.muse")
-	_, two, _ := muse("check --deep --format json song.muse")
+	_, one, _ := musica("check --deep --json song.muse")
+	_, two, _ := musica("check --deep --format json song.muse")
 	var got struct {
 		Deep   int
 		File   string

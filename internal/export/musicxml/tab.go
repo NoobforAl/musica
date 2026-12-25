@@ -5,11 +5,11 @@ import (
 	"slices"
 	"strconv"
 
-	"muselang/internal/hands"
-	"muselang/internal/ir"
-	xml "muselang/internal/musicxml"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/hands"
+	"musicalang/internal/ir"
+	xml "musicalang/internal/musicxml"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // held is one note of a leaf, and how the player plays it.
@@ -178,7 +178,7 @@ func (t *player) fret(s *sign, voice int, printed func(theory.Pitch) theory.Pitc
 	var out []*xml.Node
 	for i, x := range t.held[s.leaf] {
 		if x.Touch == nil || x.String == 0 {
-			t.tell("Muse found no place on the strings of %s for some notes, so the tablature has gaps.", t.x.ID)
+			t.tell("Musica found no place on the strings of %s for some notes, so the tablature has gaps.", t.x.ID)
 			continue
 		}
 		n := t.mark(xml.El("note"), s)

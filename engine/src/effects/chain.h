@@ -9,7 +9,7 @@
 
 #include "plan/plan.h"
 
-namespace muse::effects {
+namespace musica::effects {
 
 // Left and right of one sound.
 struct Lane {
@@ -37,7 +37,7 @@ public:
     // at is the place of the first sample in the piece.
     void run(const std::vector<Lane>& lanes, int frames, std::int64_t at);
     void silence();
-    int latency();                             // samples that the sound comes too late; waits until its plugins are loaded
+    int latency(); // samples that the sound comes too late; waits until its plugins are loaded
     void troubles(std::vector<std::string>& to) const; // what went wrong, in sentences for people
     void loud(float loud) { loud_ = loud; }
 
@@ -67,4 +67,4 @@ private:
     double pause_ = 0, ring_ = 0;
 };
 
-} // namespace muse::effects
+} // namespace musica::effects

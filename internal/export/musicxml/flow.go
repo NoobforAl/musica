@@ -3,7 +3,7 @@ package musicxml
 import (
 	"errors"
 
-	"muselang/internal/ir"
+	"musicalang/internal/ir"
 )
 
 // bar is a measure on the page, with its repeat signs.

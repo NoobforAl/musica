@@ -11,13 +11,13 @@ import (
 	"sort"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/format"
-	"muselang/internal/ir"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/format"
+	"musicalang/internal/ir"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/timing"
 )
 
 // Options says what to write.
@@ -76,7 +76,7 @@ func Turn(name, text string, load sema.Load, o Options) (string, error) {
 			return turned, nil
 		}
 	}
-	return "", errors.New("Muse cannot write this piece in the other view: " + again.Sorted()[0].Message)
+	return "", errors.New("Musica cannot write this piece in the other view: " + again.Sorted()[0].Message)
 }
 
 func known(m *ir.Music, only []string) error {

@@ -1,6 +1,6 @@
 # Keywords
 
-Every word with a special meaning in Muse. **Draft:** the phase 1 user test may change it. See [grammar](grammar.md) for how they fit together.
+Every word with a special meaning in Musica. **Draft:** the phase 1 user test may change it. See [grammar](grammar.md) for how they fit together.
 
 **To write a first piece you need only:** `composition`, `instrument`, `measure` and note names.
 

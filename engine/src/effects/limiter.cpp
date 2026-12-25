@@ -4,7 +4,7 @@
 #include <cmath>
 #include <utility>
 
-namespace muse::effects {
+namespace musica::effects {
 
 namespace {
 
@@ -49,4 +49,4 @@ void Limiter::run(float* sound) {
     }
 }
 
-} // namespace muse::effects
+} // namespace musica::effects

@@ -9,7 +9,7 @@
 
 #include "effects/loudness.h"
 
-namespace muse::effects {
+namespace musica::effects {
 
 class Limiter {
 public:
@@ -50,4 +50,4 @@ private:
     float least_ = 1;
 };
 
-} // namespace muse::effects
+} // namespace musica::effects

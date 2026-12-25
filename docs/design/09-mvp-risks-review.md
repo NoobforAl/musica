@@ -2,7 +2,7 @@
 
 ## MVP definition
 
-The MVP is the result of **phases 1 to 4**. It answers one question: *will a musician choose to write a short multi-part piece in Muse and find the feedback useful?*
+The MVP is the result of **phases 1 to 4**. It answers one question: *will a musician choose to write a short multi-part piece in Musica and find the feedback useful?*
 
 **In the MVP**
 
@@ -28,22 +28,22 @@ The MVP is the result of **phases 1 to 4**. It answers one question: *will a mus
 
 | Command | Purpose | Phase |
 |---|---|---|
-| `muse init` | Create a project | 2 |
-| `muse check` | Report errors | 2 |
-| `muse fmt` | Format source; `--by part` or `--by measure` changes the view | 2, 4 |
-| `muse view` | Show the other view, or only some players | 4 |
-| `muse export midi` | Write MIDI | 3 |
-| `muse play` | Play a piece or arrangement, optionally from a bar | 3 |
-| `muse render` | Write audio | 3 |
-| `muse lint` | Playability and style | 4 |
-| `muse explain` | Describe a diagnostic | 4 |
-| `muse instruments` | List instruments, ranges and articulations | 5 |
-| `muse export musicxml`, `muse score` | Notation | 7 |
-| `muse import` | MIDI and MusicXML to Muse | 7 |
-| `muse lsp` | Editor support | 8 |
-| `muse package …` | Dependencies | 9 |
+| `musica init` | Create a project | 2 |
+| `musica check` | Report errors | 2 |
+| `musica fmt` | Format source; `--by part` or `--by measure` changes the view | 2, 4 |
+| `musica view` | Show the other view, or only some players | 4 |
+| `musica export midi` | Write MIDI | 3 |
+| `musica play` | Play a piece or arrangement, optionally from a bar | 3 |
+| `musica render` | Write audio | 3 |
+| `musica lint` | Playability and style | 4 |
+| `musica explain` | Describe a diagnostic | 4 |
+| `musica instruments` | List instruments, ranges and articulations | 5 |
+| `musica export musicxml`, `musica score` | Notation | 7 |
+| `musica import` | MIDI and MusicXML to Musica | 7 |
+| `musica lsp` | Editor support | 8 |
+| `musica package …` | Dependencies | 9 |
 
-There is no separate `muse build`. Every command compiles what it needs, and "build" is a programmer's word.
+There is no separate `musica build`. Every command compiles what it needs, and "build" is a programmer's word.
 
 Messages use musical terms: "bar 5 has 3½ beats but 4/4 needs 4", never "unexpected token".
 
@@ -60,7 +60,7 @@ Messages use musical terms: "bar 5 has 3½ beats but 4/4 needs 4", never "unexpe
 | Theory | Tables of known values, cross-checked with music21 |
 | Playability | Playable repertoire and impossible passages; brute force compared with the optimised algorithm on small cases |
 | MIDI | Golden files; read back with an independent library |
-| MusicXML | Validate against the schema; round-trip Muse → XML → Muse; open in MuseScore |
+| MusicXML | Validate against the schema; round-trip Musica → XML → Musica; open in MuseScore |
 | Audio | Hash of test-synth output on one platform; onset time, level and spectrum within tolerance across platforms |
 | Real-time safety | Sanitizers; a debug build that traps allocation in the audio callback |
 | Protocol | Truncated, oversized and wrong-version messages; engine killed mid-play |
@@ -108,7 +108,7 @@ Checked on 2026-12-24:
 
 - Every sample library needs its own review, since "free" often excludes redistribution or commercial use.
 - CI generates the third-party notices file and fails on an unapproved licence.
-- Music has its own credits and licences, separate from Muse's. See [credits](12-views-and-model.md#credits-and-licences).
+- Music has its own credits and licences, separate from Musica's. See [credits](12-views-and-model.md#credits-and-licences).
 - A specialist should review licensing before a commercial release.
 
 ## Risks

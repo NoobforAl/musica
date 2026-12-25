@@ -12,7 +12,7 @@ const together = 0.045
 const strum = 4
 
 // clean removes what is no note of its own, but only an echo of another. The numbers come from
-// comparing the true notes of 63 recordings (Muse, guitars and singers) with what muse-listen heard.
+// comparing the true notes of 63 recordings (Musica, guitars and singers) with what musica-listen heard.
 func clean(notes []note) []note {
 	slices.SortStableFunc(notes, func(a, b note) int { return cmp.Compare(a.from, b.from) })
 	var out []note

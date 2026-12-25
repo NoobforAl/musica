@@ -1,12 +1,12 @@
-// The memory that Muse and a plugin in its own program (muse-plugin-host) both see. They take
-// turns: Muse writes and signals, the host answers and signals. Nothing that comes from the
+// The memory that Musica and a plugin in its own program (musica-plugin-host) both see. They take
+// turns: Musica writes and signals, the host answers and signals. Nothing that comes from the
 // host can be trusted, because the plugin could write here too.
 #pragma once
 
 #include <array>
 #include <cstdint>
 
-namespace muse::plugins {
+namespace musica::plugins {
 
 constexpr std::uint32_t kLayout = 1; // changes when this file does
 constexpr int kFrames = 256;
@@ -25,7 +25,7 @@ struct Event {
 };
 
 struct Shared {
-    // Written once by Muse, before the host starts.
+    // Written once by Musica, before the host starts.
     std::uint32_t layout;
     std::uint32_t instrument; // 1 if it plays notes, 0 if it changes a sound
     double rate;
@@ -34,10 +34,10 @@ struct Shared {
 
     // Written by the host.
     State state;
-    std::uint32_t latency; // samples
+    std::uint32_t latency;      // samples
     std::array<char, 256> text; // why it failed
 
-    // Written by Muse for each block.
+    // Written by Musica for each block.
     Command command;
     std::int32_t frames;
     std::int64_t at;
@@ -48,4 +48,4 @@ struct Shared {
     std::array<std::array<float, kFrames>, 2> sound;
 };
 
-} // namespace muse::plugins
+} // namespace musica::plugins

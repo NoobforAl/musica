@@ -1,4 +1,4 @@
-// Command package puts muse, muse-engine and their licences into one archive that works on a
+// Command package puts musica, musica-engine and their licences into one archive that works on a
 // computer without any other tools. Build the engine first, then run:
 //
 //	go run ./tools/package
@@ -62,7 +62,7 @@ var licences = []struct{ name, file string }{
 const ffmpegNotice = `FFmpeg
 ======
 
-Muse uses the FFmpeg libraries (avformat, avcodec, swresample, avutil) under the GNU Lesser
+Musica uses the FFmpeg libraries (avformat, avcodec, swresample, avutil) under the GNU Lesser
 General Public License, version 3. Its text follows, together with the GNU General Public
 License, version 3, which it refers to. The libraries are separate files: you may replace
 them with your own build of the same version.
@@ -74,8 +74,8 @@ The build scripts, with the source addresses of the libraries inside, are at the
 
 `
 
-const readme = `Muse: a language for composing music
-====================================
+const readme = `Musica: a language for composing music
+======================================
 
 1. Open a terminal in this folder.
 2. Start a piece:   %[1]s init my-song
@@ -86,14 +86,14 @@ To hear recorded instruments: %[1]s sounds
 
 Keep all files of this folder together.
 %[2]s
-The licences of Muse and of everything it contains are in the folder "licences".
+The licences of Musica and of everything it contains are in the folder "licences".
 `
 
 func main() {
 	log.SetFlags(0)
 	goos := flag.String("os", runtime.GOOS, "system: windows, linux or darwin")
 	arch := flag.String("arch", runtime.GOARCH, "processor: amd64 or arm64")
-	engine := flag.String("engine", "engine/build/release", "folder with muse-engine")
+	engine := flag.String("engine", "engine/build/release", "folder with musica-engine")
 	deps := flag.String("deps", "engine/build/release/_deps", "folder with the C++ libraries, for their licences")
 	folder := flag.String("folder", "", "write only the files, into this folder; what is there is removed")
 	flag.Parse()
@@ -105,14 +105,14 @@ func main() {
 const verovioNotice = `Verovio
 =======
 
-The program verovio draws the sheet music. It is a program of its own, which Muse starts, and
+The program verovio draws the sheet music. It is a program of its own, which Musica starts, and
 its licence is the GNU Lesser General Public License, version 3. Its source code is at
 https://github.com/rism-digital/verovio, version 6.5.0. You may replace it with your own build.
 
 `
 
 func pack(goos, arch, engine, deps, only string) error {
-	name := fmt.Sprintf("muse-%s-%s", goos, arch)
+	name := fmt.Sprintf("musica-%s-%s", goos, arch)
 	folder := filepath.Join("dist", name)
 	if only != "" {
 		folder = only
@@ -124,25 +124,25 @@ func pack(goos, arch, engine, deps, only string) error {
 		return err
 	}
 	exe, libraries, onnx := "", []string{"libav*", "libsw*"}, "libonnxruntime.so"
-	command, warning := "./muse", ""
+	command, warning := "./musica", ""
 	switch goos {
 	case "windows":
 		exe, libraries, onnx = ".exe", []string{"av*.dll", "sw*.dll"}, "onnxruntime.dll"
-		command = `.\muse`
+		command = `.\musica`
 		warning = "\nWindows may say that it does not know this program, because it is not signed yet.\nChoose \"More info\", then \"Run anyway\".\n"
 	case "darwin":
 		onnx = "libonnxruntime.dylib"
 		warning = "\nmacOS may refuse the program, because it is not signed yet. Allow it in\nSystem Settings, Privacy & Security.\n"
 	}
 
-	build := exec.Command("go", "build", "-tags", "release", "-trimpath", "-ldflags", "-s -w", "-o", filepath.Join(folder, "muse"+exe), "./cmd/muse")
+	build := exec.Command("go", "build", "-tags", "release", "-trimpath", "-ldflags", "-s -w", "-o", filepath.Join(folder, "musica"+exe), "./cmd/musica")
 	build.Env = append(os.Environ(), "GOOS="+goos, "GOARCH="+arch, "CGO_ENABLED=0")
 	build.Stderr = os.Stderr
 	if err := build.Run(); err != nil {
 		return err
 	}
-	files := []string{filepath.Join(engine, "muse-engine"+exe), filepath.Join(engine, "muse-plugin-host"+exe), filepath.Join(engine, "verovio"+exe),
-		filepath.Join(engine, "muse-listen"+exe), filepath.Join(engine, "basic-pitch.onnx"), filepath.Join(engine, onnx)}
+	files := []string{filepath.Join(engine, "musica-engine"+exe), filepath.Join(engine, "musica-plugin-host"+exe), filepath.Join(engine, "verovio"+exe),
+		filepath.Join(engine, "musica-listen"+exe), filepath.Join(engine, "basic-pitch.onnx"), filepath.Join(engine, onnx)}
 	for _, pattern := range libraries {
 		found, err := filepath.Glob(filepath.Join(engine, pattern))
 		if err != nil || len(found) == 0 {
@@ -159,7 +159,7 @@ func pack(goos, arch, engine, deps, only string) error {
 	if err := os.CopyFS(filepath.Join(folder, "verovio-data"), os.DirFS(filepath.Join(engine, "verovio-data"))); err != nil {
 		return err
 	}
-	if err := copyFile("LICENSE", filepath.Join(folder, "licences", "Muse.txt"), 0o644); err != nil {
+	if err := copyFile("LICENSE", filepath.Join(folder, "licences", "Musica.txt"), 0o644); err != nil {
 		return err
 	}
 	notices, err := thirdParty(deps)
@@ -201,7 +201,7 @@ func thirdParty(deps string) (string, error) {
 	}
 	places := strings.NewReplacer("{deps}", deps, "{go}", goroot, "{midi}", midi)
 	var b strings.Builder
-	b.WriteString("Muse contains the work of others. Thank you to all of them.\n\n")
+	b.WriteString("Musica contains the work of others. Thank you to all of them.\n\n")
 	add := func(name, file string) error {
 		text, err := os.ReadFile(file)
 		if name != "" {

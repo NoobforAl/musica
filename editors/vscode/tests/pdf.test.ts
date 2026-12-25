@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { deflateSync, inflateSync } from 'node:zlib';
 import { pdf, readPNG } from '../src/result/pdf.ts';
 
-/** A PNG file. The check numbers are left out, because Muse does not read them. */
+/** A PNG file. The check numbers are left out, because Musica does not read them. */
 function png(width: number, height: number, colours: number, lines: number[]): Uint8Array {
 	const part = (name: string, data: Buffer) => {
 		const length = Buffer.alloc(4);

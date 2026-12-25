@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace muse::effects {
+namespace musica::effects {
 
 class Room {
 public:
@@ -51,4 +51,4 @@ private:
     float level_ = 0;
 };
 
-} // namespace muse::effects
+} // namespace musica::effects

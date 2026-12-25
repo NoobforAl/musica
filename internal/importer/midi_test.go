@@ -12,10 +12,10 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"muselang/internal/export/midi"
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/perform"
+	"musicalang/internal/export/midi"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/perform"
 )
 
 // keysOf lists where each key goes down. That is what a MIDI file really holds.

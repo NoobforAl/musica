@@ -13,7 +13,7 @@ import (
 
 func TestSaveSound(t *testing.T) {
 	withEngine(t)
-	t.Setenv("MUSE_SOUNDS", t.TempDir())
+	t.Setenv("MUSICA_SOUNDS", t.TempDir())
 	folder, e, song, _ := folderWithPiece(t)
 	doc := object{"uri": song}
 	var ready struct {
@@ -21,7 +21,7 @@ func TestSaveSound(t *testing.T) {
 		Pieces  []string
 		Missing struct{ Instruments, Size string }
 	}
-	e.ask("muse/soundReady", object{"textDocument": doc}, &ready)
+	e.ask("musica/soundReady", object{"textDocument": doc}, &ready)
 	if ready.Engine != "" || !strings.Contains(ready.Missing.Instruments, "Violin") || ready.Pieces == nil || len(ready.Pieces) > 0 { // main plays them all
 		t.Errorf("%+v", ready)
 	}
@@ -35,7 +35,7 @@ func TestSaveSound(t *testing.T) {
 		return object{"textDocument": doc, "file": uriOf(filepath.Join(folder, name)), "piece": piece}
 	}
 	var saved struct{ Seconds float64 }
-	e.ask("muse/saveSound", save("my café.wav", ""), &saved)
+	e.ask("musica/saveSound", save("my café.wav", ""), &saved)
 	if data, err := os.ReadFile(file); err != nil || !bytes.HasPrefix(data, []byte("RIFF")) || saved.Seconds < 16 {
 		t.Errorf("%v, %d bytes, %v seconds", err, len(data), saved.Seconds)
 	}
@@ -49,7 +49,7 @@ func TestSaveSound(t *testing.T) {
 		Players  int
 		Exist    []string
 	}
-	e.ask("muse/saveSound", all, &parts)
+	e.ask("musica/saveSound", all, &parts)
 	made, _ := filepath.Glob(filepath.Join(folder, "all - *.wav"))
 	if parts.Loudness != "-14.0 LUFS" || parts.Players == 0 || len(made) != parts.Players || len(parts.Exist) > 0 {
 		t.Errorf("%+v %v", parts, made)
@@ -58,20 +58,20 @@ func TestSaveSound(t *testing.T) {
 		t.Fatal(err)
 	}
 	parts.Players = 0
-	e.ask("muse/saveSound", all, &parts)
+	e.ask("musica/saveSound", all, &parts)
 	if data, _ := os.ReadFile(made[0]); len(parts.Exist) != len(made) || parts.Players != 0 || string(data) != "mine" {
 		t.Errorf("a file was replaced without a question: %+v", parts)
 	}
 	all["replace"] = true
 	parts.Exist = nil
-	e.ask("muse/saveSound", all, &parts)
+	e.ask("musica/saveSound", all, &parts)
 	if data, _ := os.ReadFile(made[0]); len(parts.Exist) > 0 || !bytes.HasPrefix(data, []byte("RIFF")) {
 		t.Errorf("%+v, %d bytes", parts, len(data))
 	}
 
 	refused := func(params object, want string) {
 		t.Helper()
-		if p := e.try("muse/saveSound", params, nil); p == nil || !strings.Contains(p.Message, want) {
+		if p := e.try("musica/saveSound", params, nil); p == nil || !strings.Contains(p.Message, want) {
 			t.Errorf("%v, not %q", p, want)
 		}
 	}
@@ -89,9 +89,9 @@ func TestSaveSound(t *testing.T) {
 	}
 	e.id++
 	id := json.RawMessage(fmt.Sprint(e.id))
-	e.c.write(&message{ID: id, Method: "muse/saveSound", Params: encode(save("my café.wav", ""))})
+	e.c.write(&message{ID: id, Method: "musica/saveSound", Params: encode(save("my café.wav", ""))})
 	unfinished := func() []string {
-		found, _ := filepath.Glob(filepath.Join(folder, ".muse-*"))
+		found, _ := filepath.Glob(filepath.Join(folder, ".musica-*"))
 		return found
 	}
 	for deadline := time.Now().Add(20 * time.Second); len(unfinished()) == 0; time.Sleep(time.Millisecond) {
@@ -112,14 +112,14 @@ func TestSaveSound(t *testing.T) {
 		t.Error("cancelling changed the folder", unfinished())
 	}
 
-	t.Setenv("MUSE_ENGINE", filepath.Join(folder, "no-engine"))
-	e.ask("muse/soundReady", object{"textDocument": doc}, &ready)
+	t.Setenv("MUSICA_ENGINE", filepath.Join(folder, "no-engine"))
+	e.ask("musica/soundReady", object{"textDocument": doc}, &ready)
 	if ready.Engine == "" || len(ready.Pieces) != 1 || ready.Pieces[0] != "Long" {
 		t.Error("a missing engine was not noticed")
 	}
 	e.c.notify("textDocument/didChange", object{"textDocument": object{"uri": song, "version": 3}, "contentChanges": []object{{"text": "composition"}}})
 	refused(save("song.wav", ""), "mistakes")
-	if p := e.try("muse/soundReady", object{"textDocument": doc}, nil); p == nil || !strings.Contains(p.Message, "mistakes") {
+	if p := e.try("musica/soundReady", object{"textDocument": doc}, nil); p == nil || !strings.Contains(p.Message, "mistakes") {
 		t.Error(p)
 	}
 }

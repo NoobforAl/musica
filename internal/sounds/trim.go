@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/plan"
+	"musicalang/internal/plan"
 )
 
 type stroke struct{ key, velocity int }
@@ -82,7 +82,7 @@ func (c *Catalog) trim(p *plan.Plan, folder string, texts map[string]brought) ma
 	return missing
 }
 
-// plain is a sound file of Muse in the form that ReadSFZ gives.
+// plain is a sound file of Musica in the form that ReadSFZ gives.
 func plain(f File) (string, error) {
 	r := &reader{folder: path.Dir(f.Path), defined: map[string]string{}}
 	for line := range strings.Lines(uncomment(f.Text)) {

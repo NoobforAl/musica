@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"muselang/internal/source"
+	"musicalang/internal/source"
 )
 
 var (

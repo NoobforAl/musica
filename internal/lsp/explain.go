@@ -8,21 +8,21 @@ import (
 	"strings"
 	"unicode"
 
-	"muselang/docs"
-	"muselang/internal/diag"
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/docs"
+	"musicalang/internal/diag"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // card is what the editor shows for the word under the mouse.
 type card struct {
 	lines   []string // the first is the title
 	label   string   // stands above the code
-	example string   // Muse code
+	example string   // Musica code
 }
 
 // longest is how many lines of code a card shows.
@@ -62,7 +62,7 @@ func (c card) show(markdown bool) markup {
 		for strings.Contains(text, fence) {
 			fence += "`"
 		}
-		all += "\n\n" + c.label + ":\n\n" + fence + "muse\n" + text + "\n" + fence
+		all += "\n\n" + c.label + ":\n\n" + fence + "musica\n" + text + "\n" + fence
 	}
 	return markup{"markdown", all}
 }

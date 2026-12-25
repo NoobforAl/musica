@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/timing"
+	"musicalang/internal/timing"
 )
 
-// writer writes a song as Muse source, measure by measure.
+// writer writes a song as Musica source, measure by measure.
 type writer struct {
 	made  int // notes and rests so far
 	s     *song

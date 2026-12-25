@@ -8,11 +8,11 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/sound"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/theory"
+	"musicalang/internal/diag"
+	"musicalang/internal/sound"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/theory"
 )
 
 // maxLayers is the most sounds that one instrument may have.
@@ -43,7 +43,7 @@ func Define(d *syntax.Instrument, base *Instrument, folder string, find func(syn
 		i.Layers = nil
 	}
 	if len(d.Layers) > maxLayers {
-		fail(d.Name.Span, "E217", fmt.Sprintf("%s has %d layers, but Muse plays %d at most.", i.Name, len(d.Layers), maxLayers), "Remove some of them.")
+		fail(d.Name.Span, "E217", fmt.Sprintf("%s has %d layers, but Musica plays %d at most.", i.Name, len(d.Layers), maxLayers), "Remove some of them.")
 		return i
 	}
 	for _, l := range d.Layers {
@@ -57,7 +57,7 @@ func Define(d *syntax.Instrument, base *Instrument, folder string, find func(syn
 		} else if !slices.ContainsFunc(l.Properties, func(p syntax.Property) bool {
 			return p.Name.Text == "sound" || p.Name.Text == "tone" || p.Name.Text == "synth"
 		}) {
-			fail(l.Name.Span, "E217", "Muse does not know what the layer "+l.Name.Text+" sounds like.", "Name an instrument, such as layer Violin { }, or write tone bowed inside it.")
+			fail(l.Name.Span, "E217", "Musica does not know what the layer "+l.Name.Text+" sounds like.", "Name an instrument, such as layer Violin { }, or write tone bowed inside it.")
 		}
 		layer.properties(l.Properties, folder, fail)
 		i.Layers = append(i.Layers, layer)
@@ -86,7 +86,7 @@ func (i *Instrument) plays(loud int) bool {
 func (i *Instrument) properties(list []syntax.Property, folder string, fail Fail) {
 	for _, p := range list {
 		if help := i.property(p, folder, fail); help != "" {
-			fail(p.Name.Span, "E215", "Muse does not understand "+p.Name.Text+" "+strings.Join(texts(p), " ")+".", help)
+			fail(p.Name.Span, "E215", "Musica does not understand "+p.Name.Text+" "+strings.Join(texts(p), " ")+".", help)
 		}
 	}
 }
@@ -153,7 +153,7 @@ func (i *Instrument) property(p syntax.Property, folder string, fail Fail) (help
 	case "names":
 		for _, n := range v {
 			if _, ok := drumKeys[n]; !ok {
-				return "The drums that Muse knows are: " + strings.Join(DrumNames(), ", ") + "."
+				return "The drums that Musica knows are: " + strings.Join(DrumNames(), ", ") + "."
 			}
 		}
 		i.Drums = v
@@ -222,11 +222,11 @@ func (i *Instrument) property(p syntax.Property, folder string, fail Fail) (help
 func soundFile(t syntax.Token, folder string, fail Fail) (string, bool) {
 	name := strings.ReplaceAll(t.Text, `\`, "/")
 	if strings.Contains(name, ":") || !filepath.IsLocal(filepath.FromSlash(name)) {
-		fail(t.Span, "E209", "Muse only uses files in the folder of this piece, or in folders inside it.", "Copy the sound there, then write its name: sound \"sounds/guitar.sfz\"")
+		fail(t.Span, "E209", "Musica only uses files in the folder of this piece, or in folders inside it.", "Copy the sound there, then write its name: sound \"sounds/guitar.sfz\"")
 		return "", false
 	}
 	if ext := strings.ToLower(path.Ext(name)); ext != ".sfz" && ext != ".sf2" && ext != ".sf3" {
-		fail(t.Span, "E219", "Muse cannot read "+t.Text+" as an instrument.", "Use an SFZ, SF2 or SF3 file, such as sound \"guitar.sfz\"")
+		fail(t.Span, "E219", "Musica cannot read "+t.Text+" as an instrument.", "Use an SFZ, SF2 or SF3 file, such as sound \"guitar.sfz\"")
 		return "", false
 	}
 	return path.Join(folder, name), true

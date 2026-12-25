@@ -1,4 +1,4 @@
-// Command muse is the command-line tool for the Muse music language.
+// Command musica is the command-line tool for the Musica music language.
 package main
 
 import (
@@ -13,56 +13,56 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/format"
-	"muselang/internal/ir"
-	"muselang/internal/lsp"
-	"muselang/internal/packages"
-	"muselang/internal/project"
-	"muselang/internal/source"
-	"muselang/internal/studio"
-	"muselang/internal/syntax"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/format"
+	"musicalang/internal/ir"
+	"musicalang/internal/lsp"
+	"musicalang/internal/packages"
+	"musicalang/internal/project"
+	"musicalang/internal/source"
+	"musicalang/internal/studio"
+	"musicalang/internal/syntax"
+	"musicalang/internal/timing"
 )
 
 const version = "0.0.0-dev"
 
-const usage = `Muse: a language for composing music.
+const usage = `Musica: a language for composing music.
 
 Usage:
-  muse init [folder]    Start a new piece: writes song.muse and muse.toml
-  muse check [files]    Look for mistakes.
-                        --json writes each one on a line for other programs;
-                        --deep also judges how the music is built: harmony, melody,
-                        rhythm, structure, tension and coherence;
-                        --sound also plays it silently, and tells who cannot be
-                        heard, what is muddy, too loud, or on one side
-  muse fmt [files]      Tidy the layout of the files
-  muse view [file]      Show a piece by measure or by part
-  muse lint [files]     Warn about music that people cannot play.
-                        --profile beginner, intermediate, advanced or professional;
-                        --json writes each warning on a line for other programs
-  muse explain P201     Explain a warning or a mistake
-  muse play [file]      Play a piece
-  muse render [file] [out.wav]
-                        Save a piece as sound: .wav .flac .mp3 .ogg .opus .m4a
-  muse loudness [file]  Tell how loud a piece and each of its players are
-  muse score [file] [out.html]
-                        Write the sheet music: .html to read and print, or .svg
-  muse import song.musicxml [out.muse]
-                        Make a Muse file from MusicXML, .mxl, MIDI or a
-                        recording (.wav, .mp3 ...)
-  muse export midi [file] [out.mid]
-                        Save a piece as MIDI, for other music programs
-  muse export musicxml [file] [out.musicxml]
-                        Save the sheet music for MuseScore, Dorico and others
-  muse instruments      List the instruments, or tell more: muse instruments Violin
-  muse sounds           List the recorded instruments, get them and keep them up to date
-  muse plugins          List the CLAP plugins of this computer, and choose which ones Muse may use
-  muse package          Get instruments and sounds from other people, or share yours
-  muse lsp              Help an editor while you write. Editors start this
-  muse version          Print the version
-  muse help             Show this message
+  musica init [folder]    Start a new piece: writes song.muse and muse.toml
+  musica check [files]    Look for mistakes.
+                          --json writes each one on a line for other programs;
+                          --deep also judges how the music is built: harmony, melody,
+                          rhythm, structure, tension and coherence;
+                          --sound also plays it silently, and tells who cannot be
+                          heard, what is muddy, too loud, or on one side
+  musica fmt [files]      Tidy the layout of the files
+  musica view [file]      Show a piece by measure or by part
+  musica lint [files]     Warn about music that people cannot play.
+                          --profile beginner, intermediate, advanced or professional;
+                          --json writes each warning on a line for other programs
+  musica explain P201     Explain a warning or a mistake
+  musica play [file]      Play a piece
+  musica render [file] [out.wav]
+                          Save a piece as sound: .wav .flac .mp3 .ogg .opus .m4a
+  musica loudness [file]  Tell how loud a piece and each of its players are
+  musica score [file] [out.html]
+                          Write the sheet music: .html to read and print, or .svg
+  musica import song.musicxml [out.muse]
+                          Make a Musica file from MusicXML, .mxl, MIDI or a
+                          recording (.wav, .mp3 ...)
+  musica export midi [file] [out.mid]
+                          Save a piece as MIDI, for other music programs
+  musica export musicxml [file] [out.musicxml]
+                          Save the sheet music for MuseScore, Dorico and others
+  musica instruments      List the instruments, or tell more: musica instruments Violin
+  musica sounds           List the recorded instruments, get them and keep them up to date
+  musica plugins          List the CLAP plugins of this computer, and choose which ones Musica may use
+  musica package          Get instruments and sounds from other people, or share yours
+  musica lsp              Help an editor while you write. Editors start this
+  musica version          Print the version
+  musica help             Show this message
 
 Without files, check, lint and fmt use every .muse file in this folder.
 
@@ -105,7 +105,7 @@ For score and export musicxml:
 
 For import of MIDI and recordings:
   --grid eighth         The shortest note to round to. Without it: sixteenth
-  --tempo 96            Recordings: quarter notes a minute, if Muse guesses wrong
+  --tempo 96            Recordings: quarter notes a minute, if Musica guesses wrong
   --meter 3/4           Recordings: the meter. Without it: 4/4
   --instrument Guitar   Recordings: who plays. Without it: Piano
 `
@@ -158,7 +158,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 	switch rest := args[1:]; args[0] {
 	case "version":
-		fmt.Fprintln(stdout, "muse", version)
+		fmt.Fprintln(stdout, "musica", version)
 	case "help", "-h", "--help":
 		fmt.Fprint(stdout, usage)
 	case "init":
@@ -166,7 +166,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "check":
 		o, err := readCheckOptions(rest)
 		if err != nil {
-			fmt.Fprintln(stderr, "muse:", err)
+			fmt.Fprintln(stderr, "musica:", err)
 			return 2
 		}
 		code := each(o.files, stdout, stderr, func(name string, stdout, stderr io.Writer) bool {
@@ -183,10 +183,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "fmt":
 		by, only, files, err := viewOptions(rest)
 		if err == nil && only != nil {
-			err = errors.New("--only is for muse view. muse fmt always keeps everyone")
+			err = errors.New("--only is for musica view. musica fmt always keeps everyone")
 		}
 		if err != nil {
-			fmt.Fprintln(stderr, "muse:", err)
+			fmt.Fprintln(stderr, "musica:", err)
 			return 2
 		}
 		if by != "" {
@@ -217,21 +217,21 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return packageCommand(rest, stdout, stderr)
 	case "lsp":
 		if len(rest) > 0 && rest[0] != "--stdio" {
-			fmt.Fprintln(stderr, "muse lsp takes no words. Editors start it.")
+			fmt.Fprintln(stderr, "musica lsp takes no words. Editors start it.")
 			return 2
 		}
-		if err := lsp.Serve(os.Stdin, stdout, lsp.Options{Version: version, Silent: os.Getenv("MUSE_SILENT") != "", Log: stderr}); err != nil {
+		if err := lsp.Serve(os.Stdin, stdout, lsp.Options{Version: version, Silent: os.Getenv("MUSICA_SILENT") != "", Log: stderr}); err != nil {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
-	case "ir": // for people who work on Muse
+	case "ir": // for people who work on Musica
 		if len(rest) != 1 {
-			fmt.Fprintln(stderr, "muse ir needs one file.")
+			fmt.Fprintln(stderr, "musica ir needs one file.")
 			return 2
 		}
 		return each(rest, stdout, stderr, dump)
 	default:
-		fmt.Fprintf(stderr, "muse: unknown command %q\n\n%s", args[0], usage)
+		fmt.Fprintf(stderr, "musica: unknown command %q\n\n%s", args[0], usage)
 		return 2
 	}
 	return 0
@@ -243,17 +243,17 @@ func each(files []string, stdout, stderr io.Writer, do func(name string, stdout,
 	if len(files) == 0 {
 		files, _ = filepath.Glob("*.muse")
 		if len(files) == 0 {
-			fmt.Fprintln(stderr, "There are no .muse files in this folder. To start a piece, run: muse init")
+			fmt.Fprintln(stderr, "There are no .muse files in this folder. To start a piece, run: musica init")
 			return 2
 		}
 	}
 	var names []string
 	for _, f := range files {
 		if strings.HasPrefix(f, "-") {
-			fmt.Fprintf(stderr, "muse: unknown option %s\n", f)
+			fmt.Fprintf(stderr, "musica: unknown option %s\n", f)
 			return 2
 		}
-		if !slices.Contains(names, f) { // muse fmt must not write a file twice at once
+		if !slices.Contains(names, f) { // musica fmt must not write a file twice at once
 			names = append(names, f)
 		}
 	}
@@ -294,7 +294,7 @@ func each(files []string, stdout, stderr io.Writer, do func(name string, stdout,
 func read(name string, stderr io.Writer) (string, bool) {
 	text, err := os.ReadFile(name)
 	if err != nil {
-		fmt.Fprintf(stderr, "Muse cannot read %s: %v\n", name, err)
+		fmt.Fprintf(stderr, "Musica cannot read %s: %v\n", name, err)
 	}
 	return string(text), err == nil
 }
@@ -385,7 +385,7 @@ func checkSettings(files []string, machine bool, stdout, stderr io.Writer) (code
 			bad.File = near(bad.File)
 			all.Add(bad.Diagnostic)
 		} else if err != nil {
-			fmt.Fprintln(stderr, "muse:", diag.Clean(err.Error()))
+			fmt.Fprintln(stderr, "musica:", diag.Clean(err.Error()))
 			code = 1
 		}
 		if machine {

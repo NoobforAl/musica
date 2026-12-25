@@ -3,11 +3,11 @@ package hands
 import (
 	"testing"
 
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 // compiled is the first piece of a text.

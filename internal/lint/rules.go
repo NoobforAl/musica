@@ -7,11 +7,11 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/lint/playability"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/lint/playability"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // Certainty says how sure a finding is.
@@ -34,19 +34,19 @@ var Rules = []Rule{
 		"Every instrument has a lowest and a highest note. For a piano, a guitar or a marimba both are fixed, so this is certain. For strings the lowest note is certain, but some players go above the highest. For winds, brass and voices both depend on the player.",
 		"D2 on a guitar, whose lowest string is E2"},
 	{"P201", "Notes need the same string",
-		"Each string of a guitar or a violin sounds one note at a time. Muse tries every way to share the notes among the strings, and warns if there is none. On fretted instruments a note that should still sound also keeps its string.",
+		"Each string of a guitar or a violin sounds one note at a time. Musica tries every way to share the notes among the strings, and warns if there is none. On fretted instruments a note that should still sound also keeps its string.",
 		"chord E2 F2 on a guitar: both are only on the lowest string"},
 	{"P202", "Several notes at once on an instrument that plays one",
 		"Winds, brass and voices make one note at a time.",
 		"chord C5 E5 on a flute"},
 	{"P203", "Too many notes at once for one person",
-		"A pianist has two hands and ten fingers. Muse warns if the notes that start together need three hands, even if each hand spans 21 semitones, or more than ten fingers, even if one finger takes two neighbouring keys. A drummer has two hands for the drums, and two feet for the kick and the hi-hat.",
+		"A pianist has two hands and ten fingers. Musica warns if the notes that start together need three hands, even if each hand spans 21 semitones, or more than ten fingers, even if one finger takes two neighbouring keys. A drummer has two hands for the drums, and two feet for the kick and the hi-hat.",
 		"chord C1 C4 C7 on a piano"},
 	{"P204", "The notes are too far apart for the hand",
-		"Muse tries every way to share the notes among the strings, or between two hands on a piano, and warns if the hand is too small for all of them, or has too few fingers. How far a hand reaches depends on the player: choose a profile in muse.toml, or with muse lint --profile.",
+		"Musica tries every way to share the notes among the strings, or between two hands on a piano, and warns if the hand is too small for all of them, or has too few fingers. How far a hand reaches depends on the player: choose a profile in muse.toml, or with musica lint --profile.",
 		"chord F2 E5 on a guitar: the hand would cover eleven frets"},
 	{"P205", "There is no time to move the hand",
-		"The hand needs time to jump along a neck or a keyboard. Muse follows every fingering and warns if the hand is late with all of them.",
+		"The hand needs time to jump along a neck or a keyboard. Musica follows every fingering and warns if the hand is late with all of them.",
 		"from the first fret to the seventeenth within a sixteenth"},
 	{"P206", "The notes follow each other too quickly",
 		"Fingers, tongues, bows and sticks have a highest speed. The tempo of the piece counts.",
@@ -58,13 +58,13 @@ var Rules = []Rule{
 		"Some notes on a piano must still sound while the hands play far away from them. That is common and beautiful, with the pedal. It is only a note, because an organ or a harpsichord has no such pedal.",
 		"C1 for a whole measure, and after it chord C4 C7"},
 	{"P209", "A way of playing that the instrument does not have",
-		"Some words mean something only on some instruments: pizzicato is for strings that are played with a bow, and strum is for the chords of a guitar, a harp or a keyboard. Elsewhere Muse ignores the word, in the sound and in the score, and plays the note as usual. An instrument of your own can have a sound for it, with technique.",
+		"Some words mean something only on some instruments: pizzicato is for strings that are played with a bow, and strum is for the chords of a guitar, a harp or a keyboard. Elsewhere Musica ignores the word, in the sound and in the score, and plays the note as usual. An instrument of your own can have a sound for it, with technique.",
 		"D4 pizzicato on a piano, or a chord with strum on a violin"},
 	{"A101", "Low notes are close together",
 		"Below C3, notes closer than a fourth blur into each other. It is only a hint, and is off until muse.toml has rules = [\"playability\", \"arrangement\"].",
 		"chord C2 E2 G2 for a piano, or for a cello and a contrabass together"},
 	{"T101", "Two parts move in parallel fifths or octaves",
-		"In classical harmony each part should be independent, so two of them do not move in fifths or octaves. When they do so for longer, one doubles the other on purpose, and Muse says nothing. It is off until muse.toml has rules = [\"playability\", \"theory\"].",
+		"In classical harmony each part should be independent, so two of them do not move in fifths or octaves. When they do so for longer, one doubles the other on purpose, and Musica says nothing. It is off until muse.toml has rules = [\"playability\", \"theory\"].",
 		"C4 D4 in one voice, and G4 A4 in another"},
 	{"T102", "A note does not belong to the key",
 		"Such notes are often wanted; this helps to find those that are not. In minor, the raised sixth and seventh belong to the key. It needs a key, such as key D minor, and is off until muse.toml has rules = [\"playability\", \"theory\"].",
@@ -267,7 +267,7 @@ func (c *checker) ways() {
 				continue
 			}
 			n := len(c.out)
-			c.report("P209", e, Certain, fmt.Sprintf("%s does nothing on %s, so Muse ignores this word.", mark, c.a()), c.instead(mark), "")
+			c.report("P209", e, Certain, fmt.Sprintf("%s does nothing on %s, so Musica ignores this word.", mark, c.a()), c.instead(mark), "")
 			if len(c.out) > n {
 				first[key] = c.out[n]
 			}

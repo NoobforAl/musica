@@ -7,7 +7,7 @@
 
 #include "plugins/link.h"
 
-namespace muse::plugins {
+namespace musica::plugins {
 
 namespace {
 
@@ -58,7 +58,7 @@ Plugin::Plugin(const plan::Plugin& plugin, int rate, bool instrument) : name_(pl
 }
 
 Plugin::~Plugin() {
-    // Muse does not wait for a plugin to say goodbye. Whatever it does, it ends here.
+    // Musica does not wait for a plugin to say goodbye. Whatever it does, it ends here.
 }
 
 void Plugin::fail(const std::string& why) {
@@ -70,9 +70,14 @@ bool Plugin::ready() {
     if (loaded_ || !child_) return child_ != nullptr;
     loaded_ = true;
     switch (child_->wait(kLoading)) {
-    case Answer::late: fail("does not start, so the music is played without it."); return false;
-    case Answer::gone: fail("crashed while it was loaded, so the music is played without it."); return false;
-    case Answer::yes: break;
+        case Answer::late:
+            fail("does not start, so the music is played without it.");
+            return false;
+        case Answer::gone:
+            fail("crashed while it was loaded, so the music is played without it.");
+            return false;
+        case Answer::yes:
+            break;
     }
     const auto& shared = child_->shared();
     if (shared.state != State::ready) {
@@ -93,11 +98,13 @@ bool Plugin::ready() {
 
 float Plugin::Param::at(std::int64_t time) const {
     if (changes.empty()) return value;
-    const auto after = std::partition_point(changes.begin(), changes.end(), [&](const auto& p) { return p.first <= time; });
+    const auto after =
+        std::partition_point(changes.begin(), changes.end(), [&](const auto& p) { return p.first <= time; });
     if (after == changes.begin()) return changes.front().second;
     if (after == changes.end()) return changes.back().second;
     const auto& before = *std::prev(after);
-    return before.second + ((after->second - before.second) * float(time - before.first) / float(after->first - before.first));
+    return before.second +
+           ((after->second - before.second) * float(time - before.first) / float(after->first - before.first));
 }
 
 void Plugin::add(const Event& event) {
@@ -114,7 +121,8 @@ void Plugin::silence() {
     if (!ready()) return;
     child_->shared().command = Command::reset;
     child_->ask();
-    if (child_->wait(std::chrono::milliseconds(longest)) != Answer::yes) fail("stopped working, so the music goes on without it.");
+    if (child_->wait(std::chrono::milliseconds(longest)) != Answer::yes)
+        fail("stopped working, so the music goes on without it.");
 }
 
 void Plugin::begin(const float* left, const float* right, int frames, std::int64_t at) {
@@ -128,7 +136,7 @@ void Plugin::begin(const float* left, const float* right, int frames, std::int64
     fresh_ = false;
     // Settings come before notes at the same time.
     std::stable_sort(events_.begin(), events_.end(), [](const Event& a, const Event& b) {
-        return a.at != b.at ? a.at < b.at : (a.what == What::param) > (b.what == What::param);
+        return a.at != b.at ? a.at<b.at : (a.what == What::param)>(b.what == What::param);
     });
     auto& shared = child_->shared();
     std::copy(events_.begin(), events_.end(), shared.events.begin());
@@ -151,9 +159,14 @@ bool Plugin::end(float* left, float* right, int frames) {
     if (!child_ || !asked_) return false;
     asked_ = false;
     switch (child_->wait(std::chrono::milliseconds(longest))) {
-    case Answer::late: fail("does not answer any more, so the music goes on without it."); return false;
-    case Answer::gone: fail("crashed, so the music goes on without it."); return false;
-    case Answer::yes: break;
+        case Answer::late:
+            fail("does not answer any more, so the music goes on without it.");
+            return false;
+        case Answer::gone:
+            fail("crashed, so the music goes on without it.");
+            return false;
+        case Answer::yes:
+            break;
     }
     const auto& shared = child_->shared();
     if (shared.state != State::ready) {
@@ -202,4 +215,4 @@ std::unique_ptr<voices::Instrument> makeInstrument(std::unique_ptr<Plugin> plugi
     return std::make_unique<Playing>(std::move(plugin));
 }
 
-} // namespace muse::plugins
+} // namespace musica::plugins

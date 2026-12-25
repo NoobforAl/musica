@@ -23,7 +23,7 @@ func link(t *testing.T, to, from string) {
 	}
 }
 
-// A piece from someone else must not lead Muse through a link.
+// A piece from someone else must not lead Musica through a link.
 func TestLocalFolder(t *testing.T) {
 	all := t.TempDir()
 	for _, folder := range []string{"song", "lib/oud", "song/inside"} {

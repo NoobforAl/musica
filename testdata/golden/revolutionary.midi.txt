@@ -2,7 +2,7 @@ track 0
 0 MetaTrackName text: "Étude Op. 10 No. 12"
 0 MetaText text: "composer: Frédéric Chopin"
 0 MetaText text: "based on: Mutopia-2018/05/15-743"
-0 MetaText text: "changes: Written again in Muse. Fingering, pedal and most of the left hand's swells left out."
+0 MetaText text: "changes: Written again in Musica. Fingering, pedal and most of the left hand's swells left out."
 0 MetaTempo bpm: 160.00
 0 MetaTimeSig meter: 4/4
 0 MetaKeySig key: CMin

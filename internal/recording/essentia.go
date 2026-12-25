@@ -13,17 +13,17 @@ import (
 	"strings"
 	"time"
 
-	"muselang/internal/theory"
+	"musicalang/internal/theory"
 )
 
 // Essentia finds the tempo and the key of a recording from its sound, not from the notes, so it
-// is a second opinion. On guitars it was right less often than Muse. Its licence is the AGPL, so
-// Muse does not contain it and never loads it. If someone has installed it, Muse starts it as a
+// is a second opinion. On guitars it was right less often than Musica. Its licence is the AGPL, so
+// Musica does not contain it and never loads it. If someone has installed it, Musica starts it as a
 // program of its own and reads the file that it writes.
 
-// essentia returns the program that this person installed, or "". MUSE_ESSENTIA can name it.
+// essentia returns the program that this person installed, or "". MUSICA_ESSENTIA can name it.
 func essentia() string {
-	if path := os.Getenv("MUSE_ESSENTIA"); path != "" {
+	if path := os.Getenv("MUSICA_ESSENTIA"); path != "" {
 		return path
 	}
 	path, err := exec.LookPath("essentia_streaming_extractor_music")
@@ -39,7 +39,7 @@ type opinion struct {
 	key   *theory.Key // or nil
 }
 
-// differs says what Essentia thinks if Muse thinks something else. Twice the tempo is only
+// differs says what Essentia thinks if Musica thinks something else. Twice the tempo is only
 // another way to count.
 func (o *opinion) differs(tempo float64, k *theory.Key) string {
 	var parts []string
@@ -59,7 +59,7 @@ func (o *opinion) differs(tempo float64, k *theory.Key) string {
 	return "Essentia hears something else: " + strings.Join(parts, " and ")
 }
 
-// ask lets Essentia listen to a file that muse-listen wrote. It must never get the file of the
+// ask lets Essentia listen to a file that musica-listen wrote. It must never get the file of the
 // person: Essentia has an old reader of its own, which could take a tricky file for a playlist
 // and open other files or internet addresses. The answer goes beside the file.
 func ask(ctx context.Context, program, file string) (*opinion, error) {
@@ -101,7 +101,7 @@ func understand(data []byte) (*opinion, error) {
 		} `json:"tonal"`
 	}
 	if err := json.Unmarshal(data, &a); err != nil {
-		return nil, errors.New("its answer is not the JSON that Muse knows")
+		return nil, errors.New("its answer is not the JSON that Musica knows")
 	}
 	o := &opinion{}
 	if t := a.Rhythm.Tempo; t >= 20 && t <= 400 {

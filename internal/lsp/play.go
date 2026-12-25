@@ -7,13 +7,13 @@ import (
 	"slices"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/engine"
-	"muselang/internal/plan"
-	"muselang/internal/sounds"
-	"muselang/internal/source"
-	"muselang/internal/studio"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/engine"
+	"musicalang/internal/plan"
+	"musicalang/internal/sounds"
+	"musicalang/internal/source"
+	"musicalang/internal/studio"
+	"musicalang/internal/timing"
 )
 
 // playing is the music that is heard now. There is one at a time.
@@ -154,7 +154,7 @@ func (s *server) stopMusic() {
 	if e := s.player.engine; e != nil {
 		s.player.engine = nil
 		go e.Close()
-		s.notify("muse/playback", playback{URI: s.player.uri, State: "stopped"})
+		s.notify("musica/playback", playback{URI: s.player.uri, State: "stopped"})
 	}
 }
 
@@ -173,7 +173,7 @@ func (s *server) follow(e *engine.Engine, turn int, marks *marks) {
 			if err == nil && m.Type != "ended" {
 				if now, changed := marks.at(m.At); changed {
 					now.URI = s.player.uri
-					s.notify("muse/playback", now)
+					s.notify("musica/playback", now)
 				}
 				return
 			}
@@ -196,7 +196,7 @@ func (s *server) ending(e *engine.Engine, err error) {
 	if err != nil {
 		last.Problem = "The music stopped: " + diag.Clean(err.Error())
 	}
-	s.notify("muse/playback", last)
+	s.notify("musica/playback", last)
 }
 
 // startAt is the measure with the first note at or below a line.
@@ -329,7 +329,7 @@ func (s *server) download(m *message, find func(context.Context) ([]sounds.Step,
 			err = catalog.Get(ctx, folder, x.Name, x.Files, func(size int64) {
 				if got += size; got-shown > total/200 {
 					shown = got
-					s.notify("muse/download", object{"instrument": x.Name, "percent": 100 * got / max(total, 1)})
+					s.notify("musica/download", object{"instrument": x.Name, "percent": 100 * got / max(total, 1)})
 				}
 			})
 		}

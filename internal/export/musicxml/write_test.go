@@ -14,14 +14,14 @@ import (
 	checker "github.com/go-muse/musicxml"
 	"github.com/google/go-cmp/cmp"
 
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	xml "muselang/internal/musicxml"
-	"muselang/internal/samples"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	xml "musicalang/internal/musicxml"
+	"musicalang/internal/samples"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/timing"
 )
 
 func compile(t testing.TB, name, text string) *ir.Music {

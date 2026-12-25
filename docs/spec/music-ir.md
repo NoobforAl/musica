@@ -2,7 +2,7 @@
 
 What the compiler makes from a `.muse` file: the music itself, without layout, short names or shortcuts. Everything after the compiler (sound, checks, sheet music) reads this. The code is in [`internal/ir`](../../internal/ir/ir.go).
 
-**Version 0, unstable.** See it for any piece with `muse ir song.muse`. The files in [`testdata/golden`](../../testdata/golden) are the output for every example.
+**Version 0, unstable.** See it for any piece with `musica ir song.muse`. The files in [`testdata/golden`](../../testdata/golden) are the output for every example.
 
 ## Rules
 

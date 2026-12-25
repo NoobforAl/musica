@@ -6,7 +6,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace muse::effects {
+namespace musica::effects {
 
 namespace {
 
@@ -144,4 +144,4 @@ void Room::silence() {
     }
 }
 
-} // namespace muse::effects
+} // namespace musica::effects

@@ -6,10 +6,10 @@ import (
 	"sort"
 	"strings"
 
-	"muselang/internal/ir"
-	xml "muselang/internal/musicxml"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/ir"
+	xml "musicalang/internal/musicxml"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // words are printed above or below the staff at a moment, such as a tempo.

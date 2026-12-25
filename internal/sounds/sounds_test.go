@@ -127,7 +127,7 @@ func shop(t *testing.T, answer http.HandlerFunc) (*Catalog, string) {
 // folderFor is like t.TempDir, but it is patient: on Windows a virus scanner can hold a file
 // for a moment after it was deleted.
 func folderFor(t *testing.T) string {
-	folder, err := os.MkdirTemp("", "muse-sounds-")
+	folder, err := os.MkdirTemp("", "musica-sounds-")
 	if err != nil {
 		t.Fatal(err)
 	}

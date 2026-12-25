@@ -8,13 +8,13 @@ import (
 	"path/filepath"
 	"time"
 
-	"muselang/internal/diag"
-	"muselang/internal/engine"
-	"muselang/internal/ir"
-	"muselang/internal/listening"
-	"muselang/internal/plan"
-	"muselang/internal/project"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/engine"
+	"musicalang/internal/ir"
+	"musicalang/internal/listening"
+	"musicalang/internal/plan"
+	"musicalang/internal/project"
+	"musicalang/internal/timing"
 )
 
 const (
@@ -37,7 +37,7 @@ func Listen(ctx context.Context, e *engine.Engine, p *plan.Plan, music *ir.Music
 	if float64(len(players))*(p.Length.Seconds()+fading)*soundRate*8 > mostSound {
 		return nil, ErrLong
 	}
-	folder, err := os.MkdirTemp("", "muse-sound-")
+	folder, err := os.MkdirTemp("", "musica-sound-")
 	if err != nil {
 		return nil, err
 	}

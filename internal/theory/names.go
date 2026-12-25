@@ -30,7 +30,7 @@ func ChordNotes(name string, octave int) ([]Pitch, bool) {
 }
 
 // WrittenChord writes out the notes of a chord by its name: A3 C4 E4 for Am. It returns "" for
-// a name that Muse does not know.
+// a name that Musica does not know.
 func WrittenChord(name string) string {
 	notes, _ := ChordNotes(name, 3)
 	var out []string

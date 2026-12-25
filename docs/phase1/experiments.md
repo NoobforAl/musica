@@ -47,7 +47,7 @@ The real recordings matter most. The 40 passages were written by the same author
 - only notes **struck together** can prove something impossible;
 - held notes can lead to a soft warning at most.
 
-**Not covered:** the guitars in GuitarSet may differ from Muse's classical guitar, bowed and wind instruments were not tested, and speed limits rest on one made-up passage. The 0.25% says how often the stretch limit is too strict for these players, not how many real problems it finds.
+**Not covered:** the guitars in GuitarSet may differ from Musica's classical guitar, bowed and wind instruments were not tested, and speed limits rest on one made-up passage. The 0.25% says how often the stretch limit is too strict for these players, not how many real problems it finds.
 
 **Decision:** continue as planned, with the corrected rule in [playability](../design/06-linter-playability.md).
 
@@ -66,7 +66,7 @@ The real recordings matter most. The 40 passages were written by the same author
 
 ## S5: notation
 
-Three pages as MusicXML, drawn by Verovio 6.5.0: a small piano piece written by hand, and eight measures of the [Requiem](../../examples/07-requiem.muse) for strings and organ, and for choir with words. The last two were made from the Muse source.
+Three pages as MusicXML, drawn by Verovio 6.5.0: a small piano piece written by hand, and eight measures of the [Requiem](../../examples/07-requiem.muse) for strings and organ, and for choir with words. The last two were made from the Musica source.
 
 | Check | Result |
 |---|---|

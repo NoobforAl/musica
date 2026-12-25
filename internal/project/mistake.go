@@ -7,8 +7,8 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"muselang/internal/diag"
-	"muselang/internal/source"
+	"musicalang/internal/diag"
+	"musicalang/internal/source"
 )
 
 // Mistake is something wrong in a muse.toml, with its place.
@@ -31,7 +31,7 @@ func damaged(f *source.File, err toml.ParseError) *Mistake {
 	if start, ok := f.LineStart(err.Position.Line); ok && f.Line(at.Start) != err.Position.Line {
 		at = source.Span{Start: start, End: start + len(f.LineText(err.Position.Line))}
 	}
-	return &Mistake{diag.Diagnostic{Code: "E901", File: f, Span: at, Message: "Muse cannot read this setting: " + err.Message + ".",
+	return &Mistake{diag.Diagnostic{Code: "E901", File: f, Span: at, Message: "Musica cannot read this setting: " + err.Message + ".",
 		Help: `Write a name, then =, then the value. Texts need quotes: name = "Evening"`}}
 }
 

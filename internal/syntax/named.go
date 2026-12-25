@@ -7,8 +7,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"muselang/internal/diag"
-	"muselang/internal/source"
+	"musicalang/internal/diag"
+	"musicalang/internal/source"
 )
 
 // Values with a kind and a name: rhythm tap = 1 1 1 1.
@@ -83,7 +83,7 @@ func (p *parser) noKind(name Token) *Named {
 	x.Kind.Text, x.Amount = kind, p.toks[p.i-1]
 	p.skipLine()
 	if kind == "" {
-		p.fail(name.Span, "E223", fmt.Sprintf("Muse cannot tell what kind of value %s is.", name.Text), "Write note, notes, chord, rhythm or number before it: "+kindExamples["rhythm"])
+		p.fail(name.Span, "E223", fmt.Sprintf("Musica cannot tell what kind of value %s is.", name.Text), "Write note, notes, chord, rhythm or number before it: "+kindExamples["rhythm"])
 		return x
 	}
 	p.fail(name.Span, "E223", fmt.Sprintf("The kind of %s is missing.", name.Text), "Write "+kind+" "+name.Text+" = …").

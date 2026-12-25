@@ -10,7 +10,7 @@ import (
 
 func TestImportRecordingWords(t *testing.T) {
 	t.Chdir(slowFolder(t))
-	t.Setenv("MUSE_LISTEN", filepath.Join(slowFolder(t), "nothing"))
+	t.Setenv("MUSICA_LISTEN", filepath.Join(slowFolder(t), "nothing"))
 	for _, name := range []string{"song.wav", "song.mid", "there.muse"} {
 		if err := os.WriteFile(name, []byte("x"), 0o600); err != nil {
 			t.Fatal(err)
@@ -25,12 +25,12 @@ func TestImportRecordingWords(t *testing.T) {
 		"import song.mid --tempo 90":            "only for recordings",
 		"import song.wav --loud":                "does not have the option",
 		"import song.wav there.muse":            "already there",
-		"import song.wav":                       "Muse cannot read song.wav",
-		"import none.mp3":                       "Muse cannot read none.mp3",
+		"import song.wav":                       "Musica cannot read song.wav",
+		"import none.mp3":                       "Musica cannot read none.mp3",
 	} {
 		var out bytes.Buffer
 		if code := run(strings.Fields(args), &out, &out); code == 0 || !strings.Contains(out.String(), want) {
-			t.Errorf("muse %s gave %d:\n%s", args, code, out.String())
+			t.Errorf("musica %s gave %d:\n%s", args, code, out.String())
 		}
 	}
 	if _, err := os.Stat("song.muse"); err == nil {
@@ -38,9 +38,9 @@ func TestImportRecordingWords(t *testing.T) {
 	}
 }
 
-// A piece that Muse plays is written down again. It needs the C++ programs.
-func TestImportWhatMusePlays(t *testing.T) {
-	for variable, name := range map[string]string{"MUSE_ENGINE": "muse-engine", "MUSE_LISTEN": "muse-listen"} {
+// A piece that Musica plays is written down again. It needs the C++ programs.
+func TestImportWhatMusicaPlays(t *testing.T) {
+	for variable, name := range map[string]string{"MUSICA_ENGINE": "musica-engine", "MUSICA_LISTEN": "musica-listen"} {
 		path := os.Getenv(variable)
 		for _, end := range []string{"", ".exe"} {
 			built, err := filepath.Abs("../../engine/build/release/" + name + end)

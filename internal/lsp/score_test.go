@@ -10,14 +10,14 @@ import (
 )
 
 func TestScore(t *testing.T) {
-	if os.Getenv("MUSE_VEROVIO") == "" {
+	if os.Getenv("MUSICA_VEROVIO") == "" {
 		found, _ := filepath.Glob("../../engine/build/release/verovio*")
 		for _, f := range found {
 			if info, err := os.Stat(f); err == nil && !info.IsDir() {
-				t.Setenv("MUSE_VEROVIO", f)
+				t.Setenv("MUSICA_VEROVIO", f)
 			}
 		}
-		if os.Getenv("MUSE_VEROVIO") == "" {
+		if os.Getenv("MUSICA_VEROVIO") == "" {
 			t.Skip("verovio is not built")
 		}
 	}
@@ -27,7 +27,7 @@ func TestScore(t *testing.T) {
 		Pages   []string
 		Version int
 	}
-	e.ask("muse/score", doc, &got)
+	e.ask("musica/score", doc, &got)
 	i := strings.Index(pieceText, "kick quarter")
 	if len(got.Pages) == 0 || got.Version != 1 {
 		t.Fatalf("%d pages of version %d", len(got.Pages), got.Version)
@@ -40,7 +40,7 @@ func TestScore(t *testing.T) {
 		Page  string
 		Pages []string
 	}
-	e.ask("muse/score", object{"textDocument": object{"uri": song}, "print": true}, &page)
+	e.ask("musica/score", object{"textDocument": object{"uri": song}, "print": true}, &page)
 	if !strings.HasPrefix(page.Page, "<!DOCTYPE html>") || regexp.MustCompile(`id="m\d+-`).MatchString(page.Page) {
 		t.Error("the page to print is not right")
 	}
@@ -62,7 +62,7 @@ func TestScore(t *testing.T) {
 	}
 	var alone answer
 	guitar := e.open(filepath.Join(folder, "guitar.muse"), "composition G {\n    instrument Guitar\n    measure 1 { E2 half G3 half }\n}\n")
-	e.ask("muse/score", object{"textDocument": object{"uri": guitar}}, &alone)
+	e.ask("musica/score", object{"textDocument": object{"uri": guitar}}, &alone)
 	if len(alone.Players) != 1 || alone.Player != alone.Players[0].ID || len(alone.Parts) != 1 || alone.Parts[0].Picture != "strings" {
 		t.Fatalf("%+v", alone)
 	}
@@ -70,18 +70,18 @@ func TestScore(t *testing.T) {
 		t.Errorf("%+v", s)
 	}
 	alone = answer{}
-	e.ask("muse/score", object{"textDocument": object{"uri": guitar}, "player": ""}, &alone)
+	e.ask("musica/score", object{"textDocument": object{"uri": guitar}, "player": ""}, &alone)
 	if alone.Player != "" || len(alone.Parts) > 0 {
 		t.Errorf("everyone: %+v", alone)
 	}
 	alone = answer{}
-	e.ask("muse/score", object{"textDocument": object{"uri": song}, "player": "nobody"}, &alone)
+	e.ask("musica/score", object{"textDocument": object{"uri": song}, "player": "nobody"}, &alone)
 	if alone.Player != "" || len(alone.Players) < 2 {
 		t.Errorf("someone who is not there: %+v", alone)
 	}
 
 	e.c.notify("textDocument/didChange", object{"textDocument": object{"uri": song, "version": 2}, "contentChanges": []object{{"text": "composition"}}})
-	if p := e.try("muse/score", doc, nil); p == nil || !strings.Contains(p.Message, "mistakes") {
+	if p := e.try("musica/score", doc, nil); p == nil || !strings.Contains(p.Message, "mistakes") {
 		t.Error(p)
 	}
 }

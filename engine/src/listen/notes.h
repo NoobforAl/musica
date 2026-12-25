@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <vector>
 
-namespace muse::listen {
+namespace musica::listen {
 
 constexpr int kRate = 22050;        // samples per second that the model was made for
 constexpr int kHop = 256;           // samples from one frame to the next
@@ -34,4 +34,4 @@ struct Note {
 // milliseconds are left out.
 std::vector<Note> findNotes(const Heard& heard, double shortest = kShortest);
 
-} // namespace muse::listen
+} // namespace musica::listen

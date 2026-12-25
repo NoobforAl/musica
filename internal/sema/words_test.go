@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// What musicians write by habit gives one message, and help that fits. If Muse offers a
+// What musicians write by habit gives one message, and help that fits. If Musica offers a
 // correction, the mistake is gone after it.
 func TestHabits(t *testing.T) {
 	line := func(notes string) string {

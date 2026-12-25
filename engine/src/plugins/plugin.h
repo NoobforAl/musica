@@ -1,4 +1,4 @@
-// A plugin from someone else, seen from Muse. It runs in a program of its own, so a plugin that
+// A plugin from someone else, seen from Musica. It runs in a program of its own, so a plugin that
 // crashes, hangs or sends broken numbers only silences itself.
 #pragma once
 
@@ -11,7 +11,7 @@
 #include "plan/plan.h"
 #include "voices/instrument.h"
 
-namespace muse::plugins {
+namespace musica::plugins {
 
 class Child;
 struct Event;
@@ -25,7 +25,7 @@ public:
     Plugin& operator=(const Plugin&) = delete;
     ~Plugin();
 
-    bool ready();       // waits until it is loaded; false if it cannot be used
+    bool ready();                            // waits until it is loaded; false if it cannot be used
     int latency() const { return latency_; } // samples, once it is ready
 
     void note(int offset, int key, int velocity); // for the next block; velocity 0 ends it
@@ -66,4 +66,4 @@ private:
 
 std::unique_ptr<voices::Instrument> makeInstrument(std::unique_ptr<Plugin> plugin);
 
-} // namespace muse::plugins
+} // namespace musica::plugins

@@ -9,13 +9,13 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"muselang/internal/diag"
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // builder makes one piece.
@@ -182,7 +182,7 @@ func (b *builder) index(number int) int {
 
 func (b *builder) tooMany(at source.Span) {
 	if !b.full {
-		b.fail(at, "E802", "This composition has too many measures.", fmt.Sprintf("Muse allows %d. Check the numbers and repeats.", ir.MaxPlayed))
+		b.fail(at, "E802", "This composition has too many measures.", fmt.Sprintf("Musica allows %d. Check the numbers and repeats.", ir.MaxPlayed))
 	}
 	b.full = true
 }
@@ -746,7 +746,7 @@ func (b *builder) setting(s *syntax.Setting, pos int) {
 		case "swing":
 			b.p.Swing = true
 		default:
-			b.fail(s.Values[0].Span, "E109", "Muse does not know this feel.", "Write feel natural, feel swing, or both on two lines.")
+			b.fail(s.Values[0].Span, "E109", "Musica does not know this feel.", "Write feel natural, feel swing, or both on two lines.")
 		}
 	case "by":
 		b.p.Credits = append(b.p.Credits, ir.Credit{Role: "composer", Text: s.Values[0].Text})
@@ -816,7 +816,7 @@ func (b *builder) tempo(s *syntax.Setting, pos int) {
 		if ok && n.IsZero() {
 			b.fail(s.Span, "E704", "The tempo must be more than 0.", "A calm piece is around 70, a lively one around 130.")
 		} else {
-			b.fail(s.Span, "E704", "Muse cannot play a tempo of "+t.Text+".", "A calm piece is around 70, a lively one around 130.")
+			b.fail(s.Span, "E704", "Musica cannot play a tempo of "+t.Text+".", "A calm piece is around 70, a lively one around 130.")
 		}
 		return n, false
 	}
@@ -1029,10 +1029,10 @@ func (b *builder) finish(x *syntax.Composition) {
 	ir.SortLoudness(b.p.Loudness)
 	b.p.Loudness = ir.EndChanges(b.p.Loudness)
 	if played, ok := t.Play(); !ok && !b.full {
-		b.fail(x.Span, "E802", "This composition plays too many measures.", fmt.Sprintf("Muse allows %d, repeats included.", ir.MaxPlayed))
+		b.fail(x.Span, "E802", "This composition plays too many measures.", fmt.Sprintf("Musica allows %d, repeats included.", ir.MaxPlayed))
 	} else if ok && !b.full && len(t.Measures) > 0 {
 		if n := b.notes * int64(len(played)) / int64(len(t.Measures)); n > maxNotes || b.notes > maxNotes {
-			b.fail(x.Span, "E802", "This composition plays too many notes.", fmt.Sprintf("Muse allows %d, repeats included.", maxNotes))
+			b.fail(x.Span, "E802", "This composition plays too many notes.", fmt.Sprintf("Musica allows %d, repeats included.", maxNotes))
 		}
 	}
 }

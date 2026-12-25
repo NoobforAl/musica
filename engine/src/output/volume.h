@@ -5,7 +5,7 @@
 #include <atomic>
 #include <cstdint>
 
-namespace muse::output {
+namespace musica::output {
 
 class Volume {
 public:
@@ -32,4 +32,4 @@ private:
     float now_;
 };
 
-} // namespace muse::output
+} // namespace musica::output

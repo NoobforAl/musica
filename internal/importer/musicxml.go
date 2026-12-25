@@ -8,11 +8,11 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/instrument"
-	xml "muselang/internal/musicxml"
-	"muselang/internal/syntax"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/instrument"
+	xml "musicalang/internal/musicxml"
+	"musicalang/internal/syntax"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // limits for files from strangers
@@ -345,7 +345,7 @@ func (p *partReader) identify(x *xml.Node) {
 		if label == "" {
 			p.s.tell("The file does not say which instrument plays, so a piano does.", 0)
 		} else {
-			p.s.tell(fmt.Sprintf("Muse does not know the instrument %s, so a piano plays it.", quote(label)), 0)
+			p.s.tell(fmt.Sprintf("Musica does not know the instrument %s, so a piano plays it.", quote(label)), 0)
 		}
 	}
 }
@@ -416,7 +416,7 @@ func (p *partReader) read(i int, x *xml.Node) {
 			p.direction(i, k, c.at())
 		case "note":
 			if k.Has("grace") {
-				p.s.tell("Muse has no grace notes yet, so they are left out.", i+1)
+				p.s.tell("Musica has no grace notes yet, so they are left out.", i+1)
 				continue
 			}
 			long := length(k)
@@ -622,7 +622,7 @@ func (p *partReader) pitch(i int, k *xml.Node) (theory.Pitch, bool) {
 		}
 		alter = int(v)
 		if float64(alter) != v {
-			p.s.tell("Muse has no quarter tones, so this note is a little lower or higher.", i+1)
+			p.s.tell("Musica has no quarter tones, so this note is a little lower or higher.", i+1)
 		}
 	}
 	line := step + 7*octave + p.moves.steps
@@ -670,14 +670,14 @@ func (p *partReader) attributes(i int, k *xml.Node, at rat) {
 func (p *partReader) keys(i int, x *xml.Node, at rat) {
 	if !x.Has("fifths") {
 		if !x.Has("cancel") {
-			p.s.tell("Muse does not have this kind of key.", i+1)
+			p.s.tell("Musica does not have this kind of key.", i+1)
 		}
 		return
 	}
 	// The key is printed for the player, so it moves like the notes.
 	f := x.Int("fifths", 0)
 	if f < -60 || f > 60 {
-		p.s.tell("Muse does not have this kind of key.", i+1)
+		p.s.tell("Musica does not have this kind of key.", i+1)
 		return
 	}
 	f += 7*p.moves.half - 12*p.moves.steps
@@ -694,7 +694,7 @@ func (p *partReader) keys(i int, x *xml.Node, at rat) {
 	tonic, _, _ := theory.ParsePitch(names[f+7])
 	p.key = theory.NewKey(tonic, kind == "minor")
 	if at.Sign() > 0 {
-		p.s.tell("the key changes inside a measure. Muse prints it at the next one.", i+1)
+		p.s.tell("the key changes inside a measure. Musica prints it at the next one.", i+1)
 		i++
 		if i >= maxMeasures {
 			return
@@ -724,13 +724,13 @@ func (p *partReader) meter(i int, t *xml.Node, at rat) {
 		}
 		u, err := strconv.ParseInt(strings.TrimSpace(units[k].Text), 10, 64)
 		if err != nil || u < 1 || u > 32 || u&(u-1) != 0 {
-			p.s.tell("Muse does not have this meter.", i+1)
+			p.s.tell("Musica does not have this meter.", i+1)
 			return
 		}
 		for n := range strings.SplitSeq(b.Text, "+") {
 			v, err := strconv.ParseInt(strings.TrimSpace(n), 10, 64)
 			if err != nil || v < 1 || v > 200 {
-				p.s.tell("Muse does not have this meter.", i+1)
+				p.s.tell("Musica does not have this meter.", i+1)
 				return
 			}
 			sum = sum.Add(timing.R(v, u))
@@ -741,7 +741,7 @@ func (p *partReader) meter(i int, t *xml.Node, at rat) {
 		return
 	}
 	if at.Sign() > 0 {
-		p.s.tell("the meter changes inside a measure, which Muse does not have.", i+1)
+		p.s.tell("the meter changes inside a measure, which Musica does not have.", i+1)
 		return
 	}
 	if m := p.measure(i); m.meter.Unit == 0 {
@@ -850,7 +850,7 @@ func (p *partReader) direction(i int, k *xml.Node, at rat) {
 	if tempo.Sign() > 0 && tempo.Less(timing.R(1000, 1)) {
 		if at.Sign() > 0 {
 			i++
-			p.s.tell("the tempo changes inside a measure. In Muse it changes at the next one.", i)
+			p.s.tell("the tempo changes inside a measure. In Musica it changes at the next one.", i)
 		}
 		if i < maxMeasures {
 			if m := p.later(i); m != nil && m.tempo.IsZero() {
@@ -881,7 +881,7 @@ func (p *partReader) longest() int {
 func (p *partReader) jump(i int) {
 	if !p.jumped {
 		p.jumped = true
-		p.s.tell("Muse does not follow D.C., D.S. and coda. To play the parts in another order, make sections and write order.", i+1)
+		p.s.tell("Musica does not follow D.C., D.S. and coda. To play the parts in another order, make sections and write order.", i+1)
 	}
 }
 
@@ -977,7 +977,7 @@ func (p *partReader) marks(k *xml.Node, n *note, voice string) {
 			add("tremolo")
 		case "accidental-mark", "wavy-line":
 		default:
-			p.s.tell("Muse does not have the ornament "+strings.ReplaceAll(o.Name, "-", " ")+" yet, so it is left out.", len(p.p.music)+1)
+			p.s.tell("Musica does not have the ornament "+strings.ReplaceAll(o.Name, "-", " ")+" yet, so it is left out.", len(p.p.music)+1)
 		}
 	}
 	if len(open) > 0 {

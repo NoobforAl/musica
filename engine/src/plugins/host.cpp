@@ -1,5 +1,5 @@
-// muse-plugin-host: runs one CLAP plugin for muse-engine, or lists the plugins in a file. This is
-// the only program of Muse that loads code from someone else.
+// musica-plugin-host: runs one CLAP plugin for musica-engine, or lists the plugins in a file. This is
+// the only program of Musica that loads code from someone else.
 #include <clap/clap.h>
 
 #include <atomic>
@@ -28,8 +28,8 @@
 #include <dlfcn.h>
 #include <unistd.h>
 #ifdef __linux__
-#include <sys/prctl.h>
 #include <csignal>
+#include <sys/prctl.h>
 #endif
 #endif
 #if defined(__SSE__) || defined(_M_X64)
@@ -38,7 +38,7 @@
 
 namespace {
 
-using namespace muse::plugins;
+using namespace musica::plugins;
 namespace fs = std::filesystem;
 
 constexpr std::uint32_t kMostPlugins = 256, kMostParams = 5000, kMostPorts = 64, kMostChannels = 64;
@@ -47,18 +47,21 @@ std::atomic<bool> wanted = false; // the plugin asked for on_main_thread
 std::thread::id mainThread;
 std::atomic<std::thread::id> soundThread;
 
-// What a plugin may ask of Muse. There are no windows and no saved states.
-const clap_host_thread_check kThreads = {[](const clap_host*) { return std::this_thread::get_id() == mainThread; },
-                                         [](const clap_host*) { return std::this_thread::get_id() == soundThread.load(); }};
+// What a plugin may ask of Musica. There are no windows and no saved states.
+const clap_host_thread_check kThreads = {
+    [](const clap_host*) { return std::this_thread::get_id() == mainThread; },
+    [](const clap_host*) { return std::this_thread::get_id() == soundThread.load(); }};
 const clap_host_log kLog = {[](const clap_host*, clap_log_severity, const char*) {}};
 const clap_host_params kParams = {[](const clap_host*, clap_param_rescan_flags) {},
                                   [](const clap_host*, clap_id, clap_param_clear_flags) {}, [](const clap_host*) {}};
 const clap_host_latency kLatency = {[](const clap_host*) {}};
 const clap_host_state kState = {[](const clap_host*) {}};
 const clap_host_tail kTail = {[](const clap_host*) {}};
-const clap_host_audio_ports kAudio = {[](const clap_host*, std::uint32_t) { return false; }, [](const clap_host*, std::uint32_t) {}};
-const clap_host_note_ports kNotes = {[](const clap_host*) { return std::uint32_t(CLAP_NOTE_DIALECT_CLAP | CLAP_NOTE_DIALECT_MIDI); },
-                                     [](const clap_host*, std::uint32_t) {}};
+const clap_host_audio_ports kAudio = {[](const clap_host*, std::uint32_t) { return false; },
+                                      [](const clap_host*, std::uint32_t) {}};
+const clap_host_note_ports kNotes = {
+    [](const clap_host*) { return std::uint32_t(CLAP_NOTE_DIALECT_CLAP | CLAP_NOTE_DIALECT_MIDI); },
+    [](const clap_host*, std::uint32_t) {}};
 
 const void* extension(const clap_host*, const char* id) {
     const std::map<std::string, const void*> all = {
@@ -70,8 +73,16 @@ const void* extension(const clap_host*, const char* id) {
     return found == all.end() ? nullptr : found->second;
 }
 
-const clap_host kHost = {CLAP_VERSION_INIT, nullptr, "Muse", "Muse", "", "1.0.0", extension,
-                         [](const clap_host*) {}, [](const clap_host*) {}, [](const clap_host*) { wanted = true; }};
+const clap_host kHost = {CLAP_VERSION_INIT,
+                         nullptr,
+                         "Musica",
+                         "Musica",
+                         "",
+                         "1.0.0",
+                         extension,
+                         [](const clap_host*) {},
+                         [](const clap_host*) {},
+                         [](const clap_host*) { wanted = true; }};
 
 fs::path path(const std::string& name) { return {std::u8string(name.begin(), name.end())}; }
 std::string text(const char* from) { return from ? from : ""; }
@@ -85,14 +96,18 @@ public:
         if (!file.is_absolute()) throw std::runtime_error("the file needs a full name");
 #ifdef _WIN32
         auto* library = LoadLibraryExW(file.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
-        const auto* entry = library ? reinterpret_cast<const clap_plugin_entry*>(GetProcAddress(library, "clap_entry")) : nullptr;
+        const auto* entry =
+            library ? reinterpret_cast<const clap_plugin_entry*>(GetProcAddress(library, "clap_entry")) : nullptr;
 #else
-        const auto inside = fs::is_directory(file) ? file / "Contents" / "MacOS" / file.stem() : file; // a bundle on a Mac
+        const auto inside =
+            fs::is_directory(file) ? file / "Contents" / "MacOS" / file.stem() : file; // a bundle on a Mac
         auto* library = dlopen(inside.c_str(), RTLD_NOW | RTLD_LOCAL);
         const auto* entry = library ? static_cast<const clap_plugin_entry*>(dlsym(library, "clap_entry")) : nullptr;
 #endif
-        if (!library) throw std::runtime_error("its file cannot be opened. It may be made for another kind of computer");
-        if (!entry || !clap_version_is_compatible(entry->clap_version)) throw std::runtime_error("its file is not a CLAP plugin that Muse knows");
+        if (!library)
+            throw std::runtime_error("its file cannot be opened. It may be made for another kind of computer");
+        if (!entry || !clap_version_is_compatible(entry->clap_version))
+            throw std::runtime_error("its file is not a CLAP plugin that Musica knows");
         if (!entry->init(name.c_str())) throw std::runtime_error("its file does not start");
         factory_ = static_cast<const clap_plugin_factory*>(entry->get_factory(CLAP_PLUGIN_FACTORY_ID));
         if (!factory_) throw std::runtime_error("its file has no plugins");
@@ -101,7 +116,8 @@ public:
     std::vector<const clap_plugin_descriptor*> list() const {
         std::vector<const clap_plugin_descriptor*> out;
         for (std::uint32_t i = 0; i < std::min(factory_->get_plugin_count(factory_), kMostPlugins); ++i)
-            if (const auto* one = factory_->get_plugin_descriptor(factory_, i); one && one->id && one->name) out.push_back(one);
+            if (const auto* one = factory_->get_plugin_descriptor(factory_, i); one && one->id && one->name)
+                out.push_back(one);
         return out;
     }
 
@@ -127,7 +143,8 @@ std::vector<std::uint32_t> ports(const clap_plugin* plugin, bool input) {
     if (!all) return out;
     for (std::uint32_t i = 0; i < std::min(all->count(plugin, input), kMostPorts); ++i) {
         clap_audio_port_info info{};
-        if (!all->get(plugin, i, input, &info) || info.channel_count > kMostChannels) throw std::runtime_error("its sound inputs and outputs are not clear");
+        if (!all->get(plugin, i, input, &info) || info.channel_count > kMostChannels)
+            throw std::runtime_error("its sound inputs and outputs are not clear");
         out.push_back(info.channel_count);
     }
     return out;
@@ -149,7 +166,8 @@ std::vector<clap_param_info> params(const clap_plugin* plugin) {
         if (!all->get_info(plugin, i, &info)) continue;
         info.name[sizeof(info.name) - 1] = 0;
         info.module[sizeof(info.module) - 1] = 0;
-        const bool usable = std::isfinite(info.min_value) && std::isfinite(info.max_value) && info.max_value > info.min_value;
+        const bool usable =
+            std::isfinite(info.min_value) && std::isfinite(info.max_value) && info.max_value > info.min_value;
         if (usable && !(info.flags & (CLAP_PARAM_IS_HIDDEN | CLAP_PARAM_IS_READONLY))) out.push_back(info);
     }
     return out;
@@ -164,7 +182,10 @@ int list(const std::string& name, const std::string& id, std::FILE* out) {
     const File file(name);
     for (const auto* one : file.list()) {
         if (!id.empty() && id != one->id) continue;
-        nlohmann::json item = {{"id", text(one->id)}, {"name", text(one->name)}, {"vendor", text(one->vendor)}, {"version", text(one->version)}};
+        nlohmann::json item = {{"id", text(one->id)},
+                               {"name", text(one->name)},
+                               {"vendor", text(one->vendor)},
+                               {"version", text(one->version)}};
         if (!id.empty()) {
             const auto* plugin = file.make(one->id);
             const auto in = ports(plugin, true), to = ports(plugin, false);
@@ -190,7 +211,7 @@ int list(const std::string& name, const std::string& id, std::FILE* out) {
 
 // ---- Running ----
 
-// The sound of all inputs or all outputs. Muse uses the first of them, and the rest stay silent.
+// The sound of all inputs or all outputs. Musica uses the first of them, and the rest stay silent.
 class Sound {
 public:
     explicit Sound(const std::vector<std::uint32_t>& ports) {
@@ -223,11 +244,15 @@ union Any {
 class Runner {
 public:
     explicit Runner(const Shared& shared)
-        : file_(shared.file.data()), plugin_(file_.make(shared.id.data())), in_(ports(plugin_, true)), out_(ports(plugin_, false)),
+        : file_(shared.file.data()),
+          plugin_(file_.make(shared.id.data())),
+          in_(ports(plugin_, true)),
+          out_(ports(plugin_, false)),
           dialects_(notes(plugin_)) {
         const bool instrument = shared.instrument != 0;
         if (out_.all().empty() || out_.all()[0].channel_count == 0) throw std::runtime_error("it makes no sound");
-        if (!instrument && (in_.all().empty() || in_.all()[0].channel_count == 0)) throw std::runtime_error("it is an instrument, not an effect");
+        if (!instrument && (in_.all().empty() || in_.all()[0].channel_count == 0))
+            throw std::runtime_error("it is an instrument, not an effect");
         if (instrument && !dialects_) throw std::runtime_error("it plays no notes. It may be an effect");
         for (const auto& info : params(plugin_)) limits_[info.id] = info;
         if (!plugin_->activate(plugin_, shared.rate, 1, kFrames)) throw std::runtime_error("it does not start");
@@ -255,9 +280,13 @@ public:
         }
         events_.clear();
         for (std::uint32_t i = 0; i < std::min(shared.count, std::uint32_t(kMostEvents)); ++i) add(shared.events[i]);
-        const clap_input_events in = {&events_, [](const clap_input_events* list) { return std::uint32_t(of(list).size()); },
-                                      [](const clap_input_events* list, std::uint32_t i) { return i < of(list).size() ? &of(list)[i].header : nullptr; }};
-        const clap_output_events out = {nullptr, [](const clap_output_events*, const clap_event_header*) { return true; }};
+        const clap_input_events in = {&events_,
+                                      [](const clap_input_events* list) { return std::uint32_t(of(list).size()); },
+                                      [](const clap_input_events* list, std::uint32_t i) {
+                                          return i < of(list).size() ? &of(list)[i].header : nullptr;
+                                      }};
+        const clap_output_events out = {nullptr,
+                                        [](const clap_output_events*, const clap_event_header*) { return true; }};
         clap_process now{};
         now.steady_time = steady_;
         now.frames_count = frames;
@@ -276,12 +305,15 @@ public:
     }
 
 private:
-    static const std::vector<Any>& of(const clap_input_events* list) { return *static_cast<const std::vector<Any>*>(list->ctx); }
+    static const std::vector<Any>& of(const clap_input_events* list) {
+        return *static_cast<const std::vector<Any>*>(list->ctx);
+    }
 
     void add(const Event& from) {
         Any event{};
         const auto header = [&](size_t size, int type) {
-            return clap_event_header{std::uint32_t(size), std::uint32_t(from.at), CLAP_CORE_EVENT_SPACE_ID, std::uint16_t(type), 0};
+            return clap_event_header{std::uint32_t(size), std::uint32_t(from.at), CLAP_CORE_EVENT_SPACE_ID,
+                                     std::uint16_t(type), 0};
         };
         if (from.what == What::param) {
             const auto found = limits_.find(from.param);
@@ -327,19 +359,19 @@ void failed(Shared& shared, const char* why) {
     shared.state = State::failed;
 }
 
-// Ends the program at once. Plugins are not asked to clean up: Muse saves nothing of them, and
+// Ends the program at once. Plugins are not asked to clean up: Musica saves nothing of them, and
 // this is where many of them crash.
 [[noreturn]] void leave(int code) { std::_Exit(code); }
 
-int serve(const Parent& muse) {
-    auto& shared = muse.shared();
+int serve(const Parent& musica) {
+    auto& shared = musica.shared();
     std::unique_ptr<Runner> runner;
     try {
         runner = std::make_unique<Runner>(shared);
         shared.latency = runner->latency();
     } catch (const std::exception& error) {
         failed(shared, error.what());
-        muse.answer();
+        musica.answer();
         leave(1);
     }
     std::thread sound([&] {
@@ -349,18 +381,18 @@ int serve(const Parent& muse) {
 #endif
         if (runner->start()) shared.state = State::ready;
         else failed(shared, "it does not start");
-        muse.answer();
-        while (muse.wait()) {
+        musica.answer();
+        while (musica.wait()) {
             if (shared.command == Command::reset) runner->reset();
             else if (shared.command != Command::process) break;
             else if (!runner->process(shared)) failed(shared, "it reported a mistake");
-            muse.answer();
+            musica.answer();
         }
         leave(0);
     });
     // Plugins expect a main thread that is there for them.
 #ifndef _WIN32
-    const auto muse_ = getppid();
+    const auto musica_ = getppid();
 #endif
     for (;;) {
 #ifdef _WIN32
@@ -371,7 +403,7 @@ int serve(const Parent& muse) {
         }
 #else
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
-        if (getppid() != muse_) leave(0); // Muse is gone
+        if (getppid() != musica_) leave(0); // Musica is gone
 #endif
         if (wanted.exchange(false)) runner->plugin()->on_main_thread(runner->plugin());
     }
@@ -402,8 +434,8 @@ int run(const std::vector<std::string>& args) {
         leave(list(args[1], args.size() == 3 ? args[2] : "", out));
     }
     if (args.size() == 4 && args[0] == "run") return serve(Parent(args[1].c_str(), args[2].c_str(), args[3].c_str()));
-    std::cerr << "Usage: muse-plugin-host list <file.clap>        (used by the muse command)\n"
-                 "       muse-plugin-host look <file.clap> <id>\n"
+    std::cerr << "Usage: musica-plugin-host list <file.clap>        (used by the musica command)\n"
+                 "       musica-plugin-host look <file.clap> <id>\n"
                  "It runs the file, which is a program from someone else.\n";
     return 2;
 }
@@ -434,7 +466,7 @@ int wmain(int count, wchar_t** values) {
 #else
 int main(int count, char** values) {
 #ifdef __linux__
-    prctl(PR_SET_PDEATHSIG, SIGKILL); // ends together with Muse
+    prctl(PR_SET_PDEATHSIG, SIGKILL); // ends together with Musica
 #endif
     return guarded({values + 1, values + count});
 }

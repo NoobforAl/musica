@@ -4,7 +4,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace muse::effects {
+namespace musica::effects {
 
 namespace {
 
@@ -116,4 +116,4 @@ double Loudness::whole() const {
     return gate;
 }
 
-} // namespace muse::effects
+} // namespace musica::effects

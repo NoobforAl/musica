@@ -1,4 +1,4 @@
-// Package instrument says what Muse knows about instruments: what they play, how they are
+// Package instrument says what Musica knows about instruments: what they play, how they are
 // written, what one person can do with them, and how they sound. The instruments themselves
 // are data, in the folder library and in people's own files.
 package instrument
@@ -7,7 +7,7 @@ import (
 	"maps"
 	"slices"
 
-	"muselang/internal/sound"
+	"musicalang/internal/sound"
 )
 
 // Instrument is what an instrument block says. Only the name is always there.

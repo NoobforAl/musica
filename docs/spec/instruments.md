@@ -1,15 +1,15 @@
 # Instruments
 
-The instruments of Muse's official library. **Draft.** They are written in Muse, in the folder [library](../../library). `muse instruments` lists them.
+The instruments of Musica's official library. **Draft.** They are written in Musica, in the folder [library](../../library). `musica instruments` lists them.
 
-- **Range** is sounding pitch, for an experienced player. The figures are common reference values from general knowledge, not measured. Players have not reviewed them yet, though Muse uses them for warnings.
+- **Range** is sounding pitch, for an experienced player. The figures are common reference values from general knowledge, not measured. Players have not reviewed them yet, though Musica uses them for warnings.
 - **Written** shows how the part is printed compared with how it sounds.
 - **Sound** is a free source that contains the instrument, checked in December 2026. "None yet" means it works for notation and analysis, and plays with the test synth.
 - **Phase** is when it arrives. `use` gives an instrument a short name.
 
 **The first set (phase 3) has 17 instruments:** piano, violin, viola, cello, contrabass, harp, flute, oboe, clarinet, bassoon, horn, trumpet, trombone, tuba, timpani, guitar and bass guitar. That covers a small orchestra and most of a band.
 
-## Strings: `muse/orchestra`
+## Strings: `musica/orchestra`
 
 | Name | Range | Written | Kind | Sound | Phase |
 |---|---|---|---|---|---|
@@ -20,7 +20,7 @@ The instruments of Muse's official library. **Draft.** They are written in Muse,
 | `Contrabass` | E1 to G4 | Up P8 | `bowed` E1 A1 D2 G2 | VSCO 2 | 3 |
 | `Harp` | C1 to G7 | As sounding | Range only | VSCO 2, VCSL | 3 |
 
-## Woodwinds: `muse/orchestra`
+## Woodwinds: `musica/orchestra`
 
 | Name | Range | Written | Sound | Phase |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ The instruments of Muse's official library. **Draft.** They are written in Muse,
 
 All use the `wind` kind.
 
-## Brass: `muse/orchestra`
+## Brass: `musica/orchestra`
 
 | Name | Range | Written | Sound | Phase |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@ All use the `wind` kind.
 
 All use the `wind` kind.
 
-## Saxophones: `muse/band`
+## Saxophones: `musica/band`
 
 | Name | Range | Written | Sound | Phase |
 |---|---|---|---|---|
@@ -61,7 +61,7 @@ All use the `wind` kind.
 
 All use the `wind` kind.
 
-## Guitars and other fretted instruments: `muse/band`
+## Guitars and other fretted instruments: `musica/band`
 
 | Name | Range | Written | Strings, frets | Sound | Phase |
 |---|---|---|---|---|---|
@@ -74,7 +74,7 @@ All use the `wind` kind.
 
 All use the `fretted` mechanism. The mandolin has pairs of strings, modelled as four. The banjo's short G4 string starts at the fifth fret, so its top note comes from the D4 string. A steel-string acoustic guitar still needs a sound source.
 
-## Keyboards: `muse/keys`
+## Keyboards: `musica/keys`
 
 | Name | Range | Written | Sound | Phase |
 |---|---|---|---|---|
@@ -88,7 +88,7 @@ All use the `fretted` mechanism. The mandolin has pairs of strings, modelled as 
 
 All use the `keyboard` mechanism.
 
-## Tuned percussion: `muse/orchestra`
+## Tuned percussion: `musica/orchestra`
 
 | Name | Range | Written | Sound | Phase |
 |---|---|---|---|---|
@@ -106,10 +106,10 @@ These use `limbs`, with two or four mallets.
 
 | Name | Package | Contents | Sound |
 |---|---|---|---|
-| `DrumKit` | `muse/band` | See below | Virtuosity Drums |
-| `OrchestralPercussion` | `muse/orchestra` | `snare` `bassdrum` `cymbals` `suspended` (a hanging cymbal) `gong` `triangle` `tambourine` `sleighbells` `whip` `woodblock` | VCSL |
-| `LatinPercussion` | `muse/band` | `conga` `tumba` (a low conga) `bongohigh` `bongolow` `claves` `guiro` `cowbell` `cabasa` `shaker` `agogohigh` `agogolow` | VCSL |
-| `HandDrums` | `muse/world` | `cajon` `cajonslap` `darbuka` `darbukarim` `framedrum` | VCSL |
+| `DrumKit` | `musica/band` | See below | Virtuosity Drums |
+| `OrchestralPercussion` | `musica/orchestra` | `snare` `bassdrum` `cymbals` `suspended` (a hanging cymbal) `gong` `triangle` `tambourine` `sleighbells` `whip` `woodblock` | VCSL |
+| `LatinPercussion` | `musica/band` | `conga` `tumba` (a low conga) `bongohigh` `bongolow` `claves` `guiro` `cowbell` `cabasa` `shaker` `agogohigh` `agogolow` | VCSL |
+| `HandDrums` | `musica/world` | `cajon` `cajonslap` `darbuka` `darbukarim` `framedrum` | VCSL |
 
 Untuned instruments use the **names of the drums** in place of pitches. The instrument definition lists the names.
 
@@ -120,7 +120,7 @@ Untuned instruments use the **names of the drums** in place of pitches. The inst
 | `tom1` `tom2` `tom3` | High to low toms | `ride` | Ride cymbal |
 | `rim` | Rim click | `crash` | Crash cymbal |
 
-## Voices: `muse/voices`
+## Voices: `musica/voices`
 
 | Name | Range | Written | Phase |
 |---|---|---|---|
@@ -133,16 +133,16 @@ Untuned instruments use the **names of the drums** in place of pitches. The inst
 
 All use the `singer` kind. `human(woman, high)` is another way to write `Soprano`; see [singing](grammar.md#singing). The sound is a choir of real singers with five vowels (epic-choir). Sung text is part of the language from phase 2 and is printed from phase 7. Hearing real words is planned for [later](../open-checks.md#phase-10).
 
-## World instruments: `muse/world`
+## World instruments: `musica/world`
 
 | Group | Instruments | State |
 |---|---|---|
 | Sound available | Kalimba, mbira, balafon, đàn tranh, didgeridoo, darbuka, ocarina, harmonica, psaltery | VCSL; from phase 5 |
 | Need tuning support first | Oud, tar, setar, santur, ney, sitar, erhu | No sound source verified |
 
-Many of these use notes between the piano's keys. Muse cannot write those yet, and forcing them into twelve notes would be wrong. Microtonal pitch must be designed with musicians from each tradition before this group is added.
+Many of these use notes between the piano's keys. Musica cannot write those yet, and forcing them into twelve notes would be wrong. Microtonal pitch must be designed with musicians from each tradition before this group is added.
 
-## Synthesizers: `muse/synth` (phase 5)
+## Synthesizers: `musica/synth` (phase 5)
 
 | Name | Use | Sound |
 |---|---|---|
@@ -169,7 +169,7 @@ They have no mechanism, so playability is not checked.
 
 ## Example: a small band
 
-```muse
+```musica
 use TenorSax as sax
 use ElectricGuitar as guitar
 use BassGuitar as bass
@@ -190,7 +190,7 @@ composition Groove {
 }
 ```
 
-The sax part is written at sounding pitch. Muse transposes it for the player when printing.
+The sax part is written at sounding pitch. Musica transposes it for the player when printing.
 
 ## Guitar chord shapes
 

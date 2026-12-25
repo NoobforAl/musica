@@ -4,7 +4,7 @@
 
 #include "voices/instrument.h"
 
-namespace muse::voices {
+namespace musica::voices {
 
 namespace {
 
@@ -48,4 +48,4 @@ std::unique_ptr<Instrument> makeSampler(const std::string& sfz, const std::strin
     return std::make_unique<Sampler>(sfz, text, rate);
 }
 
-} // namespace muse::voices
+} // namespace musica::voices

@@ -11,14 +11,14 @@ import (
 
 	"gitlab.com/gomidi/midi/v2/smf"
 
-	"muselang/internal/diag"
-	"muselang/internal/export/midi"
-	"muselang/internal/perform"
-	"muselang/internal/plan"
-	"muselang/internal/samples"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/export/midi"
+	"musicalang/internal/perform"
+	"musicalang/internal/plan"
+	"musicalang/internal/samples"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 const root = "../../../"

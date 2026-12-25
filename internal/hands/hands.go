@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"slices"
 
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // Picture is what a reader sees of an instrument.
@@ -24,7 +24,7 @@ const (
 	Holes   Picture = "holes"   // woodwinds
 	Bars    Picture = "bars"    // marimba, timpani, harp: each note has its own place
 	Drums   Picture = "drums"
-	Range   Picture = "range" // singers, and everything that Muse has no picture for
+	Range   Picture = "range" // singers, and everything that Musica has no picture for
 )
 
 // Part is the music of one player, step by step.
@@ -67,7 +67,7 @@ type Touch struct {
 	Hand   string   `json:"hand,omitempty"`   // left or right, for keys, bars and drums
 	Press  []string `json:"press,omitempty"`  // Valves: "1", "2", "3", "4", "thumb"; Holes: names from Part.Parts, with "half " before a half open one
 	Slide  int      `json:"slide,omitempty"`  // Slide: the position, 1 to 7
-	Known  bool     `json:"known"`            // false if Muse found no way to play it
+	Known  bool     `json:"known"`            // false if Musica found no way to play it
 	Voice  int      `json:"-"`                // the line of the composer, from 0: notes of one line belong together
 	Length float64  `json:"-"`                // in whole notes; Step.Length is that of the longest
 
@@ -82,7 +82,7 @@ func Build(p *ir.Piece, player, file string) (*Part, error) {
 	}
 	inst := who.Plays()
 	if inst == nil {
-		return nil, fmt.Errorf("Muse does not know the instrument %s", who.Instrument) //nolint:staticcheck // a name
+		return nil, fmt.Errorf("Musica does not know the instrument %s", who.Instrument) //nolint:staticcheck // a name
 	}
 	part := &Part{Player: player, Instrument: inst.Name, Low: inst.Low, High: inst.High, Steps: []Step{}}
 	part.steps(p, player, file)

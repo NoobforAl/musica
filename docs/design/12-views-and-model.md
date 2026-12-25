@@ -7,13 +7,13 @@ How music written by measure and music written by part stay the same music. Also
 - There is **one model**: the Music IR. Both ways of writing produce the same IR.
 - **By measure is the main way to write.** New files, the tutorial and the examples use it.
 - **By part is fully supported**, for working on one line at a time.
-- `muse fmt` never changes the view by itself. The composer chooses.
+- `musica fmt` never changes the view by itself. The composer chooses.
 
 | Command | Result | Phase |
 |---|---|---|
-| `muse view song.muse --by part` | Shows the other view; the file is unchanged | 4 |
-| `muse view song.muse --only alto,tenor` | Shows some players | 4 |
-| `muse fmt song.muse --by part` | Rewrites the file in the other view | 4 |
+| `musica view song.muse --by part` | Shows the other view; the file is unchanged | 4 |
+| `musica view song.muse --only alto,tenor` | Shows some players | 4 |
+| `musica fmt song.muse --by part` | Rewrites the file in the other view | 4 |
 
 ### Why by measure?
 
@@ -46,7 +46,7 @@ flowchart LR
 - A **cell** is what one player does in one measure. It can exist only once; writing it twice is an error.
 - The **timeline** belongs to everyone: measures, sections, repeats, tempo, meter and key.
 - Changing the view **moves cells and does not rewrite them**. `Strike(D5, A4) x2` stays exactly that.
-- Before saving a changed view, Muse compares the IR of both versions and refuses to save if they differ.
+- Before saving a changed view, Musica compares the IR of both versions and refuses to save if they differ.
 
 ### What happens to each thing
 
@@ -71,7 +71,7 @@ The music never changes. The *layout* can, once: spacing, blank lines, the order
 | `chord D4 F4 A4` | Together, one player |
 | `also piano. C3 G3` | A second line for the same player, at the same time (left hand) |
 | `then piano. C3 G3` | Continues that player's line above |
-| A second line without either word | Error: Muse asks which one is meant |
+| A second line without either word | Error: Musica asks which one is meant |
 | Two players on one line | Error |
 
 ## Loudness
@@ -96,7 +96,7 @@ The IR stores each as a level, its players, and its start and end. Export to Mus
 
 Words are music data, not comments. Each syllable is attached to a note.
 
-```muse
+```musica
 use Alto as alto
 
 composition Words {
@@ -130,7 +130,7 @@ composition Words {
 
 | Question | Finding (GitHub, December 2026) |
 |---|---|
-| Can Muse store, check and print Latin? | Yes. The model does not depend on the language |
+| Can Musica store, check and print Latin? | Yes. The model does not depend on the language |
 | Does OpenUtau sing Latin? | **We found no Latin support.** Its `LatinDiphonePhonemizer` is a shared base for languages such as German and French |
 | What is closest? | Italian, which OpenUtau supports. Church Latin sounds similar **[Background]** |
 | Other sources of Latin pronunciation? | espeak-ng has Latin rules, but it is GPL-3.0 and needs long vowels marked |
@@ -139,7 +139,7 @@ So Latin is first for *writing*. For *singing*, phase 10E first tests Latin text
 
 ## Credits and licences
 
-```muse
+```musica
 composition "Dies irae" {
     credits {
         composer "Wolfgang Amadeus Mozart"
@@ -153,7 +153,7 @@ composition "Dies irae" {
 }
 ```
 
-Three things can have different terms, so Muse keeps them apart:
+Three things can have different terms, so Musica keeps them apart:
 
 1. **The work**, such as Mozart's music and the text.
 2. **The edition it was copied from**, in `based on`.
@@ -173,7 +173,7 @@ Rules for the checker:
 - Licence names use the [SPDX list](https://spdx.org/licenses/), or free text marked as unknown.
 - **Warn** if `based on` has no licence, or if the source requires the same licence and the project uses another.
 - Never remove credits silently. An export that cannot hold them says so.
-- Muse records what people state. It does not decide whether something is legal; public domain rules differ between countries.
+- Musica records what people state. It does not decide whether something is legal; public domain rules differ between countries.
 
 ### The Requiem example
 
@@ -184,7 +184,7 @@ Rules for the checker:
 | MIDI file | Offered on the same page. The file itself contains no copyright text. Used only to check our notes, and not stored in this repository |
 | Our copy | Records both statements in its `credits` |
 
-Both statements allow reuse. The mismatch is a good example of why Muse needs a `remark` as well as a licence name.
+Both statements allow reuse. The mismatch is a good example of why Musica needs a `remark` as well as a licence name.
 
 ## What the Requiem showed
 
@@ -201,7 +201,7 @@ Both statements allow reuse. The mismatch is a good example of why Muse needs a 
 
 ## How it was tested
 
-With throwaway scripts, not with Muse itself:
+With throwaway scripts, not with Musica itself:
 
 - All 896 separately played notes in the nine parts match the MIDI file of the source edition. One was changed later: the last organ note of measure 15 is G#3, because the edition's G natural is most likely a typing mistake. The chord is G#, and measure 12 has the same figure with F#.
 - Four examples were turned to the other view and back. Pitch, timing, marks, loudness and syllables stayed the same.

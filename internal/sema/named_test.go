@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/timing"
 )
 
 // sounds lists every note, rest and tempo of all pieces, with exact times.

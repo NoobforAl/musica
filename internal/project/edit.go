@@ -8,7 +8,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"muselang/internal/source"
+	"musicalang/internal/source"
 )
 
 // line is how a package is written in a muse.toml.
@@ -88,9 +88,9 @@ func SetPackage(text, name string, x *Package) (string, error) {
 		}
 	}
 	if x == nil {
-		return "", fmt.Errorf("Muse cannot change %s, line %d by itself. Please take %s away there", Name, f.Line(find(f, toml.Key{"packages", name}, false).Start), name) //nolint:staticcheck // a name
+		return "", fmt.Errorf("Musica cannot change %s, line %d by itself. Please take %s away there", Name, f.Line(find(f, toml.Key{"packages", name}, false).Start), name) //nolint:staticcheck // a name
 	}
-	return "", fmt.Errorf("Muse cannot change %s by itself. Please write this below [packages]: %s", Name, x.line(name)) //nolint:staticcheck // a name
+	return "", fmt.Errorf("Musica cannot change %s by itself. Please write this below [packages]: %s", Name, x.line(name)) //nolint:staticcheck // a name
 }
 
 func count(all map[string]Package, name string, x *Package) int {

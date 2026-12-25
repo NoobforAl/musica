@@ -9,13 +9,13 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/sound"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/sound"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // mainReader reads the main block.
@@ -59,7 +59,7 @@ func (r *mainReader) read(x *syntax.Main) {
 	r.m = &ir.Main{Plays: []*ir.Play{}}
 	r.settings(x)
 	if len(x.Plays) > ir.MaxPlays {
-		r.fail(x.Plays[ir.MaxPlays].Span, "E802", "main plays too many pieces.", fmt.Sprintf("Muse allows %d. Use repeat to play one several times.", ir.MaxPlays))
+		r.fail(x.Plays[ir.MaxPlays].Span, "E802", "main plays too many pieces.", fmt.Sprintf("Musica allows %d. Use repeat to play one several times.", ir.MaxPlays))
 		return
 	}
 	for _, p := range x.Plays {
@@ -247,10 +247,10 @@ func (r *mainReader) clip(x *syntax.Play, p *ir.Play) {
 	fail := func(message, help string) { r.fail(x.Target.Span, "E213", message, help) }
 	switch {
 	case !slices.Contains(SoundFiles, strings.ToLower(path.Ext(name))):
-		fail(fmt.Sprintf("Muse cannot play %q.", name), "Use a sound file that ends with .wav, .flac, .mp3, .ogg, .opus or .m4a.")
+		fail(fmt.Sprintf("Musica cannot play %q.", name), "Use a sound file that ends with .wav, .flac, .mp3, .ogg, .opus or .m4a.")
 		return
 	case !InFolder(name):
-		r.fail(x.Target.Span, "E209", "Muse only uses files in the folder of this piece, or in folders inside it.", "Copy the file there, then write its name: play \"sounds/rain.wav\"")
+		r.fail(x.Target.Span, "E209", "Musica only uses files in the folder of this piece, or in folders inside it.", "Copy the file there, then write its name: play \"sounds/rain.wav\"")
 		return
 	case x.On.Text != "":
 		r.fail(x.On.Span, "E110", "A sound file needs no instrument.", "Remove on "+x.On.Text+".")
@@ -266,10 +266,10 @@ func (r *mainReader) clip(x *syntax.Play, p *ir.Play) {
 		fail(fmt.Sprintf("There is no sound file %q.", name), "The place is counted from the file you are writing.")
 		return
 	case err != nil || !ok || seconds.Sign() <= 0:
-		fail(fmt.Sprintf("Muse cannot read %q.", name), "The file may be damaged, or its end does not fit what is in it.")
+		fail(fmt.Sprintf("Musica cannot read %q.", name), "The file may be damaged, or its end does not fit what is in it.")
 		return
 	case timing.R(ir.LongestClip, 1).Less(seconds):
-		fail(fmt.Sprintf("%q is too long.", name), fmt.Sprintf("Muse plays sound files of up to %d minutes.", ir.LongestClip/60))
+		fail(fmt.Sprintf("%q is too long.", name), fmt.Sprintf("Musica plays sound files of up to %d minutes.", ir.LongestClip/60))
 		return
 	}
 	p.Clip = name

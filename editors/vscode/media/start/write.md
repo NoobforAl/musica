@@ -1,4 +1,4 @@
-```muse
+```musica
 composition "My First Piece" {
     instrument Piano
 

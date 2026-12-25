@@ -17,10 +17,10 @@
 #include <dlfcn.h>
 #endif
 
-namespace muse::listen {
+namespace musica::listen {
 namespace {
 
-// Opens ONNX Runtime from the folder of Muse and from nowhere else: Windows has an old copy of
+// Opens ONNX Runtime from the folder of Musica and from nowhere else: Windows has an old copy of
 // its own. If it is missing or does not start, people can read why.
 const OrtApi* openRuntime(const std::filesystem::path& folder) {
     using Base = decltype(&OrtGetApiBase);
@@ -43,7 +43,7 @@ const OrtApi* openRuntime(const std::filesystem::path& folder) {
     const auto base = library ? reinterpret_cast<Base>(dlsym(library, "OrtGetApiBase")) : nullptr;
 #endif
     const OrtApi* api = base ? base()->GetApi(ORT_API_VERSION) : nullptr;
-    if (!api) throw std::runtime_error(file.filename().string() + " is missing or does not fit. Install Muse again");
+    if (!api) throw std::runtime_error(file.filename().string() + " is missing or does not fit. Install Musica again");
     return api;
 }
 
@@ -68,7 +68,7 @@ struct Model::Runtime {
     Ort::Session session;
 
     explicit Runtime(const std::filesystem::path& folder)
-        : api(listen::api(folder)), env(ORT_LOGGING_LEVEL_FATAL, "muse-listen"), session(nullptr) {
+        : api(listen::api(folder)), env(ORT_LOGGING_LEVEL_FATAL, "musica-listen"), session(nullptr) {
         env.DisableTelemetryEvents(); // on Windows it would report to Microsoft
         session = Ort::Session(env, (folder / "basic-pitch.onnx").c_str(), settings());
     }
@@ -76,7 +76,7 @@ struct Model::Runtime {
 
 Model::Model(const std::filesystem::path& folder) {
     if (!std::filesystem::exists(folder / "basic-pitch.onnx"))
-        throw std::runtime_error("basic-pitch.onnx is missing. Install Muse again");
+        throw std::runtime_error("basic-pitch.onnx is missing. Install Musica again");
     runtime_ = std::make_unique<Runtime>(folder);
 }
 
@@ -107,7 +107,7 @@ Heard Model::hear(const std::vector<float>& sound) {
         const auto answer = runtime_->session.Run(Ort::RunOptions{nullptr}, in.data(), &input, 1, out.data(), 2);
         const auto keep = [&](const Ort::Value& value, std::vector<float>& to) {
             if (value.GetTensorTypeAndShapeInfo().GetElementCount() != size_t{kWindowFrames} * kKeys)
-                throw std::runtime_error("basic-pitch.onnx is another model. Install Muse again");
+                throw std::runtime_error("basic-pitch.onnx is another model. Install Musica again");
             const float* numbers = value.GetTensorData<float>();
             for (int i = kEdge * kKeys; i < (kWindowFrames - kEdge) * kKeys; ++i)
                 to.push_back(std::isfinite(numbers[i]) ? numbers[i] : 0.0F);
@@ -121,4 +121,4 @@ Heard Model::hear(const std::vector<float>& sound) {
     return heard;
 }
 
-} // namespace muse::listen
+} // namespace musica::listen

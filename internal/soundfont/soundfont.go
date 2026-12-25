@@ -204,7 +204,7 @@ func (f *Font) Choose(program int, drums bool) (int, bool) {
 	return best, best >= 0
 }
 
-// The settings ("generators") that Muse uses.
+// The settings ("generators") that Musica uses.
 const (
 	startOffset, endOffset, loopOffset, loopEndOffset              = 0, 1, 2, 3
 	startCoarse, endCoarse, loopCoarse, loopEndCoarse              = 4, 12, 45, 50

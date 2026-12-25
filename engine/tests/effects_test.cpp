@@ -9,15 +9,15 @@
 #include "signal.h"
 
 using Catch::Matchers::WithinAbs;
-using muse::effects::Chain;
-using muse::effects::Lane;
-using muse::plan::Effect;
-using muse::plan::Kind;
-using muse::plan::kPerSecond;
-using muse::plan::Plan;
-using muse::plan::Value;
-using muse::schedule::kBlock;
-using muse::schedule::Renderer;
+using musica::effects::Chain;
+using musica::effects::Lane;
+using musica::plan::Effect;
+using musica::plan::Kind;
+using musica::plan::kPerSecond;
+using musica::plan::Plan;
+using musica::plan::Value;
+using musica::schedule::kBlock;
+using musica::schedule::Renderer;
 
 namespace {
 
@@ -37,7 +37,8 @@ Stereo through(const std::vector<Effect>& effects, const std::vector<float>& in,
     Chain chain(effects, loud, rate);
     Stereo out{in, in};
     for (size_t at = 0; at < in.size(); at += size_t(kBlock))
-        chain.run({{out.left.data() + at, out.right.data() + at}}, int(std::min(size_t(kBlock), in.size() - at)), std::int64_t(at));
+        chain.run({{out.left.data() + at, out.right.data() + at}}, int(std::min(size_t(kBlock), in.size() - at)),
+                  std::int64_t(at));
     return out;
 }
 
@@ -104,13 +105,14 @@ TEST_CASE("filters and boost change what they should", "[effects]") {
 
 TEST_CASE("a compressor turns down what is above its limit", "[effects]") {
     const int rate = 48000;
-    const auto one = effect(Kind::compressor, {{Value::decibels, -20}, {Value::ratio, 4}, {Value::attack, 0.01F}, {Value::release, 0.1F}});
+    const auto one = effect(
+        Kind::compressor, {{Value::decibels, -20}, {Value::ratio, 4}, {Value::attack, 0.01F}, {Value::release, 0.1F}});
     const auto at = [&](double decibels, float loud) {
         const auto in = test::sine(1000, rate, 1, std::pow(10, decibels / 20));
         return level(through({one}, in, rate, loud).left, 0.5, 0.9, rate) - level(in, 0.5, 0.9, rate);
     };
     CHECK_THAT(at(-30, 1), WithinAbs(0, 0.01));
-    CHECK_THAT(at(-8, 1), WithinAbs(-9, 0.4)); // 12 dB above becomes 3 dB above
+    CHECK_THAT(at(-8, 1), WithinAbs(-9, 0.4));   // 12 dB above becomes 3 dB above
     CHECK_THAT(at(-28, 10), WithinAbs(-9, 0.4)); // as loud as it will be, not as it is
     // How fast: after the attack time, 63% of the way.
     auto in = test::sine(1000, rate, 2, std::pow(10, -40.0 / 20));
@@ -128,7 +130,10 @@ TEST_CASE("a delay repeats to the sample", "[effects]") {
     const int rate = GENERATE(44100, 48000, 96000);
     std::vector<float> in(size_t(rate) * 2);
     in[10] = 1;
-    const auto out = through({effect(Kind::delay, {{Value::seconds, 0.25F}, {Value::amount, 0.5F}, {Value::feedback, 0.4F}})}, in, rate).left;
+    const auto out =
+        through({effect(Kind::delay, {{Value::seconds, 0.25F}, {Value::amount, 0.5F}, {Value::feedback, 0.4F}})}, in,
+                rate)
+            .left;
     for (size_t i = 0; i < out.size(); ++i) {
         const size_t past = i - 10, step = size_t(rate) / 4;
         const double want = i == 10 ? 1 : i > 10 && past % step == 0 ? 0.5 * std::pow(0.4, double(past / step) - 1) : 0;
@@ -167,21 +172,29 @@ TEST_CASE("effects that change do not click", "[effects]") {
     const int rate = 48000;
     const auto in = test::sine(200, rate, 2, 0.5);
     const double own = jump(in);
-    auto one = GENERATE(effect(Kind::lowpass, {{Value::sharp, 0.3F}}), effect(Kind::boost, {{Value::hertz, 200}}),
-                        effect(Kind::delay, {{Value::seconds, 0.3F}, {Value::feedback, 0.3F}}), effect(Kind::chorus, {}),
-                        effect(Kind::compressor, {{Value::ratio, 4}, {Value::release, 0.1F}, {Value::attack, 0.01F}}));
+    auto one =
+        GENERATE(effect(Kind::lowpass, {{Value::sharp, 0.3F}}), effect(Kind::boost, {{Value::hertz, 200}}),
+                 effect(Kind::delay, {{Value::seconds, 0.3F}, {Value::feedback, 0.3F}}), effect(Kind::chorus, {}),
+                 effect(Kind::compressor, {{Value::ratio, 4}, {Value::release, 0.1F}, {Value::attack, 0.01F}}));
     const auto move = [&](Value which, float from, float to) {
         one.changes[size_t(which)] = {{kPerSecond / 2, from}, {kPerSecond * 3 / 4, to}};
     };
     switch (one.kind) {
-    case Kind::lowpass: move(Value::hertz, 100, 8000); break;
-    case Kind::boost: move(Value::decibels, -12, 0); break;
-    case Kind::delay:
-        move(Value::amount, 0, 0.5F);
-        one.changes[size_t(Value::seconds)] = {{kPerSecond, 0.3F}, {kPerSecond + 1, 0.21F}};
-        break;
-    case Kind::compressor: move(Value::decibels, 0, -30); break;
-    default: move(Value::amount, 0, 1);
+        case Kind::lowpass:
+            move(Value::hertz, 100, 8000);
+            break;
+        case Kind::boost:
+            move(Value::decibels, -12, 0);
+            break;
+        case Kind::delay:
+            move(Value::amount, 0, 0.5F);
+            one.changes[size_t(Value::seconds)] = {{kPerSecond, 0.3F}, {kPerSecond + 1, 0.21F}};
+            break;
+        case Kind::compressor:
+            move(Value::decibels, 0, -30);
+            break;
+        default:
+            move(Value::amount, 0, 1);
     }
     CAPTURE(int(one.kind));
     const auto out = through({one}, in, rate).left;
@@ -200,7 +213,7 @@ TEST_CASE("a frequency moves by octaves", "[effects]") {
 TEST_CASE("a bus without effects changes nothing", "[effects]") {
     const auto plain = all(pad());
     auto plan = pad();
-    // One player through a bus of their own, as Muse does it.
+    // One player through a bus of their own, as Musica does it.
     plan.buses.push_back({"B"});
     plan.buses[0].pan = 0.5F;
     plan.buses[0].echo = 2;
@@ -225,7 +238,8 @@ TEST_CASE("a bus without effects changes nothing", "[effects]") {
 
 TEST_CASE("the players alone are still parts of the whole", "[effects]") {
     auto plan = pad();
-    plan.effects = {effect(Kind::compressor, {{Value::decibels, -40}, {Value::ratio, 8}, {Value::attack, 0.01F}, {Value::release, 0.1F}}),
+    plan.effects = {effect(Kind::compressor,
+                           {{Value::decibels, -40}, {Value::ratio, 8}, {Value::attack, 0.01F}, {Value::release, 0.1F}}),
                     effect(Kind::delay, {{Value::seconds, 0.1F}, {Value::amount, 0.3F}})};
     const auto whole = all(plan);
     Renderer renderer(plan, 48000, true);
@@ -265,7 +279,7 @@ TEST_CASE("many rooms cannot multiply the memory of delays without end", "[effec
     plan.length = kPerSecond;
     plan.buses.push_back({"Piece"});
     for (int i = 0; i < 200; ++i) {
-        muse::plan::Track track{"A", "organ"};
+        musica::plan::Track track{"A", "organ"};
         track.room = {1.0F + (float(i) / 100), 0.2F}; // each in another room
         track.bus = 0;
         plan.tracks.push_back(track);
@@ -286,7 +300,8 @@ TEST_CASE("a room that only comes in later also goes through the effects of a bu
     plan.tracks[0].changes[4] = {{kPerSecond, 0}, {kPerSecond + 1000, 2}};
     const auto direct = all(plan);
     plan.buses.push_back({"Piece"});
-    plan.buses[0].effects = {effect(Kind::boost, {{Value::hertz, 1000}, {Value::decibels, 0}}), effect(Kind::delay, {{Value::seconds, 0.1F}})};
+    plan.buses[0].effects = {effect(Kind::boost, {{Value::hertz, 1000}, {Value::decibels, 0}}),
+                             effect(Kind::delay, {{Value::seconds, 0.1F}})};
     plan.buses[0].echo = 0; // each player has their own room
     plan.tracks[0].bus = 0;
     CHECK(apart(direct, all(plan)) < 5e-5);
@@ -324,7 +339,8 @@ TEST_CASE("tone, evenness and room can change while a player plays", "[effects]"
     plan.tracks[0].changes[4] = {{kPerSecond, 0}, {kPerSecond + 1000, 2}};
     const auto late = left(all(plan)), dry = left(usual);
     double first = 0, second = 0;
-    for (size_t i = 0; i < 90000; ++i) (i < 47000 ? first : second) = std::max(i < 47000 ? first : second, double(std::abs(late[i] - dry[i])));
+    for (size_t i = 0; i < 90000; ++i)
+        (i < 47000 ? first : second) = std::max(i < 47000 ? first : second, double(std::abs(late[i] - dry[i])));
     CHECK(first < 1e-6);
     CHECK(second > 0.005);
 }

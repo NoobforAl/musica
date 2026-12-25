@@ -1,7 +1,7 @@
-# Muse writes this file. It says exactly which packages this piece uses.
-# Keep it with the piece. On another computer, run: muse package fetch
+# Musica writes this file. It says exactly which packages this piece uses.
+# Keep it with the piece. On another computer, run: musica package fetch
 
 [[package]]
 name = "examples/night-sounds"
 version = "0.1.0"
-sum = "bdf4b2deec6686a5b703083aa60fb0844844b4c21a493a1eb06f20134f2161af"
+sum = "768c2eb227f4d6a350573e9be462f8724fe37c6a1ee9e1a0f1c1b5c04dc8cebb"

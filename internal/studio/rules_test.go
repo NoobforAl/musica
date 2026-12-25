@@ -4,10 +4,10 @@ import (
 	"slices"
 	"testing"
 
-	"muselang/internal/analysis"
-	"muselang/internal/lint"
-	"muselang/internal/listening"
-	"muselang/internal/sema"
+	"musicalang/internal/analysis"
+	"musicalang/internal/lint"
+	"musicalang/internal/listening"
+	"musicalang/internal/sema"
 )
 
 // Every rule can be accepted with allow, and nothing else.

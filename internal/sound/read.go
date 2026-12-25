@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"muselang/internal/diag"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 // Fail reports a mistake.
@@ -164,7 +164,7 @@ func (r *reader) amount(u unit, low, high float64) float64 {
 			factor = u.words[strings.ToLower(r.rest[last].Text)]
 		}
 		if factor == 0 {
-			r.wrong(r.rest[at].Span, fmt.Sprintf("Muse does not know what %s counts here.", r.rest[at].Text), fmt.Sprintf("Write the unit after it: %s %s", r.rest[at].Text, u.shown))
+			r.wrong(r.rest[at].Span, fmt.Sprintf("Musica does not know what %s counts here.", r.rest[at].Text), fmt.Sprintf("Write the unit after it: %s %s", r.rest[at].Text, u.shown))
 			return low
 		}
 		n *= factor

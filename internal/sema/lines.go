@@ -10,13 +10,13 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"muselang/internal/diag"
-	"muselang/internal/instrument"
-	"muselang/internal/ir"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/diag"
+	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // unit is one item of a line. Its length may not be known until the whole measure is read.
@@ -320,7 +320,7 @@ func (b *builder) put(c *ir.Cell, at source.Span, long string) bool {
 		b.notes += v.Count()
 		if b.notes > maxNotes {
 			if !b.full {
-				b.fail(at, "E802", "This composition has too many notes.", fmt.Sprintf("Muse allows %d. Check the repeats.", maxNotes))
+				b.fail(at, "E802", "This composition has too many notes.", fmt.Sprintf("Musica allows %d. Check the repeats.", maxNotes))
 			}
 			b.full = true
 			return false // without the cell: reading it could take hours
@@ -514,7 +514,7 @@ func (b *builder) line(l *syntax.Line, only *ir.Player) (*ir.Player, []unit, boo
 				if note := syntax.NoteFor(word.Text); note != "" {
 					help = "Did you mean " + note + "?"
 				}
-				b.fail(word.Span, "E105", fmt.Sprintf("Muse does not know the word %q.", word.Text), help)
+				b.fail(word.Span, "E105", fmt.Sprintf("Musica does not know the word %q.", word.Text), help)
 				return nil, nil, false
 			}
 			b.fail(l.Span, "E404", "Who plays this?", help)
@@ -934,7 +934,7 @@ func (pl *place) note(it *syntax.Item) (ir.Note, bool) {
 			}
 			p = pl.b.key.Spell((low.MIDI() + high.MIDI()) / 2)
 			pl.b.last[pl.who] = p
-			pl.b.report(diag.Info, pl.s.file, it.Span, "I101", fmt.Sprintf("No note was given, so Muse chose %s, a comfortable one.", p), "To choose yourself, write "+p.String()+" before the text.")
+			pl.b.report(diag.Info, pl.s.file, it.Span, "I101", fmt.Sprintf("No note was given, so Musica chose %s, a comfortable one.", p), "To choose yourself, write "+p.String()+" before the text.")
 		}
 		n.Pitches = []theory.Pitch{p}
 		return n, true
@@ -1034,7 +1034,7 @@ func (pl *place) pitch(x syntax.Pitch) (theory.Pitch, bool) {
 					Correct("Write a space", source.Span{Start: first, End: sign}, " ")
 				return p, false
 			}
-			pl.fail(d.Name.Span, "E255", fmt.Sprintf("Muse does not know the distance %q.", text), "Write perfectFifth, P5 or a number of semitones.")
+			pl.fail(d.Name.Span, "E255", fmt.Sprintf("Musica does not know the distance %q.", text), "Write perfectFifth, P5 or a number of semitones.")
 			return p, false
 		}
 		p = p.Up(by, d.Down, pl.b.key)
@@ -1061,7 +1061,7 @@ func (pl *place) unknownWord(name syntax.Name) {
 		_, _, after = theory.ParsePitch(w)
 	}
 	if c := syntax.Closest(text, syntax.LengthWords()); c != "" && after {
-		pl.fail(name.Span, "E107", fmt.Sprintf("Muse does not know the length %q.", text), "Did you mean "+c+"?")
+		pl.fail(name.Span, "E107", fmt.Sprintf("Musica does not know the length %q.", text), "Did you mean "+c+"?")
 		return
 	}
 	owner := drumOwner(text)
@@ -1093,7 +1093,7 @@ func (pl *place) unknownWord(name syntax.Name) {
 	} else if len(pl.inst.Drums) > 0 {
 		help = drumList(pl.inst)
 	}
-	pl.fail(name.Span, "E105", fmt.Sprintf("Muse does not know the word %q.", text), help)
+	pl.fail(name.Span, "E105", fmt.Sprintf("Musica does not know the word %q.", text), help)
 }
 
 func drumList(i *instrument.Instrument) string {
@@ -1133,7 +1133,7 @@ func (pl *place) pluck(it *syntax.Item) ([]ir.Note, bool) {
 	}
 	names, ok := theory.ChordNotes(chord, 4)
 	if !ok {
-		pl.fail(it.Name.Span, "E602", "Muse does not know the chord "+chord+".", "It knows chords such as D, Dm, D7, Dm7, Dmaj7, Ddim and Dsus4. For others, write the notes.")
+		pl.fail(it.Name.Span, "E602", "Musica does not know the chord "+chord+".", "It knows chords such as D, Dm, D7, Dm7, Dmaj7, Ddim and Dsus4. For others, write the notes.")
 		return nil, false
 	}
 	var open, keys []int
@@ -1154,7 +1154,7 @@ func (pl *place) pluck(it *syntax.Item) ([]ir.Note, bool) {
 			}
 		}
 	} else if shape = pl.b.shape(open, pl.inst.Frets, keys); shape == nil {
-		pl.fail(it.Name.Span, "E602", "Muse finds no way to hold the chord "+chord+" on this instrument.", chordHelp(chord))
+		pl.fail(it.Name.Span, "E602", "Musica finds no way to hold the chord "+chord+" on this instrument.", chordHelp(chord))
 		return nil, false
 	}
 	on := func(s int) theory.Pitch { // the pitch of a place in shape, spelled as in the chord
@@ -1200,7 +1200,7 @@ func (pl *place) pluck(it *syntax.Item) ([]ir.Note, bool) {
 	return out, true
 }
 
-// chordHelp writes out a chord that Muse knows: the root low, the rest an octave higher.
+// chordHelp writes out a chord that Musica knows: the root low, the rest an octave higher.
 func chordHelp(chord string) string {
 	notes, _ := theory.ChordNotes(chord, 2)
 	if notes[0].MIDI() < 40 { // below the lowest string
@@ -1509,7 +1509,7 @@ func (pl *place) change(n ir.Node, c syntax.Change) (ir.Node, bool) {
 	case "up", "down":
 		by, ok := theory.ParseInterval(text)
 		if !ok {
-			pl.fail(c.Value.Span, "E255", fmt.Sprintf("Muse does not know the distance %q.", text), "Write perfectFifth, P5 or a number of semitones.")
+			pl.fail(c.Value.Span, "E255", fmt.Sprintf("Musica does not know the distance %q.", text), "Write perfectFifth, P5 or a number of semitones.")
 			return nil, false
 		}
 		return pl.move(n, c, func(p theory.Pitch) theory.Pitch { return p.Up(by, c.Word.Text == "down", pl.b.key) })

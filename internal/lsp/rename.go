@@ -12,14 +12,14 @@ import (
 	"strings"
 	"sync"
 
-	"muselang/internal/diag"
-	"muselang/internal/ir"
-	"muselang/internal/packages"
-	"muselang/internal/perform"
-	"muselang/internal/plan"
-	"muselang/internal/source"
-	"muselang/internal/studio"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/ir"
+	"musicalang/internal/packages"
+	"musicalang/internal/perform"
+	"musicalang/internal/plan"
+	"musicalang/internal/source"
+	"musicalang/internal/studio"
+	"musicalang/internal/syntax"
 )
 
 // maxFiles is how many files the server looks through for the uses of a name.
@@ -245,7 +245,7 @@ func (s *server) canRename(f *file, p position) (any, error) {
 	case m.kind == aFile:
 		return nil, refuse("This is the name of a file. Rename the file itself.")
 	case m.symbol.file == "":
-		return nil, refuse("%s comes with Muse, so it keeps its name.", m.name)
+		return nil, refuse("%s comes with Musica, so it keeps its name.", m.name)
 	case packages.Inside(m.symbol.file):
 		return nil, refuse("%s belongs to a package, so it keeps its name.", m.name)
 	case m.kind == aPlayer && n.isInstrument(m):
@@ -271,7 +271,7 @@ func (s *server) rename(f *file, p position, to string) (*workspaceEdit, error) 
 	}
 	m, _ := s.at(f, p)
 	if c := s.check(f); !c.Fine() {
-		return nil, refuse("Correct the mistakes first. Muse can then make sure that the music stays the same.")
+		return nil, refuse("Correct the mistakes first. Musica can then make sure that the music stays the same.")
 	}
 	uses, all := s.mentions(f, m.symbol)
 	if !all {

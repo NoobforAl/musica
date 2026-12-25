@@ -1,6 +1,6 @@
 # Licence of the University of Iowa Musical Instrument Samples
 
-Checked on 2026-12-25, before any download. Muse does not use these recordings yet: they are being compared with the present ones.
+Checked on 2026-12-25, before any download. Musica does not use these recordings yet: they are being compared with the present ones.
 
 | | |
 |---|---|
@@ -17,8 +17,8 @@ and asks, without making it a condition:
 
 > Please let me know if these have been helpful in your research and music projects.
 
-## What this means for Muse
+## What this means for Musica
 
-- Use in any project is allowed, and no credit is demanded. Muse would name the makers anyway.
+- Use in any project is allowed, and no credit is demanded. Musica would name the makers anyway.
 - It is a statement on a web page, not a licence with a name such as CC0. It has no SPDX name.
-- It does not mention giving changed copies of the recordings to others. "Any projects, without restrictions" seems to include it. Before Muse offers its own copies, ask the makers to confirm it. Until then, let Muse download from the official site.
+- It does not mention giving changed copies of the recordings to others. "Any projects, without restrictions" seems to include it. Before Musica offers its own copies, ask the makers to confirm it. Until then, let Musica download from the official site.

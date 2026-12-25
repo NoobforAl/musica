@@ -8,15 +8,15 @@
 
 #include "schedule/renderer.h"
 
-namespace muse::output {
+namespace musica::output {
 
 class Player {
 public:
     struct Status {
         plan::Flicks position = 0; // what is heard now
         bool ended = false;
-        long long dropouts = 0; // samples that were not ready in time
-        double held = 0;        // decibels that the loudest moment was turned down to fit
+        long long dropouts = 0;            // samples that were not ready in time
+        double held = 0;                   // decibels that the loudest moment was turned down to fit
         std::vector<std::string> troubles; // with plugins, each told once
     };
 
@@ -40,4 +40,4 @@ private:
     std::unique_ptr<State> state_;
 };
 
-} // namespace muse::output
+} // namespace musica::output

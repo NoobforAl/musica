@@ -12,7 +12,7 @@
 #include "effects/loudness.h"
 #include "media/audio_file.h"
 
-namespace muse::output {
+namespace musica::output {
 
 namespace {
 
@@ -126,4 +126,4 @@ Saved save(schedule::Renderer& renderer, const std::filesystem::path& file, cons
     return once(renderer, file, wish);
 }
 
-} // namespace muse::output
+} // namespace musica::output

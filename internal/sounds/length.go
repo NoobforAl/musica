@@ -16,7 +16,7 @@ const (
 	oggTail  = 1 << 17 // bytes; an Ogg page is at most 64 KB
 )
 
-var errDamaged = errors.New("this is not a sound file that Muse can read")
+var errDamaged = errors.New("this is not a sound file that Musica can read")
 
 // Length is how many milliseconds of sound a file has, rounded up. It reads what the file says
 // about itself and never the sound, except for MP3, which does not say it. The engine later

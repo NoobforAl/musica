@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"muselang/internal/diag"
-	"muselang/internal/sema"
-	"muselang/internal/source"
-	"muselang/internal/syntax"
+	"musicalang/internal/diag"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
 
 const players = `use Violin as vi
@@ -71,7 +71,7 @@ func TestHelpIsComplete(t *testing.T) {
 	for i, entry := range strings.Split(strings.ReplaceAll(help, "\r\n", "\n"), "\n## ") {
 		names, rest, _ := strings.Cut(entry, "\n")
 		names, _, _ = strings.Cut(names, " in ")
-		_, example, _ := strings.Cut(rest, "```muse")
+		_, example, _ := strings.Cut(rest, "```musica")
 		if i > 0 && !slices.ContainsFunc(strings.Fields(names), func(w string) bool { return strings.Contains(example, w) }) {
 			t.Errorf("the example for %s does not have it", names)
 		}

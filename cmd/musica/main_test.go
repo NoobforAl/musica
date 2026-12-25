@@ -42,51 +42,51 @@ func TestRun(t *testing.T) {
 // A beginner's first minute: start a piece, check it, tidy it, make a mistake.
 func TestFirstPiece(t *testing.T) {
 	t.Chdir(slowFolder(t))
-	muse := func(want int, args ...string) string {
+	musica := func(want int, args ...string) string {
 		t.Helper()
 		var out bytes.Buffer
 		if code := run(args, &out, &out); code != want {
-			t.Fatalf("muse %s: exit code %d, want %d\n%s", strings.Join(args, " "), code, want, &out)
+			t.Fatalf("musica %s: exit code %d, want %d\n%s", strings.Join(args, " "), code, want, &out)
 		}
 		return out.String()
 	}
-	muse(2, "check") // nothing here yet
-	muse(0, "init", "my-song")
+	musica(2, "check") // nothing here yet
+	musica(0, "init", "my-song")
 	name := filepath.Join("my-song", "song.muse")
-	if out := muse(0, "check", name); !strings.Contains(out, "measures played 2, players 1, time 0:05") {
+	if out := musica(0, "check", name); !strings.Contains(out, "measures played 2, players 1, time 0:05") {
 		t.Error(out)
 	}
-	muse(0, "fmt", name)
+	musica(0, "fmt", name)
 	if got, _ := os.ReadFile(name); string(got) != firstSong {
-		t.Errorf("muse fmt changed the first song:\n%s", got)
+		t.Errorf("musica fmt changed the first song:\n%s", got)
 	}
-	muse(1, "init", "my-song") // never replaces a piece
+	musica(1, "init", "my-song") // never replaces a piece
 
 	if err := os.WriteFile("a.muse", []byte("composition A{\ninstrument Piano\nmeasure 1 {C4 whole}\n}"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	muse(0, "fmt")
+	musica(0, "fmt")
 	want := "composition A {\n    instrument Piano\n    measure 1 { C4 whole }\n}\n"
 	if got, _ := os.ReadFile("a.muse"); string(got) != want {
 		t.Errorf("got\n%s", got)
 	}
-	if out := muse(0, "ir", "a.muse"); !json.Valid([]byte(out)) {
-		t.Error("muse ir did not write JSON")
+	if out := musica(0, "ir", "a.muse"); !json.Valid([]byte(out)) {
+		t.Error("musica ir did not write JSON")
 	}
 
 	const broken = "composition A{\nmeasure 1 { C4"
 	if err := os.WriteFile("b.muse", []byte(broken), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if out := muse(1, "fmt", "b.muse"); !strings.Contains(out, "E101") {
+	if out := musica(1, "fmt", "b.muse"); !strings.Contains(out, "E101") {
 		t.Error(out)
 	}
 	if got, _ := os.ReadFile("b.muse"); string(got) != broken {
-		t.Error("muse fmt changed a file with mistakes")
+		t.Error("musica fmt changed a file with mistakes")
 	}
-	muse(1, "check", "b.muse", "a.muse")
-	muse(1, "check", "missing.muse")
-	muse(2, "check", "--fast")
+	musica(1, "check", "b.muse", "a.muse")
+	musica(1, "check", "missing.muse")
+	musica(2, "check", "--fast")
 }
 
 // A link inside the folder of a piece must not lead out of it.
@@ -124,11 +124,11 @@ func TestUseDoesNotFollowLinksOut(t *testing.T) {
 // The same music by part and by measure.
 func TestView(t *testing.T) {
 	t.Chdir(slowFolder(t))
-	muse := func(want int, args ...string) string {
+	musica := func(want int, args ...string) string {
 		t.Helper()
 		var out bytes.Buffer
 		if code := run(args, &out, &out); code != want {
-			t.Fatalf("muse %s: exit code %d, want %d\n%s", strings.Join(args, " "), code, want, &out)
+			t.Fatalf("musica %s: exit code %d, want %d\n%s", strings.Join(args, " "), code, want, &out)
 		}
 		return out.String()
 	}
@@ -164,30 +164,30 @@ composition Duet {
 		b, _ := os.ReadFile("duet.muse")
 		return string(b)
 	}
-	if out := muse(0, "view", "--by", "part"); out != byPart || read() != byMeasure {
+	if out := musica(0, "view", "--by", "part"); out != byPart || read() != byMeasure {
 		t.Errorf("got\n%s", out)
 	}
-	if out := muse(0, "view", "duet.muse", "--only=vc"); !strings.Contains(out, "measure 1 { vc. D3 whole }") || strings.Contains(out, "vi. ") {
+	if out := musica(0, "view", "duet.muse", "--only=vc"); !strings.Contains(out, "measure 1 { vc. D3 whole }") || strings.Contains(out, "vi. ") {
 		t.Errorf("got\n%s", out)
 	}
-	muse(0, "fmt", "--by=part", "duet.muse")
+	musica(0, "fmt", "--by=part", "duet.muse")
 	if read() != byPart {
 		t.Errorf("got\n%s", read())
 	}
-	muse(0, "fmt", "duet.muse")
+	musica(0, "fmt", "duet.muse")
 	if read() != byPart {
 		t.Error("fmt changed the view")
 	}
-	muse(0, "fmt", "--by", "measure")
+	musica(0, "fmt", "--by", "measure")
 	if read() != byMeasure {
 		t.Errorf("got\n%s", read())
 	}
-	if out := muse(1, "view", "--only", "flute"); !strings.Contains(out, "This file has: vi, vc") {
+	if out := musica(1, "view", "--only", "flute"); !strings.Contains(out, "This file has: vi, vc") {
 		t.Error(out)
 	}
-	muse(2, "view", "--by", "page")
-	muse(2, "view", "--only")
-	muse(2, "fmt", "--only", "vi")
-	muse(2, "view", "--fast")
-	muse(1, "view", "missing.muse")
+	musica(2, "view", "--by", "page")
+	musica(2, "view", "--only")
+	musica(2, "fmt", "--only", "vi")
+	musica(2, "view", "--fast")
+	musica(1, "view", "missing.muse")
 }

@@ -4,10 +4,10 @@ import (
 	"slices"
 	"sort"
 
-	"muselang/internal/sound"
-	"muselang/internal/source"
-	"muselang/internal/theory"
-	"muselang/internal/timing"
+	"musicalang/internal/sound"
+	"musicalang/internal/source"
+	"musicalang/internal/theory"
+	"musicalang/internal/timing"
 )
 
 // Version is the version of the plan format. The engine refuses others.
@@ -150,7 +150,7 @@ func (p *Plan) Whole(t Track) Track {
 	return t
 }
 
-// Designed reports whether the sound was changed in ways that only Muse can play.
+// Designed reports whether the sound was changed in ways that only Musica can play.
 func (p *Plan) Designed() bool {
 	own := func(t Track) bool { return len(t.Effects) > 0 || t.Design != nil || t.Plugin != nil }
 	return len(p.Effects) > 0 || slices.ContainsFunc(p.Tracks, own) || slices.ContainsFunc(p.Buses, own)

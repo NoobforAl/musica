@@ -2,7 +2,7 @@
 
 Two synth sounds for quiet music: `NightPad` for long notes, and `NightBell` for single ones. The pattern `Waves` plays a broken chord from any note.
 
-```muse
+```musica
 use "examples/night-sounds" as night
 use NightPad as pad
 use NightBell as bell
