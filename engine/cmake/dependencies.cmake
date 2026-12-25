@@ -2,6 +2,25 @@
 # Licences and reasons: docs/dependencies.md
 include(FetchContent)
 
+# Gets one file. A server can be busy for a moment, so it tries a few times.
+function(musica_download url to sum)
+    foreach(wait 2 5 15 30 0)
+        file(DOWNLOAD ${url} ${to} STATUS status)
+        list(GET status 0 failed)
+        if(NOT failed)
+            file(SHA256 ${to} got)
+            if(got STREQUAL sum)
+                return()
+            endif()
+            set(status "it has the wrong checksum, ${got}")
+        endif()
+        file(REMOVE ${to})
+        message(STATUS "${url}: ${status}")
+        execute_process(COMMAND ${CMAKE_COMMAND} -E sleep ${wait})
+    endforeach()
+    message(FATAL_ERROR "Cannot download ${url}")
+endfunction()
+
 # Speakers, reading and writing audio files. MIT-0 or public domain.
 FetchContent_Declare(miniaudio
     URL https://github.com/mackron/miniaudio/archive/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6.tar.gz # 0.11.26
@@ -218,8 +237,8 @@ if(MUSICA_LISTEN)
     set(places ${CMAKE_BINARY_DIR}/_deps)
     set(MUSICA_ONNX_LIBRARY ${places}/onnxruntime-src/${name}/${library})
     if(NOT EXISTS ${MUSICA_ONNX_LIBRARY})
-        file(DOWNLOAD https://github.com/microsoft/onnxruntime/releases/download/v${version}/${name}.${ending}
-            ${places}/${name}.${ending} EXPECTED_HASH SHA256=${sum})
+        musica_download(https://github.com/microsoft/onnxruntime/releases/download/v${version}/${name}.${ending}
+            ${places}/${name}.${ending} ${sum})
         # Only what is needed: the files for debuggers are 400 MB.
         file(ARCHIVE_EXTRACT INPUT ${places}/${name}.${ending} DESTINATION ${places}/onnxruntime-src
             PATTERNS "${name}/include/*.h" "${name}/${library}" "${name}/LICENSE" "${name}/ThirdPartyNotices.txt")
@@ -239,8 +258,15 @@ if(MUSICA_LISTEN)
         list(GET file 0 from)
         list(GET file 1 sum)
         cmake_path(GET from FILENAME to)
-        file(DOWNLOAD https://raw.githubusercontent.com/spotify/basic-pitch/9991303bba609a3b93089d13ec80d1d495083596/${from}
-            ${places}/basic-pitch-src/${to} EXPECTED_HASH SHA256=${sum})
+        set(place ${places}/basic-pitch-src/${to})
+        set(got "")
+        if(EXISTS ${place})
+            file(SHA256 ${place} got)
+        endif()
+        if(NOT got STREQUAL sum)
+            musica_download(https://raw.githubusercontent.com/spotify/basic-pitch/9991303bba609a3b93089d13ec80d1d495083596/${from}
+                ${place} ${sum})
+        endif()
     endforeach()
     set(MUSICA_LISTEN_MODEL ${places}/basic-pitch-src/nmp.onnx)
 endif()
