@@ -313,7 +313,7 @@ func (pl *place) expand(it *syntax.Item) (out []unit, done, ok bool) {
 		return nil, true, false
 	}
 	fine := pl.enter(v, x.Name.Span, func(in *place) bool { out, ok = in.unitsOf(v); return ok })
-	if !fine {
+	if !fine || !pl.room(len(out)*it.Times, it.Span, name) {
 		return nil, true, false
 	}
 	out, ok = pl.wrapped(it, v, slices.Clone(out))
@@ -359,6 +359,9 @@ func (pl *place) wrapped(it *syntax.Item, v *value, units []unit) ([]unit, bool)
 	if all {
 		body := sequence(units, timing.Rat{})
 		for _, c := range it.Changes {
+			if !pl.room(size(body, maxCopied), it.Span, v.Name.Text) {
+				return nil, false
+			}
 			var ok bool
 			if body, ok = pl.change(body, c); !ok {
 				return nil, false
@@ -393,6 +396,31 @@ func (pl *place) wrapped(it *syntax.Item, v *value, units []unit) ([]unit, bool)
 		}
 	}
 	return units, true
+}
+
+// size counts what a change has to copy, up to a limit.
+func size(n ir.Node, most int) int {
+	all := 1
+	var in []ir.Node
+	switch n := n.(type) {
+	case *ir.Sequence:
+		in = n.Items
+	case *ir.Parallel:
+		in = n.Voices
+	case *ir.Tuplet:
+		in = []ir.Node{n.Child}
+	case *ir.Repeat:
+		in = []ir.Node{n.Child}
+	case *ir.Instance:
+		in = []ir.Node{n.Body}
+	}
+	for _, c := range in {
+		if all > most {
+			break
+		}
+		all += size(c, most-all)
+	}
+	return all
 }
 
 // unitsOf reads the notes of a value, from inside it. Equal uses share the result.

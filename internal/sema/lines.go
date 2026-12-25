@@ -611,9 +611,6 @@ func (pl *place) units(items []syntax.Item) (out []unit, ok bool) {
 			return nil, false
 		}
 		if done {
-			if !pl.room(len(more), it.Span, it.Pitches[0].Name.Text) {
-				return nil, false
-			}
 			out = append(out, more...)
 			continue
 		}

@@ -170,6 +170,9 @@ func TestNamedValuesStop(t *testing.T) {
 	many := "C4 " + strings.Repeat("a ", 20_000)
 	for _, text := range []string{
 		"notes a = C4 x9999\nuse Piano as pf\ncomposition S { measure 1 { pf. " + many + " } }",
+		"notes a = C4 quarter x9999\nuse Piano as pf\ncomposition S { measure 1 { pf. " + many + " } }",
+		"notes a = C4 quarter x9999\nuse Piano as pf\ncomposition S { measure 1 { pf. " + strings.Repeat("a up 1 ", 20_000) + " } }",
+		"notes b = C4 quarter x99\nnotes a = " + strings.Repeat("b ", 9_000) + "\nuse Piano as pf\ncomposition S { measure 1 { pf. " + strings.Repeat("a up 1 ", 200) + " } }",
 		"notes a = C4 x9999\nrhythm r = " + strings.Repeat("rest quarter ", 9_000) + "quarter\nuse Piano as pf\ncomposition S { measure 1 { pf. a each r } }",
 	} {
 		quickly(t, func() {
