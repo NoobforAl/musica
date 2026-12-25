@@ -127,7 +127,7 @@ export class Exporter {
 			return [];
 		}
 		const drawn = await progress('Muse: drawing the pages', () =>
-			this.#server.printed(document, hand)
+			this.#server.printed(document, hand, this.#panel.playerOf(document))
 		);
 		if (!drawn?.page || (kind !== 'html' && !drawn.pages?.length)) {
 			throw new Error(

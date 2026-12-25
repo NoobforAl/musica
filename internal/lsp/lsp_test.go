@@ -658,7 +658,7 @@ func TestPlaying(t *testing.T) {
 	for p.State == "playing" && len(p.Notes) == 0 {
 		p = wait()
 	}
-	if p.Measure != 3 || p.Notes[0].URI != song || p.Notes[0].Range != rangeOf(source.New("", pieceText), spanOf("kick quarter")) {
+	if p.Measure != 3 || p.In < 0 || p.In > 0.5 || p.Notes[0].URI != song || p.Notes[0].Range != rangeOf(source.New("", pieceText), spanOf("kick quarter")) {
 		t.Errorf("%+v", p)
 	}
 	e.ask("muse/play", e.spotOf(song, "^composition"), &started) // instead of the first

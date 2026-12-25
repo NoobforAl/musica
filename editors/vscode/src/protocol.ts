@@ -3,6 +3,7 @@
 
 import type { Location, Position } from 'vscode-languageclient';
 import type { Music } from './result/music.ts';
+import type { Part } from './result/part.ts';
 
 /** Asks for the compiled music of an open file, including changes that are not saved. */
 export const musicRequest = 'muse/music';
@@ -42,6 +43,18 @@ export interface ScoreResult {
 	notes: string[];
 	/** The version of the text that was drawn. */
 	version: number;
+	/** Everyone who can be shown alone. */
+	players?: PlayerName[];
+	/** Who is shown alone, or nothing for all players. */
+	player?: string;
+	/** How this player plays each piece of the file. */
+	parts?: Part[];
+}
+
+export interface PlayerName {
+	id: string;
+	/** Guitar, or a name from the composer such as Violin II. */
+	name: string;
 }
 
 /** Sheet music on paper, to print or to save. */
@@ -115,6 +128,8 @@ export interface Playback {
 	state: 'playing' | 'stopped';
 	title?: string;
 	measure?: number;
+	/** How far into the measure, from 0 to 1. */
+	in?: number;
 	seconds: number;
 	length?: number;
 	/** The places of the notes that sound now. */

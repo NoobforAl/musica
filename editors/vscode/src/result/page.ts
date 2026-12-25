@@ -32,14 +32,14 @@ const icons = {
 
 /** The addresses that the page may load, and the word that lets its own script run. */
 export interface PageOptions {
-	style: string;
+	styles: string[];
 	script: string;
 	/** Where files of the extension come from. */
 	source: string;
 	nonce: string;
 }
 
-export function page({ style, script, source, nonce }: PageOptions): string {
+export function page({ styles, script, source, nonce }: PageOptions): string {
 	const allowed = `default-src 'none'; style-src ${source}; script-src 'nonce-${nonce}'; img-src blob:`;
 	const layout = (name: string, picture: string, text: string, title: string) =>
 		`<button data-layout="${name}" title="${title}" aria-pressed="false">${picture}<span>${text}</span></button>`;
@@ -49,7 +49,7 @@ export function page({ style, script, source, nonce }: PageOptions): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <meta http-equiv="Content-Security-Policy" content="${allowed}">
-<link rel="stylesheet" href="${style}">
+${styles.map((s) => `<link rel="stylesheet" href="${s}">`).join('\n')}
 <title>Result</title>
 </head>
 <body>
@@ -71,6 +71,7 @@ ${layout('paper', icons.paper, 'Paper', 'Only the paper')}
 <option value="score">Printed</option>
 <option value="blocks">Blocks</option>
 </select>${icons.open}</label>
+<label id="who" class="choice" hidden><select id="player" aria-label="Who is shown"></select>${icons.open}</label>
 <span class="space"></span>
 <button id="count" class="plain" aria-controls="problems" aria-expanded="false" hidden><i class="sign"></i><span></span>${icons.open}</button>
 <span id="pages" class="group zoom" role="group" aria-label="Pages" hidden>
@@ -92,6 +93,14 @@ ${layout('paper', icons.paper, 'Paper', 'Only the paper')}
 <p id="note" role="status" hidden></p>
 <section id="empty" hidden>${icons.notes}<p></p><button id="again" class="main">Try Again</button></section>
 <main id="picture"></main>
+<section id="hands" aria-label="How it is played" hidden>
+<div id="instrument"></div>
+<div class="steps">
+<button id="back" class="plain" title="Note before" aria-label="Note before">${icons.before}</button>
+<p id="caption" role="status"></p>
+<button id="next" class="plain" title="Next note" aria-label="Next note">${icons.after}</button>
+</div>
+</section>
 <script nonce="${nonce}" src="${script}"></script>
 </body>
 </html>`;

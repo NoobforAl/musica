@@ -18,7 +18,11 @@ export type Compiled = { music: Music } | { problem: string; mistakes: boolean }
 export interface Compiler {
 	compile(document: vscode.TextDocument): Promise<Compiled>;
 	/** Sheet music, or why there is none. */
-	score(document: vscode.TextDocument, hand: boolean): Promise<ScoreResult | { problem: string }>;
+	score(
+		document: vscode.TextDocument,
+		hand: boolean,
+		player?: string
+	): Promise<ScoreResult | { problem: string }>;
 }
 
 const typingPause = 250; // milliseconds
@@ -44,6 +48,8 @@ export class ResultPanel implements vscode.Disposable {
 	readonly #painting = new Map<number, (m: FromPage & { type: 'painted' }) => void>();
 	#paintings = 0;
 	#layout: Layout = 'code';
+	/** Who is shown alone in each file, if the user chose. */
+	readonly #players = new Map<string, string>();
 	#arranging: Promise<void> = Promise.resolve();
 	readonly #remember: vscode.Memento;
 	readonly #pressed = new vscode.EventEmitter<'export' | 'play' | 'stop'>();
@@ -228,6 +234,20 @@ export class ResultPanel implements vscode.Disposable {
 		void this.refresh();
 	}
 
+	/** Who the user wants to see alone in this file. Empty means all, and undefined that Muse
+	 * decides. */
+	playerOf(document: vscode.TextDocument): string | undefined {
+		return this.#players.get(document.uri.toString());
+	}
+
+	/** Shows one player alone, with how the music is played, or all players. */
+	setPlayer(player: string): void {
+		if (this.#document) {
+			this.#players.set(this.#document.uri.toString(), player);
+			void this.refresh();
+		}
+	}
+
 	async refresh(): Promise<void> {
 		clearTimeout(this.#timer);
 		if (this.#panel && this.#document?.isClosed) {
@@ -283,7 +303,7 @@ export class ResultPanel implements vscode.Disposable {
 	async #score(document: vscode.TextDocument, turn: number): Promise<void> {
 		const text = document.getText();
 		const hand = this.#view === 'hand';
-		const score = await this.#compiler.score(document, hand);
+		const score = await this.#compiler.score(document, hand, this.playerOf(document));
 		if (turn !== this.#turn || !this.#panel) {
 			return;
 		}
@@ -293,7 +313,15 @@ export class ResultPanel implements vscode.Disposable {
 		}
 		this.#drawn = { text, notes: notesOf(score.pages) };
 		this.#forget();
-		this.#send({ type: 'score', pages: score.pages, hand, note: score.notes.join(' ') });
+		this.#send({
+			type: 'score',
+			pages: score.pages,
+			hand,
+			note: score.notes.join(' '),
+			players: score.players ?? [],
+			player: score.player ?? '',
+			parts: score.parts ?? [],
+		});
 	}
 
 	/** Shows the notes as blocks. */
@@ -359,7 +387,7 @@ export class ResultPanel implements vscode.Disposable {
 				const { line, character } = n.range.start;
 				return bytesBefore(text, document.offsetAt(new vscode.Position(line, character)));
 			});
-		this.#send({ type: 'sounding', places, measure: now?.measure ?? 0 });
+		this.#send({ type: 'sounding', places, measure: now?.measure ?? 0, in: now?.in ?? 0 });
 	}
 
 	/** Paints an SVG picture as a PNG file. Only a page in a visible panel can do that. */
@@ -548,6 +576,9 @@ export class ResultPanel implements vscode.Disposable {
 				case 'view':
 					this.setView(message.view);
 					break;
+				case 'player':
+					this.setPlayer(message.player);
+					break;
 				case 'open':
 					void openLine(message.file, message.line);
 					break;
@@ -582,7 +613,7 @@ export class ResultPanel implements vscode.Disposable {
 		const url = (...parts: string[]) =>
 			webview.asWebviewUri(vscode.Uri.joinPath(this.#extension, ...parts));
 		return page({
-			style: url('media', 'result.css').toString(),
+			styles: ['result.css', 'instrument.css'].map((f) => url('media', f).toString()),
 			script: url('dist', 'view.js').toString(),
 			source: webview.cspSource,
 			nonce: randomBytes(16).toString('base64'),

@@ -1,0 +1,601 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: each picture has its own rules. */
+
+/* The picture of one instrument. The shapes come from src/result/instrument.ts. */
+.instrument-picture {
+	--ground: var(--vscode-editor-background, #fff);
+	--text: var(--vscode-foreground, #333);
+	--right: color-mix(in srgb, var(--vscode-charts-blue, #1a7fd4) 88%, var(--text));
+	--left: color-mix(in srgb, var(--vscode-charts-orange, #d18616) 88%, var(--text));
+	--on: var(--ground);
+	--faint: color-mix(in srgb, var(--text) 7%, var(--ground));
+	--soft: color-mix(in srgb, var(--text) 14%, var(--ground));
+	--edge: var(--vscode-contrastBorder, color-mix(in srgb, var(--text) 38%, var(--ground)));
+	--muted: var(--vscode-descriptionForeground, color-mix(in srgb, var(--text) 75%, var(--ground)));
+	--wood: color-mix(in srgb, #a9672f 22%, var(--ground));
+	--metal: color-mix(in srgb, #c99a2e 26%, var(--ground));
+	--metal-edge: color-mix(in srgb, #b98a26 72%, var(--text));
+
+	display: block;
+	width: 100%;
+	max-width: 760px;
+	height: auto;
+	max-height: 320px;
+	margin: 0 auto;
+	color: var(--text);
+	font-family: var(--vscode-font-family, sans-serif);
+	font-size: 13px;
+}
+
+.instrument-picture :is(path, .ring) {
+	fill: none;
+}
+
+.instrument-picture :is(.quiet, .open-name) {
+	fill: var(--muted);
+}
+
+.instrument-picture .open-name.strong {
+	fill: var(--right);
+	font-weight: 700;
+}
+
+.instrument-picture .big {
+	font-size: 44px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+}
+
+.instrument-picture .big.lost {
+	opacity: 0.6;
+}
+
+.instrument-picture .tiny {
+	font-size: 10px;
+	font-weight: 700;
+}
+
+.instrument-picture .tick {
+	stroke: var(--edge);
+}
+
+.instrument-picture .tick.strong {
+	stroke-width: 1.5;
+}
+
+/* ---- A finger, and a small key with a name ---- */
+
+.instrument-picture .round {
+	fill: var(--right);
+	stroke: var(--ground);
+	stroke-width: 1.5;
+}
+
+.instrument-picture .inside {
+	fill: var(--on);
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.instrument-picture .long .inside {
+	font-size: 12px;
+}
+
+.instrument-picture .pill .inside {
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.instrument-picture :is(.badge, .pill).idle .round {
+	fill: var(--faint);
+	stroke: var(--edge);
+	stroke-width: 1;
+}
+
+.instrument-picture :is(.badge, .pill).idle .inside {
+	fill: var(--muted);
+	font-weight: 400;
+}
+
+.instrument-picture :is(.badge, .pill).next .round {
+	fill: color-mix(in srgb, var(--right) 12%, var(--ground));
+	stroke: color-mix(in srgb, var(--right) 65%, var(--ground));
+}
+
+.instrument-picture :is(.badge, .pill).next .inside {
+	fill: color-mix(in srgb, var(--right) 80%, var(--ground));
+}
+
+.instrument-picture :is(.badge, .pill).lost .round {
+	fill: var(--ground);
+	stroke: var(--text);
+	stroke-dasharray: 3 2.5;
+}
+
+.instrument-picture :is(.badge, .pill).lost .inside {
+	fill: var(--text);
+}
+
+.instrument-picture .ring {
+	stroke: var(--right);
+	stroke-width: 2.5;
+}
+
+.instrument-picture .ring.next {
+	stroke: color-mix(in srgb, var(--right) 65%, var(--ground));
+	stroke-width: 1.5;
+}
+
+.instrument-picture .ring.lost {
+	stroke: var(--text);
+	stroke-width: 1.5;
+	stroke-dasharray: 3 2.5;
+}
+
+/* ---- Strings ---- */
+
+.instrument-picture .wood {
+	fill: var(--wood);
+}
+
+.instrument-picture .nut {
+	fill: color-mix(in srgb, var(--text) 70%, var(--ground));
+}
+
+.instrument-picture .mark {
+	fill: color-mix(in srgb, var(--text) 24%, var(--wood));
+}
+
+.instrument-picture .wire {
+	stroke: color-mix(in srgb, var(--text) 34%, var(--wood));
+	stroke-width: 1.5;
+}
+
+.instrument-picture .guide {
+	stroke: color-mix(in srgb, var(--text) 14%, var(--wood));
+}
+
+.instrument-picture .guide.strong {
+	stroke: color-mix(in srgb, var(--text) 45%, var(--wood));
+}
+
+.instrument-picture .string {
+	stroke: color-mix(in srgb, var(--text) 62%, var(--wood));
+}
+
+.instrument-picture .string.sounding {
+	stroke: var(--right);
+}
+
+.instrument-picture .peg {
+	fill: color-mix(in srgb, var(--text) 70%, var(--ground));
+}
+
+.instrument-picture .unused {
+	stroke: var(--muted);
+	stroke-width: 1.5;
+	stroke-linecap: round;
+}
+
+/* ---- Keys: white and black in every theme ---- */
+
+.instrument-picture .key {
+	stroke: #55585f;
+}
+
+.instrument-picture :is(.key, .key-next, .on-key) {
+	--hand: #1668b8;
+}
+
+.instrument-picture :is(.key, .key-next, .on-key).left {
+	--hand: #b4530a;
+}
+
+.instrument-picture .key.natural {
+	fill: #fafafa;
+}
+
+.instrument-picture .key.sharp {
+	fill: #26282d;
+	stroke: #17181b;
+}
+
+.instrument-picture .key.now {
+	fill: var(--hand);
+}
+
+.instrument-picture .key.now.lost {
+	fill: #c9ccd2;
+	stroke: #26282d;
+	stroke-width: 2;
+	stroke-dasharray: 4 3;
+}
+
+.instrument-picture .key-next {
+	fill: var(--hand);
+	fill-opacity: 0.2;
+	stroke: var(--hand);
+	stroke-width: 1.5;
+}
+
+.instrument-picture .key-next.sharp {
+	--hand: #7cbcff;
+
+	fill-opacity: 0.35;
+}
+
+.instrument-picture .key-next.sharp.left {
+	--hand: #ffa95c;
+}
+
+/* The right hand has a full circle, the left hand an empty one. */
+.instrument-picture .on-key .round {
+	fill: #fff;
+	stroke: #fff;
+}
+
+.instrument-picture .on-key .inside {
+	fill: var(--hand);
+	font-size: 13px;
+}
+
+.instrument-picture .on-key.small .inside {
+	font-size: 11px;
+}
+
+.instrument-picture .on-key.left .round {
+	fill: var(--hand);
+	stroke: #fff;
+	stroke-width: 2;
+}
+
+.instrument-picture .on-key.left .inside {
+	fill: #fff;
+}
+
+.instrument-picture .on-key.lost .round {
+	fill: #fff;
+	stroke: #26282d;
+	stroke-width: 1.5;
+	stroke-dasharray: 3 2.5;
+}
+
+.instrument-picture .on-key.lost .inside {
+	fill: #26282d;
+}
+
+.instrument-picture .legend .right .round {
+	fill: var(--right);
+	stroke: var(--right);
+}
+
+.instrument-picture .legend .left .round {
+	fill: none;
+	stroke: var(--left);
+	stroke-width: 2.5;
+}
+
+.instrument-picture .key-name {
+	fill: var(--right);
+	font-weight: 700;
+}
+
+.instrument-picture .key-name.left {
+	fill: var(--left);
+}
+
+/* ---- Bars ---- */
+
+.instrument-picture .rail {
+	stroke: var(--edge);
+	stroke-width: 2;
+}
+
+.instrument-picture .bar {
+	fill: color-mix(in srgb, #a9672f 45%, var(--ground));
+	stroke: color-mix(in srgb, #a9672f 60%, var(--text));
+}
+
+.instrument-picture .bar.sharp {
+	fill: color-mix(in srgb, #a9672f 70%, var(--ground));
+}
+
+.instrument-picture .bar.now {
+	fill: var(--right);
+	stroke: var(--text);
+	stroke-width: 1.5;
+}
+
+.instrument-picture .bar.now.left {
+	fill: var(--left);
+}
+
+.instrument-picture .bar.now.lost {
+	fill: var(--ground);
+	stroke-dasharray: 4 3;
+}
+
+.instrument-picture .bar.next {
+	stroke: var(--right);
+	stroke-width: 2.5;
+}
+
+/* ---- Harp ---- */
+
+.instrument-picture .frame {
+	stroke: color-mix(in srgb, #a9672f 65%, var(--ground));
+	stroke-width: 9;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.instrument-picture .harp-string {
+	stroke: color-mix(in srgb, var(--text) 38%, var(--ground));
+}
+
+.instrument-picture {
+	--red: color-mix(in srgb, #d43a34 82%, var(--text));
+	--blue: color-mix(in srgb, #2a4fb0 72%, var(--text));
+}
+
+.instrument-picture .harp-string.red {
+	stroke: var(--red);
+	stroke-width: 1.75;
+}
+
+.instrument-picture .harp-string.blue {
+	stroke: var(--blue);
+	stroke-width: 1.75;
+}
+
+.instrument-picture .harp-string.now {
+	stroke-width: 4;
+}
+
+.instrument-picture .harp-string.now:not(.red, .blue) {
+	stroke: var(--right);
+}
+
+.instrument-picture .harp-name {
+	font-size: 12px;
+}
+
+.instrument-picture .harp-name.red {
+	fill: var(--red);
+}
+
+.instrument-picture .harp-name.blue {
+	fill: var(--blue);
+}
+
+/* ---- Drums ---- */
+
+.instrument-picture .stand {
+	stroke: var(--edge);
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+
+.instrument-picture :is(.shell, .kettle) {
+	fill: var(--soft);
+	stroke: var(--edge);
+}
+
+.instrument-picture .kettle {
+	fill: color-mix(in srgb, #b5682c 38%, var(--ground));
+	stroke: color-mix(in srgb, #b5682c 65%, var(--text));
+}
+
+.instrument-picture .drum {
+	fill: var(--faint);
+	stroke: var(--edge);
+	stroke-width: 1.5;
+}
+
+.instrument-picture .cymbal {
+	fill: var(--metal);
+	stroke: var(--metal-edge);
+	stroke-width: 1.5;
+}
+
+.instrument-picture :is(.drum, .cymbal).now {
+	fill: var(--right);
+	stroke: var(--text);
+}
+
+.instrument-picture :is(.drum, .cymbal).next {
+	stroke: var(--right);
+	stroke-width: 2.5;
+	stroke-dasharray: 5 3;
+}
+
+.instrument-picture :is(.drum, .cymbal).lost {
+	fill: var(--ground);
+	stroke: var(--text);
+	stroke-dasharray: 5 3;
+}
+
+.instrument-picture .rim {
+	fill: none;
+	stroke: none;
+}
+
+.instrument-picture .rim.now {
+	stroke: var(--right);
+	stroke-width: 5;
+}
+
+.instrument-picture .rim.next {
+	stroke: var(--right);
+	stroke-width: 2.5;
+	stroke-dasharray: 5 3;
+}
+
+.instrument-picture .drum-name {
+	fill: var(--text);
+}
+
+.instrument-picture .drum-name:is(.now, .on) {
+	fill: var(--on);
+	font-weight: 700;
+}
+
+.instrument-picture .drum-name.lost {
+	fill: var(--text);
+}
+
+.instrument-picture .drum-name.below {
+	fill: var(--muted);
+}
+
+.instrument-picture .drum-name.is-now {
+	fill: var(--right);
+	font-weight: 700;
+}
+
+/* ---- Valves and slide ---- */
+
+.instrument-picture .casing {
+	fill: var(--metal);
+	stroke: var(--metal-edge);
+}
+
+.instrument-picture .cap {
+	fill: color-mix(in srgb, #c99a2e 48%, var(--ground));
+	stroke: var(--metal-edge);
+}
+
+.instrument-picture .stem {
+	fill: var(--edge);
+}
+
+.instrument-picture .pipe {
+	stroke: var(--metal-edge);
+	stroke-width: 7;
+	stroke-linecap: round;
+	opacity: 0.55;
+}
+
+.instrument-picture .button {
+	fill: var(--faint);
+	stroke: var(--edge);
+	stroke-width: 1.5;
+}
+
+.instrument-picture .button.now {
+	fill: var(--right);
+	stroke: var(--right);
+}
+
+.instrument-picture .button.next {
+	stroke: var(--right);
+	stroke-width: 2;
+	stroke-dasharray: 4 3;
+}
+
+.instrument-picture .button-name {
+	font-weight: 600;
+}
+
+.instrument-picture .button-name.small {
+	font-size: 12px;
+}
+
+.instrument-picture .button-name.now {
+	fill: var(--on);
+}
+
+.instrument-picture .brass {
+	fill: var(--metal);
+	stroke: var(--metal-edge);
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+}
+
+.instrument-picture .inner {
+	stroke: var(--edge);
+	stroke-width: 4;
+}
+
+.instrument-picture .outer {
+	stroke: var(--metal-edge);
+	stroke-width: 8;
+}
+
+.instrument-picture .grip {
+	stroke: var(--right);
+	stroke-width: 6;
+	stroke-linecap: round;
+}
+
+/* ---- Holes ---- */
+
+.instrument-picture .body {
+	fill: var(--soft);
+	stroke: var(--edge);
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+}
+
+.instrument-picture .lip {
+	fill: var(--faint);
+	stroke: var(--edge);
+}
+
+.instrument-picture .mouth {
+	fill: var(--edge);
+}
+
+.instrument-picture .hole {
+	fill: var(--ground);
+	stroke: color-mix(in srgb, var(--text) 60%, var(--ground));
+	stroke-width: 1.5;
+}
+
+.instrument-picture .hole.now {
+	fill: var(--right);
+	stroke: var(--right);
+}
+
+.instrument-picture .hole.next {
+	stroke: var(--right);
+	stroke-width: 2.5;
+	stroke-dasharray: 4 3;
+}
+
+.instrument-picture .half {
+	fill: var(--right);
+}
+
+.instrument-picture .hole-name {
+	font-weight: 600;
+}
+
+.instrument-picture .hole-name.both {
+	stroke: var(--ground);
+	stroke-width: 4;
+	paint-order: stroke;
+}
+
+.instrument-picture .hole-name.on {
+	fill: var(--on);
+}
+
+/* ---- Range ---- */
+
+.instrument-picture .ruler {
+	fill: var(--soft);
+	stroke: var(--edge);
+}
+
+.instrument-picture .spot {
+	fill: var(--right);
+	stroke: var(--ground);
+	stroke-width: 2;
+}
+
+.instrument-picture .spot.lost {
+	fill: var(--ground);
+	stroke: var(--text);
+	stroke-width: 1.5;
+	stroke-dasharray: 3 2.5;
+}

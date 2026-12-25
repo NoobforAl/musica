@@ -250,7 +250,7 @@ func (t *player) direction(d words, now rat) *xml.Node {
 	if d.at.Less(now) { // it stands in the middle of the note before
 		out.Add(xml.El("offset", t.units(d.at)-t.units(now)))
 	}
-	if t.staves > 1 {
+	if t.lines() > 1 {
 		out.Add(xml.El("staff", d.staff))
 	}
 	return out.Add(d.sound)
@@ -275,7 +275,7 @@ func drumPlace(drum string, all []string) (step, octave, head string) {
 
 func (t *player) note(s *sign, voice, staff int, printed func(theory.Pitch) theory.Pitch) []*xml.Node {
 	end := func(n *xml.Node) *xml.Node {
-		if t.staves > 1 {
+		if t.lines() > 1 {
 			n.Add(xml.El("staff", staff))
 		}
 		return n
@@ -290,11 +290,7 @@ func (t *player) note(s *sign, voice, staff int, printed func(theory.Pitch) theo
 	}
 	var out []*xml.Node
 	for i := range heads {
-		n := xml.El("note")
-		if t.o.Places != "" && s.note != nil && s.note.Origin.File == t.o.Places {
-			t.ids++
-			n.Add(attr("id", fmt.Sprintf("m%d-%d-%d-%d", s.note.Origin.Start, s.note.Origin.End, t.number, t.ids)))
-		}
+		n := t.mark(xml.El("note"), s)
 		if i > 0 {
 			n.Add(xml.El("chord"))
 		}
@@ -309,13 +305,8 @@ func (t *player) note(s *sign, voice, staff int, printed func(theory.Pitch) theo
 			n.Add(xml.El("unpitched", xml.El("display-step", step), xml.El("display-octave", octave)))
 			in, on = !s.first, !s.last
 		default:
-			p := printed(s.note.Pitches[i])
-			x := xml.El("pitch", xml.El("step", p.Class()[:1]))
-			if p.Alter != 0 {
-				x.Add(xml.El("alter", p.Alter))
-			}
-			n.Add(x.Add(xml.El("octave", p.Octave)))
-			in, on = !s.first || s.in[i], !s.last || s.out[i]
+			n.Add(pitch(printed(s.note.Pitches[i])))
+			in, on = s.ties(i)
 		}
 		n.Add(length)
 		if in {
@@ -399,9 +390,9 @@ func (t *player) notations(s *sign, i int, in, on bool, voice int) *xml.Node {
 			if o.Kids != nil {
 				x.Add(o)
 			}
-			if s.note.String > 0 && s.first {
-				x.Add(xml.El("technical", xml.El("string", s.note.String)))
-			}
+		}
+		x.Add(t.fingers(s, i, voice))
+		if i == 0 {
 			a := xml.El("articulations")
 			if s.first {
 				for _, mark := range []string{"accent", "staccato", "tenuto"} {

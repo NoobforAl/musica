@@ -1,5 +1,8 @@
 // Messages between the extension and the page in the result panel.
 
+import type { PlayerName } from '../protocol.ts';
+import type { Part } from './part.ts';
+
 export type Severity = 'error' | 'warning';
 
 /** A mistake or a warning, for the list in the panel. */
@@ -26,15 +29,25 @@ export interface Mark {
 export type ToPage =
 	| { type: 'picture'; svg: string; note: string }
 	/** Sheet music, in place of the picture. */
-	| { type: 'score'; pages: string[]; hand: boolean; note: string }
+	| {
+			type: 'score';
+			pages: string[];
+			hand: boolean;
+			note: string;
+			players: PlayerName[];
+			/** Who is shown alone; empty for all. */
+			player: string;
+			parts: Part[];
+	  }
 	/** The music cannot be shown. The last good picture stays, but as an old one. */
 	| { type: 'problem'; text: string; again: boolean }
 	/** What is wrong in the text, and the notes that belong to it. */
 	| { type: 'problems'; list: Problem[]; marks: Mark[] }
 	/** The cursor moved to this line of this file. */
 	| { type: 'cursor'; file: string; line: number; from: number; to: number }
-	/** The notes that sound now: where their text begins, and the measure. */
-	| { type: 'sounding'; places: number[]; measure: number }
+	/** The notes that sound now: where their text begins, the measure, and how far
+	 * into it the music is, from 0 to 1. */
+	| { type: 'sounding'; places: number[]; measure: number; in: number }
 	/** What is heard now, or nothing. */
 	| { type: 'playing'; now?: { measure: number; seconds: number; length: number } }
 	| ({ type: 'volume' } & Volume)
@@ -62,6 +75,8 @@ export type Layout = 'code' | 'both' | 'paper';
 export type FromPage =
 	| { type: 'ready' }
 	| { type: 'view'; view: View }
+	/** Shows one player alone, or all of them. */
+	| { type: 'player'; player: string }
 	| { type: 'layout'; layout: Layout }
 	| { type: 'export' }
 	| { type: 'play' }

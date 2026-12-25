@@ -96,13 +96,15 @@ export class Server implements vscode.Disposable {
 		return (await this.#ask<MusicResult>(musicRequest, document)).music;
 	}
 
-	score(document: vscode.TextDocument, hand: boolean): Promise<ScoreResult> {
-		return this.#ask(scoreRequest, document, { hand });
+	/** Without a player, Muse decides: a piece for one player shows how it is played. */
+	score(document: vscode.TextDocument, hand: boolean, player?: string): Promise<ScoreResult> {
+		return this.#ask(scoreRequest, document, { hand, player });
 	}
 
 	/** The sheet music on paper, to print or to save. */
-	printed(document: vscode.TextDocument, hand: boolean): Promise<PrintResult> {
-		return this.#ask(scoreRequest, document, { print: true, hand });
+	/** The same pages, to print or to save. */
+	printed(document: vscode.TextDocument, hand: boolean, player?: string): Promise<PrintResult> {
+		return this.#ask(scoreRequest, document, { print: true, hand, player });
 	}
 
 	soundReady(document: vscode.TextDocument): Promise<SoundReady> {

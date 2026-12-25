@@ -40,6 +40,7 @@ type playback struct {
 	State   string     `json:"state"` // playing or stopped
 	Title   string     `json:"title,omitempty"`
 	Measure int        `json:"measure,omitempty"`
+	In      float64    `json:"in,omitempty"` // how far into the measure, from 0 to 1
 	Seconds float64    `json:"seconds"`
 	Length  float64    `json:"length,omitempty"`
 	Notes   []location `json:"notes,omitempty"` // that sound now
@@ -255,12 +256,25 @@ func (m *marks) at(now timing.Flicks) (playback, bool) {
 			out.Notes = append(out.Notes, l)
 		}
 	}
-	for _, x := range m.plan.Measures {
+	var start timing.Flicks
+	for i, x := range m.plan.Measures {
 		if x.Start <= now {
-			out.Measure = x.Number
+			end := m.plan.Length
+			if i+1 < len(m.plan.Measures) {
+				end = m.plan.Measures[i+1].Start
+			}
+			out.Measure, start = x.Number, x.Start
+			out.In = min(1, (now-x.Start).Seconds()/max((end-x.Start).Seconds(), 1e-9))
 		}
 	}
-	key := string(encode([]any{out.Notes, out.Measure, int(out.Seconds)}))
+	// The same place in the text can sound several times in a measure, as in a pattern.
+	struck := 0
+	for _, n := range notes[first:] {
+		if n.Start >= start && n.Start <= now {
+			struck++
+		}
+	}
+	key := string(encode([]any{out.Notes, out.Measure, int(out.Seconds), struck}))
 	changed := key != m.last
 	m.last = key
 	return out, changed

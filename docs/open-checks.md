@@ -17,6 +17,8 @@ Needs musicians or other people:
 - [ ] Guitarists agree with the chord shapes that `pluck` finds, and find `pluck Em half` natural.
 - [ ] Someone outside the team makes and shares a package, using only the [guide](packages.md).
 - [ ] Someone listens to each recorded instrument.
+- [ ] Players check the fingers that Muse shows. The rules for strings and piano are our own judgement, and fast thirds on the guitar can jump. The charts for winds come from public fingering charts. Most in doubt: tuba above B3, contrabassoon, the highest notes of the bass clarinet, bass trombone below E2.
+- [ ] Tablature opened in MuseScore. So far only Verovio has drawn it.
 - [ ] A musician reads the sheet music test pages.
 - [ ] A pianist reads and hears the Chopin étude in `examples/revolutionary`. Its notes are compared with the original by a test, but nobody has judged how it plays.
 - [ ] Players of a string quartet, and a choir, can read a page from `muse score`, printed and handwritten.

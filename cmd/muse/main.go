@@ -86,6 +86,7 @@ For score and export musicxml:
   --piece Name          Choose one of several pieces in the file
   --only alto,tenor     Write only these players
   --concert             Write every note as it sounds, also for the clarinet
+  --fingers             Show how it is played: tablature, fingers and valves
   --handwritten         score: like a page that someone wrote with a pen
 
 For import of MIDI:

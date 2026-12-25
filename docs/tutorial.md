@@ -268,10 +268,11 @@ muse render song.muse song.mp3
 muse export midi song.muse song.mid
 muse score song.muse
 muse score song.muse --handwritten
+muse score song.muse --only guitar --fingers
 muse export musicxml song.muse
 ```
 
-The first is a recording for anybody. The second opens in other music programs. The next two make sheet music that you can print from a browser; the second one looks as if someone wrote it with a pen. The last is sheet music for programs such as MuseScore.
+The first is a recording for anybody. The second opens in other music programs. The next three make sheet music that you can print from a browser; the second one looks as if someone wrote it with a pen, and the third shows one player with tablature or finger numbers. In the editor, choose a player above the paper: below it you see the instrument, and where the fingers go for each note. The last is sheet music for programs such as MuseScore.
 
 You can also start from music you already have: `muse import song.musicxml` or `muse import song.mid`.
 

@@ -1,6 +1,9 @@
 // Runs inside the result panel.
 
+import type { PlayerName } from '../protocol.ts';
+import { describe, drawInstrument, stepAt, stepFromElsewhere } from '../result/instrument.ts';
 import type { FromPage, Layout, Mark, Problem, ToPage, View } from '../result/messages.ts';
+import type { Part } from '../result/part.ts';
 
 const vscode = acquireVsCodeApi<{ zoom: number; list?: boolean }>();
 const send = (message: FromPage) => vscode.postMessage(message);
@@ -127,21 +130,180 @@ function findNotes(): void {
 	}
 }
 
+/** How the chosen player plays, for each piece of the file, and the step that is shown. */
+let parts: Part[] = [];
+let shown = { part: 0, step: -1 };
+
+const player = element('player') as HTMLSelectElement;
+
+function showPlayers(players: PlayerName[], chosen: string): void {
+	element('who').hidden = players.length === 0;
+	let all = 'All players';
+	if (players.length === 1) {
+		all = 'Notes only';
+	}
+	player.replaceChildren(
+		new Option(all, ''),
+		...players.map(({ id, name }) => new Option(`${name}: how to play`, id))
+	);
+	player.value = chosen;
+}
+
+/** Shows what the hands do at a step, and marks its notes on the paper. */
+function showStep(part: number, step: number): void {
+	shown = { part, step };
+	const music = parts[part];
+	element('hands').hidden = !music;
+	for (const n of printed) {
+		n.g.classList.remove('step');
+	}
+	if (!music) {
+		return;
+	}
+	// This picture is made here, and every text in it is escaped.
+	element('instrument').innerHTML = drawInstrument(music, step);
+	element('caption').textContent = describe(music, step);
+	(element('back') as HTMLButtonElement).disabled = part === 0 && step <= 0;
+	(element('next') as HTMLButtonElement).disabled =
+		part === parts.length - 1 && step >= music.steps.length - 1;
+	for (const g of notesOfStep(music, step)) {
+		g.classList.add('step');
+	}
+}
+
+/** The printed notes of a step. A pattern prints the same place of the text several times in a
+ * measure, and then the notes from left to right are its steps in time. */
+function notesOfStep(part: Part, step: number): SVGGElement[] {
+	const now = part.steps[step];
+	if (!now) {
+		return [];
+	}
+	const out = new Set<SVGGElement>();
+	for (const { from } of now.touches) {
+		const all = printed.filter((n) => n.from === from && n.measure === now.measure);
+		const times = part.steps.filter(
+			(s) => s.measure === now.measure && s.touches.some((t) => t.from === from)
+		);
+		const columns: { x: number; notes: SVGGElement[] }[] = [];
+		for (const { g } of all) {
+			const { left, width } = (g.querySelector('.notehead') ?? g).getBoundingClientRect();
+			const x = left + width / 2;
+			const column = columns.find((c) => Math.abs(c.x - x) < width * 0.8);
+			if (column) {
+				column.notes.push(g);
+			} else {
+				columns.push({ x, notes: [g] });
+			}
+		}
+		columns.sort((a, b) => a.x - b.x);
+		let found = columns;
+		if (columns.length === times.length) {
+			found = columns.slice(times.indexOf(now), times.indexOf(now) + 1);
+		}
+		for (const g of found.flatMap((c) => c.notes)) {
+			out.add(g);
+		}
+	}
+	return [...out];
+}
+
+/** Takes new music, and stays at the same step if the player is the same. */
+function keepStep(next: Part[]): void {
+	const same = next[shown.part]?.player === parts[shown.part]?.player;
+	parts = next;
+	if (same) {
+		showStep(shown.part, Math.min(shown.step, (parts[shown.part]?.steps.length ?? 0) - 1));
+	} else {
+		showStep(0, -1);
+	}
+}
+
+/** Goes to the note before or after, also into the next piece of the file. */
+function walk(by: 1 | -1): void {
+	let { part, step } = shown;
+	step += by;
+	if (step >= (parts[part]?.steps.length ?? 0) && part < parts.length - 1) {
+		[part, step] = [part + 1, 0];
+	} else if (step < 0 && part > 0) {
+		part--;
+		step = (parts[part]?.steps.length ?? 0) - 1;
+	}
+	step = Math.min(Math.max(step, 0), (parts[part]?.steps.length ?? 0) - 1);
+	showStep(part, step);
+	const first = picture.querySelector('.note.step');
+	if (first) {
+		keepInSight(first);
+	}
+}
+
+/** Shows the step that begins with one of these places of the text. now is how far the music is
+ * into the measure, if it plays. */
+function stepTo(places: number[], measure: number, now?: number): void {
+	for (const [i, part] of parts.entries()) {
+		const step = stepAt(part, places, measure, now);
+		if (step >= 0) {
+			showStep(i, step);
+			return;
+		}
+	}
+	const elsewhere = parts[shown.part];
+	if (elsewhere && now !== undefined) {
+		const step = stepFromElsewhere(elsewhere, measure, now);
+		if (step >= 0 && step !== shown.step) {
+			showStep(shown.part, step);
+		}
+	}
+}
+
+/** Shows the step of one printed note. */
+function showClicked(place: { g: SVGGElement; from: number; measure: number }): void {
+	for (const [i, part] of parts.entries()) {
+		const step = part.steps.findIndex(
+			(s, k) =>
+				s.measure === place.measure &&
+				s.touches.some((t) => t.from === place.from) &&
+				notesOfStep(part, k).includes(place.g)
+		);
+		if (step >= 0) {
+			showStep(i, step);
+			return;
+		}
+	}
+}
+
+/** Follows the cursor in the text, unless a note of its line is shown already. */
+function stepToCursor(): void {
+	const here = printed.filter((n) => n.g.classList.contains('here'));
+	const [first] = here;
+	if (first && !here.some((n) => n.g.classList.contains('step'))) {
+		stepTo([first.from], first.measure);
+	}
+}
+
+/** Scrolls to a note that is outside the panel or behind the picture of the instrument. */
+function keepInSight(printedNote: Element): void {
+	const { top, bottom } = printedNote.getBoundingClientRect();
+	const floor = window.innerHeight - element('hands').offsetHeight;
+	if (top < barHeight() + 20 || bottom > floor - 20) {
+		printedNote.scrollIntoView({ block: 'center', behavior: 'smooth' });
+	}
+}
+
 function markSounding(places: number[], measure: number): void {
 	const now = new Set(places);
 	let first: SVGGElement | undefined;
 	for (const n of printed) {
-		const sounds = n.measure === measure && now.has(n.from);
+		let sounds = n.measure === measure && now.has(n.from);
+		if (sounds && parts.length > 0) {
+			sounds = n.g.classList.contains('step'); // which of the notes from this place it is
+		}
 		n.g.classList.toggle('sounding', sounds);
 		if (sounds) {
 			first ??= n.g;
 		}
 	}
 	if (first) {
-		const { top, bottom } = first.getBoundingClientRect();
-		if (top < 60 || bottom > window.innerHeight - 60) {
-			first.scrollIntoView({ block: 'center', behavior: 'smooth' });
-		}
+		keepInSight(first);
 	}
 }
 
@@ -191,14 +353,14 @@ const several = (n: number, word: string) => {
 function showProblems(problems: Problem[]): void {
 	const errors = problems.filter((p) => p.severity === 'error').length;
 	const warnings = problems.length - errors;
-	const parts: string[] = [];
+	const counts: string[] = [];
 	if (errors > 0) {
-		parts.push(several(errors, 'error'));
+		counts.push(several(errors, 'error'));
 	}
 	if (warnings > 0) {
-		parts.push(several(warnings, 'warning'));
+		counts.push(several(warnings, 'warning'));
 	}
-	(count.querySelector('span') as HTMLElement).textContent = parts.join(', ');
+	(count.querySelector('span') as HTMLElement).textContent = counts.join(', ');
 	count.hidden = problems.length === 0;
 	(count.firstElementChild as HTMLElement).className = `sign ${problems[0]?.severity}`;
 	const open = problems.length > 0 && (listOpen ?? errors > 0);
@@ -357,6 +519,9 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 			}
 			resize();
 			layPages();
+			element('who').hidden = true;
+			parts = [];
+			showStep(0, -1);
 			markCursor();
 			break;
 		case 'score':
@@ -374,8 +539,11 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 			layPages();
 			markProblems();
 			markCursor();
+			showPlayers(data.players, data.player);
+			keepStep(data.parts);
 			break;
 		case 'sounding':
+			stepTo(data.places, data.measure, data.in);
 			markSounding(data.places, data.measure);
 			break;
 		case 'problem':
@@ -414,6 +582,7 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 		case 'cursor':
 			cursor = data;
 			markCursor();
+			stepToCursor();
 			break;
 	}
 });
@@ -422,6 +591,7 @@ picture.addEventListener('click', (event) => {
 	const clicked = (event.target as Element).closest<SVGGElement>('.note');
 	const place = printed.find((n) => n.g === clicked);
 	if (place) {
+		showClicked(place);
 		send({ type: 'note', from: place.from, to: place.to });
 	} else if (clicked?.dataset.line) {
 		send({
@@ -468,6 +638,10 @@ window.addEventListener(
 );
 element('smaller').addEventListener('click', () => zoomBy(1 / 1.25));
 element('larger').addEventListener('click', () => zoomBy(1.25));
+
+element('back').addEventListener('click', () => walk(-1));
+element('next').addEventListener('click', () => walk(1));
+player.addEventListener('change', () => send({ type: 'player', player: player.value }));
 
 const choice = element('view') as HTMLSelectElement;
 choice.addEventListener('change', () => {

@@ -95,12 +95,13 @@ class Muse implements vscode.Disposable, Compiler {
 
 	async score(
 		document: vscode.TextDocument,
-		hand: boolean
+		hand: boolean,
+		player?: string
 	): Promise<ScoreResult | { problem: string }> {
 		try {
 			// A muse from before sheet music gives no answer.
 			return (
-				(await this.server.score(document, hand)) ?? {
+				(await this.server.score(document, hand, player)) ?? {
 					problem: 'This muse cannot draw sheet music.',
 				}
 			);

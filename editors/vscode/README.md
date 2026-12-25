@@ -11,6 +11,7 @@ For writing `.muse` files. Muse is a text language for composing music.
 - **Snippets:** type `composition`, `measure`, `part` or `pattern` and press Tab.
 - **Code, Both, Paper:** three buttons at the top right show only the code, only the music on paper, or both side by side. The paper changes while you type. Click a note to go to its place in the code.
 - **How the paper looks:** at the top of the paper, choose **Handwritten**, like a page someone wrote with a pen, **Printed**, or **Blocks**, notes over time. Ctrl and the mouse wheel change the size.
+- **How to play it:** above the paper, choose one player. Its music stands alone, a guitar also gets tablature, and below you see the instrument: strings and frets, piano keys, valves, the slide, finger holes or drums, with the fingers for each note. It follows the music, the cursor and your clicks; the arrows beside it go note by note.
 - **Mistakes on the paper:** a note with a mistake has a full ring, one with a warning a dashed ring. Hold the mouse over it to read why. The list at the top says how to correct each one; click a line to go there.
 - **Export:** save the paper as PNG (300 points per inch), PDF, SVG or a web page, or save the sound as WAV, MP3, FLAC, Ogg, Opus or M4A. A sound can be as loud as on streaming services, or come with one file for each player. Sound needs the audio engine `muse-engine`, which comes with this extension.
 

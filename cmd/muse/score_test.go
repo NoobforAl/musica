@@ -39,6 +39,16 @@ func TestSheetMusic(t *testing.T) {
 	if err := os.WriteFile("duet.muse", []byte(duet), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	guitar := "use Guitar as gt\ncomposition G {\n    measure 1 { gt. chord E2 B2 E3 half  G3 half }\n}\n"
+	if err := os.WriteFile("guitar.muse", []byte(guitar), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { // the tablature shows the same notes, so they are not read twice
+		b, err := os.ReadFile("again.muse")
+		if text := string(b); err != nil || strings.Count(text, "G3") != 1 || strings.Contains(text, "also") {
+			t.Error(err, text)
+		}
+	}()
 	if err := os.WriteFile("broken.xml", []byte("<score"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -50,6 +60,9 @@ func TestSheetMusic(t *testing.T) {
 	}{
 		{false, "export musicxml duet.muse", 0, "Wrote duet.musicxml"},
 		{false, "export musicxml duet.muse cello.musicxml --only vc --concert", 0, "Wrote cello.musicxml"},
+		{false, "export musicxml guitar.muse --fingers", 0, "Wrote guitar.musicxml"},
+		{false, "import guitar.musicxml again.muse", 0, "Wrote again.muse"},
+		{true, "score guitar.muse --fingers", 0, "Wrote guitar.html"},
 		{false, "export musicxml duet.muse --only", 2, "--only alto,tenor"},
 		{false, "export musicxml duet.muse --only flute", 1, "flute"},
 		{false, "export musicxml duet.muse --volume 50%", 2, "only takes the options"},

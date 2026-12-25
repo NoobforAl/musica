@@ -472,6 +472,48 @@ button:disabled {
 	color: var(--sound);
 }
 
+/* The step whose hands are shown below. */
+.score .note.step {
+	fill: currentColor;
+	color: var(--link);
+}
+
+/* ---- How it is played: the instrument at the bottom ---- */
+
+#hands {
+	position: sticky;
+	z-index: 1;
+	bottom: 0;
+	left: 0;
+	padding: 10px 16px 6px;
+	border-top: 1px solid var(--line);
+	background: var(--vscode-editor-background);
+	box-shadow: 0 -4px 14px rgb(0 0 0 / 14%);
+}
+
+#instrument > svg {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: 30vh;
+	margin: 0 auto;
+}
+
+.steps {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: center;
+}
+
+#caption {
+	min-width: 16em;
+	margin: 4px 0;
+	text-align: center;
+	color: var(--quiet);
+}
+
 /* A ring around a note with a problem: full for a mistake, dashed for a warning. */
 .score .ring {
 	fill: none;
@@ -484,21 +526,25 @@ button:disabled {
 
 /* ---- Narrow panels ---- */
 
-@container (max-width: 760px) {
+@container (max-width: 960px) {
 	.group [data-layout] span,
 	#export span {
 		display: none;
 	}
 }
 
-@container (max-width: 640px) {
+@container (max-width: 760px) {
 	#size,
 	#now {
 		display: none;
 	}
+
+	#player {
+		max-width: 130px;
+	}
 }
 
-@container (max-width: 500px) {
+@container (max-width: 660px) {
 	.volume input {
 		display: none;
 	}
@@ -509,9 +555,13 @@ button:disabled {
 	}
 }
 
-@container (max-width: 380px) {
+@container (max-width: 560px) {
 	.zoom {
 		display: none;
+	}
+
+	.bar {
+		flex-wrap: wrap;
 	}
 }
 

@@ -102,6 +102,9 @@ func (s *Sheet) Draw(ctx context.Context) (*Score, error) {
 		"--breaks-no-widow", "--footer", "none", "--svg-view-box", "--svg-remove-xlink", "--svg-format-raw",
 		"--log-level", "error",
 	}
+	if s.o.Hands { // tablature belongs close to its notes
+		args = append(args, "--justification-brace-group", "0", "--spacing-brace-group", "6")
+	}
 	if s.Hand {
 		fonts := filepath.Join(data, "hand")
 		args = append(args, "--font-add-music", filepath.Join(fonts, "Petaluma.otf"), "--font", "Petaluma",

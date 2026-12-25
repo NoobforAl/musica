@@ -26,6 +26,8 @@ func scoreRequest(args []string) (r *request, o musicxml.Options, err error) {
 		switch name {
 		case "--concert":
 			o.Concert = true
+		case "--fingers":
+			o.Hands = true
 		case "--only":
 			if !joined {
 				if i++; i < len(args) {
@@ -46,7 +48,7 @@ func scoreRequest(args []string) (r *request, o musicxml.Options, err error) {
 	}
 	r, err = soundRequest(rest)
 	if err == nil && (r.from != "" || r.volume != 1 || r.simple || r.room != "") {
-		err = errors.New("sheet music only takes the options --piece, --only and --concert")
+		err = errors.New("sheet music only takes the options --piece, --only, --concert and --fingers")
 	}
 	return r, o, err
 }

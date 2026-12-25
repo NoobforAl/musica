@@ -107,6 +107,31 @@ exports.run = async () => {
 			assert.equal(document.isClosed, false); // the text stays open behind it
 			await sees('both');
 		},
+		'one player alone, with how the music is played': async () => {
+			muse.panel.setView('score');
+			const all = await until('all players', () => shown('score'));
+			assert.equal(all.players.length, 3);
+			assert.equal(all.player, '');
+			assert.equal(all.parts.length, 0);
+			const piano = all.players.find((p) => /Piano/.test(p.name));
+			muse.panel.setPlayer(piano.id);
+			const hands = () => {
+				const s = shown('score');
+				return s?.parts[0]?.picture === 'keys' && s;
+			};
+			const { parts } = await until('the piano', hands);
+			assert.ok(parts[0].steps.some((s) => s.touches.some((t) => t.finger > 0)));
+			await open('10-guitar-fingers.muse'); // one player, so it is chosen already
+			const guitar = await until('the guitar', () => {
+				const s = shown('score');
+				return s?.parts[0]?.picture === 'strings' && s;
+			});
+			assert.equal(guitar.parts[0].steps[0].touches[0].string, 5);
+			await open('02-nocturne.muse');
+			await until('the piano, as it was left', hands);
+			muse.panel.setPlayer('');
+			await until('all players again', () => shown('score')?.player === '');
+		},
 		'export makes note paper': async () => {
 			const folder = path.join(examples, 'exported');
 			fs.mkdirSync(folder);

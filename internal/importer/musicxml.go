@@ -157,7 +157,7 @@ func (r *reader) parts() error {
 		if len(x.All("measure")) > maxMeasures {
 			return errors.New("this file has too many measures")
 		}
-		p := &partReader{reader: r, info: info[x.Is("id")], p: &part{}, order: map[string]int{}, divisions: 1, first: i == 0}
+		p := &partReader{reader: r, info: info[x.Is("id")], p: &part{}, order: map[string]int{}, divisions: 1, first: i == 0, tabs: tabs(x)}
 		p.identify(x)
 		readers = append(readers, p)
 		r.s.parts = append(r.s.parts, p.p)
@@ -246,6 +246,7 @@ type partReader struct {
 	plucked, muted bool
 	slurs          map[string]map[string]bool // open ones, by voice
 	events         []event
+	tabs           map[string]bool // staves with tablature, beside another staff with the same notes
 }
 
 // event is a loudness word with its place.
@@ -253,6 +254,35 @@ type event struct {
 	measure int
 	at      rat
 	word    string // f, cresc, accent, or stop
+}
+
+// tabs finds the staves that show the notes of another staff again, as tablature. A part with
+// tablature only keeps it.
+func tabs(part *xml.Node) map[string]bool {
+	signs := map[string]string{} // the first clef of each staff
+	for _, m := range part.All("measure") {
+		for _, a := range m.All("attributes") {
+			for _, c := range a.All("clef") {
+				staff := c.Is("number")
+				if staff == "" {
+					staff = "1"
+				}
+				if signs[staff] == "" {
+					signs[staff] = c.Say("sign")
+				}
+			}
+		}
+	}
+	out := map[string]bool{}
+	for staff, sign := range signs {
+		if sign == "TAB" {
+			out[staff] = true
+		}
+	}
+	if len(out) == len(signs) {
+		return nil
+	}
+	return out
 }
 
 // identify chooses the instrument and the drums.
@@ -410,6 +440,9 @@ func (p *partReader) read(i int, x *xml.Node) {
 			}
 			if e := c.at(); end.Less(e) {
 				end = e
+			}
+			if p.tabs[k.Say("staff")] {
+				continue
 			}
 			if k.Has("cue") {
 				p.s.tell("small cue notes are left out.", i+1)

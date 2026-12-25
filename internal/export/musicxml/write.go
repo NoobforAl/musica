@@ -12,6 +12,7 @@ import (
 	"strings"
 	"unicode"
 
+	"muselang/internal/hands"
 	"muselang/internal/instrument"
 	"muselang/internal/ir"
 	xml "muselang/internal/musicxml"
@@ -24,11 +25,19 @@ type Options struct {
 	Concert bool     // everyone reads the notes that sound
 	Only    []string // players to write; empty for all
 	Places  string   // give the notes of this file an id with their place in the text, for editors
+	Hands   bool     // show how it is played: tablature, strings and fingers
 }
 
 // Write writes a piece. notes tells what sheet music cannot hold, or shows in another way.
 func Write(w io.Writer, p *ir.Piece, o Options) (notes []string, err error) {
 	s := &score{p: p, o: o}
+	if o.Hands {
+		s.read = func(player string) (*hands.Part, error) { return hands.Build(p, player, o.Places) }
+	}
+	return s.write(w)
+}
+
+func (s *score) write(w io.Writer) (notes []string, err error) {
 	tree, err := s.build()
 	if err != nil {
 		return nil, err
@@ -43,7 +52,8 @@ type score struct {
 	own    bool // the measures have numbers of their own, because repeats are written out
 	notes  []string
 	ids    int
-	number int // of the measure, as Muse counts
+	number int                                      // of the measure, as Muse counts
+	read   func(player string) (*hands.Part, error) // how a player plays; nil if nobody asked
 }
 
 func (s *score) tell(format string, words ...any) {
@@ -164,6 +174,8 @@ type player struct {
 	eight     bool // a small 8 under the clef
 	signs     [][][]*sign
 	level     func(rat) string
+	hands     *hands.Part // nil if it is not shown
+	held      map[*leaf][]held
 
 	// what was printed last
 	loud, meter, transposed string
@@ -183,6 +195,12 @@ func (s *score) part(i int, x *ir.Player, first bool) (*part, error) {
 	t.transpose()
 	t.split(list)
 	var err error
+	if t.read != nil && x.Plays() != nil {
+		if t.hands, err = t.read(x.ID); err != nil {
+			return nil, err
+		}
+		t.playing(list)
+	}
 	if t.signs, err = signs(s.p, list); err != nil {
 		return nil, err
 	}
@@ -287,14 +305,14 @@ func (t *player) split(list []*leaf) {
 			}
 		}
 	}
-	hands := t.plays.Kind == instrument.Keyboard
+	both := t.plays.Kind == instrument.Keyboard
 	if t.plays.Kind == instrument.Fixed && t.plays.Low != "" { // organ, harp, marimba
 		p, _, _ := theory.ParsePitch(t.plays.Low)
-		hands = p.MIDI() <= 41
+		both = p.MIDI() <= 41
 	}
-	if hands && t.plays.Clef != "bass" && low < 57 && high >= 60 {
+	if both && t.plays.Clef != "bass" && low < 57 && high >= 60 {
 		t.staves = 2
-	} else if hands && high > 0 && high < 60 {
+	} else if both && high > 0 && high < 60 {
 		t.plays = clone(t.plays, "bass")
 	}
 	if t.plays.Clef == "" {
@@ -420,7 +438,7 @@ func (t *player) clef(staff int) *xml.Node {
 		name = []string{"treble", "bass"}[staff-1]
 	}
 	c := xml.El("clef")
-	if t.staves == 2 {
+	if t.lines() > 1 {
 		c.Add(attr("number", staff))
 	}
 	switch name {
@@ -517,6 +535,17 @@ func (t *player) measure(k int) *xml.Node {
 			voice(silent, n)
 		}
 	}
+	if t.tab() {
+		if len(voices) == 0 {
+			voices = [][]*sign{silent}
+		}
+		for v, list := range voices {
+			out.Add(xml.El("backup", xml.El("duration", t.units(m.Length))))
+			for _, x := range list {
+				out.Add(t.fret(x, 4*t.staves+1+v, printed))
+			}
+		}
+	}
 
 	if b.again > 0 || b.closes != nil || k == len(t.bars)-1 {
 		line := xml.El("barline", attr("location", "right"))
@@ -551,14 +580,10 @@ func times(list []int) string {
 	return strings.Join(out, ", ")
 }
 
-// staffs gives each voice a staff: high ones above, low ones below. Of two voices, the lower
-// one is the left hand, unless it is really high.
+// staffs gives each voice a staff. The hands on a keyboard follow the same rule.
 func (t *player) staffs(voices [][]*sign) []int {
-	out := make([]int, len(voices))
 	middle := make([]float64, len(voices)) // the height of each voice
-	lowest, sung := -1, 0
 	for v, list := range voices {
-		out[v] = 1
 		sum, count := 0, 0
 		for _, s := range list {
 			if s.note != nil {
@@ -568,25 +593,14 @@ func (t *player) staffs(voices [][]*sign) []int {
 				}
 			}
 		}
-		if count == 0 {
-			if v > 0 && t.staves == 2 {
-				out[v] = 2
-			}
-			continue
-		}
-		sung++
-		middle[v] = float64(sum) / float64(count)
-		if t.staves == 2 && middle[v] < 57 {
-			out[v] = 2
-		}
-		if lowest < 0 || middle[v] < middle[lowest] {
-			lowest = v
+		if count > 0 {
+			middle[v] = float64(sum) / float64(count)
 		}
 	}
-	if t.staves == 2 && sung > 1 && middle[lowest] < 70 {
-		out[lowest] = 2
+	if t.staves == 2 {
+		return hands.Staffs(middle)
 	}
-	return out
+	return slices.Repeat([]int{1}, len(voices))
 }
 
 func (t *player) attributes(k int, m ir.Measure) *xml.Node {
@@ -615,11 +629,14 @@ func (t *player) attributes(k int, m ir.Measure) *xml.Node {
 		t.meter = now
 	}
 	if k == 0 {
-		if t.staves > 1 {
-			a.Add(xml.El("staves", t.staves))
+		if n := t.lines(); n > 1 {
+			a.Add(xml.El("staves", n))
 		}
 		for n := 1; n <= t.staves; n++ {
 			a.Add(t.clef(n))
+		}
+		if t.tab() {
+			a.Add(t.tabClef(), t.strung())
 		}
 	}
 	if t.moves {
