@@ -163,6 +163,15 @@ func TestExamplesComeBack(t *testing.T) {
 					t.Errorf("%s, %s: other players", f, p.Name)
 					break
 				}
+				// An instrument of one's own comes back as one that Muse knows, which can have
+				// another place in the score.
+				if instrument.Built[x.Instrument] == nil {
+					for j, y := range q.Players {
+						if cmp.Equal(facts(p, x.ID), facts(q, y.ID)) {
+							i = j
+						}
+					}
+				}
 				if d := cmp.Diff(facts(p, x.ID), facts(q, q.Players[i].ID)); d != "" {
 					t.Errorf("%s, %s, %s:\n%s", f, p.Name, x.ID, d)
 				}

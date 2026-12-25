@@ -1,5 +1,7 @@
 #include "schedule/renderer.h"
 
+#include "plugins/plugin.h"
+
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -17,6 +19,7 @@ static_assert(effects::Limiter::kLate == kBlock);
 constexpr float kSilent = 0.0001F; // -80 dB
 constexpr std::ptrdiff_t kSamples = std::ptrdiff_t(kBlock) * 2;
 constexpr double kLongestTail = 10;     // seconds that the last notes may ring
+constexpr size_t kMostPrograms = 32;     // plugins at the same time
 constexpr double kMostMemory = 600;     // seconds that all delays remember, at 48 kHz
 constexpr double kLongestRing = 60;     // the same with echoes
 constexpr double kClipSeconds = 1200;   // of all different sound files in one piece
@@ -87,6 +90,7 @@ Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
                    {}};
         if (all.size() - tracks_.size() <= plan.buses.size()) made.sum = std::make_unique<Sum>();
         else if (!track.clip.empty()) made.sound = files.stereo(track.clip);
+        else if (track.plugin) made.instrument = plugins::makeInstrument(std::make_unique<plugins::Plugin>(*track.plugin, rate, true));
         else if (recorded) made.instrument = voices::makeSampler(track.sfz, track.sfzText, rate);
         else if (track.design) made.instrument = voices::makeDesigned(*track.design, rate);
         else made.instrument = voices::makeSynth(track.synth, rate);
@@ -95,6 +99,7 @@ Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
         tracks_.push_back(std::move(made));
     }
     addEffects(plan);
+    addLead(plan);
     for (const auto& note : plan.notes) {
         const auto start = plan::frame(note.start, rate);
         const auto end = std::max(start + 1, plan::frame(note.start + note.length, rate));
@@ -110,6 +115,7 @@ Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
         std::stable_sort(track.events.begin(), track.events.end(), [](const Event& a, const Event& b) {
             return a.at != b.at ? a.at<b.at : (a.velocity == 0)>(b.velocity == 0);
         });
+    ahead_ = -lead_;
 }
 
 size_t Renderer::groupOf(const std::string& name) {
@@ -128,7 +134,8 @@ std::optional<size_t> Renderer::spaceOf(Group& group, const plan::Room& size) co
 }
 
 void Renderer::seek(plan::Flicks time) {
-    position_ = ahead_ = plan::frame(std::max<plan::Flicks>(0, time), rate_);
+    position_ = plan::frame(std::max<plan::Flicks>(0, time), rate_);
+    ahead_ = position_ - lead_;
     quiet_ = 0;
     started_ = false;
     more_ = true;
@@ -149,7 +156,7 @@ void Renderer::seek(plan::Flicks time) {
             }
         if (track.instrument) track.instrument->silence();
         track.next = size_t(std::partition_point(track.events.begin(), track.events.end(),
-                                                 [&](const Event& event) { return event.at < ahead_; }) -
+                                                 [&](const Event& event) { return event.at < position_; }) -
                             track.events.begin());
     }
 }
@@ -177,10 +184,11 @@ void Renderer::addClips(Track& track) {
     for (const auto& clip : track.clips) {
         const auto until = std::min(clip.until, clip.from + length);
         const bool cut = clip.until < clip.from + length;
-        for (auto at = std::max(ahead_, clip.from); at < std::min(ahead_ + kBlock, until); ++at) {
+        const auto now = ahead_ + track.in;
+        for (auto at = std::max(now, clip.from); at < std::min(now + kBlock, until); ++at) {
             const float gain = cut ? std::min(1.0F, float(until - at) / float(soft)) : 1.0F;
-            left_[size_t(at - ahead_)] += track.sound[size_t(at - clip.from) * 2] * gain;
-            right_[size_t(at - ahead_)] += track.sound[(size_t(at - clip.from) * 2) + 1] * gain;
+            left_[size_t(at - now)] += track.sound[size_t(at - clip.from) * 2] * gain;
+            right_[size_t(at - now)] += track.sound[(size_t(at - clip.from) * 2) + 1] * gain;
         }
     }
 }
@@ -188,9 +196,9 @@ void Renderer::addClips(Track& track) {
 // Fills left_ and right_ with one track, up to where it joins the others.
 void Renderer::play(Track& track) {
     if (track.instrument) {
-        for (; track.next < track.events.size() && track.events[track.next].at < ahead_ + kBlock; ++track.next) {
+        for (; track.next < track.events.size() && track.events[track.next].at < ahead_ + track.start + kBlock; ++track.next) {
             const auto& event = track.events[track.next];
-            const int offset = int(event.at - ahead_);
+            const int offset = int(event.at - ahead_ - track.start);
             if (event.velocity > 0) track.instrument->noteOn(offset, event.key, event.velocity);
             else track.instrument->noteOff(offset, event.key);
         }
@@ -211,15 +219,16 @@ void Renderer::play(Track& track) {
     if (track.sum)
         for (size_t i = 1; i < track.sum->parts.size(); ++i)
             lanes.push_back({track.sum->parts[i].left.data(), track.sum->parts[i].right.data()});
-    if (!track.effects.empty()) track.effects.run(lanes, kBlock, ahead_);
+    if (!track.effects.empty()) track.effects.run(lanes, kBlock, ahead_ + track.in);
+    const auto now = ahead_ + track.out;
     for (const auto& fade : track.fades) {
         // Most of the time nothing changes in a block.
-        const auto inside = std::partition_point(fade.begin(), fade.end(), [&](auto& p) { return p.at <= ahead_; });
-        const float first = value(fade, ahead_);
+        const auto inside = std::partition_point(fade.begin(), fade.end(), [&](auto& p) { return p.at <= now; });
+        const float first = value(fade, now);
         const bool same =
-            (inside == fade.end() || inside->at >= ahead_ + kBlock) && value(fade, ahead_ + kBlock) == first;
+            (inside == fade.end() || inside->at >= now + kBlock) && value(fade, now + kBlock) == first;
         for (int i = 0; i < kBlock; ++i) {
-            const float gain = same ? first : value(fade, ahead_ + i);
+            const float gain = same ? first : value(fade, now + i);
             for (const auto& lane : lanes) {
                 lane.left[i] *= gain;
                 lane.right[i] *= gain;
@@ -237,10 +246,16 @@ Renderer::Sum::Part& Renderer::Sum::of(std::optional<size_t> space) {
 // Connects the buses, and gives every track its effects. A bus comes after what goes into it.
 void Renderer::addEffects(const plan::Plan& plan) {
     double pause = 0, ring = 0, memory = 0;
+    // The rooms of the players stay apart on the way, so a plugin on a bus runs once for each.
+    size_t programs = 0;
+    for (const auto& track : plan.tracks) programs += track.plugin ? 1 : 0;
     // A sound that goes into several rooms is remembered once for each.
     const auto remember = [&](const std::vector<plan::Effect>& effects, size_t lanes) {
         memory += effects::Chain::memory(effects) * double(lanes) * rate_ / 48000;
         if (memory > kMostMemory) throw std::runtime_error("the delays of this piece need too much memory. Use fewer, or shorter ones");
+        for (const auto& effect : effects)
+            if (effect.plugin) programs += lanes;
+        if (programs > kMostPrograms) throw std::runtime_error("this piece runs too many plugins at the same time. Use fewer");
         return lanes;
     };
     for (size_t i = 0; i < tracks_.size(); ++i) {
@@ -272,16 +287,57 @@ void Renderer::addEffects(const plan::Plan& plan) {
     tail_ = std::min(kLongestTail + (2 * ring) + effects_.ring(), kLongestRing);
 }
 
+// Finds out how late each plugin is, and lets everything start earlier by as much.
+void Renderer::addLead(const plan::Plan& plan) {
+    // A plugin that does not start is replaced by the sound that the instrument has without it.
+    for (size_t i = 0; i < plan.tracks.size(); ++i) {
+        auto& track = tracks_[i];
+        const auto& from = plan.tracks[i];
+        if (!from.plugin || !track.instrument) continue;
+        track.instrument->silence(); // waits until it is loaded
+        const auto trouble = track.instrument->trouble();
+        if (trouble.empty()) continue;
+        if (std::find(early_.begin(), early_.end(), trouble) == early_.end()) early_.push_back(trouble);
+        track.instrument = from.design ? voices::makeDesigned(*from.design, rate_) : voices::makeSynth(from.synth, rate_);
+    }
+    mainLate_ = effects_.latency();
+    for (size_t i = tracks_.size(); i-- > 0;) { // a bus comes after what goes into it
+        auto& track = tracks_[i];
+        track.out = track.bus ? tracks_[*track.bus].in : mainLate_;
+        track.in = track.out + track.effects.latency();
+        track.start = track.in + (track.instrument ? track.instrument->latency() : 0);
+        lead_ = std::max(lead_, track.start);
+    }
+    lead_ = (lead_ + kBlock - 1) / kBlock * kBlock;
+}
+
+std::vector<std::string> Renderer::troubles() {
+    std::vector<std::string> now, out;
+    for (const auto& track : tracks_) {
+        if (track.instrument && !track.instrument->trouble().empty()) now.push_back(track.instrument->trouble());
+        track.effects.troubles(now);
+    }
+    effects_.troubles(now);
+    std::swap(out, early_);
+    for (const auto& one : now)
+        if (std::find(told_.begin(), told_.end(), one) == told_.end()) {
+            told_.push_back(one);
+            out.push_back(one);
+        }
+    return out;
+}
+
 // Gives the sound of a track, or of a bus, to the next bus or to the group.
 void Renderer::pass(Track& track) {
-    const auto from = sides(track, ahead_), to = track.pans.empty() ? from : sides(track, ahead_ + kBlock);
+    const auto now = ahead_ + track.out;
+    const auto from = sides(track, now), to = track.pans.empty() ? from : sides(track, now + kBlock);
     auto& group = groups_[track.group];
     const float gain = track.bus ? 1 : gain_ * lift_;
     const auto give = [&](const float* left, const float* right, std::optional<size_t> space, bool echo = false) {
         auto* sum = track.bus ? &tracks_[*track.bus].sum->of(space) : nullptr;
         float* out = space ? group.spaces[*space].in.data() : group.now.data();
         for (size_t i = 0; i < size_t(kBlock); ++i) {
-            const float part = float(i) / kBlock, amount = echo ? track.echoAt(ahead_ + std::int64_t(i)) : 1;
+            const float part = float(i) / kBlock, amount = echo ? track.echoAt(now + std::int64_t(i)) : 1;
             const float l = left[i] * (from[0] + ((to[0] - from[0]) * part)) * gain * amount;
             const float r = right[i] * (from[1] + ((to[1] - from[1]) * part)) * gain * amount;
             (sum ? sum->left[i] : out[2 * i]) += l;
@@ -304,7 +360,7 @@ void Renderer::shape(Track& track) {
     for (int i = 0; i < kBlock; i += kStep) {
         std::array<float, 4> now = track.still;
         for (size_t k = 0; k < now.size(); ++k)
-            if (!track.changes[k].empty()) now[k] = value(track.changes[k], ahead_ + i);
+            if (!track.changes[k].empty()) now[k] = value(track.changes[k], ahead_ + track.in + i);
         track.tone.set(now[0], now[1], now[2], rate_);
         track.even.set(now[3]);
         track.tone.run(left_.data() + i, right_.data() + i, kStep);
@@ -325,7 +381,7 @@ void Renderer::finish(Block& out) {
         lanes.push_back({apart[k].data(), apart[k].data() + kBlock});
     }
     effects_.loud(1 / lift_);
-    effects_.run(lanes, kBlock, ahead_);
+    effects_.run(lanes, kBlock, ahead_ + mainLate_);
     if (apart_) out.fill(0);
     for (size_t k = apart_ ? 1 : 0; k < apart.size(); ++k)
         for (size_t i = 0; i < size_t(kBlock); ++i) {
@@ -356,7 +412,8 @@ bool Renderer::mix(Block& out) {
             pass(track);
             continue;
         }
-        const auto from = sides(track, ahead_), to = track.pans.empty() ? from : sides(track, ahead_ + kBlock);
+        const auto now = ahead_ + track.out;
+        const auto from = sides(track, now), to = track.pans.empty() ? from : sides(track, now + kBlock);
         auto& group = groups_[track.group];
         float* send = track.space ? group.spaces[*track.space].in.data() : nullptr;
         for (size_t i = 0; i < size_t(kBlock); ++i) {
@@ -366,7 +423,7 @@ bool Renderer::mix(Block& out) {
             group.now[2 * i] += left;
             group.now[(2 * i) + 1] += right;
             if (!send) continue;
-            const float echo = track.changes[4].empty() ? track.echo : track.echoAt(ahead_ + std::int64_t(i));
+            const float echo = track.changes[4].empty() ? track.echo : track.echoAt(now + std::int64_t(i));
             send[2 * i] += left * echo;
             send[(2 * i) + 1] += right * echo;
         }
@@ -386,7 +443,9 @@ bool Renderer::block(float* out) {
     Block next;
     if (!started_) { // the limiter hears one block before it lets the first one out
         started_ = true;
-        more_ = mix(next);
+        more_ = true;
+        while (more_ && ahead_ < position_) more_ = mix(next); // only for the plugins
+        if (more_) more_ = mix(next);
         if (more_) limiter_.run(next.data());
     }
     if (!more_) return false;

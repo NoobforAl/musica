@@ -26,6 +26,12 @@ public:
 
     // Stops every note at once.
     virtual void silence() = 0;
+
+    // How many samples its sound comes too late.
+    virtual int latency() const { return 0; }
+
+    // What went wrong, in a sentence for people, or empty.
+    virtual std::string trouble() const { return {}; }
 };
 
 // The built-in synth. tone is one of the names in docs/spec/plan.md; others sound "struck".

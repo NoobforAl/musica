@@ -166,6 +166,10 @@ func (i *Instrument) property(p syntax.Property, folder string, fail Fail) (help
 		if s := sound.ReadSynth(p, sound.Fail(fail)); s != nil {
 			i.Synth, i.Recorded, i.File, i.Techniques = s, "", "", nil
 		}
+	case "plugin": // the tone or synth is for computers without it
+		if x := sound.ReadPlugin(p, sound.Fail(fail)); x != nil {
+			i.Plugin = x
+		}
 	case "midi":
 		n, err := strconv.Atoi(v[0])
 		if err != nil || len(v) != 1 || n < 1 || n > 128 {

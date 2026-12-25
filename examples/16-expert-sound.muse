@@ -1,0 +1,95 @@
+// Your own synth sounds, effects, and sounds that change while the music plays.
+// Nobody needs these words to write music: see docs/expert-sound.md
+
+// Two saw waves, a little apart, with the bright part taken away.
+instrument WarmPad {
+    range C2 to C7
+    synth {
+        wave saw 70% detune 14 cents
+        wave square 25% octave -1
+        wave noise 2%
+        attack 250 ms  decay 500 ms  sustain 75%  release 700 ms
+    }
+}
+
+instrument RoundBass {
+    range C1 to C4
+    synth {
+        wave triangle 100%
+        wave saw 25%
+        attack 5 ms  decay 250 ms  sustain 55%  release 90 ms
+        lowpass 700 Hz sharp 20%
+    }
+}
+
+instrument Glass {
+    range C3 to C8
+    synth {
+        wave sine 100%
+        wave triangle 30% octave 1
+        attack 2 ms  decay 500 ms  sustain 0%  release 250 ms
+        vibrato 5 Hz 8 cents
+    }
+}
+
+use WarmPad as pad {
+    volume 65%
+    effects {
+        lowpass 350 Hz sharp 25% as sweep
+        chorus 40%
+        compressor -20 dB ratio 3 attack 15 ms release 200 ms
+    }
+}
+use Glass as glass {
+    volume 90%
+    effects { delay eighth. 45% feedback 45% }
+}
+use RoundBass as bass { effects { distortion 8%  highpass 35 Hz } }
+
+composition Tide {
+    tempo 96
+    key A minor
+    room hall
+
+    // The pad opens slowly, and closes again at the end.
+    at measure 1 to 4 pad. sweep 350 Hz to 3500 Hz
+    at measure 7 to 8 pad. sweep 3500 Hz to 300 Hz
+    at measure 5 to 8 glass. delay feedback 45% to 70%
+    at measure 5 to 6 glass. pan left 40% to right 40%
+
+    measure 1 { pad. mf chord A3 C4 E4 whole }
+    measure 2 { pad. chord F3 A3 C4 whole }
+    measure 3 {
+        pad. chord C3 G3 E4 whole
+        bass. mf C2 eighth. C2 sixteenth  C2 quarter  G1 eighth. G1 sixteenth  C2 quarter
+    }
+    measure 4 {
+        pad. chord G3 B3 D4 whole
+        bass. G1 eighth. G1 sixteenth  G1 quarter  D2 eighth. D2 sixteenth  G1 quarter
+    }
+    measure 5 {
+        pad. chord A3 C4 E4 whole
+        bass. A1 eighth. A1 sixteenth  A1 quarter  E2 eighth. E2 sixteenth  A1 quarter
+        glass. mf E5 eighth  A5 eighth  C6 quarter  B5 eighth  A5 eighth  E5 quarter
+    }
+    measure 6 {
+        pad. chord F3 A3 C4 whole
+        bass. F1 eighth. F1 sixteenth  F1 quarter  C2 eighth. C2 sixteenth  F1 quarter
+        glass. F5 eighth  A5 eighth  C6 quarter  A5 half
+    }
+    measure 7 {
+        pad. chord D3 A3 F4 whole
+        bass. D2 half  A1 half
+        glass. D6 eighth  C6 eighth  A5 quarter  F5 half
+    }
+    measure 8 {
+        pad. chord A3 C4 E4 whole
+        bass. A1 whole
+        glass. E5 whole
+    }
+}
+
+main {
+    effects { compressor -16 dB ratio 2 attack 20 ms release 250 ms gain 7 dB }
+    play Tide { fade out 2 seconds }
+}

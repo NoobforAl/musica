@@ -1,0 +1,1129 @@
+{
+ "pieces": [
+  {
+   "name": "Tide",
+   "room": "hall",
+   "changes": [
+    {
+     "player": "pad",
+     "word": "effect 1 hertz",
+     "from": 350,
+     "to": 3500,
+     "at": "0",
+     "length": "4"
+    },
+    {
+     "player": "pad",
+     "word": "effect 1 hertz",
+     "from": 3500,
+     "to": 300,
+     "at": "6",
+     "length": "2"
+    },
+    {
+     "player": "glass",
+     "word": "effect 1 feedback",
+     "from": 0.45,
+     "to": 0.7000000000000001,
+     "at": "4",
+     "length": "4"
+    },
+    {
+     "player": "glass",
+     "word": "pan",
+     "from": -0.4,
+     "to": 0.4,
+     "at": "4",
+     "length": "2"
+    }
+   ],
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 3,
+      "start": "2",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 4,
+      "start": "3",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 5,
+      "start": "4",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 6,
+      "start": "5",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 7,
+      "start": "6",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 8,
+      "start": "7",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "96",
+      "to": "96",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "A minor"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 8
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "pad",
+     "instrument": "WarmPad",
+     "made": {
+      "name": "WarmPad",
+      "low": "C2",
+      "high": "C7",
+      "tone": "struck",
+      "synth": {
+       "waves": [
+        {
+         "shape": "saw",
+         "level": 0.7,
+         "detune": 14
+        },
+        {
+         "shape": "square",
+         "level": 0.25,
+         "octave": -1
+        },
+        {
+         "shape": "noise",
+         "level": 0.02
+        }
+       ],
+       "attack": 0.25,
+       "decay": 0.5,
+       "sustain": 0.75,
+       "release": 0.7
+      },
+      "midi": 1
+     },
+     "volume": "65",
+     "effects": [
+      {
+       "kind": "lowpass",
+       "name": "sweep",
+       "values": {
+        "hertz": 350,
+        "sharp": 0.25
+       }
+      },
+      {
+       "kind": "chorus",
+       "values": {
+        "amount": 0.4
+       }
+      },
+      {
+       "kind": "compressor",
+       "values": {
+        "attack": 0.015,
+        "decibels": -20,
+        "gain": 0,
+        "ratio": 3,
+        "release": 0.2
+       }
+      }
+     ]
+    },
+    {
+     "id": "glass",
+     "instrument": "Glass",
+     "made": {
+      "name": "Glass",
+      "low": "C3",
+      "high": "C8",
+      "tone": "struck",
+      "synth": {
+       "waves": [
+        {
+         "shape": "sine",
+         "level": 1
+        },
+        {
+         "shape": "triangle",
+         "level": 0.3,
+         "octave": 1
+        }
+       ],
+       "attack": 0.002,
+       "decay": 0.5,
+       "sustain": 0,
+       "release": 0.25,
+       "vibrato": {
+        "hertz": 5,
+        "cents": 8
+       }
+      },
+      "midi": 1
+     },
+     "volume": "90",
+     "effects": [
+      {
+       "kind": "delay",
+       "values": {
+        "amount": 0.45,
+        "feedback": 0.45
+       },
+       "length": "3/16"
+      }
+     ]
+    },
+    {
+     "id": "bass",
+     "instrument": "RoundBass",
+     "made": {
+      "name": "RoundBass",
+      "low": "C1",
+      "high": "C4",
+      "tone": "struck",
+      "synth": {
+       "waves": [
+        {
+         "shape": "triangle",
+         "level": 1
+        },
+        {
+         "shape": "saw",
+         "level": 0.25
+        }
+       ],
+       "attack": 0.005,
+       "decay": 0.25,
+       "sustain": 0.55,
+       "release": 0.09,
+       "lowpass": {
+        "hertz": 700,
+        "sharp": 0.2
+       }
+      },
+      "midi": 1
+     },
+     "effects": [
+      {
+       "kind": "distortion",
+       "values": {
+        "amount": 0.08
+       }
+      },
+      {
+       "kind": "highpass",
+       "values": {
+        "hertz": 35,
+        "sharp": 0
+       }
+      }
+     ]
+    }
+   ],
+   "cells": [
+    {
+     "player": "pad",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mf"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3",
+          "C4",
+          "E4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 60
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "pad",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F3",
+          "A3",
+          "C4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 61
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "pad",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C3",
+          "G3",
+          "E4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 63
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "bass",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mf"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C2"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C2"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G1"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G1"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 64
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "pad",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G3",
+          "B3",
+          "D4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 67
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "bass",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G1"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G1"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G1"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D2"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D2"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G1"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 68
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "pad",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A3",
+          "C4",
+          "E4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 71
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "glass",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mf"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C6"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 73
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 73
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "bass",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A1"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A1"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A1"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E2"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E2"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A1"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 72
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "pad",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F3",
+          "A3",
+          "C4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 76
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "glass",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 78
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 78
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C6"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 78
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 78
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "bass",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F1"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F1"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F1"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C2"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C2"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 77
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F1"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 77
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    },
+    {
+     "player": "pad",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3",
+          "A3",
+          "F4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 81
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "glass",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D6"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 83
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C6"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 83
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 83
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 83
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "bass",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D2"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 82
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A1"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 82
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "pad",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A3",
+          "C4",
+          "E4"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 86
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7"
+    },
+    {
+     "player": "glass",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 88
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7"
+    },
+    {
+     "player": "bass",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A1"
+         ],
+         "length": "1",
+         "origin": {
+          "file": "examples/16-expert-sound.muse",
+          "line": 87
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7"
+    }
+   ],
+   "loudness": [
+    {
+     "word": "mf",
+     "player": "pad",
+     "from": "0",
+     "to": "8",
+     "narrow": 4
+    },
+    {
+     "word": "mf",
+     "player": "bass",
+     "from": "2",
+     "to": "8",
+     "narrow": 4
+    },
+    {
+     "word": "mf",
+     "player": "glass",
+     "from": "4",
+     "to": "8",
+     "narrow": 4
+    }
+   ]
+  }
+ ],
+ "main": {
+  "plays": [
+   {
+    "name": "Tide",
+    "repeat": 1,
+    "volume": 1,
+    "pan": 0,
+    "fadeOut": "2",
+    "origin": {
+     "file": "examples/16-expert-sound.muse",
+     "line": 94
+    }
+   }
+  ],
+  "effects": [
+   {
+    "kind": "compressor",
+    "values": {
+     "attack": 0.02,
+     "decibels": -16,
+     "gain": 7,
+     "ratio": 2,
+     "release": 0.25
+    }
+   }
+  ]
+ }
+}

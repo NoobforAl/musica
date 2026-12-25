@@ -31,14 +31,28 @@ struct Room {
 };
 
 // An effect, in the order in which they are used.
-enum class Kind : std::uint8_t { lowpass, highpass, boost, compressor, distortion, chorus, delay };
+enum class Kind : std::uint8_t { lowpass, highpass, boost, compressor, distortion, chorus, delay, plugin };
 enum class Value : std::uint8_t { hertz, sharp, decibels, ratio, attack, release, gain, amount, seconds, feedback };
 constexpr size_t kValues = 10;
+
+// A program from someone else, which the muse command has found and the person has allowed.
+struct Plugin {
+    struct Param {
+        std::uint32_t id = 0;
+        float value = 0; // in the units of the plugin
+        std::vector<Point> changes;
+    };
+    std::string name; // for messages
+    std::string file; // with its full name
+    std::string id;
+    std::vector<Param> params;
+};
 
 struct Effect {
     Kind kind = Kind::lowpass;
     std::array<float, kValues> values{};
     std::array<std::vector<Point>, kValues> changes; // by time, in place of the value
+    std::optional<Plugin> plugin;
 };
 
 struct Track {
@@ -59,6 +73,7 @@ struct Track {
     std::vector<Point> pans;               // by time; added to pan
     std::string clip;                      // a sound file to play in place of an instrument
     std::optional<voices::Design> design;  // a synth in place of the built-in one
+    std::optional<Plugin> plugin;          // an instrument, in place of both; they are played if it does not work
     std::vector<Effect> effects;           // before fades, gain and pan
     // Of bass, middle, treble, even and echo, in place of them. Each by time.
     std::array<std::vector<Point>, 5> changes;

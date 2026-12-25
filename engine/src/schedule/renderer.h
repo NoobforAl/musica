@@ -41,6 +41,9 @@ public:
     // The most that the loudest moments were turned down; 1 is not at all.
     float least() const { return limiter_.least(); }
 
+    // What went wrong with plugins since the last time, in sentences for people.
+    std::vector<std::string> troubles();
+
     // The names of the players that can be heard alone, and what one of them did in the last
     // block. All of them together are exactly what block wrote.
     size_t players() const { return apart_ ? groups_.size() : 0; }
@@ -93,6 +96,10 @@ private:
         std::array<Curve, 5> changes = {}; // of bass, middle, treble, even and echo
         bool changing = false;             // the first four of them
         std::array<float, 4> still = {};   // the same without changes
+        // Plugins need time. What goes into them starts so many samples earlier that all players
+        // are together again in the end. These say how much: at the start, before the effects,
+        // and after them.
+        std::int64_t start = 0, in = 0, out = 0;
         float echoAt(std::int64_t at) const { return changes[4].empty() ? echo : value(changes[4], at); }
         bool echoes() const { return space && (echo > 0 || !changes[4].empty()); }
     };
@@ -115,6 +122,7 @@ private:
     std::optional<size_t> spaceOf(Group& group, const plan::Room& size) const;
     void addClips(Track& track);
     void addEffects(const plan::Plan& plan);
+    void addLead(const plan::Plan& plan);
     void pass(Track& track);
     void shape(Track& track);
     void finish(Block& out);
@@ -127,6 +135,9 @@ private:
     float lift_ = 1;
     std::int64_t end_;
     std::int64_t position_ = 0; // of what block writes next
+    std::int64_t lead_ = 0;     // samples that are played before the start, only for plugins
+    std::int64_t mainLate_ = 0; // of the effects on everything
+    std::vector<std::string> early_, told_; // troubles: from the start, and all that were given away
     std::int64_t ahead_ = 0;    // of what mix makes next: one block later, for the limiter
     bool started_ = false;
     bool more_ = true;

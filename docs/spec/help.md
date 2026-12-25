@@ -1587,3 +1587,23 @@ use Violin as violin1 {
     effects { delay 250 ms 35% }
 }
 ```
+
+## plugin
+
+Plays the notes with a CLAP plugin of this computer, in place of the sounds of Muse. The name and its settings stand in quotes. You allow a plugin once, with `muse plugins allow`. On a computer without it, the instrument keeps its usual sound.
+
+```muse
+instrument Lead like Piano {
+    plugin "Surge XT" { "Filter 1 Cutoff" 40% }
+}
+```
+
+## plugin in effects
+
+Sends the sound through a CLAP plugin of this computer. You allow a plugin once, with `muse plugins allow`. On a computer without it, this effect is left out.
+
+```muse
+use Violin as violin1 {
+    effects { plugin "My Reverb" { "Mix" 30% } }
+}
+```

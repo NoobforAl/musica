@@ -7,6 +7,7 @@
 #include <stdexcept>
 
 #include "effects/sweep.h"
+#include "plugins/plugin.h"
 
 namespace muse::effects {
 
@@ -318,10 +319,88 @@ double most(const plan::Effect& effect, Value which) {
 
 } // namespace
 
+// A plugin, once for each lane. When it stops working, the sound goes on without it, just as
+// late as before, so that everything stays together.
+class Chain::Outside {
+public:
+    Outside(const plan::Plugin& plugin, int rate, size_t lanes) {
+        for (size_t i = 0; i < lanes; ++i) all_.push_back(std::make_unique<plugins::Plugin>(plugin, rate, false));
+    }
+
+    int latency() {
+        if (latency_ >= 0) return latency_;
+        latency_ = 0;
+        for (auto& one : all_) works_ = one->ready() && works_;
+        if (!works_) return 0;
+        latency_ = all_[0]->latency();
+        for (const auto& one : all_) works_ = works_ && one->latency() == latency_;
+        lines_.assign(all_.size() * 2, std::vector<float>(size_t(latency_)));
+        return latency_;
+    }
+
+    void run(const std::vector<Lane>& lanes, int frames, std::int64_t at, float loud) {
+        latency();
+        for (size_t i = 0; i < lanes.size() && works_; ++i) {
+            for (int k = 0; k < frames; ++k) {
+                left_[size_t(k)] = lanes[i].left[k] * loud;
+                right_[size_t(k)] = lanes[i].right[k] * loud;
+            }
+            all_[i]->begin(left_.data(), right_.data(), frames, at);
+        }
+        out_.resize(lanes.size());
+        for (size_t i = 0; i < lanes.size() && works_; ++i)
+            works_ = all_[i]->end(out_[i][0].data(), out_[i][1].data(), frames);
+        for (size_t i = 0; i < lanes.size(); ++i)
+            for (size_t side = 0; side < 2; ++side) {
+                float* sound = side == 0 ? lanes[i].left : lanes[i].right;
+                if (latency_ > 0) {
+                    auto& line = lines_[(i * 2) + side];
+                    size_t place = place_;
+                    for (int k = 0; k < frames; ++k) {
+                        std::swap(sound[k], line[place]);
+                        place = (place + 1) % line.size();
+                    }
+                }
+                if (works_)
+                    for (int k = 0; k < frames; ++k) sound[k] = out_[i][side][size_t(k)] / loud;
+            }
+        if (latency_ > 0) place_ = (place_ + size_t(frames)) % size_t(latency_);
+    }
+
+    void silence() {
+        for (auto& line : lines_) std::fill(line.begin(), line.end(), 0.0F);
+        place_ = 0;
+        if (works_)
+            for (auto& one : all_) one->silence();
+    }
+
+    std::string trouble() const {
+        for (const auto& one : all_)
+            if (!one->trouble().empty()) return one->trouble();
+        return {};
+    }
+
+private:
+    using Side = std::array<float, voices::kBlock>;
+    std::vector<std::unique_ptr<plugins::Plugin>> all_;
+    std::vector<std::vector<float>> lines_; // the sound without the plugin
+    std::vector<std::array<Side, 2>> out_;
+    Side left_{}, right_{};
+    size_t place_ = 0;
+    int latency_ = -1; // not known yet
+    bool works_ = true;
+};
+
 Chain::Chain(const std::vector<plan::Effect>& effects, float loud, int rate, size_t lanes) : loud_(loud), lanes_(lanes) {
     for (const auto& effect : effects) {
+        if (effect.plugin) {
+            steps_.push_back({{}, std::make_unique<Outside>(*effect.plugin, rate, lanes), {}, {}});
+            pause_ += 0.5; // nobody knows, but it may have echoes too
+            ring_ += 10;
+            continue;
+        }
         const double longest = most(effect, Value::seconds);
-        Step step{make(effect, longest, rate, lanes), effect.values, {}};
+        Step step{make(effect, longest, rate, lanes), {}, effect.values, {}};
         for (size_t v = 0; v < plan::kValues; ++v)
             for (const auto& point : effect.changes[v]) {
                 step.changes[v].push_back({plan::frame(point.at, rate), point.value});
@@ -350,6 +429,11 @@ void Chain::run(const std::vector<Lane>& lanes, int frames, std::int64_t at) {
     if (steps_.empty()) return;
     if (lanes.size() != lanes_) throw std::logic_error("the effects were made for another number of sounds");
     for (auto& step : steps_) {
+        if (step.outside) {
+            step.outside->run(lanes, frames, at, loud_);
+            at -= step.outside->latency(); // what comes out belongs to an earlier time
+            continue;
+        }
         for (int from = 0; from < frames; from += kStep) {
             part_ = lanes;
             for (auto& lane : part_) {
@@ -377,7 +461,21 @@ float Chain::value(const std::vector<Point>& points, std::int64_t at, bool octav
 }
 
 void Chain::silence() {
-    for (auto& step : steps_) step.effect->silence();
+    for (auto& step : steps_)
+        if (step.outside) step.outside->silence();
+        else step.effect->silence();
+}
+
+int Chain::latency() {
+    int out = 0;
+    for (auto& step : steps_)
+        if (step.outside) out += step.outside->latency();
+    return out;
+}
+
+void Chain::troubles(std::vector<std::string>& to) const {
+    for (const auto& step : steps_)
+        if (step.outside && !step.outside->trouble().empty()) to.push_back(step.outside->trouble());
 }
 
 } // namespace muse::effects

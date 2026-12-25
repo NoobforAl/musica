@@ -1,6 +1,7 @@
 // Small tools for checking sound in tests.
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 #include <vector>
@@ -11,6 +12,12 @@ inline std::vector<float> sine(double hz, int rate, double seconds, double level
     std::vector<float> out(size_t(rate * seconds));
     for (size_t i = 0; i < out.size(); ++i)
         out[i] = float(level * std::sin(2 * std::numbers::pi * hz * double(i) / rate));
+    return out;
+}
+
+inline double peak(const std::vector<float>& x) {
+    double out = 0;
+    for (const float v : x) out = std::max(out, double(std::abs(v)));
     return out;
 }
 

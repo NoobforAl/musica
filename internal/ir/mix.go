@@ -34,7 +34,7 @@ func (p *Piece) Designed() bool {
 		}
 		if i := x.Plays(); i != nil {
 			for _, part := range i.Parts() {
-				if part.Synth != nil {
+				if part.Synth != nil || part.Plugin != nil {
 					return true
 				}
 			}

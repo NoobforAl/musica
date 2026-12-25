@@ -49,6 +49,7 @@ type Message struct {
 	Loudest  timing.Flicks `json:"loudest"`  // where the loudest 3 seconds begin
 	Players  []Alone       `json:"players"`
 	Dropouts int64         `json:"dropouts"`
+	Troubles []string      `json:"troubles"` // with plugins
 }
 
 // Find returns the engine that belongs to this muse program.

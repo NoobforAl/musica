@@ -492,6 +492,10 @@ func (p *parser) properties(owner string, known map[string]bool, layers bool) (o
 			out = append(out, p.ownBlock(t))
 			return
 		}
+		if t.Is("plugin") {
+			out = append(out, p.plugin(t))
+			return
+		}
 		for !p.lineEnds() {
 			named := owner == "effects" && len(x.Values) > 0 && x.Values[len(x.Values)-1].Is("as")
 			if p.tok().Kind == Word && known[p.tok().Text] && len(x.Values) > 0 && !named {
@@ -517,6 +521,37 @@ func (p *parser) properties(owner string, known map[string]bool, layers bool) (o
 func (p *parser) ownBlock(t Token) Property {
 	x := Property{Name: Name{t.Text, t.Span}}
 	x.Block, _ = p.properties(t.Text, ownBlocks[t.Text], false)
+	return x
+}
+
+// plugin reads plugin "Surge XT" as lead { "Filter 1 Cutoff" 40% }. The block may be missing.
+func (p *parser) plugin(t Token) Property {
+	x := Property{Name: Name{t.Text, t.Span}}
+	if p.tok().Kind == String {
+		x.Values = append(x.Values, p.next())
+	}
+	if p.tok().Is("as") {
+		x.Values = append(x.Values, p.next())
+		if !p.lineEnds() && !p.tok().Is("{") {
+			x.Values = append(x.Values, p.next())
+		}
+	}
+	if !p.tok().Is("{") {
+		return x
+	}
+	p.block(t.Text, func() {
+		name := p.next()
+		if name.Kind != String {
+			p.fail(name.Span, "E221", "A setting of a plugin needs its name in quotes.", `Write it as the plugin does: plugin "Surge XT" { "Filter 1 Cutoff" 40% }`)
+			p.skipLine()
+			return
+		}
+		one := Property{Name: Name{name.Text, name.Span}}
+		for !p.lineEnds() && p.tok().Kind != String && !p.tok().Is("{") {
+			one.Values = append(one.Values, p.next())
+		}
+		x.Block = append(x.Block, one)
+	})
 	return x
 }
 

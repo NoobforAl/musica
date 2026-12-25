@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "output/volume.h"
+#include "plugins/plugin.h"
 
 #if defined(__clang__) && __clang_major__ >= 20
 #define MUSE_REALTIME [[clang::nonblocking]]
@@ -28,6 +29,7 @@ namespace {
 constexpr int kRate = 48000;
 constexpr std::int64_t kAhead = 32768; // samples prepared in advance, 0.7 seconds; a power of two
 constexpr std::int64_t kFirst = 4096;  // prepared before sound starts after a jump, 0.09 seconds
+constexpr auto kPatience = std::chrono::milliseconds(500); // for a plugin, while there is still prepared sound
 constexpr auto kNap = std::chrono::milliseconds(5);
 constexpr auto kReport = std::chrono::milliseconds(100);
 
@@ -87,7 +89,7 @@ struct Player::State {
 
     Status status() const {
         const auto heard = std::max<std::int64_t>(0, taken.load() - skipTo.load());
-        return {(origin + heard) * (plan::kPerSecond / kRate), false, dropouts.load(), -20 * std::log10(least)};
+        return {(origin + heard) * (plan::kPerSecond / kRate), false, dropouts.load(), -20 * std::log10(least), {}};
     }
 
     void goTo(plan::Flicks time) {
@@ -140,6 +142,7 @@ struct Player::State {
                 auto status = this->status();
                 status.ended = finished && taken.load() >= written.load();
                 told = status.ended;
+                status.troubles = renderer->troubles();
                 report(status);
             }
             if (!busy) std::this_thread::sleep_for(kNap);
@@ -155,6 +158,7 @@ Player::Player(std::unique_ptr<schedule::Renderer> renderer, bool speakers, floa
     auto& s = *state_;
     s.origin = renderer->position();
     s.renderer = std::move(renderer);
+    plugins::Plugin::patience(kPatience);
     s.report = std::move(report);
     std::vector<float> block(size_t(schedule::kBlock) * 2);
     while (s.prepare(block)) {

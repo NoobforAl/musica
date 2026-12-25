@@ -220,7 +220,7 @@ move         = "volume" percent [ "to" percent ] | pan [ "to" side ] ;
 at           = "at" "measure" integer [ "to" integer ] ( setting | dynamic | PREFIX soundmove ) ;
 soundmove    = ( "bass" | "middle" | "treble" ) knob [ "to" knob ]
              | ( "even" | "room" ) percent [ "to" percent ]
-             | name [ "sharp" | "ratio" | "attack" | "release" | "gain" | "feedback" ] amount [ "to" amount ] ;   (* the name or the kind of an effect *)
+             | name [ "sharp" | "ratio" | "attack" | "release" | "gain" | "feedback" | string ] amount [ "to" amount ] ;   (* the name or the kind of an effect *)
 knob         = ( "up" | "down" ) percent ;
 amount       = hertz | decibels | percent | span | number ;
 wide         = [ PREFIX ] dynamic ;
@@ -279,14 +279,15 @@ property     = "range" PITCH "to" PITCH | "clef" name | "written" ( "up" | "down
              | "names" name { name } | "tone" name | "midi" integer
              | "sound" string | "technique" mark string
              | "volume" percent | "octave" [ "-" ] integer
-             | "loudness" dynamic "to" dynamic | synth ;
+             | "loudness" dynamic "to" dynamic | synth | plugin ;
+plugin       = "plugin" string [ "as" name ] [ "{" { NL | string percent } "}" ] ;   (* a name only in effects *)
 synth        = "synth" "{" { NL | wave | "attack" span | "decay" span | "sustain" percent | "release" span
              | ( "lowpass" | "highpass" ) hertz [ "sharp" percent ] | "vibrato" hertz cents } "}" ;
 wave         = "wave" ( "sine" | "triangle" | "saw" | "square" | "noise" ) [ percent ]
                { "octave" [ "-" ] integer | "detune" cents } ;
 span         = number ( "ms" | "seconds" ) ;
 effects      = "effects" "{" { NL | effect } "}" ;
-effect       = effectkind [ "as" name ] ;
+effect       = effectkind [ "as" name ] | plugin ;
 effectkind   = ( "lowpass" | "highpass" ) hertz [ "sharp" percent ]
              | "boost" hertz decibels
              | "compressor" decibels { "ratio" number | ( "attack" | "release" ) span | "gain" decibels }

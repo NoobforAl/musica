@@ -21,6 +21,12 @@ FetchContent_Declare(json
     URL_HASH SHA256=67f4cdd9ca930c9c1e130af4a437c7fc98fab77a2846fc2d2a14b4943831f8ef
     EXCLUDE_FROM_ALL)
 
+# The interface between programs for music and their plugins. Only headers. MIT.
+FetchContent_Declare(clap
+    URL https://github.com/free-audio/clap/archive/e0657772aac32bb40ab383d9bc2e342ee77aab6a.tar.gz # 1.2.11
+    URL_HASH SHA256=7e054f79b865752e217165485aa00adfed2b075bb8ec99bac82596d19cf46a3b
+    SOURCE_SUBDIR do-not-use-its-cmake)
+
 # sfizz would download these itself by version tag, which its owner could move.
 # Fetch the same code by exact commit and checksum, and give it to sfizz.
 # When updating sfizz, compare with its cmake/SfizzDeps.cmake and
@@ -61,7 +67,9 @@ set(ENABLE_LTO OFF CACHE BOOL "" FORCE)
 set(ABSL_MSVC_STATIC_RUNTIME ON CACHE BOOL "" FORCE) # like the rest of the engine
 set(JSON_BuildTests OFF CACHE INTERNAL "")
 
-FetchContent_MakeAvailable(miniaudio sfizz json)
+FetchContent_MakeAvailable(miniaudio sfizz json clap)
+add_library(muse_clap INTERFACE)
+target_include_directories(muse_clap SYSTEM INTERFACE ${clap_SOURCE_DIR}/include)
 
 enable_language(C)
 add_library(muse_miniaudio STATIC ${miniaudio_SOURCE_DIR}/miniaudio.c)

@@ -18,9 +18,11 @@ import (
 	"strings"
 	"time"
 
+	"muselang/internal/diag"
 	"muselang/internal/engine"
 	"muselang/internal/export/midi"
 	"muselang/internal/plan"
+	"muselang/internal/plugins"
 	"muselang/internal/sounds"
 	"muselang/internal/studio"
 	"muselang/internal/timing"
@@ -171,20 +173,27 @@ func place(p *plan.Plan, text string) (timing.Flicks, error) {
 // useSounds finds the sounds of the players, and says how to get recordings that are missing.
 func (r *request) useSounds(p *plan.Plan, stdout io.Writer) error {
 	if r.simple {
-		return studio.Clips(p, filepath.Dir(r.song))
+		err := studio.Clips(p, filepath.Dir(r.song))
+		plugins.Use(p)
+		warn(stdout, p.Warnings)
+		return err
 	}
 	missing, err := studio.Sounds(p, filepath.Dir(r.song))
 	if err != nil {
 		return err
 	}
-	for _, w := range p.Warnings {
-		fmt.Fprintln(stdout, "Warning:", w)
-	}
+	warn(stdout, p.Warnings)
 	if len(missing.Files) > 0 {
 		fmt.Fprintf(stdout, "Simple built-in sounds are used for: %s.\nTo hear recorded ones (%s), run: muse sounds get %s\n",
 			missing.Instruments(), studio.Megabytes(missing.Size), quoted(r.song))
 	}
 	return nil
+}
+
+func warn(stdout io.Writer, warnings []string) {
+	for _, w := range warnings {
+		fmt.Fprintln(stdout, "Warning:", diag.Clean(w))
+	}
 }
 
 // quoted puts a file name in quotes if a command line would read it as two.
@@ -306,6 +315,7 @@ func render(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "Muse cannot write", name+":", err)
 		return 1
 	}
+	warn(stdout, m.Troubles)
 	fmt.Fprintf(stdout, "Wrote %s (%s)\n", name, clock(timing.Flicks(m.Seconds*timing.PerSecond)))
 	for _, x := range players {
 		fmt.Fprintln(stdout, "Wrote", x.File)
@@ -434,6 +444,13 @@ func play(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			if err != nil {
 				fmt.Fprintf(stderr, "\nThe music stopped: %v\n", err)
 				return 1
+			}
+			if m.Type == "trouble" {
+				if screen {
+					fmt.Fprintln(stdout)
+				}
+				warn(stdout, []string{m.Text})
+				continue
 			}
 			if text := measureAt(p, m.At); screen && !paused && text != shown {
 				fmt.Fprintf(stdout, "\r%-40s", text)

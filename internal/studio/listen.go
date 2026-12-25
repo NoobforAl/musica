@@ -13,6 +13,7 @@ import (
 	"muselang/internal/ir"
 	"muselang/internal/perform"
 	"muselang/internal/plan"
+	"muselang/internal/plugins"
 	"muselang/internal/sounds"
 )
 
@@ -90,6 +91,7 @@ func Sounds(p *plan.Plan, folder string) (Missing, error) {
 	if err := ownSounds(p, folder); err != nil {
 		return Missing{}, err
 	}
+	plugins.Use(p)
 	return Recorded(p), nil
 }
 

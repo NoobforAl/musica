@@ -1,0 +1,31 @@
+// A piece that uses a package. The package is in the folder night-sounds, and muse.toml names it.
+use "examples/night-sounds" as night
+use NightPad as pad { pan left 15% }
+use NightBell as bell {
+    volume 70%
+    pan right 20%
+    effects { delay eighth. 35% feedback 40% }
+}
+
+composition Lantern {
+    tempo 66
+    room church
+
+    measure 1 {
+        pad. mp chord A2 E3 C4 whole
+        bell. p night.Waves(A4)  night.Waves(A4)
+    }
+    measure 2 {
+        pad. chord F2 C3 A3 whole
+        bell. night.Waves(F4)  A5 quarter  C6 quarter
+    }
+    measure 3 {
+        pad. chord C3 G3 E4 whole
+        bell. night.Waves(C5)  night.Waves(C5)
+    }
+    measure 4 {
+        pad. chord G2 D3 B3 whole
+        bell. B5 quarter  D6 quarter  G5 half
+    }
+    measure 5 { pad. chord A2 E3 C4 whole }
+}

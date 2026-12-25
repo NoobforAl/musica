@@ -23,6 +23,7 @@ Everything else in Go uses the standard library: the parser, the checker, JSON, 
 | [FFmpeg](https://ffmpeg.org) | 9.1, [LGPL shared build](https://github.com/FFmpeg-Builds/FFmpeg-Builds) of 2026-11-30 | LGPL-3.0 | Reading and writing MP3, AAC, Opus, Ogg, FLAC; sound from video files; changing the sample rate | 3 |
 | [sfizz](https://github.com/sfztools/sfizz) | Commit `d55c538`, 2026-12-23 | BSD-2-Clause | Playing instruments from recorded sounds (SFZ) | 3 |
 | [nlohmann/json](https://github.com/nlohmann/json) | 3.12.0 | MIT | Reading the music sent by the Go program | 3 |
+| [CLAP](https://github.com/free-audio/clap) | 1.2.11 | MIT | Only headers: how to talk to plugins from other people | 10 |
 | [Catch2](https://github.com/catchorg/Catch2) | 3.16.1 | BSL-1.0 | Tests only | 3 |
 
 **sfizz is pinned to a commit** because its last release is from January 2024.

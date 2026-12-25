@@ -50,6 +50,8 @@ var examples = map[string]string{
 	"chorus":     "chorus 30%",
 	"delay":      "delay eighth 35% feedback 40%",
 
+	"plugin": `plugin "Surge XT" { "Filter 1 Cutoff" 40% }`,
+
 	// at a measure
 	"lowpass change":    "lowpass 300 Hz to 4000 Hz",
 	"highpass change":   "highpass 80 Hz to 1000 Hz",
@@ -58,6 +60,7 @@ var examples = map[string]string{
 	"distortion change": "distortion 0% to 40%",
 	"chorus change":     "chorus 0% to 50%",
 	"delay change":      "delay 0% to 40%",
+	"plugin change":     `plugin "Filter 1 Cutoff" 20% to 80%`,
 }
 
 // reader reads the values of one word from left to right. After the first mistake it stops.

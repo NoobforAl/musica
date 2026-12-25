@@ -17,7 +17,7 @@ flowchart LR
   ENG --> WAV["WAV / FLAC"]
 ```
 
-Everything is Go except `muse-engine`.
+Everything is Go except `muse-engine` and `muse-plugin-host`. The engine starts one `muse-plugin-host` for each plugin that the person has allowed, and shares only a piece of memory with it. No other program of Muse loads code from someone else.
 
 ## Compiler stages
 

@@ -27,7 +27,8 @@ Times use the same unit as the plan.
 | `{"type":"loaded"}`, `{"type":"playing"}`, `{"type":"stopped"}` | Done |
 | `{"type":"position","at":0,"held":0,"dropouts":0}` | About ten times a second. `dropouts` counts samples that were not ready in time |
 | `{"type":"ended",…}` | The same, once, after the last sound |
-| `{"type":"rendered","seconds":73.4,"peak":0.8,"held":0,"loudness":-17.2,"loudest":0,"players":[…]}` | The files are complete. `held` is how many decibels the loudest moment was turned down. `loudness` is `null` for silence. `loudest` is where the loudest 3 seconds begin. `players` has a `name` and a `loudness` for each |
+| `{"type":"trouble","message":"…"}` | While playing: a plugin has stopped working, and the music goes on without it |
+| `{"type":"rendered","seconds":73.4,"peak":0.8,"held":0,"loudness":-17.2,"loudest":0,"players":[…]}` | The files are complete. `held` is how many decibels the loudest moment was turned down. `loudness` is `null` for silence. `loudest` is where the loudest 3 seconds begin. `players` has a `name` and a `loudness` for each. `troubles` are sentences about plugins that stopped working |
 | `{"type":"error","message":"…","fatal":false}` | The request failed. After a `fatal` error the engine ends |
 
 ## When something goes wrong

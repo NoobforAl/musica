@@ -1,0 +1,8 @@
+# The settings of this piece. More about them: docs/packages.md
+[project]
+name = "Lantern"
+version = "0.1.0"
+license = "CC0-1.0"
+
+[packages]
+"examples/night-sounds" = { version = "0.1.0", folder = "night-sounds" }

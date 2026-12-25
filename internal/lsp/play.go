@@ -164,6 +164,10 @@ func (s *server) follow(e *engine.Engine, turn int, marks *marks) {
 			if s.player.turn != turn {
 				return
 			}
+			if err == nil && m.Type == "trouble" {
+				s.notify("window/showMessage", object{"type": 2, "message": diag.Clean(m.Text)})
+				return
+			}
 			if err == nil && m.Type != "ended" {
 				if now, changed := marks.at(m.At); changed {
 					now.URI = s.player.uri

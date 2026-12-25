@@ -1118,3 +1118,47 @@ help: Choose another, such as sweep.
   = more: muse explain E221
 
 
+error[E221]: plugin needs a name in quotes.
+ --> test.muse:1:29
+  |
+1 | use Cello as vc { effects { plugin } }
+  |                             ^^^^^^
+  |
+help: Write plugin "Surge XT" { "Filter 1 Cutoff" 40% }
+  = more: muse explain E221
+
+
+error[E221]: A setting of a plugin needs its name in quotes.
+ --> test.muse:1:50
+  |
+1 | use Cello as vc { effects { plugin "My Reverb" { Mix 30% } } }
+  |                                                  ^^^
+  |
+help: Write it as the plugin does: plugin "Surge XT" { "Filter 1 Cutoff" 40% }
+  = more: muse explain E221
+
+
+error[E221]: "Mix" cannot be 130%.
+ --> test.muse:1:56
+  |
+1 | use Cello as vc { effects { plugin "My Reverb" { "Mix" 130% } } }
+  |                                                        ^^^^
+  |
+help: Write a value from 0% to 100%.
+  = more: muse explain E221
+
+
+error[E221]: "Mixx" is not in the { } of this plugin.
+ --> test.muse:5:29
+  |
+5 |     at measure 1 vc. plugin "Mixx" 40%
+  |                             ^^^^^^
+  |
+help: Did you mean "Mix"?
+  |
+5 |     at measure 1 vc. plugin ""Mix"" 40%
+  |                             +++++++
+  |
+  = more: muse explain E221
+
+

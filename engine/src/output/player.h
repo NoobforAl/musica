@@ -3,6 +3,8 @@
 
 #include <functional>
 #include <memory>
+#include <string>
+#include <vector>
 
 #include "schedule/renderer.h"
 
@@ -15,6 +17,7 @@ public:
         bool ended = false;
         long long dropouts = 0; // samples that were not ready in time
         double held = 0;        // decibels that the loudest moment was turned down to fit
+        std::vector<std::string> troubles; // with plugins, each told once
     };
 
     // report is called about ten times a second and once at the end, from another thread.

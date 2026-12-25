@@ -106,6 +106,13 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-25 | The limiter is always on, and says when it had to turn down 3 dB or more | A beginner must never get distorted sound |
 | 2026-12-25 | The small differences of `feel natural` follow the place of a player in the piece, not its name | A new name must not change the music |
 | 2026-12-24 | Every rule for `feel natural` must hold in most of 1036 real performances | A rule from four pieces looked perfect and was wrong for the others |
+| 2026-12-25 | Effects use the units of a studio, Hz, dB and ms, and stand in blocks of their own | Experts know these units. The simple words such as `bass up 20%` stay, and nobody else meets the new ones |
+| 2026-12-25 | All tracks of a player come together in a bus before the effects | A compressor must hear the whole player, not each recording alone |
+| 2026-12-25 | An effect that changes must already stand in `use` | There is one place that says how a player sounds at the start |
+| 2026-12-25 | Packages stand in `muse.toml`, exact checksums in `muse.lock` | The owner's wish: like Cargo. A person writes one file, and Muse the other |
+| 2026-12-25 | Muse shows the corrected line, but never changes a file by itself | The owner's choice: like Rust |
+| 2026-12-25 | Plugins: only CLAP, each in a program of its own, and only after the person allowed that file on this computer | A plugin is a program from someone else. A crash must not stop the music, and a piece must not be able to start one. It is no protection for the computer, and Muse says so |
+| 2026-12-25 | Muse compares the checksum of a plugin before every use | Another file under the same name must not inherit the permission |
 
 ## Decisions the project owner must make
 

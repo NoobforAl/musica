@@ -13,6 +13,7 @@
 #include "output/file.h"
 #include "output/player.h"
 #include "plan/plan.h"
+#include "plugins/plugin.h"
 #include "schedule/renderer.h"
 
 namespace muse::protocol {
@@ -107,6 +108,7 @@ private:
         }
         for (const auto& [name, file] : message.value("players", std::map<std::string, std::string>{}))
             wish.players[name] = path(file);
+        plugins::Plugin::patience(std::chrono::seconds(10)); // nobody waits for each block
         schedule::Renderer renderer(plan(), rate, message.value("apart", false) || !wish.players.empty());
         const auto saved = output::save(renderer, path(message.value("file", "")), wish);
         auto players = json::array();
@@ -118,7 +120,8 @@ private:
              {"held", saved.held},
              {"loudness", units(saved.loudness)},
              {"loudest", plan::Flicks(double(saved.loudest) / rate * double(plan::kPerSecond))},
-             {"players", players}});
+             {"players", players},
+             {"troubles", renderer.troubles()}});
     }
 
     // It stays for the pieces that are played later.
@@ -135,6 +138,8 @@ private:
         renderer->seek(time(message, "from"));
         player_ = std::make_unique<output::Player>(std::move(renderer), message.value("speakers", true), volume_,
                                                    [this](const output::Player::Status& status) {
+                                                       for (const auto& one : status.troubles)
+                                                           say({{"type", "trouble"}, {"message", one}});
                                                        say({{"type", status.ended ? "ended" : "position"},
                                                             {"at", status.position},
                                                             {"dropouts", status.dropouts},

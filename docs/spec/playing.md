@@ -93,11 +93,12 @@ If `main` has no room, each piece keeps its own.
 
 These stand after `use Violin as vi`, or in `play` for a whole piece. In `play` they are added to those of each player.
 
-**Effects** stand in `effects { }`, after `use Violin as vi`, in `play` for a whole piece, or in `main` for everything. They work in the order in which they are written, on the whole player: a compressor hears all layers and techniques together. After them come bass, middle and treble, `even`, fades, the volume, the side and the room. The limiter is always last.
+**Effects** stand in `effects { }`, after `use Violin as vi`, in `play` for a whole piece, or in `main` for everything. They work in the order in which they are written, on the whole player: a compressor hears all layers and techniques together. Bass, middle, treble and `even` come before them; fades, the volume, the side and the room come after them. The limiter is always last.
 
 - `delay eighth` follows the tempo. When the tempo changes slowly, the echo changes at the start of each measure.
 - The music ends when the last echo is gone, but at most a minute after the last note.
 - A piece without effects sounds exactly as if there were none in Muse.
+- A [plugin](../expert-sound.md#plugins-from-other-people) that needs time to work gets the music earlier, so it is never late.
 
 **While the music plays,** `volume` and `pan` can change:
 

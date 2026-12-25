@@ -1924,3 +1924,56 @@ composition Song {
     measure 1 { vc. C3 whole }
 }
 '''
+
+[[case]]
+code = "E221"
+line = 1
+message = 'plugin needs a name in quotes.'
+help = 'Write plugin "Surge XT" { "Filter 1 Cutoff" 40% }'
+source = '''
+use Cello as vc { effects { plugin } }
+
+composition Song {
+    measure 1 { vc. C3 whole }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 1
+message = 'A setting of a plugin needs its name in quotes.'
+help = 'Write it as the plugin does: plugin "Surge XT" { "Filter 1 Cutoff" 40% }'
+source = '''
+use Cello as vc { effects { plugin "My Reverb" { Mix 30% } } }
+
+composition Song {
+    measure 1 { vc. C3 whole }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 1
+message = '"Mix" cannot be 130%.'
+help = 'Write a value from 0% to 100%.'
+source = '''
+use Cello as vc { effects { plugin "My Reverb" { "Mix" 130% } } }
+
+composition Song {
+    measure 1 { vc. C3 whole }
+}
+'''
+
+[[case]]
+code = "E221"
+line = 5
+message = '"Mixx" is not in the { } of this plugin.'
+help = 'Did you mean "Mix"?'
+source = '''
+use Cello as vc { effects { plugin "My Reverb" { "Mix" 30% } } }
+
+composition Song {
+    measure 1 { vc. C3 whole }
+    at measure 1 vc. plugin "Mixx" 40%
+}
+'''

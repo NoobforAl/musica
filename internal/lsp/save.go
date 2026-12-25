@@ -138,7 +138,7 @@ func (s *server) saveSound(f *file, m *message) error {
 			delete(s.stops, id)
 			switch {
 			case err == nil: // also if it was cancelled too late
-				s.answer(m.ID, object{"seconds": said.Seconds, "loudness": studio.Units(said.Loudness), "tooLoud": said.Held >= studio.Held, "players": len(players), "warnings": append([]string{}, music.Warnings...)}, nil)
+				s.answer(m.ID, object{"seconds": said.Seconds, "loudness": studio.Units(said.Loudness), "tooLoud": said.Held >= studio.Held, "players": len(players), "warnings": append(append([]string{}, music.Warnings...), said.Troubles...)}, nil)
 			case late:
 				s.answer(m.ID, nil, &problem{cancelled, "stopped"})
 			default:

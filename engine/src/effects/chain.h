@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "plan/plan.h"
@@ -19,6 +20,7 @@ struct Lane {
 class Chain {
 public:
     class Effect;
+    class Outside;
 
     // Several lanes are one sound in parts, such as the players themselves and what goes into
     // a room. They all get the same treatment, and the first lane decides how much.
@@ -35,6 +37,8 @@ public:
     // at is the place of the first sample in the piece.
     void run(const std::vector<Lane>& lanes, int frames, std::int64_t at);
     void silence();
+    int latency();                             // samples that the sound comes too late; waits until its plugins are loaded
+    void troubles(std::vector<std::string>& to) const; // what went wrong, in sentences for people
     void loud(float loud) { loud_ = loud; }
 
     bool empty() const { return steps_.empty(); }
@@ -47,7 +51,8 @@ private:
         float value;
     };
     struct Step {
-        std::unique_ptr<Effect> effect;
+        std::unique_ptr<Effect> effect;   // or
+        std::unique_ptr<Outside> outside; // a plugin
         std::array<float, plan::kValues> values;
         std::array<std::vector<Point>, plan::kValues> changes;
         bool moves = false;

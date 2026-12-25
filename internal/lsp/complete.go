@@ -12,6 +12,7 @@ import (
 	"muselang/internal/instrument"
 	"muselang/internal/ir"
 	"muselang/internal/packages"
+	"muselang/internal/plugins"
 	"muselang/internal/sound"
 	"muselang/internal/source"
 	"muselang/internal/syntax"
@@ -154,6 +155,9 @@ func (s *server) complete(f *file, p position) any {
 		if before.Is("use") && f.saved {
 			s.filesBeside(l, f)
 		}
+		if before.Is("plugin") {
+			offerPlugins(l)
+		}
 		return l.out
 	}
 	block := x.block()
@@ -248,6 +252,16 @@ func helpFor(block string) string {
 		return "make"
 	}
 	return block
+}
+
+// offerPlugins offers the plugins that are allowed on this computer. It starts none.
+func offerPlugins(l *list) {
+	allowed, _ := plugins.List()
+	for _, a := range allowed {
+		for _, p := range a.Plugins {
+			l.add("1", kindModule, p.Name, p.Vendor, "")
+		}
+	}
 }
 
 // offerEffects offers what can stand in effects { }.

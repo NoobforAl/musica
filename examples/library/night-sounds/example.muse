@@ -1,0 +1,16 @@
+// Shows the package. To hear it, run: muse play example.muse
+use "night-sounds" as lib
+use NightPad as pad
+use NightBell as bell
+
+composition Example {
+    tempo 72
+    measure 1 {
+        pad. chord A2 E3 C4 whole
+        bell. lib.Waves(A4)  lib.Waves(A4)
+    }
+    measure 2 {
+        pad. chord F2 C3 A3 whole
+        bell. lib.Waves(F4)  C6 half
+    }
+}

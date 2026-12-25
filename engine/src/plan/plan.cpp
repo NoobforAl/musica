@@ -18,6 +18,7 @@ constexpr size_t kMaxPoints = 200'000;
 constexpr size_t kMaxFades = 8;
 constexpr size_t kMaxWaves = 8;
 constexpr size_t kMaxEffects = 16;
+constexpr size_t kMaxParams = 64; // of one plugin
 constexpr double kMostEchoes = 120; // seconds of all delays together
 constexpr size_t kMaxClips = 100'000;
 constexpr float kMostTone = 24; // decibels
@@ -82,10 +83,31 @@ voices::Design readDesign(const nlohmann::json& json) {
 }
 
 // Limits of internal/sound.
+Plugin readPlugin(const nlohmann::json& item) {
+    Plugin out;
+    out.name = item.at("name");
+    out.file = item.at("file");
+    out.id = item.at("id");
+    need(!out.id.empty() && out.file.size() < 4096 && out.id.size() < 256, "plugin");
+    need(out.file.find('\0') == std::string::npos && out.id.find('\0') == std::string::npos, "plugin");
+    const auto params = item.value("params", nlohmann::json::array());
+    need(params.size() <= kMaxParams, "too many settings of a plugin");
+    constexpr float kMost = 1e30F; // the program of the plugin knows the real limits
+    for (const auto& from : params) {
+        Plugin::Param param;
+        param.id = from.at("id");
+        param.value = number(from, "value", 0, -kMost, kMost);
+        if (from.contains("changes")) param.changes = readPoints(from["changes"], -kMost, kMost);
+        out.params.push_back(std::move(param));
+    }
+    return out;
+}
+
 std::vector<Effect> readEffects(const nlohmann::json& json) {
     static const std::map<std::string, Kind> kKinds = {
         {"lowpass", Kind::lowpass},       {"highpass", Kind::highpass}, {"boost", Kind::boost}, {"compressor", Kind::compressor},
-        {"distortion", Kind::distortion}, {"chorus", Kind::chorus},     {"delay", Kind::delay}};
+        {"distortion", Kind::distortion}, {"chorus", Kind::chorus},     {"delay", Kind::delay},
+        {"plugin", Kind::plugin}};
     struct Limit {
         const char* name;
         float usual, low, high;
@@ -114,6 +136,7 @@ std::vector<Effect> readEffects(const nlohmann::json& json) {
             if (item.contains("changes") && item["changes"].contains(limit.name))
                 effect.changes[v] = readPoints(item["changes"][limit.name], limit.low, limit.high);
         }
+        if (effect.kind == Kind::plugin) effect.plugin = readPlugin(item.at("plugin"));
         out.push_back(std::move(effect));
     }
     return out;
@@ -141,6 +164,7 @@ Track readTrack(const nlohmann::json& item, const nlohmann::json& json) {
         for (const auto& each : item["fades"]) track.fades.push_back(readPoints(each, 0, 1));
     }
     if (item.contains("pans")) track.pans = readPoints(item["pans"], -2, 2);
+    if (item.contains("plugin")) track.plugin = readPlugin(item["plugin"]);
     if (item.contains("effects")) track.effects = readEffects(item["effects"]);
     static constexpr std::array<std::tuple<const char*, float, float>, 5> kChanging = {
         {{"bass", -kMostTone, kMostTone}, {"middle", -kMostTone, kMostTone}, {"treble", -kMostTone, kMostTone}, {"even", 0, 1}, {"echo", 0, 10}}};

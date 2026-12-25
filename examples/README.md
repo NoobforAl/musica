@@ -19,6 +19,11 @@ Pieces to read, play and change. To hear one, run `muse play examples/01-first-s
 | [13 String quartet](13-string-quartet.muse) | An ensemble of Muse, with held, plucked, short, trembling and smooth notes |
 | [14 Blues band](14-blues-band.muse) | Saxophone, piano, bass guitar and drums, with patterns |
 | [15 Rain](15-rain.muse) | Mixing: a sound file, a room, tone, moving volume and side, and a fade at the end |
+| [16 Expert sound](16-expert-sound.muse) | Own synth sounds, effects, and sounds that change. See [sound for experts](../docs/expert-sound.md) |
+
+## A piece with a library
+
+[library](library) is a small piece, `song.muse`, that uses a [package](../docs/packages.md). The package stands beside it in `night-sounds`: two instruments, a pattern, an example, and who made it. `muse.toml` names the package, and `muse package fetch` copies it into `packages`. To make your own, run `muse package new my-library`.
 
 ## A project of several files
 

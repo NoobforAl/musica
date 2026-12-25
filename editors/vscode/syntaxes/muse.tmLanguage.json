@@ -313,6 +313,9 @@
 							"include": "#prefix"
 						},
 						{
+							"include": "#plugin"
+						},
+						{
 							"include": "#synth"
 						},
 						{
@@ -438,6 +441,9 @@
 					"include": "#comment"
 				},
 				{
+					"include": "#plugin"
+				},
+				{
 					"name": "keyword.other.muse",
 					"match": "(?:lowpass|highpass|boost|compressor|distortion|chorus|delay|sharp|ratio|attack|release|gain|feedback)(?![\\p{L}\\p{Nd}\\p{M}_#])"
 				},
@@ -463,6 +469,9 @@
 					"include": "#comment"
 				},
 				{
+					"include": "#plugin"
+				},
+				{
 					"include": "#prefix"
 				},
 				{
@@ -474,6 +483,49 @@
 				},
 				{
 					"include": "#tokens"
+				}
+			]
+		},
+		"plugin": {
+			"comment": "plugin \"Surge XT\" as lead { \"Filter 1 Cutoff\" 40% }",
+			"patterns": [
+				{
+					"begin": "(plugin)(\\s+\"[^\"]*\")?(?:\\s+(as)\\s+([\\p{L}\\p{Nd}\\p{M}_#]+))?\\s*(\\{)",
+					"end": "\\}",
+					"beginCaptures": {
+						"1": {
+							"name": "keyword.other.muse"
+						},
+						"2": {
+							"name": "string.quoted.double.muse"
+						},
+						"3": {
+							"name": "keyword.other.muse"
+						},
+						"4": {
+							"name": "variable.other.muse"
+						},
+						"5": {
+							"name": "punctuation.section.block.begin.muse"
+						}
+					},
+					"endCaptures": {
+						"0": {
+							"name": "punctuation.section.block.end.muse"
+						}
+					},
+					"patterns": [
+						{
+							"include": "#comment"
+						},
+						{
+							"include": "#tokens"
+						}
+					]
+				},
+				{
+					"name": "keyword.other.muse",
+					"match": "plugin(?![\\p{L}\\p{Nd}\\p{M}_#])"
 				}
 			]
 		},

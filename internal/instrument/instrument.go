@@ -34,6 +34,7 @@ type Instrument struct {
 // Sound is how an instrument is heard.
 type Sound struct {
 	Tone       string            `json:"tone,omitempty"`     // of the built-in synth
+	Plugin     *sound.Plugin     `json:"plugin,omitempty"`   // in place of all of these, if it is on this computer
 	Synth      *sound.Synth      `json:"synth,omitempty"`    // in place of the tone
 	Midi       int               `json:"midi,omitempty"`     // General MIDI program, counted from 1
 	Recorded   string            `json:"recorded,omitempty"` // whose recordings are used, if there are any

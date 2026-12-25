@@ -47,6 +47,9 @@ func (c *Catalog) assign(p *plan.Plan, folder string, without map[string][]File)
 	}
 	gone := map[int]bool{}
 	for t := range len(notes) {
+		if p.Tracks[t].Plugin != nil {
+			continue // it plays its own sound
+		}
 		from := Instrument{Gain: 1, Styles: p.Tracks[t].Techniques}
 		held := p.Tracks[t].Own
 		file := func(style string) string { return from.Styles[style] }

@@ -1,0 +1,27 @@
+// What others get from this package. They write: use "examples/night-sounds"
+
+// Broken chords. Others choose the first note: Waves(C4)
+pattern Waves(first) {
+    first  first + P5  first + P8  first + P5  each eighth
+}
+
+// A soft carpet for long notes.
+instrument NightPad {
+    range C2 to C7
+    synth {
+        wave saw 60% detune 12 cents
+        wave sine 60% octave -1
+        attack 400 ms  decay 600 ms  sustain 80%  release 900 ms
+        lowpass 1400 Hz sharp 15%
+    }
+}
+
+// A small glass bell for single notes.
+instrument NightBell {
+    range C3 to C8
+    synth {
+        wave sine 100%
+        wave sine 25% octave 2
+        attack 2 ms  decay 900 ms  sustain 0%  release 500 ms
+    }
+}

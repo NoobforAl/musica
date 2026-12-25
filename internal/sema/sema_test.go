@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -83,7 +84,9 @@ func TestExamples(t *testing.T) {
 	files, _ := filepath.Glob(root + "examples/*.muse")
 	more, _ := filepath.Glob(root + "examples/patterns/*.muse")
 	project, _ := filepath.Glob(root + "examples/revolutionary/*.muse")
-	more = append(more, project...)
+	library, _ := filepath.Glob(root + "examples/library/*.muse")
+	own, _ := filepath.Glob(root + "examples/library/night-sounds/*.muse")
+	more = slices.Concat(more, project, library, own)
 	if len(files) < 10 {
 		t.Fatal("examples not found")
 	}

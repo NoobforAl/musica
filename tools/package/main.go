@@ -25,13 +25,14 @@ import (
 	"strings"
 )
 
-// licences lists what is inside the two programs, and where the build has each licence.
+// licences lists what is inside the programs, and where the build has each licence.
 // {deps} is the folder with the C++ libraries.
 var licences = []struct{ name, file string }{
 	{"Go standard library", "{go}/LICENSE"},
 	{"gomidi/midi", "{midi}/LICENSE"},
 	{"miniaudio", "{deps}/miniaudio-src/LICENSE"},
 	{"nlohmann/json", "{deps}/json-src/LICENSE.MIT"},
+	{"CLAP", "{deps}/clap-src/LICENSE"},
 	{"sfizz", "{deps}/sfizz-src/LICENSE"},
 	{"Abseil", "{deps}/pinned_absl-src/LICENSE"},
 	{"SIMDe", "{deps}/pinned_simde-src/COPYING"},
@@ -135,7 +136,7 @@ func pack(goos, arch, engine, deps, only string) error {
 	if err := build.Run(); err != nil {
 		return err
 	}
-	files := []string{filepath.Join(engine, "muse-engine"+exe), filepath.Join(engine, "verovio"+exe)}
+	files := []string{filepath.Join(engine, "muse-engine"+exe), filepath.Join(engine, "muse-plugin-host"+exe), filepath.Join(engine, "verovio"+exe)}
 	for _, pattern := range libraries {
 		found, err := filepath.Glob(filepath.Join(engine, pattern))
 		if err != nil || len(found) == 0 {

@@ -1,0 +1,5 @@
+name = "examples/night-sounds"
+version = "0.1.0"
+about = "Two synth sounds for quiet music, and a pattern for them"
+authors = ["The Muse project"]
+license = "CC0-1.0"   # for the music and the texts

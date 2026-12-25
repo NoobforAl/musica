@@ -15,8 +15,9 @@ const maxEffects = 16
 // Effect changes a sound: a filter, a compressor, an echo.
 type Effect struct {
 	Kind   string             `json:"kind"`
-	Name   string             `json:"name,omitempty"`  // to tell two of a kind apart
-	Values map[string]float64 `json:"values"`          // by the names of the plan; times are in seconds
+	Name   string             `json:"name,omitempty"` // to tell two of a kind apart
+	Values map[string]float64 `json:"values"`         // by the names of the plan; times are in seconds
+	Plugin *Plugin            `json:"plugin,omitempty"`
 	Length timing.Rat         `json:"length,omitzero"` // of a delay that is a note, in place of its seconds
 }
 
@@ -42,6 +43,7 @@ var effects = map[string][]value{
 	},
 	"distortion": {{"amount", "", percent, 0, 100, 0, true, 0.01}},
 	"chorus":     {{"amount", "", percent, 0, 100, 0, true, 0.01}},
+	"plugin":     nil,
 	"delay": {
 		{"seconds", "", millis, 1, LongestDelay * 1000, 0, true, 0.001}, {"amount", "", percent, 0, 100, 40, false, 0.01},
 		{"feedback", "feedback", percent, 0, 95, 0, false, 0.01},
@@ -85,6 +87,9 @@ func ReadEffects(block syntax.Property, fail Fail) (out []Effect) {
 func readEffect(p syntax.Property, fail Fail) (Effect, bool) {
 	r := read(p, fail)
 	e := Effect{Kind: p.Name.Text, Values: map[string]float64{}}
+	if e.Kind == "plugin" {
+		e.Plugin = r.plugin()
+	}
 	var options []value
 	for _, v := range effects[e.Kind] {
 		e.Values[v.name] = v.usual * v.scale

@@ -49,8 +49,13 @@ Five independent parts. Muse should not become a studio program: each part must 
 - [x] **Mixing:** [volume, side, room, tone, fades, sound files and loudness](spec/playing.md#mixing). The loudness agrees with FFmpeg's meter within 0.1 LU on 7 examples, as written and at -14 LUFS. Still open:
   - [ ] A musician finishes a piece without another program, and says what was missing.
   - [ ] Listen with good headphones: the four rooms, `even` at 30% and 100% with recorded instruments, and a loud passage that is turned down.
-  - [ ] Tone, `even` and the room cannot change while the music plays. Sound files can only be in `main`. Add this only if musicians ask.
-- [ ] **Plugins:** CLAP first, then VST3, in a program of their own, because plugins run code of other people. Needs clear consent, and never comes with a package. Good when a plugin that crashes does not stop Muse, and 10 popular ones work.
+  - [ ] Sound files can only be in `main`. Add more only if musicians ask.
+- [x] **[Sound for experts](expert-sound.md):** synth sounds, effects, and sounds that change while the music plays. Still open:
+  - [ ] Someone who works with synths and effects builds a sound with it, and says what is missing.
+- [ ] **Plugins:** CLAP plugins work, in a program of their own, and only when the person allowed them. Tested with small plugins made for it, also some that crash, hang and send broken sound. Still open:
+  - [ ] 10 popular plugins work. **No real one has been tried yet.**
+  - [ ] Plugins on a Mac. The code is written but was never run there.
+  - [ ] A plugin hears the tempo; its own saved sounds; settings of an instrument that change over time; VST3. Add these only if musicians ask.
 - [ ] **Live playing:** changes are heard at the next measure without a gap; endless repeats; MIDI input.
 - [ ] **Singing real words:** try the Latin of the Requiem with an Italian voice, and compare OpenUtau, DiffSinger and NNSVS. Good when listeners can write down most words, and every voice may be shared.
 

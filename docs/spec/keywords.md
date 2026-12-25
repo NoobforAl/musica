@@ -186,6 +186,7 @@ The guide is [making instruments](../making-instruments.md).
 | `sound` | A sound file | `sound "guitar.sfz"` |
 | `technique` | A sound file for a way of playing | `technique muted "palm.sfz"` |
 | `synth` | Your own sound; its words are below | `synth { wave saw }` |
+| `plugin` | A CLAP plugin of this computer that plays the notes; see [plugins](../expert-sound.md#plugins-from-other-people) | `plugin "Surge XT" { "Filter 1 Cutoff" 40% }` |
 | `octave` | Move a layer | `octave -1` |
 | `loudness` | When a layer plays | `loudness ppp to mf` |
 
@@ -214,6 +215,7 @@ Units: `Hz` and `kHz`, `ms` and `seconds`, `cents`, and `%`.
 | `compressor` | Turns loud moments down. `ratio`, `attack`, `release` and `gain` are optional | `compressor -18 dB ratio 4 attack 10 ms release 120 ms` |
 | `distortion` | A rough sound | `distortion 30%` |
 | `chorus` | Like several players | `chorus 30%` |
+| `plugin` | A CLAP plugin of this computer | `plugin "My Reverb" { "Mix" 30% }` |
 | `as` | A name, if a player has two of a kind | `lowpass 300 Hz as sweep` |
 | `delay` | Echoes, up to 4 seconds apart. `feedback` below 100% | `delay eighth 35% feedback 40%` |
 

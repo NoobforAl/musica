@@ -71,6 +71,7 @@ type Track struct {
 	Instrument string             `json:"instrument"`
 	Synth      string             `json:"synth"`            // tone of the built-in synth
 	Design     *sound.Synth       `json:"design,omitempty"` // a synth that someone described, used in place of Synth
+	Plugin     *Plugin            `json:"plugin,omitempty"` // an instrument from someone else, in place of all others
 	SFZ        string             `json:"sfz,omitempty"`    // recorded sound, used in place of the synth
 	SFZGain    float64            `json:"sfzGain,omitempty"`
 	Gain       float64            `json:"gain"`            // 1 leaves the sound as it is
@@ -101,6 +102,37 @@ type Effect struct {
 	Kind    string             `json:"kind"`
 	Values  map[string]float64 `json:"values"`
 	Changes map[string][]Point `json:"changes,omitempty"` // in place of a value
+	Plugin  *Plugin            `json:"plugin,omitempty"`
+}
+
+// Plugin is a program from someone else. Package plugins finds its file and checks that the
+// person has allowed it.
+type Plugin struct {
+	Name   string  `json:"name"`
+	File   string  `json:"file"`
+	ID     string  `json:"id"`
+	Params []Param `json:"params,omitempty"`
+}
+
+// Param is a setting of a plugin. Until its file is found, the values are from 0 to 1. Then
+// they are in its own units.
+type Param struct {
+	Name    string  `json:"-"`
+	ID      uint32  `json:"id"`
+	Value   float64 `json:"value"`
+	Changes []Point `json:"changes,omitempty"`
+}
+
+// NewPlugin is a plugin as a piece describes it, or nil.
+func NewPlugin(p *sound.Plugin) *Plugin {
+	if p == nil {
+		return nil
+	}
+	out := &Plugin{Name: p.Name}
+	for _, s := range p.Settings {
+		out.Params = append(out.Params, Param{Name: s.Name, Value: s.Value})
+	}
+	return out
 }
 
 // Whole is a track with the volume, side and fades of the buses that it goes through.
@@ -120,7 +152,7 @@ func (p *Plan) Whole(t Track) Track {
 
 // Designed reports whether the sound was changed in ways that only Muse can play.
 func (p *Plan) Designed() bool {
-	own := func(t Track) bool { return len(t.Effects) > 0 || t.Design != nil }
+	own := func(t Track) bool { return len(t.Effects) > 0 || t.Design != nil || t.Plugin != nil }
 	return len(p.Effects) > 0 || slices.ContainsFunc(p.Tracks, own) || slices.ContainsFunc(p.Buses, own)
 }
 

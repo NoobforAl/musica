@@ -161,7 +161,7 @@ func addBus(out *plan.Plan, x *ir.Player, first int) {
 // seconds are counted again at each of the starts, which are those of the measures.
 func effects(list []sound.Effect, starts []ir.Rat, when func(ir.Rat) timing.Flicks) (out []plan.Effect, err error) {
 	for _, e := range list {
-		x := plan.Effect{Kind: e.Kind, Values: maps.Clone(e.Values)}
+		x := plan.Effect{Kind: e.Kind, Values: maps.Clone(e.Values), Plugin: plan.NewPlugin(e.Plugin)}
 		if e.Length.Sign() > 0 {
 			var points []plan.Point
 			for _, at := range starts {
@@ -215,6 +215,15 @@ func addEffects(p *ir.Piece, strips []strip, played []ir.Played, when func(ir.Ra
 					}
 					e.Changes[name] = points
 				}
+			}
+		}
+		for i, e := range s.track.Effects {
+			if e.Plugin == nil {
+				continue
+			}
+			for k := range e.Plugin.Params {
+				x := &e.Plugin.Params[k]
+				x.Changes = changes(p, ir.EffectWord(i, sound.Set(k)), s.player.ID, x.Value, played, when)
 			}
 		}
 		t := s.track

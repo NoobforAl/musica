@@ -264,7 +264,12 @@ func (b *builder) changeSound(s *syntax.Setting, from, to int, only bool) {
 			return
 		}
 		var value string
-		value, x.From, x.To, ok = sound.ReadChange(syntax.Property{Name: syntax.Name{Text: s.Word, Span: s.At}, Values: s.Values}, p.Effects[i].Kind, sound.Fail(b.fail))
+		own := syntax.Property{Name: syntax.Name{Text: s.Word, Span: s.At}, Values: s.Values}
+		if plugin := p.Effects[i].Plugin; plugin != nil {
+			value, x.From, x.To, ok = sound.ReadSetting(own, plugin, sound.Fail(b.fail))
+		} else {
+			value, x.From, x.To, ok = sound.ReadChange(own, p.Effects[i].Kind, sound.Fail(b.fail))
+		}
 		if !ok {
 			return
 		}

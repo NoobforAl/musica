@@ -1,0 +1,7 @@
+# Muse writes this file. It says exactly which packages this piece uses.
+# Keep it with the piece. On another computer, run: muse package fetch
+
+[[package]]
+name = "examples/night-sounds"
+version = "0.1.0"
+sum = "bdf4b2deec6686a5b703083aa60fb0844844b4c21a493a1eb06f20134f2161af"
