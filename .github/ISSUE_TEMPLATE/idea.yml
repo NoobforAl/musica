@@ -1,0 +1,11 @@
+name: An idea, or something is missing
+description: A word, an instrument, or something that is hard to write
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What would you like to write or do?
+      description: Show it as you wish it looked. You do not need to know how to program.
+    validations:
+      required: true

@@ -1,0 +1,41 @@
+# A tag such as v0.1.0 makes a release: linters, tests, builds, and then the downloads.
+#   git tag v0.1.0 && git push origin v0.1.0
+name: Release
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+permissions:
+  contents: read
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      number: ${{ steps.tag.outputs.number }}
+    steps:
+      - id: tag
+        run: echo "number=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+  check:
+    needs: version
+    uses: ./.github/workflows/check.yml
+  build:
+    needs: [version, check]
+    uses: ./.github/workflows/engine.yml
+    with:
+      version: ${{ needs.version.outputs.number }}
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd files && sha256sum -- * | tee SHA256SUMS.txt && cd ..
+          gh release create "$GITHUB_REF_NAME" files/* --title "Musica ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md --generate-notes

@@ -1,11 +1,100 @@
-# Musica
+<p align="center">
+  <img src="docs/images/musica.svg" width="96" alt="">
+</p>
+<h1 align="center">Musica</h1>
+<p align="center">Write music as text. Hear it, check it, and print it as sheet music.</p>
+<p align="center">
+  <a href="https://github.com/NoobforAl/musica/releases/latest"><img src="https://img.shields.io/github/v/release/NoobforAl/musica?color=555&label=release" alt="Latest release"></a>
+  <a href="https://github.com/NoobforAl/musica/actions/workflows/check.yml"><img src="https://github.com/NoobforAl/musica/actions/workflows/check.yml/badge.svg?branch=main" alt="Checks"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-555" alt="Licence: Apache 2.0"></a>
+</p>
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="docs/tutorial.md">Tutorial</a> ·
+  <a href="examples/README.md">Examples</a> ·
+  <a href="docs/README.md">Documents</a>
+</p>
 
-A text language for composing music. Early development: it plays music, checks it, draws sheet music, and saves it as sound, MIDI or MusicXML.
-The language was called Muse before. Files still end in `.muse`.
+Musica is a language for musicians, not for programmers. It uses the words you already know: `quarter`, `crescendo`, `staccato`, `D minor`.
 
-New here? Start with the [tutorial](docs/tutorial.md) and the [examples](examples/README.md), or [make an instrument](docs/making-instruments.md), or [share one](docs/packages.md). See [docs/README.md](docs/README.md) for the design and roadmap.
+```text
+use Violin as vi
+use Piano as pf
 
-## Build
+composition "Evening Song" {
+    key D minor
+    meter 3/4
+    tempo 92
+
+    measure 1 {
+        vi. mp A4 half  D5 quarter
+        pf. p rest quarter  chord F4 A4 quarter  chord F4 A4 quarter
+        also pf. D3 half.
+    }
+
+    measure 2 {
+        vi. C5 quarter  Bb4 quarter  A4 quarter
+        pf. rest quarter  chord D4 G4 quarter  chord D4 G4 quarter
+        also pf. G2 half.
+    }
+
+    measure 3 {
+        vi. cresc G4 half  E5 quarter
+        pf. rest quarter  chord C#4 G4 quarter  chord C#4 G4 quarter
+        also pf. A2 half.
+    }
+
+    measure 4 {
+        vi. mf D5 half.
+        pf. rest quarter  chord F4 A4 half
+        also pf. D3 half.
+    }
+}
+```
+
+This text gives this page:
+
+<p align="center">
+  <img src="docs/images/evening-song.png" width="640" alt="Sheet music for violin and piano, made from the text above">
+</p>
+
+## What it does
+
+- **Plays** your music, with simple built-in sounds or with recorded instruments that you can download.
+- **Tells you about mistakes** in plain words, and shows the corrected line.
+- **Warns when nobody can play it:** a note too low for a violin, a chord too wide for one hand, no time to breathe.
+- **Draws sheet music** to read and print, with tablature for guitar.
+- **Saves** sound (WAV, MP3, FLAC and more), MIDI and MusicXML for MuseScore, Dorico and other programs.
+- **Reads** MusicXML and MIDI, and guesses the notes of a recording.
+- **Helps in VS Code** while you write: suggestions, explanations, and the paper beside the text.
+
+## Install
+
+| | Download | What to do |
+|---|---|---|
+| **Windows** | [Installer](https://github.com/NoobforAl/musica/releases/latest/download/musica-windows-setup.exe) | Run it. It needs no administrator |
+| **Windows, without installing** | [Zip file](https://github.com/NoobforAl/musica/releases/latest/download/musica-windows-amd64.zip) | Unpack it, and open a terminal in the folder |
+| **Linux** | [tar.gz file](https://github.com/NoobforAl/musica/releases/latest/download/musica-linux-amd64.tar.gz) | Unpack it. Made for Ubuntu 24.04 or newer systems |
+| **VS Code** | For [Windows](https://github.com/NoobforAl/musica/releases/latest/download/musica-vscode-windows.vsix) or [Linux](https://github.com/NoobforAl/musica/releases/latest/download/musica-vscode-linux.vsix) | In VS Code: Extensions, the menu `…`, *Install from VSIX* |
+
+The VS Code extension brings everything it needs, so it is enough alone. There is no download for macOS yet.
+
+Windows may say that it does not know the program, because it is not signed. Choose *More info*, then *Run anyway*. The file `SHA256SUMS.txt` of each [release](https://github.com/NoobforAl/musica/releases) lets you check a download.
+
+## First steps
+
+```sh
+musica init my-song              # makes a folder with a small piece
+musica play my-song/song.muse    # plays it
+musica score my-song/song.muse   # writes the sheet music
+musica help                      # shows everything else
+```
+
+Go on with the [tutorial](docs/tutorial.md) and the [examples](examples/README.md). You can also [make your own instrument](docs/making-instruments.md), or [share one](docs/packages.md).
+
+Musica is young. The language can still change, and your opinion helps: [write what is missing or wrong](https://github.com/NoobforAl/musica/issues/new/choose).
+
+## Build it yourself
 
 Needs Go 1.27+. The audio engine also needs CMake 3.28+, Ninja and a C++20 compiler. Every package used is listed in [docs/dependencies.md](docs/dependencies.md).
 
@@ -20,7 +109,7 @@ Add `-go` or `-cpp` for one language, such as `make test-go`. The VS Code extens
 
 `lint` and `fix` also need [golangci-lint](https://golangci-lint.run) 2, clang-format and clang-tidy. On Windows, the engine is built with Clang.
 
-## Layout
+### Folders
 
 | Folder | Contents |
 |---|---|
@@ -33,7 +122,7 @@ Add `-go` or `-cpp` for one language, such as `make test-go`. The VS Code extens
 | `testdata` | Test inputs and expected results |
 | `docs` | Language, tutorial and design |
 
-## License
+## Licence
 
 Musica is open source under [Apache-2.0](LICENSE). Everyone may use it, change it and build it into any product, also a commercial one. If you pass Musica on, keep the licence and its notices with it.
 
@@ -41,3 +130,5 @@ Musica is open source under [Apache-2.0](LICENSE). Everyone may use it, change i
 
 - **Recorded instruments** are downloaded separately. Some, under CC BY, ask you to name their authors when you publish the sound. `musica sounds` shows the licence of each.
 - **Programs from others** that come with the finished packages, such as FFmpeg and Verovio (LGPL), keep their licences. They are listed in [docs/dependencies.md](docs/dependencies.md).
+
+**There is no warranty.** Musica comes as it is, and you use it at your own risk. The [licence](LICENSE) says this in full.

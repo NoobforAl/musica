@@ -1,0 +1,23 @@
+name: Something is wrong
+description: Musica makes a mistake, stops, or sounds wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: music
+    attributes:
+      label: The music
+      description: The smallest piece that shows the problem.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      description: What "musica version" says, and your system, such as Windows 11.
+    validations:
+      required: true

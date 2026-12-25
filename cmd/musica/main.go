@@ -25,7 +25,8 @@ import (
 	"musicalang/internal/timing"
 )
 
-const version = "0.0.0-dev"
+// version is set by tools/package for a release.
+var version = "0.0.0-dev"
 
 const usage = `Musica: a language for composing music.
 

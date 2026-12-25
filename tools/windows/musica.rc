@@ -1,0 +1,24 @@
+// The icon and the name that Windows shows for the programs of Musica.
+// The engine compiles this file. For the Go program, run tools/windows/icon.py after a change.
+1 ICON "musica.ico"
+
+1 VERSIONINFO
+FILEVERSION 0, 0, 0, 0
+PRODUCTVERSION 0, 0, 0, 0
+FILEOS 0x40004
+FILETYPE 0x1L
+{
+    BLOCK "StringFileInfo"
+    {
+        BLOCK "040904B0"
+        {
+            VALUE "FileDescription", "Musica, a language for composing music"
+            VALUE "ProductName", "Musica"
+            VALUE "LegalCopyright", "Apache License 2.0"
+        }
+    }
+    BLOCK "VarFileInfo"
+    {
+        VALUE "Translation", 0x409, 0x4B0
+    }
+}

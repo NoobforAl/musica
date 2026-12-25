@@ -33,6 +33,7 @@ type Engine struct {
 	in       io.WriteCloser
 	messages chan Message
 	errors   tail
+	wait     func() error // ends when the engine is gone and everything it wrote is read
 }
 
 // Message is what the engine says.
@@ -101,6 +102,7 @@ func Start(path string) (*Engine, error) {
 	}
 	e.in = in
 	e.cmd.Stderr = &e.errors
+	e.wait = sync.OnceValue(e.cmd.Wait)
 	if err := e.cmd.Start(); err != nil {
 		return nil, fmt.Errorf("musica-engine does not start: %w", err)
 	}
@@ -167,6 +169,10 @@ func (e *Engine) Check(m Message, ok bool) (Message, error) {
 }
 
 func (e *Engine) stopped() error {
+	// It said nothing more, so it is gone or useless. Its last words may still be on the way.
+	timer := time.AfterFunc(time.Second, func() { _ = e.cmd.Process.Kill() })
+	defer timer.Stop()
+	_ = e.wait()
 	if text := e.errors.String(); text != "" {
 		return fmt.Errorf("%w. It said: %s", ErrStopped, text)
 	}
@@ -259,7 +265,7 @@ func (e *Engine) Close() {
 	defer timer.Stop()
 	for range e.messages { // lets the engine finish what it was saying
 	}
-	_ = e.cmd.Wait()
+	_ = e.wait()
 }
 
 // Stop ends the engine at once, also in the middle of its work, and waits until it is gone.

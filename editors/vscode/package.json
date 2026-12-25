@@ -5,6 +5,11 @@
 	"version": "0.4.0",
 	"publisher": "musicalang",
 	"license": "Apache-2.0",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/NoobforAl/musica.git",
+		"directory": "editors/vscode"
+	},
 	"icon": "images/icon.png",
 	"categories": [
 		"Programming Languages",

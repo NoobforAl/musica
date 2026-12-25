@@ -1,47 +1,112 @@
-# Builds and tests the audio engine, and makes the packages people can install.
-name: Engine
+# Builds and tests the audio engine, and makes everything that people can download: the
+# program for Windows and Linux, the installer and the VS Code extension.
+name: Engine and packages
 on:
   push:
+    branches: [main]
+    paths: &paths
+      - engine/**
+      - tools/**
+      - editors/vscode/package*.json
+      - editors/vscode/build.mjs
+      - .github/workflows/engine.yml
   pull_request:
+    paths: *paths
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: Version of the release, such as 0.1.0
+        type: string
+        default: ""
 permissions:
   contents: read
+concurrency:
+  group: engine-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  VERSION: ${{ inputs.version }}
 jobs:
-  test:
+  build:
+    name: Build (${{ matrix.name }})
     strategy:
       fail-fast: false
       matrix:
         include:
           - {os: ubuntu-24.04, name: linux}
-          - {os: windows-latest, name: windows}
+          # Newer Windows machines have a C++ library that is too new for their Clang.
+          - {os: windows-2022, name: windows}
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: editors/vscode/package-lock.json
       - run: sudo apt-get update && sudo apt-get install -y ninja-build clang
         if: matrix.name == 'linux'
-      - run: choco install ninja -y
+      - run: choco install ninja -y --no-progress
         if: matrix.name == 'windows'
       - run: cmake -S engine -B engine/build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
       - run: cmake --build engine/build/release
       - run: ctest --test-dir engine/build/release -j4 --output-on-failure
       - run: go test ./...
-      - run: go run ./tools/package
-      - uses: actions/upload-artifact@v4
+      - name: Pack the program
+        run: go run ./tools/package -version "$VERSION"
+      - name: Pack the extension
+        run: |
+          go run ./tools/package -version "$VERSION" -folder editors/vscode/bin
+          cd editors/vscode
+          npm ci
+          npm run package
+          mv musica-language.vsix "../../dist/musica-vscode-${{ matrix.name }}.vsix"
+      - name: Make the installer
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: |
+          $tool = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $tool)) { choco install innosetup -y --no-progress }
+          $version = if ($env:VERSION) { $env:VERSION } else { '0.0.0' }
+          & $tool /Q "/DVersion=$version" tools\windows\musica.iss
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Install, try and uninstall it
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: tools\windows\try-installer.ps1
+      - name: Try the packed program
+        if: matrix.name == 'linux'
+        run: |
+          mkdir try && tar -xzf dist/musica-linux-amd64.tar.gz -C try
+          cp -R examples/18-own-words.muse examples/ideas try && cd try
+          musica-linux-amd64/musica version
+          musica-linux-amd64/musica render 18-own-words.muse out.mp3 --simple
+          musica-linux-amd64/musica score 18-own-words.muse out.html
+          test -s out.mp3 && test -s out.html
+      - uses: actions/upload-artifact@v7
         with:
           name: musica-${{ matrix.name }}
+          if-no-files-found: error
           path: |
             dist/*.zip
+            dist/*.exe
             dist/*.tar.gz
+            dist/*.vsix
   sanitize:
+    name: Memory and threads (${{ matrix.kind }})
     strategy:
       fail-fast: false
       matrix:
         kind: [address, thread]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y ninja-build clang llvm libclang-rt-dev
       - run: cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DMUSICA_SANITIZE=${{ matrix.kind }} -DMUSICA_VEROVIO=OFF
       - run: cmake --build build
