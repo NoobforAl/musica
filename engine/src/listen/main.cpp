@@ -35,14 +35,16 @@ std::vector<float> mono(const muse::media::Audio& audio) {
 }
 
 int run(const std::vector<path>& args) {
-    if (args.size() < 2 || args.size() > 3) {
-        std::cerr << "Usage: muse-listen <folder with basic-pitch.onnx> <sound file> [shortest note in milliseconds]\n";
+    if (args.size() < 2 || args.size() > 4) {
+        std::cerr << "Usage: muse-listen <folder with basic-pitch.onnx> <sound file> [shortest note in milliseconds] [copy.wav]\n";
         return 2;
     }
-    const double shortest = args.size() == 3 ? std::strtod(args[2].string().c_str(), nullptr) : muse::listen::kShortest;
+    const double shortest = args.size() >= 3 ? std::strtod(args[2].string().c_str(), nullptr) : muse::listen::kShortest;
     if (!(shortest >= 20 && shortest <= 5000)) throw std::runtime_error("the shortest note must be from 20 to 5000");
     const auto sound = mono(muse::media::readAudio(args[1], muse::listen::kRate, kLongest));
     if (sound.empty()) throw std::runtime_error("there is no sound in this file");
+    // For a program that must not see the file of a stranger, only its sound.
+    if (args.size() == 4) muse::media::writeAudio(args[3], {muse::listen::kRate, 1, sound, {}});
     auto notes = nlohmann::json::array();
     // The model makes quiet sounds louder, so it would hear music in the noise of silence.
     if (std::any_of(sound.begin(), sound.end(), [](float x) { return std::abs(x) > kSilence; })) {

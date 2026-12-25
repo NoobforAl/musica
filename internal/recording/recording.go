@@ -70,7 +70,16 @@ func (n *note) UnmarshalJSON(b []byte) error {
 
 // Import makes Muse source from a recording.
 func Import(ctx context.Context, file string, o Options) (*importer.Result, error) {
-	notes, err := listen(ctx, file)
+	second, copied := essentia(), ""
+	if second != "" {
+		folder, err := os.MkdirTemp("", "muse-essentia-")
+		if err != nil {
+			return nil, err
+		}
+		defer func() { _ = os.RemoveAll(folder) }()
+		copied = filepath.Join(folder, "sound.wav")
+	}
+	notes, err := listen(ctx, file, copied)
 	if err != nil {
 		return nil, err
 	}
@@ -79,8 +88,8 @@ func Import(ctx context.Context, file string, o Options) (*importer.Result, erro
 	}
 	p, k := find(notes, o.Tempo), findKey(notes)
 	var told []string
-	if program := essentia(); program != "" {
-		other, err := ask(ctx, program, file)
+	if second != "" {
+		other, err := ask(ctx, second, copied)
 		switch {
 		case ctx.Err() != nil:
 			return nil, ctx.Err()
@@ -123,8 +132,8 @@ func Import(ctx context.Context, file string, o Options) (*importer.Result, erro
 }
 
 // listen starts muse-listen, which reads the file. It is a program of its own, because a
-// strange file could make it crash.
-func listen(ctx context.Context, file string) ([]note, error) {
+// strange file could make it crash. If copied is not empty, it also writes the sound there.
+func listen(ctx context.Context, file, copied string) ([]note, error) {
 	if info, err := os.Stat(file); err != nil {
 		return nil, err
 	} else if !info.Mode().IsRegular() {
@@ -140,7 +149,11 @@ func listen(ctx context.Context, file string) ([]note, error) {
 	if err != nil {
 		return nil, err
 	}
-	out, err := run(ctx, limit, program, filepath.Dir(program), file, shortest)
+	args := []string{filepath.Dir(program), file, shortest}
+	if copied != "" {
+		args = append(args, copied)
+	}
+	out, err := run(ctx, limit, program, args...)
 	if err != nil {
 		return nil, errors.New(strings.ReplaceAll(err.Error(), file, "it"))
 	}

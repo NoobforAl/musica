@@ -22,6 +22,16 @@ func TestMain(m *testing.M) {
 	switch os.Getenv("FAKE_LISTEN") {
 	case "":
 		os.Exit(m.Run())
+	case "both": // muse-listen first, then Essentia, which must only see the copy
+		if len(os.Args) == 5 {
+			_ = os.WriteFile(os.Args[4], []byte("copy"), 0o600)
+			fmt.Println(`{"notes":[[0.5,0.9,60,0.8,0.9],[1,1.4,62,0.8,0.9],[1.5,1.9,64,0.8,0.9]]}`)
+		} else if b, err := os.ReadFile(os.Args[1]); err != nil || string(b) != "copy" {
+			fmt.Fprintln(os.Stderr, "this is the file of a stranger")
+			os.Exit(1)
+		} else {
+			_ = os.WriteFile(os.Args[2], []byte(answer), 0o600)
+		}
 	case "notes":
 		fmt.Println(`{"seconds":4,"notes":[[0.5,0.9,60,0.8,0.9],[1,1.4,62,0.8,0.9],[1.5,1.9,64,0.8,0.9],[2,2.4,65,0.8,0.9],[2.5,2.9,67,0.8,0.9]]}`)
 	case "damaged":
@@ -109,7 +119,7 @@ func TestEssentia(t *testing.T) {
 	if err == nil {
 		t.Fatal("an empty name started", o)
 	}
-	o, err = ask(context.Background(), os.Getenv("MUSE_LISTEN"), "song.wav")
+	o, err = ask(context.Background(), os.Getenv("MUSE_LISTEN"), filepath.Join(t.TempDir(), "song.wav"))
 	if err != nil || o.tempo != 133.2 || o.key.String() != "Eb major" {
 		t.Fatal(o, err)
 	}
@@ -128,6 +138,12 @@ func TestEssentia(t *testing.T) {
 		if o, err := understand([]byte(bad)); err == nil {
 			t.Error(bad, o)
 		}
+	}
+	stranger := fake(t, "both")
+	t.Setenv("MUSE_ESSENTIA", os.Getenv("MUSE_LISTEN"))
+	heard, err := Import(context.Background(), stranger, Options{})
+	if err != nil || !strings.Contains(strings.Join(heard.Notes, "\n"), "Essentia hears something else: 133") {
+		t.Error(heard, err)
 	}
 	// If it fails, the import goes on.
 	file := fake(t, "notes")

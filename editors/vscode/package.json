@@ -2,7 +2,7 @@
 	"name": "muse-language",
 	"displayName": "Muse",
 	"description": "Write music as text: help while you type, and a play button. For Muse, a text language for composing music.",
-	"version": "0.3.6",
+	"version": "0.3.7",
 	"publisher": "muselang",
 	"license": "Apache-2.0",
 	"icon": "images/icon.png",

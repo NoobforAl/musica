@@ -59,18 +59,11 @@ func (o *opinion) differs(tempo float64, k *key) string {
 	return "Essentia hears something else: " + strings.Join(parts, " and ")
 }
 
-// ask lets Essentia listen to the file.
+// ask lets Essentia listen to a file that muse-listen wrote. It must never get the file of the
+// person: Essentia has an old reader of its own, which could take a tricky file for a playlist
+// and open other files or internet addresses. The answer goes beside the file.
 func ask(ctx context.Context, program, file string) (*opinion, error) {
-	file, err := filepath.Abs(file)
-	if err != nil {
-		return nil, err
-	}
-	folder, err := os.MkdirTemp("", "muse-essentia-")
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = os.RemoveAll(folder) }()
-	answer := filepath.Join(folder, "answer.json")
+	answer := filepath.Join(filepath.Dir(file), "answer.json")
 	if _, err := run(ctx, 5*time.Minute, program, file, answer); err != nil {
 		return nil, err
 	}
