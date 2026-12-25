@@ -48,7 +48,7 @@
     },
     {
      "role": "changes",
-     "text": "Measures 1 to 21 only. Winds and brass left out. Spelling solvet corrected."
+     "text": "Measures 1 to 21 only. Winds and brass left out. Spelling solvet corrected. Last organ note of measure 15 is G#3, not G3."
     }
    ],
    "timeline": {
@@ -10750,7 +10750,7 @@
         {
          "kind": "note",
          "pitches": [
-          "G3"
+          "G#3"
          ],
          "length": "1/8",
          "origin": {

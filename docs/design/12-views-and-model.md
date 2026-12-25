@@ -203,7 +203,7 @@ Both statements allow reuse. The mismatch is a good example of why Muse needs a 
 
 With throwaway scripts, not with Muse itself:
 
-- All 896 separately played notes in the nine parts match the MIDI file of the source edition.
+- All 896 separately played notes in the nine parts match the MIDI file of the source edition. One was changed later: the last organ note of measure 15 is G#3, because the edition's G natural is most likely a typing mistake. The chord is G#, and measure 12 has the same figure with F#.
 - Four examples were turned to the other view and back. Pitch, timing, marks, loudness and syllables stayed the same.
 - The Requiem came back as exactly the same text.
 

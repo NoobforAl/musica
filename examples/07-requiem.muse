@@ -31,7 +31,7 @@ composition "Dies irae" {
             license    "CC0-1.0"
             remark     "The score file says CC0-1.0. The web page says Public Domain."
         }
-        changes "Measures 1 to 21 only. Winds and brass left out. Spelling solvet corrected."
+        changes "Measures 1 to 21 only. Winds and brass left out. Spelling solvet corrected. Last organ note of measure 15 is G#3, not G3."
     }
 
     tempo half = 72
@@ -285,7 +285,7 @@ composition "Dies irae" {
             violin1. Strike(F5, D5)  Strike(E5, D5)
             violin2. Strike(D5, B4) x2
             viola.   B3 G#3 B3 D4 each quarter tremolo
-            organ.   G#3 G#2 B2 D3 G#3 D4 B3 G3
+            organ.   G#3 G#2 B2 D3 G#3 D4 B3 G#3
         }
     }
 

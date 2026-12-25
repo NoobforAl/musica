@@ -4,7 +4,7 @@ track 0
 0 MetaText text: "completed: Franz Xaver Süssmayr"
 0 MetaText text: "words: Traditional Latin"
 0 MetaText text: "based on: Mutopia-2014/03/24-364"
-0 MetaText text: "changes: Measures 1 to 21 only. Winds and brass left out. Spelling solvet corrected."
+0 MetaText text: "changes: Measures 1 to 21 only. Winds and brass left out. Spelling solvet corrected. Last organ note of measure 15 is G#3, not G3."
 0 MetaTempo bpm: 144.00
 0 MetaTimeSig meter: 4/4
 0 MetaKeySig key: DMin
@@ -2504,8 +2504,8 @@ track 8
 56616 NoteOff channel: 7 key: 62
 56640 NoteOn channel: 7 key: 59 velocity: 92
 57096 NoteOff channel: 7 key: 59
-57120 NoteOn channel: 7 key: 55 velocity: 92
-57576 NoteOff channel: 7 key: 55
+57120 NoteOn channel: 7 key: 56 velocity: 92
+57576 NoteOff channel: 7 key: 56
 57600 NoteOn channel: 7 key: 45 velocity: 92
 58056 NoteOff channel: 7 key: 45
 58080 NoteOn channel: 7 key: 48 velocity: 92
