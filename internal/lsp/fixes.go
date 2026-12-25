@@ -46,6 +46,26 @@ func (s *server) fixes(f *file, found []diagnostic) []codeAction {
 				add(title, at, text, false)
 			}
 		}
+		if (d.Code == "E204" || d.Code == "E206") && span.Start <= span.End && span.End <= len(src.Text) {
+			n := s.namesOf(f)
+			l := &list{src: src, at: span, seen: map[string]bool{}}
+			if d.Code == "E204" {
+				n.bringNames(l, s.others(f), false)
+			} else {
+				n.bringPatterns(l, s.others(f), "")
+			}
+			for _, x := range l.out {
+				if name := src.Text[span.Start:span.End]; x.Label == name || strings.HasSuffix(x.Label, "."+name) {
+					_, line, _ := strings.Cut(x.Docs, "\n")
+					edits := x.More
+					if x.Label != name {
+						edits = append(edits, *x.TextEdit)
+					}
+					edit := &workspaceEdit{map[string][]textEdit{f.uri: edits}}
+					out = append(out, codeAction{Title: "Add " + line, Kind: "quickfix", Diagnostics: []diagnostic{d}, Edit: edit})
+				}
+			}
+		}
 		if strings.HasPrefix(d.Code, "P") {
 			if at, indent, ok := measureAbove(src, span.Start); ok {
 				add("Accept this in the measure", source.Span{Start: at, End: at}, indent+"allow "+d.Code+" \"on purpose\"\n", false)

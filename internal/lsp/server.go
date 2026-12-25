@@ -55,6 +55,7 @@ type server struct {
 	player      playing
 	drawn       int               // counts the requests for sheet music
 	turns       map[string]int    // the newest of them for each file
+	parsed      map[string]parsed // files beside the last piece, for their names
 	stops       map[string]func() // stop a request that is still working, by id
 }
 

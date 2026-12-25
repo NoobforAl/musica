@@ -6,7 +6,7 @@ For writing `.muse` files. Muse is a text language for composing music.
 - **Volume:** the slider beside the play button makes the sound softer or louder while you listen, and the speaker turns it off. It does not change the music or saved files.
 - **Help under the mouse:** hold the mouse over a word to see what it means, with an example. It works for keywords, instruments, patterns, files and notes.
 - **Mistakes** show as soon as you open a file and while you type: underlined, with the message at the end of the line. The status bar says how many there are; click there to go to the next one. Press Ctrl+. on one to see how to correct it.
-- **Suggestions** appear while you type, or press Ctrl+Space.
+- **Suggestions** appear while you type, or press Ctrl+Space. They also have instruments and patterns from your other files and packages, and players you do not have yet. Choose one, and Muse adds the `use` line for you.
 - **Rename** a player or a pattern everywhere with F2. Go to where it is made with F12.
 - **Snippets:** type `composition`, `measure`, `part` or `pattern` and press Tab.
 - **Code, Both, Paper:** three buttons at the top right show only the code, only the music on paper, or both side by side. The paper changes while you type. Click a note to go to its place in the code.

@@ -8,10 +8,10 @@
 |---|---|
 | Mistakes and playability warnings | The same as `muse check` and `muse lint`, about the text as it is now, saved or not |
 | Help under the mouse | For a word: its meaning and an example, from [help](help.md). For an instrument: its range and an example. For a pattern: the comment above it and its notes. For a file after `use`: what is in it. For a note: when it sounds and how it is printed |
-| Completion | Words, players, instruments, patterns, drums, files |
+| Completion | Words, players, instruments, patterns, drums, files, allowed plugins. Also what the piece does not use yet: instruments and patterns from other files and packages, and new players. Muse then adds the `use` line itself |
 | Go to definition, find uses, outline | Also across files |
 | Rename | Across files. It is refused if the music would change |
-| Quick fixes | "Did you mean", a missing `use` or `}`, move a note by an octave, accept a warning |
+| Quick fixes | "Did you mean", a missing `use` line for a name from another file, a missing `}`, move a note by an octave, accept a warning |
 | Format | The same as `muse fmt` |
 
 To document your own pattern or instrument, write a comment on the lines just above it.

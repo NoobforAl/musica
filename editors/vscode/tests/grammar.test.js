@@ -255,6 +255,17 @@ const cases = {
 			['strings', plain],
 		],
 	],
+	plugin: [
+		'instrument Lead {\n plugin "Surge XT" { "Cutoff" 40% }\n range C2 to C7\n}\nuse Lead {\n effects { plugin "My Reverb" as wet { "Mix" 30% }  lowpass 300 Hz }\n}\nplugin',
+		[
+			['plugin', setting],
+			['range', setting],
+			['plugin', setting],
+			['as', setting],
+			['lowpass', setting],
+			['plugin', plain],
+		],
+	],
 	'instrument as a setting': [
 		'composition A1x {\n instrument Piano\n range\n}',
 		[

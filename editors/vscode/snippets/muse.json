@@ -26,5 +26,31 @@
 		"prefix": "pattern",
 		"description": "Music to reuse",
 		"body": ["pattern ${1:Motif}(${2:root}) {", "    ${0:$2 eighth  $2 + perfectFifth eighth}", "}"]
+	},
+	"Use": {
+		"prefix": "use",
+		"description": "A player, with a short name",
+		"body": ["use ${1:Violin} as ${2:vi}"]
+	},
+	"Main": {
+		"prefix": "main",
+		"description": "What is played, and in which order",
+		"body": ["main {", "    play ${1:Song}", "}"]
+	},
+	"Synth": {
+		"prefix": "synth",
+		"description": "For experts: your own synth sound, inside an instrument",
+		"body": [
+			"synth {",
+			"    wave ${1|saw,sine,triangle,square,noise|} 100%",
+			"    attack ${2:20} ms  decay ${3:300} ms  sustain ${4:70}%  release ${5:400} ms",
+			"    lowpass ${6:1200} Hz",
+			"}"
+		]
+	},
+	"Effects": {
+		"prefix": "effects",
+		"description": "For experts: effects of a player, inside use { }",
+		"body": ["effects {", "    ${0:highpass 80 Hz}", "}"]
 	}
 }

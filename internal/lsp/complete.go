@@ -1,9 +1,7 @@
 package lsp
 
 import (
-	"io/fs"
 	"path"
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -11,7 +9,6 @@ import (
 	"muselang/internal/diag"
 	"muselang/internal/instrument"
 	"muselang/internal/ir"
-	"muselang/internal/packages"
 	"muselang/internal/plugins"
 	"muselang/internal/sound"
 	"muselang/internal/source"
@@ -152,8 +149,10 @@ func (s *server) complete(f *file, p position) any {
 	}
 	before := x.before(1)
 	if x.quoted {
-		if before.Is("use") && f.saved {
-			s.filesBeside(l, f)
+		if before.Is("use") {
+			for _, o := range s.others(f) {
+				l.add("1", kindFile, o.use, o.inside(), "")
+			}
 		}
 		if before.Is("plugin") {
 			offerPlugins(l)
@@ -164,11 +163,20 @@ func (s *server) complete(f *file, p position) any {
 	switch {
 	case before.Is("use") || before.Is("like") || before.Is("layer") || before.Is("on"):
 		n.offerInstruments(l)
+		others := s.others(f)
+		n.bringNames(l, others, false)
 		if before.Is("on") {
 			n.players(l, "", "")
 		}
+		if before.Is("use") && block == "" {
+			for _, o := range n.free(others) {
+				_, line := n.nick(o)
+				l.add("3", kindFile, strings.TrimPrefix(line, "use "), o.inside(), "")
+			}
+		}
 	case before.Is("instrument") && block != "":
 		n.offerInstruments(l)
+		n.bringNames(l, s.others(f), false)
 	case before.Is("part"):
 		n.players(l, n.pieceAt(at), "")
 	case before.Is("players"):
@@ -178,6 +186,7 @@ func (s *server) complete(f *file, p position) any {
 		for _, k := range sortedKeys(instrument.Ensembles) {
 			l.add("2", kindClass, k, "ensemble", "")
 		}
+		n.bringNames(l, s.others(f), true)
 	case before.Is("play") || before.Is("after"):
 		for _, k := range sortedKeys(n.pieces) {
 			l.add("1", kindModule, k, "composition", "")
@@ -240,6 +249,7 @@ func (s *server) complete(f *file, p position) any {
 		n.offerChanges(l, x)
 	default:
 		n.music(l, x, block, at)
+		s.bringMusic(l, f, n, x, block, at)
 	}
 	return l.out
 }
@@ -514,31 +524,4 @@ func (n *names) instrumentOf(who, piece string) *instrument.Instrument {
 		}
 	}
 	return instrument.Built[who]
-}
-
-// filesBeside offers the files that use "…" can name.
-func (s *server) filesBeside(l *list, f *file) {
-	folder := filepath.Dir(f.name)
-	count := 0
-	_ = filepath.WalkDir(folder, func(name string, d fs.DirEntry, err error) error {
-		count++
-		inside, bad := filepath.Rel(folder, name)
-		switch {
-		case err != nil || bad != nil:
-			return nil
-		case count > maxFiles:
-			return fs.SkipAll
-		case d.IsDir() && name != folder && (strings.HasPrefix(d.Name(), ".") || strings.Count(filepath.ToSlash(inside), "/") > 2):
-			return fs.SkipDir
-		case d.Type().IsRegular() && strings.HasSuffix(name, ".muse") && filepath.ToSlash(name) != f.name:
-			name := strings.TrimSuffix(filepath.ToSlash(inside), ".muse")
-			if p := strings.Split(name, "/"); len(p) == 4 && p[0] == packages.Folder {
-				if name = strings.Join(p[1:], "/"); p[2] == p[3] {
-					name = p[1] + "/" + p[2] // the short name of a package
-				}
-			}
-			l.add("1", kindFile, name, "", "")
-		}
-		return nil
-	})
 }

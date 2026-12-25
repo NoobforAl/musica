@@ -1,6 +1,7 @@
 package lsp
 
 import (
+	"errors"
 	"fmt"
 	"math/rand/v2"
 	"os"
@@ -707,5 +708,95 @@ func TestSpeed(t *testing.T) {
 	t.Logf("%d notes: %v in the middle, %v at worst", notes, took[3], took[6])
 	if took[3] > 5*time.Second { // much more than usual, for slow computers and the race detector
 		t.Error("checking is much too slow")
+	}
+}
+
+// write puts a word from the list into a text, with the lines that it needs.
+func write(t *testing.T, text string, items []completionItem, label string) string {
+	t.Helper()
+	i := slices.IndexFunc(items, func(i completionItem) bool { return i.Label == label })
+	if i < 0 {
+		t.Errorf("no %s", label)
+		return ""
+	}
+	return changed(text, append(slices.Clone(items[i].More), *items[i].TextEdit))
+}
+
+func changed(text string, edits []textEdit) string {
+	src := source.New("", text)
+	slices.SortFunc(edits, func(a, b textEdit) int { return offset(src, b.Range.Start) - offset(src, a.Range.Start) })
+	for _, x := range edits {
+		text = text[:offset(src, x.Range.Start)] + x.NewText + text[offset(src, x.Range.End):]
+	}
+	return text
+}
+
+func TestBringFromOtherFiles(t *testing.T) {
+	folder := t.TempDir()
+	for name, text := range map[string]string{
+		"lib/my-sounds.muse":             "instrument Soft like Piano {\n    volume 60%\n}\n\nensemble Duo {\n    Flute as fl\n    Cello as vc\n}\n\npattern Runs(a) {\n    a half  a half\n}\n",
+		"lib/basic.muse":                 "pattern Leap(a) {\n    a whole\n}\n",
+		"circle.muse":                    "use \"song\"\n\npattern Never(a) {\n    a whole\n}\n",
+		"packages/anna/oud/oud.muse":     "instrument Oud like Guitar {\n    volume 60%\n}\n",
+		"packages/anna/oud/package.toml": "name = \"anna/oud\"\n",
+	} {
+		name = filepath.Join(folder, filepath.FromSlash(name))
+		if err := errors.Join(os.MkdirAll(filepath.Dir(name), 0o755), os.WriteFile(name, []byte(text), 0o644)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	e := start(t, folder)
+	song := e.open(filepath.Join(folder, "song.muse"), "")
+	ask := func(text string) (string, []completionItem) {
+		t.Helper()
+		before, after, _ := strings.Cut(text, "^")
+		e.c.notify("textDocument/didChange", object{"textDocument": object{"uri": song, "version": 2}, "contentChanges": []object{{"text": before + after}}})
+		var items []completionItem
+		e.ask("textDocument/completion", object{"textDocument": object{"uri": song}, "position": where(source.New("", before+after), len(before))}, &items)
+		return before + after, items
+	}
+	const piece = "composition Song {\n    measure 1 {\n        vi. C5 whole\n        ^\n    }\n}\n"
+	for _, c := range []struct{ text, take, want string }{
+		{"use So^\n", "Soft", "use \"lib/my-sounds\" as mySounds\nuse Soft\n"},
+		{"use O^\n", "Oud", "use \"anna/oud\"\nuse Oud\n"},
+		{"// Mine\ninstrument My like O^ {\n}\n", "Oud", "use \"anna/oud\"\n\n// Mine\ninstrument My like Oud {\n}\n"},
+		{"use l^\n", "\"lib/basic\"", "use \"lib/basic\"\n"},
+		{"use Violin as vi\n\n" + strings.Replace(strings.Replace(piece, "^", "", 1), "whole\n", "whole ^\n", 1), "basic.Leap",
+			"use \"lib/basic\"\nuse Violin as vi\n\n" + strings.Replace(strings.Replace(piece, "^", "", 1), "whole\n", "whole basic.Leap\n", 1)},
+		{"use \"lib/basic\" // steps\nuse Violin as vi {\n    volume 80%\n}\n\n" + strings.Replace(piece, "^", "vi. mySounds.^", 1), "Runs",
+			"use \"lib/basic\" // steps\nuse \"lib/my-sounds\" as mySounds\nuse Violin as vi {\n    volume 80%\n}\n\n" + strings.Replace(piece, "^", "vi. mySounds.Runs", 1)},
+		{"use Violin as vi {\n    volume 80%\n}\n\n" + strings.Replace(piece, "^", "fl^", 1), "flute.",
+			"use Violin as vi {\n    volume 80%\n}\nuse Flute as flute\n\n" + strings.Replace(piece, "^", "flute.", 1)},
+	} {
+		text, items := ask(c.text)
+		if got := write(t, text, items, c.take); got != c.want {
+			t.Errorf("%q in\n%s\ngives\n%s", c.take, c.text, got)
+		}
+		for _, i := range items {
+			if strings.Contains(i.Label, "Never") || i.Label == "violin." {
+				t.Errorf("%q offers %s", c.text, i.Label)
+			}
+		}
+	}
+	// The same with one click, for a name that is written already.
+	for text, want := range map[string]string{
+		"use Soft as so\n\ncomposition Song {\n    measure 1 { so. C4 whole }\n}\n":   "use \"lib/my-sounds\" as mySounds\nuse Soft as so\n\ncomposition Song {\n    measure 1 { so. C4 whole }\n}\n",
+		"use Violin as vi\n\ncomposition Song {\n    measure 1 { vi. Leap(C4) }\n}\n": "use \"lib/basic\"\nuse Violin as vi\n\ncomposition Song {\n    measure 1 { vi. basic.Leap(C4) }\n}\n",
+	} {
+		uri := e.open(filepath.Join(folder, "fix"+strconv.Itoa(len(text))+".muse"), text)
+		var actions []codeAction
+		e.ask("textDocument/codeAction", object{"textDocument": object{"uri": uri}, "context": object{"diagnostics": e.mistakes(uri, 1)}}, &actions)
+		found := false
+		for _, a := range actions {
+			if strings.HasPrefix(a.Title, "Add use ") {
+				found = true
+				if got := changed(text, a.Edit.Changes[uri]); got != want {
+					t.Errorf("the correction gives\n%s", got)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("no correction for\n%s", text)
+		}
 	}
 }

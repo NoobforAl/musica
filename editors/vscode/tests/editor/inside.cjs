@@ -289,6 +289,19 @@ exports.run = async () => {
 			);
 			assert.ok(words.items.some((i) => i.label === 'composition'));
 		},
+		'a word from another file brings its use line': async () => {
+			const editor = await open('03-patterns.muse');
+			const text = editor.document.getText();
+			await replace(editor, `${text}\nuse Night`);
+			const words = await vscode.commands.executeCommand(
+				'vscode.executeCompletionItemProvider',
+				editor.document.uri,
+				editor.document.positionAt(text.length + 10)
+			);
+			const pad = words.items.find((i) => i.label === 'NightPad');
+			assert.match(pad.additionalTextEdits[0].newText, /use "library\/night-sounds\/night-sounds"/);
+			await replace(editor, text);
+		},
 		'a quick fix corrects a real mistake': async () => {
 			const editor = await open('03-patterns.muse');
 			const text = editor.document.getText();

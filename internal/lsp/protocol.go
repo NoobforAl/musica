@@ -87,6 +87,8 @@ type completionItem struct {
 	SortText   string    `json:"sortText,omitempty"`
 	FilterText string    `json:"filterText,omitempty"`
 	TextEdit   *textEdit `json:"textEdit,omitempty"`
+	// More are changes in other places, such as a line that uses a file.
+	More []textEdit `json:"additionalTextEdits,omitempty"`
 }
 
 // Kinds of completions, which choose the icon.
