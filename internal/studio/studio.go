@@ -141,27 +141,18 @@ func ReadInside(folder, name string) (string, error) {
 
 // Lint adds warnings about music that people cannot play.
 func Lint(music *ir.Music, set *project.Project, to *diag.List) {
-	pieces := append([]*ir.Piece(nil), music.Pieces...)
-	if music.Main != nil {
-		for _, p := range music.Main.Plays {
-			if p.Made != nil {
-				pieces = append(pieces, p.Made)
-			}
-		}
-	}
-	for _, p := range pieces {
+	all := pieces(music)
+	for _, p := range all {
 		for _, f := range lint.Piece(p, set.Rules()) {
 			severity := diag.Warning
 			if f.Certainty == lint.Hint {
 				severity = diag.Info
 			}
-			switch set.Lint.Severity[f.Code] {
-			case "error":
-				severity = diag.Error
-			case "off":
+			severity, on := severityOf(set, f.Code, severity)
+			if !on {
 				continue
 			}
-			to.Add(message(f, severity, music.Sources, len(pieces) > 1))
+			to.Add(message(f, severity, music.Sources, len(all) > 1))
 		}
 	}
 }

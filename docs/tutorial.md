@@ -248,6 +248,14 @@ muse lint song.muse
 
 It warns about notes that an instrument does not have, and chords that no hand can hold. A warning never stops the music.
 
+Muse can also tell how your music is built: its key and chords, ideas that come back, the tension from measure to measure:
+
+```sh
+muse check song.muse --deep
+```
+
+It says what is usual and what is not. It does not say whether the music is good. [More about it](deep-check.md).
+
 ## 9. Pieces together
 
 One file can hold several pieces. `main` says how to play them:

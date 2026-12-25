@@ -101,6 +101,9 @@ type analyzer struct {
 	count    counted
 }
 
+// ErrLarge is for music with more notes at the same time than Muse can compare.
+var ErrLarge = errors.New("the piece has too many notes that sound together for the deep check")
+
 // ErrStyle is for a style that does not exist.
 var ErrStyle = errors.New("there is no such style")
 
@@ -147,7 +150,9 @@ func judge(ctx context.Context, s *score, r *Report, st *style, o Options) (*Rep
 	a.findPhrases()
 	a.harmony()
 	a.melodies()
-	a.findMotifs()
+	if err := a.findMotifs(ctx); err != nil {
+		return nil, err
+	}
 	if err := a.structure(ctx); err != nil {
 		return nil, err
 	}

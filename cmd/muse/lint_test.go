@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"strings"
 	"testing"
@@ -70,6 +71,86 @@ func TestLint(t *testing.T) {
 	}
 	if b, _ := os.ReadFile("hard.mid"); !bytes.Contains(b, []byte("composer: Me")) || !bytes.Contains(b, []byte("license: CC0")) {
 		t.Error("the project's credits are not in the MIDI file")
+	}
+}
+
+func TestCheckDeep(t *testing.T) {
+	t.Chdir(t.TempDir())
+	write := func(name, text string) {
+		if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	muse := func(args string) (int, string, string) {
+		var out, problems bytes.Buffer
+		code := run(strings.Fields(args), &out, &problems)
+		return code, out.String(), problems.String()
+	}
+	const song = "use Piano as pf\nuse Violin as vi\ncomposition Song {\n    key C major\n    meter 4/4\n%s    measure 1 {\n        pf. chord C3 E3 G3 C4 whole\n        vi. C5 half  F#5 quarter  C5 quarter\n    }\n}\n"
+	write("song.muse", strings.Replace(song, "%s", "", 1))
+	write("fine.muse", strings.Replace(song, "%s", "    allow M101 \"meant\"\n", 1))
+	write("bad.muse", "composition X { measure 1 { H4 } }\n")
+	_, plain, _ := muse("check song.muse")
+	if plain != "song.muse: no mistakes\n  Song: measures played 1, players 2, time 0:02\n" {
+		t.Error(plain) // without --deep, nothing changes
+	}
+	for _, c := range []struct {
+		args, toml string
+		code       int
+		want, not  string
+	}{
+		{"check song.muse --deep", "", 0, "note[M101]: F#5 does not belong to the chord C.", "melody.steps"},
+		{"check song.muse --deep", "", 0, "not enough music to say: it needs 16 notes", ""},
+		{"check --deep --verbose song.muse", "", 0, "Tension of each measure", ""},
+		{"check --deep --style jazz song.muse", "", 0, "judged as jazz music", "M101"},
+		{"check --deep --style=jazz song.muse", "[deep]\nstyle = \"classical\"\n", 0, "judged as jazz music", "M101"},
+		{"check --deep song.muse", "[deep]\nstyle = \"baroque\"\n", 0, "judged as baroque music", ""},
+		{"check --deep song.muse", "[lint.severity]\nM101 = \"error\"\n", 1, "error[M101]", ""},
+		{"check --deep song.muse", "[lint.severity]\nM101 = \"warning\"\n", 0, "warning[M101]", ""},
+		{"check --deep song.muse", "[lint.severity]\nM101 = \"off\"\n", 0, "judged as general", "M101"},
+		{"check --deep fine.muse", "", 0, "judged as general", "M101"},
+		{"check --deep --style polka song.muse", "", 2, "the style can be baroque, classical", ""},
+		{"check --style jazz song.muse", "", 2, "muse check --deep", ""},
+		{"check --deep --format xml song.muse", "", 2, "text or json", ""},
+		{"check --deep bad.muse", "", 1, "H4", "judged"},
+		{"check --deep --json bad.muse", "", 1, `"severity":"error"`, `"deep"`},
+		{"explain M101", "", 0, "allow M101", ""},
+		{"explain", "", 0, "M601", ""},
+	} {
+		write("muse.toml", c.toml)
+		code, out, problems := muse(c.args)
+		if out += problems; code != c.code || !strings.Contains(out, c.want) || c.not != "" && strings.Contains(out, c.not) {
+			t.Errorf("muse %s with %q: code %d\n%s", c.args, c.toml, code, out)
+		}
+	}
+	write("muse.toml", "")
+	_, one, _ := muse("check --deep --json song.muse")
+	_, two, _ := muse("check --deep --format json song.muse")
+	var got struct {
+		Deep   int
+		File   string
+		Pieces []struct {
+			Piece    string
+			Key      struct{ Name string }
+			Ratings  []struct{ Value *int }
+			Findings []struct {
+				Code, Severity, Kind string
+				Evidence             []string
+				Place                struct {
+					Measure int
+					Origin  struct{ Line int }
+				}
+			}
+		}
+	}
+	if err := json.Unmarshal([]byte(one), &got); err != nil || one != two || strings.Count(one, "\n") != 1 {
+		t.Fatal(err, one)
+	}
+	if got.Deep != 1 || got.File != "song.muse" || got.Pieces[0].Key.Name != "C major" || len(got.Pieces[0].Ratings) != 6 || got.Pieces[0].Ratings[0].Value != nil {
+		t.Error(one)
+	}
+	if f := got.Pieces[0].Findings[0]; f.Code != "M101" || f.Severity != "note" || f.Kind != "observation" || f.Place.Origin.Line != 8 || len(f.Evidence) == 0 {
+		t.Error(one)
 	}
 }
 

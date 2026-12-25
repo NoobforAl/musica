@@ -29,7 +29,7 @@ var Rules = []lint.Rule{
 		About:   "The notes of these measures fit another key clearly better than the key of the piece. Four measures or more are needed. Muse compares them with what listeners found usual in each key (Krumhansl and Kessler, 1982).",
 		Example: "eight measures with F# and D major chords in a piece in C major"},
 	{Code: "M103", Title: "Two parts move in parallel fifths or octaves",
-		About:   "Two independent parts lose their independence for a moment. When they do it for longer, one doubles the other on purpose, and Muse says nothing. It counts in the styles classical and baroque, and never between guitars.",
+		About:   "Two independent parts lose their independence for a moment. When one of them doubles the other on purpose, as an instrument that plays along with a singer, Muse says nothing about octaves. It counts in the styles classical and baroque, and never between guitars.",
 		Example: "C4 D4 in one voice, and G4 A4 in another"},
 	{Code: "M104", Title: "A high voice is below a lower one",
 		About:   "When singers cross, listeners can lose the melody. It counts in the styles classical and baroque.",
@@ -106,6 +106,7 @@ type Place struct {
 type Finding struct {
 	Code       string   `json:"code"`
 	Kind       Kind     `json:"kind"`
+	Severity   string   `json:"severity,omitempty"` // as in the messages of Muse
 	Title      string   `json:"title"`
 	Message    string   `json:"message"`
 	Evidence   []string `json:"evidence"`             // what was measured
@@ -191,6 +192,15 @@ func (a *analyzer) first(from, to int) *event {
 		i, _ := slices.BinarySearchFunc(l.events, start, func(e event, at timing.Rat) int { return e.At.Cmp(at) })
 		if i < len(l.events) && l.events[i].At.Less(end) && (best == nil || l.events[i].At.Less(best.At)) {
 			best = &l.events[i]
+		}
+	}
+	if best != nil {
+		return best
+	}
+	for _, l := range a.lines { // nothing starts here, so it is a note that goes on, or the last one
+		i, _ := slices.BinarySearchFunc(l.events, start, func(e event, at timing.Rat) int { return e.At.Cmp(at) })
+		if i > 0 && (best == nil || best.At.Less(l.events[i-1].At)) {
+			best = &l.events[i-1]
 		}
 	}
 	return best

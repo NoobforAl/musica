@@ -15,6 +15,10 @@ import (
 // maxNotes is how many notes are read. Longer pieces are judged up to there, and the report says so.
 const maxNotes = 200_000
 
+// maxTones is how many tones all slices together can hold: a note counts once for each slice in
+// which it sounds.
+const maxTones = 3_000_000
+
 // score is the piece in the form that all parts of the check use. It is built once.
 type score struct {
 	p      *ir.Piece
@@ -107,7 +111,7 @@ func read(ctx context.Context, p *ir.Piece) (*score, error) {
 		}
 		s.bars = append(s.bars, b)
 	}
-	total := 0
+	total, seen := 0, 0 // a chord counts each of its notes
 	for i, x := range p.Players {
 		inst := x.Plays()
 		if inst == nil {
@@ -120,7 +124,8 @@ func read(ctx context.Context, p *ir.Piece) (*score, error) {
 			if e.Note == nil {
 				return true
 			}
-			if total++; total > maxNotes || total%4096 == 0 && ctx.Err() != nil {
+			seen++
+			if total += max(1, len(e.Note.Pitches)); total > maxNotes || seen%4096 == 0 && ctx.Err() != nil {
 				s.cut = true
 				return false
 			}
@@ -149,7 +154,9 @@ func read(ctx context.Context, p *ir.Piece) (*score, error) {
 			}
 		}
 	}
-	s.divide()
+	if err := s.divide(ctx); err != nil {
+		return nil, err
+	}
 	s.cast()
 	return s, ctx.Err()
 }
@@ -178,7 +185,12 @@ func (l *line) join() {
 			continue
 		}
 		if n := len(out) - 1; n >= 0 && len(out[n].pitches) > 0 && out[n].At.Cmp(e.At) == 0 && out[n].end.Cmp(e.end) == 0 && !out[n].Note.Tie && !e.Note.Tie {
-			both := append(slices.Clone(out[n].pitches), e.pitches...)
+			both := slices.Clone(out[n].pitches)
+			for _, q := range e.pitches { // a key that is there already adds nothing
+				if !slices.ContainsFunc(both, func(p theory.Pitch) bool { return p.MIDI() == q.MIDI() }) {
+					both = append(both, q)
+				}
+			}
 			slices.SortStableFunc(both, func(a, b theory.Pitch) int { return a.MIDI() - b.MIDI() })
 			out[n].pitches = both
 			continue
@@ -192,7 +204,7 @@ func (l *line) join() {
 }
 
 // divide cuts the time wherever a note starts or ends.
-func (s *score) divide() {
+func (s *score) divide(ctx context.Context) error {
 	for _, l := range s.lines {
 		for i := range l.events {
 			if e := &l.events[i]; len(e.pitches) > 0 {
@@ -212,7 +224,7 @@ func (s *score) divide() {
 		s.beats = append(s.beats, quarters(t))
 	}
 	if len(s.times) < 2 {
-		return
+		return nil
 	}
 	s.slices = make([]slice, len(s.times)-1)
 	b := 0
@@ -224,13 +236,26 @@ func (s *score) divide() {
 		s.bars[b].to = i + 1
 		s.slices[i] = slice{quarters: s.beats[i+1] - s.beats[i], bar: b}
 	}
+	tones := 0 // long notes sound in many slices, so they are counted before they are copied
+	for _, l := range s.lines {
+		for i := range l.events {
+			if e := &l.events[i]; len(e.pitches) > 0 {
+				e.from, e.to = place[e.At], place[e.end]
+				if tones += (e.to - e.from) * len(e.pitches); tones > maxTones {
+					return ErrLarge
+				}
+			}
+		}
+	}
 	for _, l := range s.lines {
 		for i := range l.events {
 			e := &l.events[i]
 			if len(e.pitches) == 0 {
 				continue
 			}
-			e.from, e.to = place[e.At], place[e.end]
+			if i%1024 == 0 && ctx.Err() != nil {
+				return ctx.Err()
+			}
 			for k := e.from; k < e.to; k++ {
 				for _, q := range e.pitches {
 					s.slices[k].tones = append(s.slices[k].tones, tone{q.MIDI(), q, l, i})
@@ -241,6 +266,7 @@ func (s *score) divide() {
 	for i := range s.slices {
 		slices.SortStableFunc(s.slices[i].tones, func(a, b tone) int { return a.key - b.key })
 	}
+	return nil
 }
 
 // role is what a line does in the piece. The rules of melody count only for melodies.

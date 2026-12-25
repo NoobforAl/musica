@@ -535,7 +535,12 @@ func (a *analyzer) voices() {
 	bar := func(e *ir.Event) int { return a.p.At(e.At) }
 	for i := range lines {
 		for j := i + 1; j < len(lines); j++ {
+			double := doubled(notes[i], notes[j]) || lines[i].part.inst.Voice != lines[j].part.inst.Voice
 			for _, x := range lint.Parallels(notes[i], notes[j]) {
+				// An instrument often plays along with a singer, or with another instrument.
+				if double && (x.A1.Note.Pitches[0].MIDI()-x.B1.Note.Pitches[0].MIDI())%12 == 0 {
+					continue
+				}
 				if !a.allowed("M103", bar(x.A1)) {
 					a.count.parallels++
 				}
@@ -548,6 +553,27 @@ func (a *analyzer) voices() {
 			a.crossed(lines[i], lines[j], notes[i], notes[j])
 		}
 	}
+}
+
+// doubled reports whether two lines have the same note, in any octave, for a third of the time that
+// they start together, or more.
+func doubled(xs, ys []ir.Event) bool {
+	same, all := 0, 0
+	for i, k := 0, 0; i < len(xs) && k < len(ys); {
+		switch c := xs[i].At.Cmp(ys[k].At); {
+		case c < 0:
+			i++
+		case c > 0:
+			k++
+		default:
+			all++
+			if (xs[i].Note.Pitches[0].MIDI()-ys[k].Note.Pitches[0].MIDI())%12 == 0 {
+				same++
+			}
+			i, k = i+1, k+1
+		}
+	}
+	return all >= 8 && 3*same >= all
 }
 
 func (a *analyzer) placeOf(l *line, e *ir.Event) Place {

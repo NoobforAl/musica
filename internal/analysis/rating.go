@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 )
 
 // Subjects are the six ratings, in the order in which they are shown.
@@ -223,6 +224,16 @@ func Measurements() (out []string) {
 	return out
 }
 
+// Usual is the usual range of a measurement in the general style, and its weight.
+func Usual(name string) (low, high, weight float64) {
+	for _, m := range measures {
+		if m.name == name {
+			return m.usual.low, m.usual.high, m.weight
+		}
+	}
+	return 0, 0, 0
+}
+
 // enough says what is missing to judge a subject, or "".
 func (a *analyzer) enough(subject string) string {
 	pitched, known, tune, all, bars := 0, 0, 0, 0, 0
@@ -362,4 +373,38 @@ func (a *analyzer) called(x stretch) string {
 		return fmt.Sprintf("The section %q", x.name)
 	}
 	return "This part"
+}
+
+// About says in a few words what a rating is based on: the measurement that is furthest from
+// what is usual, or else what was found.
+func (r *Report) About(x Rating) string {
+	low := -1
+	for i, p := range x.Parts {
+		if p.Score < 0.8 && (low < 0 || (1-p.Score)*p.Weight > (1-x.Parts[low].Score)*x.Parts[low].Weight) {
+			low = i
+		}
+	}
+	if low >= 0 {
+		p := x.Parts[low]
+		return fmt.Sprintf("%s: %.2f, usual is %.2f to %.2f", p.About, p.Value, p.Low, p.High)
+	}
+	count := func(n int, one string) string {
+		if n == 1 {
+			return "1 " + one
+		}
+		return fmt.Sprintf("%d %ss", n, one)
+	}
+	switch x.Subject {
+	case "harmony":
+		return fmt.Sprintf("%s, %s, %s", r.Key.Name, count(len(r.Chords), "chord"), count(len(r.Cadences), "cadence"))
+	case "melody":
+		return count(r.Phrases, "phrase")
+	case "structure":
+		var names []string
+		for _, s := range r.Sections[:min(12, len(r.Sections))] {
+			names = append(names, s.Name)
+		}
+		return strings.Join(names, ", ")
+	}
+	return ""
 }

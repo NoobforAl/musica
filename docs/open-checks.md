@@ -14,6 +14,8 @@ Needs musicians or other people:
 - [ ] Someone looks at the extension in dark, light and high-contrast themes.
 - [ ] Musicians agree with the ranges behind the P101 warnings.
 - [ ] Two players or teachers for each family (guitar, piano, strings, winds, voice, drums) agree with the warnings P204 to P207, and with the [profiles](design/06-linter-playability.md#player-profiles).
+- [ ] Musicians agree with the [deep check](deep-check.md): the findings, and the usual ranges. Those for jazz, contemporary, minimalist and experimental music are our own judgement and were compared with no scores.
+- [ ] Chords and keys of the deep check are compared with analyses of other music than chorales by Bach.
 - [ ] Guitarists agree with the chord shapes that `pluck` finds, and find `pluck Em half` natural.
 - [ ] Someone outside the team makes and shares a package, using only the [guide](packages.md).
 - [ ] Someone listens to each recorded instrument.

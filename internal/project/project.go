@@ -13,6 +13,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
+	"muselang/internal/analysis"
 	"muselang/internal/lint"
 	"muselang/internal/lint/playability"
 	"muselang/internal/source"
@@ -43,6 +44,10 @@ type Project struct {
 			Breath float64 `toml:"breath"` // seconds
 		} `toml:"limits"` // in place of those of the profile
 	} `toml:"lint"`
+	Deep struct {
+		Style   string                        `toml:"style"`   // of music, for the deep check
+		Weights map[string]map[string]float64 `toml:"weights"` // by subject and measurement
+	} `toml:"deep"`
 }
 
 // Package is one that a piece needs. It comes from an address or from a folder. If both are
@@ -122,8 +127,8 @@ func read(name, text string) (*Project, error) {
 	}
 	if left := data.Undecoded(); len(left) > 0 {
 		key := left[0]
-		known := map[string]bool{"project": true, "lint": true, "name": true, "authors": true, "license": true, "severity": true, "profile": true, "rules": true, "limits": true, "piano": true, "frets": true, "breath": true, "version": true, "packages": true, "from": true, "folder": true}
-		help := "It can have [project] with name, version, authors and license, [packages], [lint] with profile and rules, [lint.severity] and [lint.limits]."
+		known := map[string]bool{"project": true, "lint": true, "name": true, "authors": true, "license": true, "severity": true, "profile": true, "rules": true, "limits": true, "piano": true, "frets": true, "breath": true, "version": true, "packages": true, "from": true, "folder": true, "deep": true, "style": true, "weights": true}
+		help := "It can have [project] with name, version, authors and license, [packages], [lint] with profile and rules, [lint.severity] and [lint.limits], [deep] with style, and [deep.weights]."
 		if n := syntax.Closest(key[len(key)-1], known); n != "" {
 			help = "Did you mean " + n + "?"
 		}
@@ -143,7 +148,7 @@ func read(name, text string) (*Project, error) {
 		}
 	}
 	for code, s := range p.Lint.Severity {
-		if !lint.Known(code) {
+		if !lint.Known(code) && !analysis.Known(code) {
 			return nil, wrong(f, toml.Key{"lint", "severity", code}, false, "There is no rule "+code+".", "To see all rules, run: muse explain")
 		}
 		if !slices.Contains([]string{"error", "warning", "off"}, s) {
@@ -163,7 +168,44 @@ func read(name, text string) (*Project, error) {
 	if x := p.Lint.Limits; x.Piano < 0 || x.Piano > 24 || x.Frets < 0 || x.Frets > 12 || x.Breath < 0 || x.Breath > 120 {
 		return nil, wrong(f, toml.Key{"lint", "limits"}, false, "A limit here is not possible.", "piano is 1 to 24 semitones, frets is 1 to 12, and breath is 1 to 120 seconds.")
 	}
+	if x := p.Deep.Style; x != "" && !slices.Contains(analysis.Styles(), x) {
+		return nil, wrong(f, toml.Key{"deep", "style"}, true, fmt.Sprintf("There is no style %q.", x), "The style can be "+strings.Join(analysis.Styles(), ", ")+".")
+	}
+	for _, subject := range slices.Sorted(maps.Keys(p.Deep.Weights)) {
+		for _, name := range slices.Sorted(maps.Keys(p.Deep.Weights[subject])) {
+			key, full := toml.Key{"deep", "weights", subject, name}, subject+"."+name
+			if !slices.Contains(analysis.Measurements(), full) {
+				help := "To see all measurements, run: muse check --deep --verbose"
+				if n := closest(full); n != "" {
+					help = "Did you mean " + n + "?"
+				}
+				return nil, wrong(f, key, false, "There is no measurement "+full+".", help)
+			}
+			if w := p.Deep.Weights[subject][name]; !(w >= 0 && w <= 10) { // also refuses nan
+				return nil, wrong(f, key, true, "This weight is not possible.", "It can be 0 to 10. 1 is usual, and 0 leaves the measurement out.")
+			}
+		}
+	}
 	return p, nil
+}
+
+func closest(measurement string) string {
+	known := map[string]bool{}
+	for _, m := range analysis.Measurements() {
+		known[m] = true
+	}
+	return syntax.Closest(measurement, known)
+}
+
+// Judging says how the deep check judges in this project.
+func (p *Project) Judging() analysis.Options {
+	o := analysis.Options{Style: p.Deep.Style, Weights: map[string]float64{}}
+	for subject, list := range p.Deep.Weights {
+		for name, w := range list {
+			o.Weights[subject+"."+name] = w
+		}
+	}
+	return o
 }
 
 var packageName = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$`)

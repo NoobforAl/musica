@@ -1,6 +1,7 @@
 package analysis
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"slices"
@@ -306,7 +307,7 @@ func (l *line) moves() []move {
 }
 
 // findMotifs looks for groups of notes that come back, the ones that cover the most first.
-func (a *analyzer) findMotifs() {
+func (a *analyzer) findMotifs(ctx context.Context) error {
 	type group struct {
 		l     *line
 		moves []move
@@ -349,6 +350,9 @@ func (a *analyzer) findMotifs() {
 	}
 	best := map[int][]*found{}
 	for n := longIdea; n >= shortIdea; n-- {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
 		seen := map[string]*found{}
 		var order []*found
 		for _, g := range all {
@@ -391,6 +395,9 @@ func (a *analyzer) findMotifs() {
 			for _, f := range best[n][:min(20, len(best[n]))] {
 				if worth(f.count, n) <= most || !free(f.first.line, f.first.from, n) {
 					continue
+				}
+				if ctx.Err() != nil {
+					return ctx.Err()
 				}
 				m := &motif{line: f.first.line, from: f.first.from, length: n}
 				want := key(all[lineOf[m.line]].moves[m.from : m.from+n-1])
@@ -451,6 +458,7 @@ func (a *analyzer) findMotifs() {
 	for _, m := range a.motifs {
 		a.tellMotif(m)
 	}
+	return nil
 }
 
 // worth prefers long ideas to short ones that cover as many notes.

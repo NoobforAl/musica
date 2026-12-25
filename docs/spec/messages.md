@@ -214,6 +214,10 @@ These are about taste. They are off until [muse.toml](../design/06-linter-playab
 
 To accept one, write `allow P201 "two players"` before the measure. To change a rule for a whole project, use [muse.toml](../design/06-linter-playability.md#controlling-the-linter).
 
+## How the music is built
+
+`muse check --deep` gives notes with codes from M101 to M601. They are not mistakes. The page about the [deep check](../deep-check.md#all-findings) lists them.
+
 ## Tested
 
 All examples in `mistakes.toml` give exactly the message shown, on the right line, and no other message. `go test ./internal/sema` checks this. Similar mistakes share a code: E109 is "something is missing here" and E110 is "this does not belong here".

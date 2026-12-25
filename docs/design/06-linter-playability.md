@@ -116,6 +116,8 @@ frets = 4
 breath = 10         # seconds
 ```
 
+`[deep]` belongs to the [deep check](../deep-check.md#styles).
+
 Everything is optional. A severity is `"error"`, `"warning"` or `"off"`. For one run, `muse lint --profile beginner` is quicker, and `muse lint --json` writes each warning as one line for other programs.
 
 In source, `allow P201 "played by two guitarists"` silences a rule for the next measure. The reason is required.

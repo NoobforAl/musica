@@ -8,6 +8,7 @@ flowchart LR
   SYN --> SEM["Semantic analysis<br/>names, types, bars"]
   SEM --> IR["Music IR<br/>symbolic, immutable"]
   IR --> LINT["Linter and<br/>playability"]
+  IR --> DEEP["Deep check"]
   IR --> XML["MusicXML"] --> VER["Verovio: SVG"]
   IR --> PERF["Performer"]
   PERF --> PLAN["Performance Plan<br/>flat, absolute time"]
@@ -28,6 +29,7 @@ Everything is Go except `muse-engine` and `muse-plugin-host`. The engine starts 
 | Checker | Names to typed tree | Types, bar lengths, instrument capabilities |
 | Builder | Typed tree to Music IR | Shares repeated content |
 | Linter | Music IR to diagnostics | Never changes the IR |
+| Deep check | Music IR to findings and ratings | `internal/analysis`. Runs only when asked, and never changes the IR |
 | Performer | Music IR to Performance Plan | Applies tempo, dynamics, articulation, arrangement |
 
 Errors accumulate. One mistake must not hide the next.

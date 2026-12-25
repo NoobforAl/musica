@@ -124,6 +124,9 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-25 | Values with a name say their kind first: `rhythm tap = 1 1 1 1`. There are five kinds: `note`, `notes`, `chord`, `rhythm`, `number`. They never change | The owner's wish. Whoever reads the line knows what it is. `:=` was proposed, but `=` is a sign that everyone knows |
 | 2026-12-25 | A value can say who it is for: `notes riff for Guitar = …` | The owner's wish. Some notes and rhythms make sense for one instrument only |
 | 2026-12-25 | `use "folder"` brings every file of a folder, each behind its own name. `use Motif from "file"` brings single names | Short for whoever writes, and a reader still sees where a name comes from |
+| 2026-12-25 | The deep check gives six ratings and no total. They say how usual the music is for a style, never how good | The owner's wish. A single number for beauty would be false |
+| 2026-12-25 | A measurement counts only if it tells real scores from spoiled ones. The results are published, also the bad ones | Otherwise a number only looks exact |
+| 2026-12-25 | The deep check is written in Go, in one package, and reads the music model without changing it | It needs no sound, and the same piece must always give the same result |
 | 2026-12-25 | Tablature is written only when asked for, and import skips it | It shows the same notes a second time |
 
 ## Decisions the project owner must make

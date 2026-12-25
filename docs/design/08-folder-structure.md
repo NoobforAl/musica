@@ -31,6 +31,7 @@ MuseLang/
 │   ├── perform/                  Music IR to Performance Plan
 │   ├── plan/                     plan types and encoding
 │   ├── engine/                   starts and talks to muse-engine
+│   ├── analysis/                 deep check: how the music is built
 │   ├── lint/                     rule runner, theory and arrangement rules
 │   │   └── playability/          the search for a fingering: strings, hands, speed
 │   ├── export/

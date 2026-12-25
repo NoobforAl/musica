@@ -14,7 +14,7 @@ func TestFind(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range []struct{ text, problem string }{
-		{"[project]\nname = \"evening\"\nauthors = [\"A\", \"B\"]\nlicense = \"CC-BY-4.0\"\n[lint.severity]\nP201 = \"error\"\n", ""},
+		{"[project]\nname = \"evening\"\nauthors = [\"A\", \"B\"]\nlicense = \"CC-BY-4.0\"\n[lint.severity]\nP201 = \"error\"\nM101 = \"off\"\n[deep]\nstyle = \"jazz\"\n[deep.weights]\nharmony.dissonance = 0.5\n", ""},
 		{"", ""},
 		{"[project]\nlicence = \"x\"\n", `does not know "project.licence". Did you mean license?`},
 		{"[lint.severity]\nP999 = \"error\"\n", "line 2: There is no rule P999"},
@@ -27,6 +27,11 @@ func TestFind(t *testing.T) {
 		{"[packages]\n'a/b' = { version = '1.0.0', folder = 'C:/b' }\n", "line 2: The folder of a/b must be counted from this file."},
 		{"[packages]\n'a/b' = { version = '1.0.0', folder = '//server/b' }\n", "line 2: The folder"},
 		{"[packages]\n'a/b' = { version = '1.0.0', form = 'x' }\n", "Did you mean from?"},
+		{"[deep]\nstyle = 'polka'\n", `line 2: There is no style "polka". The style can be baroque`},
+		{"[deep.weights]\nharmony.disonance = 1\n", "line 2: There is no measurement harmony.disonance. Did you mean harmony.dissonance?"},
+		{"[deep.weights]\nharmony.key = 11\n", "line 2: This weight is not possible."},
+		{"[deep.weights]\nharmony.key = nan\n", "line 2: This weight is not possible."},
+		{"[deep.weights]\nharmony.key = -1\n", "line 2: This weight is not possible."},
 		{"lint.limits.piano = 99\n", "line 1: A limit here is not possible."},
 	} {
 		if err := os.WriteFile(filepath.Join(top, Name), []byte(c.text), 0o644); err != nil {
@@ -44,6 +49,9 @@ func TestFind(t *testing.T) {
 		}
 		if c.text == "" {
 			continue
+		}
+		if o := p.Judging(); o.Style != "jazz" || o.Weights["harmony.dissonance"] != 0.5 {
+			t.Error(o)
 		}
 		if got := strings.Join(p.Credits([]string{"words: C"}), "; "); got != "words: C; composer: A, B; license: CC-BY-4.0" {
 			t.Error(got)

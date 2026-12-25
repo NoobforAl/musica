@@ -146,7 +146,7 @@ func mixed(s *score, way int, seed uint64) *score {
 		}
 		out.lines = append(out.lines, &x)
 	}
-	out.divide()
+	_ = out.divide(context.Background())
 	out.cast()
 	return out
 }

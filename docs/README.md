@@ -75,6 +75,7 @@ Solid arrows are required; dotted arrows cover part of the phase. Phases 1 to 4 
 | [03 Language](design/03-language.md) | Syntax, meaning and examples |
 | [04 Architecture](design/04-architecture.md) | Compiler, IR, time and audio engine |
 | [05 Instruments and packages](design/05-instruments-packages.md) | Instrument model, assets, registry |
+| [Deep check](deep-check.md) | How Muse judges harmony, melody, rhythm, structure, tension and coherence, and how well it works |
 | [06 Linter and playability](design/06-linter-playability.md) | Rules, certainty, algorithms |
 | [07 Decisions](design/07-decisions.md) | The 14 critical questions and 15 more |
 | [08 Folder structure](design/08-folder-structure.md) | Repository and user project layout |

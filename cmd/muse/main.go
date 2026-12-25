@@ -32,7 +32,9 @@ const usage = `Muse: a language for composing music.
 Usage:
   muse init [folder]    Start a new piece: writes song.muse and muse.toml
   muse check [files]    Look for mistakes.
-                        --json writes each one on a line for other programs
+                        --json writes each one on a line for other programs;
+                        --deep also judges how the music is built: harmony, melody,
+                        rhythm, structure, tension and coherence
   muse fmt [files]      Tidy the layout of the files
   muse view [file]      Show a piece by measure or by part
   muse lint [files]     Warn about music that people cannot play.
@@ -69,6 +71,11 @@ For view, and for fmt to write the file that way:
   --by part             Each player's music in one place
   --by measure          Everyone together, measure by measure
   --only alto,tenor     Show only these players (view only)
+
+For check --deep:
+  --style jazz          Judge it as general, classical, baroque, romantic, jazz,
+                        contemporary, minimalist or experimental music
+  --verbose             Show every measurement, and the tension of each measure
 
 For play, render and loudness:
   --from "bar 12"       Start at this measure
@@ -151,10 +158,18 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "init":
 		return initialize(rest, stdout, stderr)
 	case "check":
-		machine := slices.Contains(rest, "--json")
-		rest = slices.DeleteFunc(slices.Clone(rest), func(s string) bool { return s == "--json" })
-		code := each(rest, stdout, stderr, func(name string, stdout, stderr io.Writer) bool { return check(name, machine, stdout, stderr) })
-		return max(code, checkSettings(rest, machine, stdout, stderr))
+		o, err := readCheckOptions(rest)
+		if err != nil {
+			fmt.Fprintln(stderr, "muse:", err)
+			return 2
+		}
+		code := each(o.files, stdout, stderr, func(name string, stdout, stderr io.Writer) bool {
+			if o.deep {
+				return checkDeep(name, o, stdout, stderr)
+			}
+			return check(name, o.machine, stdout, stderr)
+		})
+		return max(code, checkSettings(o.files, o.machine, stdout, stderr))
 	case "lint":
 		return lintFiles(rest, stdout, stderr)
 	case "explain":

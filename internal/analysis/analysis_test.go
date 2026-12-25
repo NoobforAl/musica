@@ -231,6 +231,9 @@ func TestInstruments(t *testing.T) {
 	pair := func(a, b string, more string) string {
 		return piece("use "+a+" as aa\nuse "+b+" as bb", "    measure 1 { aa. G4 E4 F4 G4 each quarter\n bb. C4 A3 "+more+" each quarter }\n")
 	}
+	octaves := func(a, b string) string {
+		return piece("use "+a+" as aa\nuse "+b+" as bb", "    measure 1 { aa. C5 D5 G4 A4 each quarter\n bb. C4 D4 B3 C4 each quarter }\n")
+	}
 	for _, c := range []struct {
 		text, style string
 		want        bool
@@ -238,6 +241,9 @@ func TestInstruments(t *testing.T) {
 		{pair("Soprano", "Alto", "Bb3 E4"), "classical", true},
 		{pair("Soprano", "Alto", "Bb3 E4"), "general", false},
 		{pair("Guitar", "Guitar", "Bb3 E4"), "classical", false},
+		{pair("Soprano", "Violin", "Bb3 E4"), "classical", true},
+		{octaves("Soprano", "Alto"), "classical", true},
+		{octaves("Soprano", "Violin"), "classical", false}, // it plays along
 	} {
 		if r := judged(t, c.style, c.text); (find(r, "M103") != nil) != c.want {
 			t.Error(c.style, c.text, codes(r))
@@ -411,6 +417,30 @@ func TestNotEnough(t *testing.T) {
 	}
 }
 
+// Long notes sound in every slice of the short ones, so their product has a limit.
+func TestTooManyAtOnce(t *testing.T) {
+	var text strings.Builder
+	low := strings.Fields("C D E F G A B")
+	const players = 60
+	for i := range players {
+		fmt.Fprintf(&text, "use Organ as o%d\n", i)
+	}
+	text.WriteString("use Violin as vi\ncomposition Large {\n    meter 4/4\n")
+	const measures = 400
+	for m := range measures {
+		fmt.Fprintf(&text, "    measure %d {\n        vi. { %s } whole\n", m+1, strings.Repeat("C5 D5 E5 F5 ", 16))
+		for i := range players {
+			fmt.Fprintf(&text, "        o%d. chord %s2 %s3 %s4 %s5 whole\n", i, low[i%7], low[i%7], low[i%7], low[i%7])
+		}
+		text.WriteString("    }\n")
+	}
+	text.WriteString("}\n")
+	p := compile(t, "large.muse", text.String()).Pieces[0]
+	if _, err := Piece(context.Background(), p, Options{}); !errors.Is(err, ErrLarge) {
+		t.Error(err)
+	}
+}
+
 // The same piece always gives the same bytes, and stays as it was.
 func TestSameEveryTime(t *testing.T) {
 	for name, p := range examples(t) {
@@ -504,6 +534,21 @@ func BenchmarkPiece(b *testing.B) {
 				}
 			}
 		})
+	}
+}
+
+// Music that repeats all the time has the most groups of notes to compare.
+func BenchmarkRepeats(b *testing.B) {
+	var text strings.Builder
+	text.WriteString("use Violin as vi\ncomposition Long {\n    meter 4/4\n")
+	for i := range 100_000 / 16 {
+		fmt.Fprintf(&text, "    measure %d { vi. C5 D5 E5 G5 F5 E5 D5 B4 C5 E5 D5 F5 E5 G5 F5 D5 each sixteenth }\n", i+1)
+	}
+	p := compile(b, "long.muse", text.String()+"}\n").Pieces[0]
+	for b.Loop() {
+		if _, err := Piece(context.Background(), p, Options{}); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 

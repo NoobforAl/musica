@@ -6,9 +6,11 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"muselang/docs"
+	"muselang/internal/analysis"
 	"muselang/internal/diag"
 	"muselang/internal/lint"
 	"muselang/internal/project"
@@ -123,6 +125,10 @@ func explain(args []string, stdout, stderr io.Writer) int {
 		for _, r := range lint.Rules {
 			fmt.Fprintf(stdout, "  %s  %s\n", r.Code, r.Title)
 		}
+		fmt.Fprint(stdout, "\nMuse tells about these with muse check --deep:\n\n")
+		for _, r := range analysis.Rules {
+			fmt.Fprintf(stdout, "  %s  %s\n", r.Code, r.Title)
+		}
 		fmt.Fprint(stdout, "\nMistakes that stop the music, such as:\n\n")
 		for _, m := range docs.Codes() {
 			if strings.HasPrefix(m[0], "E") {
@@ -133,7 +139,7 @@ func explain(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	code := strings.ToUpper(args[0])
-	for _, r := range lint.Rules {
+	for _, r := range slices.Concat(lint.Rules, analysis.Rules) {
 		if r.Code == code {
 			fmt.Fprintf(stdout, "%s: %s\n\n%s\n\nExample: %s.\n\nTo accept it in one measure, write this before the measure:\n  allow %s \"the reason\"\n\nTo change it for a whole project, write in muse.toml:\n  [lint.severity]\n  %s = \"off\"     # or \"warning\", or \"error\"\n",
 				r.Code, r.Title, r.About, r.Example, r.Code, r.Code)
