@@ -1,0 +1,139 @@
+// A joke for one piano: the note E does not want to stop.
+// It begins as a polite waltz, loses its patience, runs away, and is tired in the end.
+use Piano as pf { volume 30% }    // leaves room for the loud end
+
+// The left hand of the waltz: one low note, then two short chords.
+pattern Waltz(low, middle, high) {
+    low quarter  chord middle high quarter staccato  chord middle high quarter staccato
+}
+
+// The left hand of the gallop: low, chord, low, chord.
+pattern Gallop(low, other, middle, high) {
+    low eighth  chord middle high eighth staccato  other eighth  chord middle high eighth staccato
+}
+
+// E jumps between two octaves, and one other note tries to get in.
+pattern Jump(guest) {
+    E5 E6 E5 E6  guest E6 E5 E6  each sixteenth
+}
+
+composition "The Stubborn E" {
+    key A minor
+
+    section Polite {
+        tempo 132
+        meter 3/4
+        measure 1 {
+            mp pf. E5 x3 each quarter staccato
+            also pf. Waltz(A2, C4, E4)
+        }
+        measure 2 {
+            pf. E5 quarter  G5 F5 each eighth legato  E5 quarter staccato
+            also pf. Waltz(C3, G3, C4)
+        }
+        measure 3 {
+            pf. E5 x3 each quarter staccato
+            also pf. Waltz(F2, A3, C4)
+        }
+        measure 4 {
+            pf. E5 quarter  D5 B4 each eighth legato  E5 quarter staccato
+            also pf. Waltz(G#2, B3, D4)
+        }
+        measure 5 {
+            pf. E5 x3 each quarter staccato
+            also pf. Waltz(A2, C4, E4)
+        }
+        measure 6 {
+            pf. E5 quarter  C6 B5 each eighth legato  A5 quarter staccato
+            also pf. Waltz(D3, A3, F4)
+        }
+        measure 7 {
+            pf. G#5 A5 B5 G#5 each eighth legato  E5 quarter accent
+            also pf. Waltz(E2, G#3, D4)
+        }
+        measure 8 {
+            pf. A5 half  E5 quarter staccato
+            also pf. Waltz(A2, C4, E4)
+        }
+    }
+
+    // The bass walks down step by step. E does not notice.
+    section Impatient {
+        tempo 168
+        measure 9 {
+            mf cresc pf. E5 x6 each eighth staccato
+            also pf. Waltz(A2, C4, E4)
+        }
+        measure 10 {
+            pf. E5 E5 F5 E5 D#5 E5 each eighth staccato
+            also pf. Waltz(G#2, B3, D4)
+        }
+        measure 11 {
+            pf. E5 x6 each eighth staccato
+            also pf. Waltz(G2, A3, C4)
+        }
+        measure 12 {
+            pf. E5 E5 G5 E5 F#5 E5 each eighth staccato
+            also pf. Waltz(F#2, A3, C4)
+        }
+        measure 13 {
+            f pf. E5 A5 E5 C6 E5 A5 each eighth
+            also pf. Waltz(F2, A3, C4)
+        }
+        measure 14 {
+            pf. E5 G#5 E5 B5 E5 D6 each eighth
+            also pf. Waltz(E2, G#3, D4)
+        }
+    }
+
+    section "Running away" {
+        tempo 138
+        meter 2/4
+        measure 15 {
+            f pf. Jump(C6)
+            also pf. Gallop(A2, E2, C4, E4)
+        }
+        measure 16 {
+            pf. Jump(B5)
+            also pf. Gallop(G2, D3, B3, D4)
+        }
+        measure 17 {
+            pf. Jump(A5)
+            also pf. Gallop(F2, C3, A3, C4)
+        }
+        measure 18 {
+            pf. Jump(G#5)
+            also pf. Gallop(E2, B2, G#3, D4)
+        }
+        measure 19 {
+            cresc pf. Jump(C6)
+            also pf. Gallop(A2, E2, C4, E4)
+        }
+        measure 20 {
+            pf. Jump(D6)
+            also pf. Gallop(Bb2, F2, Bb3, D4)
+        }
+        measure 21 {
+            pf. E6 D6 C6 B5  A5 G#5 F5 E5  each sixteenth
+            also pf. Gallop(D3, F2, A3, D4)
+        }
+        measure 22 {
+            ff pf. chord E5 G#5 E6 x4 each eighth accent
+            also pf. chord E2 E3 x4 each eighth accent
+        }
+    }
+
+    // Everybody shouts, then nobody. One last E, very high and very small.
+    section "Tired" {
+        tempo 96
+        measure 23 {
+            ff pf. chord E5 A5 C6 E6 quarter accent  rest quarter
+            also pf. chord A1 A2 quarter accent  rest quarter
+        }
+        measure 24 { pf. rest half }
+        measure 25 {
+            p dim pf. E5 quarter staccato  E5 quarter staccato
+        }
+        measure 26 { pp pf. E7 quarter staccato  rest quarter }
+    }
+}

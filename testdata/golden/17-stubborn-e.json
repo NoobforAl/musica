@@ -1,0 +1,4056 @@
+{
+ "pieces": [
+  {
+   "name": "The Stubborn E",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 2,
+      "start": "3/4",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 3,
+      "start": "3/2",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 4,
+      "start": "9/4",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 5,
+      "start": "3",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 6,
+      "start": "15/4",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 7,
+      "start": "9/2",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 8,
+      "start": "21/4",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 9,
+      "start": "6",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 10,
+      "start": "27/4",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 11,
+      "start": "15/2",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 12,
+      "start": "33/4",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 13,
+      "start": "9",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 14,
+      "start": "39/4",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 15,
+      "start": "21/2",
+      "length": "1/2",
+      "meter": "2/4"
+     },
+     {
+      "number": 16,
+      "start": "11",
+      "length": "1/2",
+      "meter": "2/4"
+     },
+     {
+      "number": 17,
+      "start": "23/2",
+      "length": "1/2",
+      "meter": "2/4"
+     },
+     {
+      "number": 18,
+      "start": "12",
+      "length": "1/2",
+      "meter": "2/4"
+     },
+     {
+      "number": 19,
+      "start": "25/2",
+      "length": "1/2",
+      "meter": "2/4"
+     },
+     {
+      "number": 20,
+      "start": "13",
+      "length": "1/2",
+      "meter": "2/4"
+     },
+     {
+      "number": 21,
+      "start": "27/2",
+      "length": "1/2",
+      "meter": "2/4"
+     },
+     {
+      "number": 22,
+      "start": "14",
+      "length": "1/2",
+      "meter": "2/4"
+     },
+     {
+      "number": 23,
+      "start": "29/2",
+      "length": "1/2",
+      "meter": "2/4"
+     },
+     {
+      "number": 24,
+      "start": "15",
+      "length": "1/2",
+      "meter": "2/4"
+     },
+     {
+      "number": 25,
+      "start": "31/2",
+      "length": "1/2",
+      "meter": "2/4"
+     },
+     {
+      "number": 26,
+      "start": "16",
+      "length": "1/2",
+      "meter": "2/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "132",
+      "to": "132",
+      "length": "0"
+     },
+     {
+      "at": "6",
+      "from": "168",
+      "to": "168",
+      "length": "0"
+     },
+     {
+      "at": "21/2",
+      "from": "138",
+      "to": "138",
+      "length": "0"
+     },
+     {
+      "at": "29/2",
+      "from": "96",
+      "to": "96",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "A minor"
+     }
+    ],
+    "sections": [
+     {
+      "name": "Polite",
+      "from": 0,
+      "to": 8
+     },
+     {
+      "name": "Impatient",
+      "from": 8,
+      "to": 14
+     },
+     {
+      "name": "Running away",
+      "from": 14,
+      "to": 22
+     },
+     {
+      "name": "Tired",
+      "from": 22,
+      "to": 26
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 8
+     },
+     {
+      "from": 8,
+      "to": 14
+     },
+     {
+      "from": 14,
+      "to": 22
+     },
+     {
+      "from": 22,
+      "to": 26
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "pf",
+     "instrument": "Piano",
+     "volume": "30"
+    }
+   ],
+   "cells": [
+    {
+     "player": "pf",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mp"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 27
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=A2",
+          "middle=C4",
+          "high=E4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 28
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "pf",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 31
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=C3",
+          "middle=G3",
+          "high=C4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C3"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G3",
+               "C4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G3",
+               "C4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 32
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3/4"
+    },
+    {
+     "player": "pf",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 35
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=F2",
+          "middle=A3",
+          "high=C4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "C4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "C4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 36
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3/2"
+    },
+    {
+     "player": "pf",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 39
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=G#2",
+          "middle=B3",
+          "high=D4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "B3",
+               "D4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "B3",
+               "D4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 40
+         }
+        }
+       ]
+      }
+     ],
+     "start": "9/4"
+    },
+    {
+     "player": "pf",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 43
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 43
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 43
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=A2",
+          "middle=C4",
+          "high=E4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 44
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "pf",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 47
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C6"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 47
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 47
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 47
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=D3",
+          "middle=A3",
+          "high=F4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "D3"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "F4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "F4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 48
+         }
+        }
+       ]
+      }
+     ],
+     "start": "15/4"
+    },
+    {
+     "player": "pf",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 51
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 51
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 51
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 51
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 51
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=E2",
+          "middle=G#3",
+          "high=D4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3",
+               "D4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3",
+               "D4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 52
+         }
+        }
+       ]
+      }
+     ],
+     "start": "9/2"
+    },
+    {
+     "player": "pf",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 55
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 55
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=A2",
+          "middle=C4",
+          "high=E4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 56
+         }
+        }
+       ]
+      }
+     ],
+     "start": "21/4"
+    },
+    {
+     "player": "pf",
+     "measure": 8,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mf"
+        },
+        {
+         "kind": "dynamic",
+         "word": "cresc"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 64
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 64
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=A2",
+          "middle=C4",
+          "high=E4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 65
+         }
+        }
+       ]
+      }
+     ],
+     "start": "6"
+    },
+    {
+     "player": "pf",
+     "measure": 9,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D#5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 68
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=G#2",
+          "middle=B3",
+          "high=D4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "B3",
+               "D4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "B3",
+               "D4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 69
+         }
+        }
+       ]
+      }
+     ],
+     "start": "27/4"
+    },
+    {
+     "player": "pf",
+     "measure": 10,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 72
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 72
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=G2",
+          "middle=A3",
+          "high=C4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "C4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "C4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 73
+         }
+        }
+       ]
+      }
+     ],
+     "start": "15/2"
+    },
+    {
+     "player": "pf",
+     "measure": 11,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 76
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 76
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=F#2",
+          "middle=A3",
+          "high=C4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F#2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "C4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "C4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 77
+         }
+        }
+       ]
+      }
+     ],
+     "start": "33/4"
+    },
+    {
+     "player": "pf",
+     "measure": 12,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "f"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C6"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 80
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 80
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=F2",
+          "middle=A3",
+          "high=C4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "C4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "C4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 81
+         }
+        }
+       ]
+      }
+     ],
+     "start": "9"
+    },
+    {
+     "player": "pf",
+     "measure": 13,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 84
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D6"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 84
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Waltz",
+         "args": [
+          "low=E2",
+          "middle=G#3",
+          "high=D4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/4",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3",
+               "D4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3",
+               "D4"
+              ],
+              "length": "1/4",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 85
+         }
+        }
+       ]
+      }
+     ],
+     "start": "39/4"
+    },
+    {
+     "player": "pf",
+     "measure": 14,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "f"
+        },
+        {
+         "kind": "instance",
+         "pattern": "Jump",
+         "args": [
+          "guest=C6"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 93
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Gallop",
+         "args": [
+          "low=A2",
+          "other=E2",
+          "middle=C4",
+          "high=E4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 94
+         }
+        }
+       ]
+      }
+     ],
+     "start": "21/2"
+    },
+    {
+     "player": "pf",
+     "measure": 15,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Jump",
+         "args": [
+          "guest=B5"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "B5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 97
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Gallop",
+         "args": [
+          "low=G2",
+          "other=D3",
+          "middle=B3",
+          "high=D4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "B3",
+               "D4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "B3",
+               "D4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 98
+         }
+        }
+       ]
+      }
+     ],
+     "start": "11"
+    },
+    {
+     "player": "pf",
+     "measure": 16,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Jump",
+         "args": [
+          "guest=A5"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 101
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Gallop",
+         "args": [
+          "low=F2",
+          "other=C3",
+          "middle=A3",
+          "high=C4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "C4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "C4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 102
+         }
+        }
+       ]
+      }
+     ],
+     "start": "23/2"
+    },
+    {
+     "player": "pf",
+     "measure": 17,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Jump",
+         "args": [
+          "guest=G#5"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 105
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Gallop",
+         "args": [
+          "low=E2",
+          "other=B2",
+          "middle=G#3",
+          "high=D4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3",
+               "D4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "B2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3",
+               "D4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 106
+         }
+        }
+       ]
+      }
+     ],
+     "start": "12"
+    },
+    {
+     "player": "pf",
+     "measure": 18,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "cresc"
+        },
+        {
+         "kind": "instance",
+         "pattern": "Jump",
+         "args": [
+          "guest=C6"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 109
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Gallop",
+         "args": [
+          "low=A2",
+          "other=E2",
+          "middle=C4",
+          "high=E4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C4",
+               "E4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 110
+         }
+        }
+       ]
+      }
+     ],
+     "start": "25/2"
+    },
+    {
+     "player": "pf",
+     "measure": 19,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Jump",
+         "args": [
+          "guest=D6"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E5"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E6"
+              ],
+              "length": "1/16",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 17
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 113
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Gallop",
+         "args": [
+          "low=Bb2",
+          "other=F2",
+          "middle=Bb3",
+          "high=D4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "Bb2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "Bb3",
+               "D4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "Bb3",
+               "D4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 114
+         }
+        }
+       ]
+      }
+     ],
+     "start": "13"
+    },
+    {
+     "player": "pf",
+     "measure": 20,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E6"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 117
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D6"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 117
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C6"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 117
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 117
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 117
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 117
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 117
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 117
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Gallop",
+         "args": [
+          "low=D3",
+          "other=F2",
+          "middle=A3",
+          "high=D4"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "D3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "D4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3",
+               "D4"
+              ],
+              "length": "1/8",
+              "marks": [
+               "staccato"
+              ],
+              "origin": {
+               "file": "examples/17-stubborn-e.muse",
+               "line": 12
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 118
+         }
+        }
+       ]
+      }
+     ],
+     "start": "27/2"
+    },
+    {
+     "player": "pf",
+     "measure": 21,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "ff"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5",
+          "G#5",
+          "E6"
+         ],
+         "length": "1/8",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 121
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5",
+          "G#5",
+          "E6"
+         ],
+         "length": "1/8",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 121
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5",
+          "G#5",
+          "E6"
+         ],
+         "length": "1/8",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 121
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5",
+          "G#5",
+          "E6"
+         ],
+         "length": "1/8",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 121
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E2",
+          "E3"
+         ],
+         "length": "1/8",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 122
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E2",
+          "E3"
+         ],
+         "length": "1/8",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 122
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E2",
+          "E3"
+         ],
+         "length": "1/8",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 122
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E2",
+          "E3"
+         ],
+         "length": "1/8",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 122
+         }
+        }
+       ]
+      }
+     ],
+     "start": "14"
+    },
+    {
+     "player": "pf",
+     "measure": 22,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "ff"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5",
+          "A5",
+          "C6",
+          "E6"
+         ],
+         "length": "1/4",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 130
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A1",
+          "A2"
+         ],
+         "length": "1/4",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 131
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        }
+       ]
+      }
+     ],
+     "start": "29/2"
+    },
+    {
+     "player": "pf",
+     "measure": 23,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "rest",
+         "length": "1/2"
+        }
+       ]
+      }
+     ],
+     "start": "15"
+    },
+    {
+     "player": "pf",
+     "measure": 24,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "dynamic",
+         "word": "dim"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 135
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 135
+         }
+        }
+       ]
+      }
+     ],
+     "start": "31/2"
+    },
+    {
+     "player": "pf",
+     "measure": 25,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "pp"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E7"
+         ],
+         "length": "1/4",
+         "marks": [
+          "staccato"
+         ],
+         "origin": {
+          "file": "examples/17-stubborn-e.muse",
+          "line": 137
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        }
+       ]
+      }
+     ],
+     "start": "16"
+    }
+   ],
+   "loudness": [
+    {
+     "word": "mp",
+     "player": "pf",
+     "from": "0",
+     "to": "6",
+     "narrow": 4
+    },
+    {
+     "word": "mf",
+     "player": "pf",
+     "from": "6",
+     "to": "21/2",
+     "narrow": 4
+    },
+    {
+     "word": "cresc",
+     "player": "pf",
+     "from": "6",
+     "to": "9",
+     "narrow": 4
+    },
+    {
+     "word": "f",
+     "player": "pf",
+     "from": "9",
+     "to": "21/2",
+     "narrow": 4
+    },
+    {
+     "word": "f",
+     "player": "pf",
+     "from": "21/2",
+     "to": "29/2",
+     "narrow": 4
+    },
+    {
+     "word": "cresc",
+     "player": "pf",
+     "from": "25/2",
+     "to": "14",
+     "narrow": 4
+    },
+    {
+     "word": "ff",
+     "player": "pf",
+     "from": "14",
+     "to": "29/2",
+     "narrow": 4
+    },
+    {
+     "word": "ff",
+     "player": "pf",
+     "from": "29/2",
+     "to": "33/2",
+     "narrow": 4
+    },
+    {
+     "word": "p",
+     "player": "pf",
+     "from": "31/2",
+     "to": "33/2",
+     "narrow": 4
+    },
+    {
+     "word": "dim",
+     "player": "pf",
+     "from": "31/2",
+     "to": "16",
+     "narrow": 4
+    },
+    {
+     "word": "pp",
+     "player": "pf",
+     "from": "16",
+     "to": "33/2",
+     "narrow": 4
+    }
+   ]
+  }
+ ]
+}
