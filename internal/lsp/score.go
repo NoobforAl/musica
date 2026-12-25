@@ -30,9 +30,9 @@ func (s *server) score(f *file, m *message) error {
 	if len(c.Music.Pieces) == 0 {
 		return refuse("There is no composition in this file, so there is no sheet music.")
 	}
-	o := engrave.Options{Options: musicxml.Options{Places: c.File.Source.Name}, Narrow: true, Hand: p.Hand}
+	o := engrave.Options{Options: musicxml.Options{Places: c.File.Source.Name}, Hand: p.Hand}
 	if p.Print {
-		o.Places, o.Sheets = "", true // the same lines as in the panel
+		o.Places = ""
 	}
 	var sheets []*engrave.Sheet
 	notes := []string{}

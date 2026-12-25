@@ -131,10 +131,10 @@ exports.run = async () => {
 					path.basename(uri.fsPath),
 					fs.readFileSync(uri.fsPath),
 				]);
-			// The lines are as long as in the panel, so each sheet holds one line of the full score.
+			// Two lines of the full score fit on a sheet.
 			for (const [view, count] of [
-				['hand', 8],
-				['score', 7],
+				['hand', 2],
+				['score', 2],
 			]) {
 				const names = Array.from({ length: count }, (_, i) => `page-${i + 1}.png`);
 				muse.panel.setView(view);
@@ -306,11 +306,10 @@ exports.run = async () => {
 			const editor = await open('03-patterns.muse');
 			const text = editor.document.getText();
 			await replace(editor, text.replace('measure', 'mesure'));
-			const [found] = await until(
-				'the mistake',
-				() => mistakes(editor).length > 0 && mistakes(editor)
+			// The mistake of the test before can still be there for a moment.
+			const found = await until('the mistake', () =>
+				mistakes(editor).find((m) => m.code === 'E105')
 			);
-			assert.equal(found.code, 'E105');
 			const actions = await vscode.commands.executeCommand(
 				'vscode.executeCodeActionProvider',
 				editor.document.uri,

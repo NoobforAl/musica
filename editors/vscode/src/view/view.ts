@@ -33,8 +33,8 @@ function resize(): void {
 	element('size').textContent = `${Math.round(100 * zoom)}%`;
 	for (const svg of picture.querySelectorAll<SVGSVGElement>(':scope > svg')) {
 		if (picture.classList.contains('score')) {
-			// As wide as the panel, but no wider than a sheet that is easy to read.
-			svg.style.width = `calc(min(100%, 1000px) * ${zoom})`;
+			// As wide as the panel, but no wider than a large sheet that is easy to read.
+			svg.style.width = `calc(min(100%, 1400px) * ${zoom})`;
 			continue;
 		}
 		svg.setAttribute('width', String(svg.viewBox.baseVal.width * zoom));
@@ -43,9 +43,54 @@ function resize(): void {
 }
 
 function zoomBy(factor: number): void {
+	const page = current;
 	zoom = Math.min(4, Math.max(0.2, zoom * factor));
 	remember();
 	resize();
+	turnTo(page);
+}
+
+/** The sheets of the music, and the one that is in front of the reader, from 0. */
+let sheets: SVGSVGElement[] = [];
+let current = 0;
+
+/** Gives every sheet the shape of A4 paper, also when the music ends earlier. */
+function layPages(): void {
+	sheets = [...picture.querySelectorAll<SVGSVGElement>(':scope > svg')];
+	if (!picture.classList.contains('score')) {
+		sheets = [];
+	}
+	for (const [i, svg] of sheets.entries()) {
+		const { width, height } = svg.viewBox.baseVal;
+		svg.setAttribute('preserveAspectRatio', 'xMidYMin meet');
+		svg.style.aspectRatio = `${width} / ${Math.max(height, (width * 297) / 210)}`;
+		svg.setAttribute('aria-label', `Page ${i + 1} of ${sheets.length}`);
+	}
+	element('pages').hidden = sheets.length < 2;
+	showPage();
+}
+
+const barHeight = () => document.querySelector('header')?.offsetHeight ?? 0;
+
+/** Finds the sheet that covers the middle of the panel, and shows its number. */
+function showPage(): void {
+	const middle = (barHeight() + window.innerHeight) / 2;
+	const at = sheets.findIndex((s) => s.getBoundingClientRect().bottom > middle);
+	current = at;
+	if (at < 0) {
+		current = Math.max(0, sheets.length - 1);
+	}
+	element('page').textContent = `${current + 1} / ${sheets.length}`;
+	(element('before') as HTMLButtonElement).disabled = current === 0;
+	(element('after') as HTMLButtonElement).disabled = current >= sheets.length - 1;
+}
+
+function turnTo(page: number, behavior: ScrollBehavior = 'instant'): void {
+	const sheet = sheets[page];
+	if (sheet) {
+		const top = window.scrollY + sheet.getBoundingClientRect().top - barHeight() - 12;
+		window.scrollTo({ top, behavior });
+	}
 }
 
 const fonts = new Set<string>();
@@ -311,6 +356,7 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 				showEmpty(data.note);
 			}
 			resize();
+			layPages();
 			markCursor();
 			break;
 		case 'score':
@@ -325,6 +371,7 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 			loadFonts();
 			findNotes();
 			resize();
+			layPages();
 			markProblems();
 			markCursor();
 			break;
@@ -404,6 +451,10 @@ element('mute').addEventListener('click', () => {
 	}
 	changeVolume();
 });
+element('before').addEventListener('click', () => turnTo(current - 1, 'smooth'));
+element('after').addEventListener('click', () => turnTo(current + 1, 'smooth'));
+window.addEventListener('scroll', showPage, { passive: true });
+window.addEventListener('resize', showPage);
 element('size').addEventListener('click', () => zoomBy(1 / zoom));
 window.addEventListener(
 	'wheel',

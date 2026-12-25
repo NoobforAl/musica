@@ -22,6 +22,8 @@ const icons = {
 	export: icon(
 		'<path d="M8 10V2.5M5 5.5l3-3 3 3M3 9.5v2A1.5 1.5 0 0 0 4.5 13h7a1.5 1.5 0 0 0 1.5-1.5v-2"/>'
 	),
+	before: icon('<path d="M9.5 4.5 6 8l3.5 3.5"/>'),
+	after: icon('<path d="M6.5 4.5 10 8l-3.5 3.5"/>'),
 	open: icon('<path d="m4.5 6.5 3.5 3.5 3.5-3.5"/>'),
 	notes: icon(
 		'<path d="M6 11.5V4l7-1.5V10"/><circle class="solid" cx="4.5" cy="11.5" r="1.6"/><circle class="solid" cx="11.5" cy="10" r="1.6"/>'
@@ -71,6 +73,11 @@ ${layout('paper', icons.paper, 'Paper', 'Only the paper')}
 </select>${icons.open}</label>
 <span class="space"></span>
 <button id="count" class="plain" aria-controls="problems" aria-expanded="false" hidden><i class="sign"></i><span></span>${icons.open}</button>
+<span id="pages" class="group zoom" role="group" aria-label="Pages" hidden>
+<button id="before" title="Page before" aria-label="Page before">${icons.before}</button>
+<span id="page" role="status" title="Page"></span>
+<button id="after" title="Next page" aria-label="Next page">${icons.after}</button>
+</span>
 <span class="group zoom" role="group" aria-label="Size">
 <button id="smaller" title="Smaller" aria-label="Smaller">${icons.smaller}</button>
 <button id="size" title="Back to 100%">100%</button>

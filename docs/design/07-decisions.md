@@ -117,6 +117,7 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-25 | `muse sounds remove unused` only looks in folders of Muse's own sources, and asks first | People may keep their own files beside them |
 | 2026-12-25 | Held notes repeat their steady part. The place is chosen by a tool, once, and stands in the catalogue | A note must not stop early, and playing needs no more work |
 | 2026-12-25 | Bass guitar from Karoryfer, and new recordings for electric guitar, banjo, ukulele and accordion | All CC0 or CC BY, with fixed versions. A banjo under GPL and a mandolin without a licence were left out |
+| 2026-12-25 | The panel shows whole A4 pages, the same as on paper, with buttons to turn them. Every line has two measures or more where that is possible | The owner's wish: like printed music. Muse tries up to five sizes and takes the best |
 
 ## Decisions the project owner must make
 

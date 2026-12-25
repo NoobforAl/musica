@@ -139,6 +139,20 @@ button.main:hover {
 	font-variant-numeric: tabular-nums;
 }
 
+#page {
+	align-self: center;
+	min-width: 42px;
+	text-align: center;
+	color: var(--quiet);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+button:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
 .choice {
 	position: relative;
 	display: inline-flex;
@@ -398,7 +412,7 @@ button.main:hover {
 #picture.score > svg {
 	display: block;
 	height: auto;
-	margin: 0 auto 18px;
+	margin: 0 auto 28px;
 	border-radius: 3px;
 	color: var(--ink);
 	fill: currentColor;

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/xml"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"regexp"
@@ -61,7 +62,7 @@ composition "Tom & <b>Jerry</b>" {
 // Each note keeps its place in the text, so that a click can find it.
 func TestDraw(t *testing.T) {
 	needVerovio(t)
-	s, err := Draw(context.Background(), piece(t, song), Options{Options: musicxml.Options{Places: "song.muse"}, Narrow: true})
+	s, err := Draw(context.Background(), piece(t, song), Options{Options: musicxml.Options{Places: "song.muse"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,5 +127,53 @@ func TestByHand(t *testing.T) {
 	// The font has no Persian letters, so they stay text.
 	if page := hand(strings.Replace(song, "Tom", "شب", 1)); !strings.Contains(page, "شب") {
 		t.Error("letters are missing")
+	}
+}
+
+// A page looks like a printed one: several measures on a line, and nothing is cut off.
+func TestPages(t *testing.T) {
+	needVerovio(t)
+	many := func(players, measures int, notes string) *ir.Piece {
+		var b strings.Builder
+		for i := range players {
+			fmt.Fprintf(&b, "use Violin as v%d\n", i+1)
+		}
+		b.WriteString("composition Many {\n")
+		for m := range measures {
+			fmt.Fprintf(&b, "    measure %d {\n", m+1)
+			for i := range players {
+				fmt.Fprintf(&b, "        v%d. %s\n", i+1, notes)
+			}
+			b.WriteString("    }\n")
+		}
+		return piece(t, b.String()+"}\n")
+	}
+	busy := strings.Repeat("C#5 D#5 E5 F#5 ", 8) + "each thirtysecond"
+	for _, c := range []struct {
+		name    string
+		p       *ir.Piece
+		sheets  bool // whole A4 pages
+		players int
+	}{
+		{"small", many(2, 30, "C5 D5 E5 F5"), true, 2},
+		{"busy", many(1, 12, busy), true, 1},
+		{"large", many(9, 20, "C5 D5 E5 F5"), true, 9},
+		{"too large for a sheet", many(30, 4, "C5 D5 E5 F5"), false, 30},
+	} {
+		s, err := Draw(context.Background(), c.p, Options{})
+		if err != nil {
+			t.Fatal(c.name, err)
+		}
+		if n := lonely(s.Pages); n > 0 {
+			t.Error(c.name, "has", n, "lines with one measure, or pages with one line")
+		}
+		for _, page := range s.Pages {
+			if tooHigh(page) == c.sheets {
+				t.Error(c.name, "has a page of", outer.FindString(page))
+			}
+		}
+	}
+	if n := lonely([]string{`class="system" class="measure"`}); n != 0 {
+		t.Error("a piece of one measure cannot have more on a line")
 	}
 }

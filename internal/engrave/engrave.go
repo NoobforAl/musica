@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -27,9 +28,7 @@ const limit = 2 * time.Minute
 // Options says how to draw.
 type Options struct {
 	musicxml.Options
-	Narrow bool // short lines, for a panel beside the text
-	Sheets bool // with Narrow: the same lines, but on sheets with the shape of A4
-	Hand   bool // as if someone wrote it on paper with a pen
+	Hand bool // as if someone wrote it on paper with a pen
 }
 
 // Score is a drawn piece.
@@ -94,22 +93,14 @@ func (s *Sheet) Draw(ctx context.Context) (*Score, error) {
 	default:
 		size = 1.5
 	}
-	width, height := 2100*size, 2970*size
-	if s.o.Narrow {
-		width, height = width*0.62, 60000
-		if s.o.Sheets {
-			height = width * 297 / 210
-		}
-	}
 	ctx, stop := context.WithTimeout(ctx, limit)
 	defer stop()
 	data := filepath.Join(filepath.Dir(program), "verovio-data")
 	args := []string{
 		"--resource-path", data,
 		"--input-from", "musicxml", "--all-pages", "--xml-id-seed", "1",
-		"--page-width", strconv.Itoa(int(width)), "--page-height", strconv.Itoa(int(height)),
-		"--adjust-page-height", "--footer", "none", "--svg-view-box", "--svg-remove-xlink", "--svg-format-raw",
-		"--log-level", "error", "--outfile", filepath.Join(folder, "page.svg"),
+		"--breaks-no-widow", "--footer", "none", "--svg-view-box", "--svg-remove-xlink", "--svg-format-raw",
+		"--log-level", "error",
 	}
 	if s.Hand {
 		fonts := filepath.Join(data, "hand")
@@ -119,7 +110,87 @@ func (s *Sheet) Draw(ctx context.Context) (*Score, error) {
 			args = append(args, "--svg-text-as-paths")
 		}
 	}
-	cmd := exec.CommandContext(ctx, program, append(args, in)...)
+	// Real scores have several measures on a line and more than one line on a page. If these do
+	// not fit, the music is drawn smaller, and the best of a few tries is taken.
+	draw := func(size float64, height string) ([]string, error) {
+		out, err := os.MkdirTemp(folder, "pages-")
+		if err != nil {
+			return nil, err
+		}
+		return run(ctx, program, slices.Concat(args, []string{
+			"--page-width", strconv.Itoa(int(2100 * size)), "--page-height", strconv.Itoa(int(2970 * size)),
+			height, "--outfile", filepath.Join(out, "page.svg"), in,
+		}), out)
+	}
+	var pages []string
+	best, chosen := -1, size
+	for range 5 {
+		drawn, err := draw(size, "--adjust-page-height")
+		if err != nil {
+			return nil, err
+		}
+		if n := lonely(drawn); best < 0 || n < best {
+			pages, best, chosen = drawn, n, size
+		}
+		if size *= 1.12; best == 0 || size > smallest {
+			break
+		}
+	}
+	// Then the lines are spread over the whole page. Verovio cannot do this and make a page
+	// higher, so pages with more players than fit on a sheet stay as they are.
+	if !slices.ContainsFunc(pages, tooHigh) {
+		if pages, err = draw(chosen, "--justify-vertically"); err != nil {
+			return nil, err
+		}
+	}
+	for _, page := range pages {
+		if s.Hand {
+			page = byHand(page)
+		}
+		s.Pages = append(s.Pages, page)
+	}
+	return &s.Score, nil
+}
+
+// smallest is how many times smaller than normal the music may become. A staff is then 4.2 mm
+// high, as in small printed scores.
+const smallest = 1.7
+
+// tooHigh reports whether a page is higher than A4.
+func tooHigh(page string) bool {
+	m := outer.FindStringSubmatch(page)
+	if m == nil {
+		return false
+	}
+	width, _ := strconv.Atoi(m[1])
+	height, _ := strconv.Atoi(m[2])
+	return height*210 > width*297+width
+}
+
+// lonely counts lines with only one measure, and full pages with only one line.
+func lonely(pages []string) (n int) {
+	measures := 0
+	for i, page := range pages {
+		lines := strings.Split(page, `class="system"`)[1:]
+		if len(lines) == 1 && i < len(pages)-1 {
+			n++
+		}
+		for _, line := range lines {
+			in := strings.Count(line, `class="measure"`)
+			if measures += in; in == 1 {
+				n++
+			}
+		}
+	}
+	if measures == 1 {
+		return 0
+	}
+	return n
+}
+
+// run draws once and returns the pictures.
+func run(ctx context.Context, program string, args []string, folder string) (pages []string, err error) {
+	cmd := exec.CommandContext(ctx, program, args...)
 	var said bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &said, &said
 	if err := cmd.Run(); err != nil {
@@ -138,13 +209,9 @@ func (s *Sheet) Draw(ctx context.Context) (*Score, error) {
 		if err != nil {
 			return nil, err
 		}
-		text := string(page)
-		if s.Hand {
-			text = byHand(text)
-		}
-		s.Pages = append(s.Pages, text)
+		pages = append(pages, string(page))
 	}
-	return &s.Score, nil
+	return pages, nil
 }
 
 // western reports whether the handwritten font has every letter of a text. Others, such as
