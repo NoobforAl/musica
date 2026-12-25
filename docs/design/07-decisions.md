@@ -113,6 +113,10 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-25 | Muse shows the corrected line, but never changes a file by itself | The owner's choice: like Rust |
 | 2026-12-25 | Plugins: only CLAP, each in a program of its own, and only after the person allowed that file on this computer | A plugin is a program from someone else. A crash must not stop the music, and a piece must not be able to start one. It is no protection for the computer, and Muse says so |
 | 2026-12-25 | Muse compares the checksum of a plugin before every use | Another file under the same name must not inherit the permission |
+| 2026-12-25 | Sounds can be downloaded all at once, updated and removed, and Muse offers it when a piece needs them | The owner's wish. Nothing is downloaded without a yes, and an update only follows the list inside the installed Muse, because there is no public home yet |
+| 2026-12-25 | `muse sounds remove unused` only looks in folders of Muse's own sources, and asks first | People may keep their own files beside them |
+| 2026-12-25 | Held notes repeat their steady part. The place is chosen by a tool, once, and stands in the catalogue | A note must not stop early, and playing needs no more work |
+| 2026-12-25 | Bass guitar from Karoryfer, and new recordings for electric guitar, banjo, ukulele and accordion | All CC0 or CC BY, with fixed versions. A banjo under GPL and a mandolin without a licence were left out |
 
 ## Decisions the project owner must make
 

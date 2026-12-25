@@ -153,5 +153,17 @@ LUFS is the usual measure for how loud people hear music (ITU-R BS.1770, EBU R 1
 - `Violins`, `Viola` and `Cello` are recordings of several players. `Violin` and `Contrabass` are one player.
 - `MezzoSoprano` uses the alto recordings, and `Baritone` the bass ones.
 - Music made with the recorded singers, saxophones or the piano must name who recorded them (CC BY). `muse sounds credits` shows the text.
-- A note longer than its recording ends early.
-- The bass guitar has recordings for one octave only, so its high notes sound less natural.
+- Held notes last as long as you write: Muse repeats the steady part of the recording. Instruments that fade by themselves, such as a piano or a guitar, still fade.
+- The banjo has recordings up to A#4. Its higher notes are made from them.
+- The piano also has a large version with 16 strengths of touch in place of 5: `muse sounds get Piano --large`. Muse uses it as soon as all of it is there.
+
+| Command | What it does |
+|---|---|
+| `muse sounds` | Lists the recorded instruments, and what is still to download |
+| `muse sounds get song.muse` | Downloads only what a piece needs |
+| `muse sounds get Violin Cello`, `get all` | Downloads whole instruments. If it is stopped, the same command goes on |
+| `muse sounds update` | Checks every file, repairs damaged ones, and brings what is new for the instruments that you wanted |
+| `muse sounds remove Violin` | Deletes an instrument from this computer |
+| `muse sounds remove unused` | Deletes files of older versions, after asking you |
+
+`muse play` and `muse render` offer to download what a piece needs. They only ask in a terminal, and never download without a yes. An update brings the recordings that belong to your version of Muse; newer ones come with a newer Muse.

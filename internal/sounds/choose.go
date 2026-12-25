@@ -22,6 +22,7 @@ const quick = timing.PerSecond * 18 / 100
 // plays in several ways becomes several tracks. It returns what to download for the
 // instruments that lack a recording, and those keep their simple sound.
 func (c *Catalog) Use(p *plan.Plan, folder string) map[string][]File {
+	c = c.largest(folder)
 	missing := map[string][]File{}
 	for {
 		tried := *p

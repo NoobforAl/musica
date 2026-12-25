@@ -3,6 +3,7 @@ package lsp
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"slices"
 	"strings"
 
@@ -281,40 +282,137 @@ func (s *server) getSounds(f *file, m *message) error {
 	if err != nil {
 		return refuse("%s", err)
 	}
+	var steps []sounds.Step
+	for _, name := range sortedKeys(wanted) {
+		steps = append(steps, sounds.Step{Name: name, Files: wanted[name]})
+	}
+	s.download(m, func(context.Context) ([]sounds.Step, error) { return steps, nil }, func() object { return object{} })
+	return nil
+}
+
+// download gets recordings while the editor goes on. The editor can cancel it. find says what
+// to download, and may take long; the answer comes at the end.
+func (s *server) download(m *message, find func(context.Context) ([]sounds.Step, error), answer func() object) {
+	folder, err := sounds.Folder()
+	if err != nil {
+		s.answer(m.ID, nil, refuse("%s", err))
+		return
+	}
 	ctx, stop := context.WithCancel(context.Background())
 	id := string(m.ID)
 	s.stops[id] = stop
-	var total, got int64
-	for _, files := range wanted {
-		total += sounds.Size(files)
-	}
 	go func() {
 		catalog := sounds.Load()
-		var err error
-		shown := int64(0)
-		for _, name := range sortedKeys(wanted) {
-			err = catalog.Get(ctx, folder, name, wanted[name], func(size int64) {
-				if got += size; got-shown > total/200 {
-					shown = got
-					s.notify("muse/download", object{"instrument": name, "percent": 100 * got / max(total, 1)})
-				}
-			})
+		steps, err := find(ctx)
+		var total, got, shown int64
+		for _, x := range steps {
+			total += sounds.Size(x.Files)
+		}
+		for _, x := range steps {
 			if err != nil {
 				break
 			}
+			err = catalog.Get(ctx, folder, x.Name, x.Files, func(size int64) {
+				if got += size; got-shown > total/200 {
+					shown = got
+					s.notify("muse/download", object{"instrument": x.Name, "percent": 100 * got / max(total, 1)})
+				}
+			})
+		}
+		done := object{}
+		if err == nil {
+			done = answer()
 		}
 		s.do(func() {
 			stop()
 			delete(s.stops, id)
 			switch {
 			case err == nil:
-				s.answer(m.ID, object{}, nil)
-			case ctx.Err() != nil && total != got:
+				s.answer(m.ID, done, nil)
+			case ctx.Err() != nil:
 				s.answer(m.ID, nil, &problem{cancelled, "stopped"})
 			default:
 				s.answer(m.ID, nil, refuse("%s", diag.Clean(err.Error())))
 			}
 		})
 	}()
+}
+
+// instruments lists the recorded instruments, for a person who wants to choose some.
+func (s *server) instruments() (any, error) {
+	folder, err := sounds.Folder()
+	if err != nil {
+		return nil, refuse("%s", err)
+	}
+	catalog := sounds.Load()
+	list := []object{}
+	for _, name := range catalog.Names() {
+		i := catalog.Instruments[name]
+		one := func(large bool) {
+			missing := sounds.Size(catalog.Lacks(folder, name, large))
+			x := object{"name": name, "large": large, "ready": missing == 0, "from": catalog.Sources[i.Source].Name}
+			if missing > 0 {
+				x["size"] = studio.Megabytes(missing)
+			}
+			list = append(list, x)
+		}
+		one(false)
+		if i.Large != nil {
+			one(true)
+		}
+	}
+	return object{"instruments": list, "present": studio.Megabytes(catalog.Present(folder))}, nil
+}
+
+// getInstruments downloads whole instruments.
+func (s *server) getInstruments(m *message) error {
+	var p struct {
+		Names []string `json:"names"`
+		Large []string `json:"large"`
+	}
+	if err := json.Unmarshal(m.Params, &p); err != nil {
+		return &problem{badParams, err.Error()}
+	}
+	folder, err := sounds.Folder()
+	if err != nil {
+		return refuse("%s", err)
+	}
+	catalog := sounds.Load()
+	names, err := catalog.Find(p.Names)
+	if err != nil {
+		return refuse("%s", err)
+	}
+	large, err := catalog.Find(p.Large)
+	if err != nil {
+		return refuse("%s", err)
+	}
+	s.download(m, func(context.Context) (steps []sounds.Step, err error) {
+		for _, list := range [][]string{names, large} {
+			for _, name := range list {
+				steps = append(steps, sounds.Step{Name: name, Files: catalog.Lacks(folder, name, len(steps) >= len(names))})
+			}
+		}
+		return steps, errors.Join(catalog.Want(folder, names, false), catalog.Want(folder, large, true))
+	}, func() object { return object{} })
+	return nil
+}
+
+// updateInstruments checks all recordings that are there, and brings what is new or damaged.
+func (s *server) updateInstruments(m *message) error {
+	folder, err := sounds.Folder()
+	if err != nil {
+		return refuse("%s", err)
+	}
+	catalog := sounds.Load()
+	changed := 0
+	s.download(m, func(ctx context.Context) ([]sounds.Step, error) {
+		damaged, err := catalog.Check(ctx, folder, func(int64) {})
+		if err != nil {
+			return nil, err
+		}
+		steps, err := catalog.Update(folder, damaged)
+		changed = len(steps)
+		return steps, err
+	}, func() object { return object{"changed": changed} })
 	return nil
 }

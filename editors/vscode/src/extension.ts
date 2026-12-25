@@ -215,6 +215,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<Muse> 
 		vscode.commands.registerCommand('muse.play', () => muse.play(false)),
 		vscode.commands.registerCommand('muse.playFromCursor', () => muse.play(true)),
 		vscode.commands.registerCommand('muse.stop', () => muse.player.stop()),
+		vscode.commands.registerCommand('muse.getInstruments', () => muse.player.chooseInstruments()),
+		vscode.commands.registerCommand('muse.updateInstruments', () =>
+			muse.player.updateInstruments()
+		),
 		vscode.commands.registerCommand('muse.restartServer', () => muse.restart()),
 		vscode.commands.registerCommand('muse.showLog', () => muse.showLog()),
 		vscode.workspace.onDidChangeConfiguration((e) => {

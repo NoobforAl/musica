@@ -64,10 +64,13 @@ Five independent parts. Muse should not become a studio program: each part must 
 Task 1 comes first, and may change the order of the others.
 
 - [ ] Listen to every recorded instrument: low, middle and high, soft and loud, one long note. Write down what is bad.
-- [ ] Long notes last, by looping the held recordings. A 20-second note must not stop early, and no pulse may be heard.
-- [ ] A bass guitar with recordings in its whole range. First candidate: Karoryfer.
-- [ ] A solo viola and a solo cello, CC0 or CC BY. The present ones are sections.
-- [ ] An optional large piano with all 16 layers of loudness, instead of 5. Compare it with Accurate Salamander, after checking its licence.
+- [x] Long notes last, by repeating the steady part of the held recordings. Measured: 69 notes of 20 seconds in 23 instruments all sound to the end, and get at most 7 dB softer than at the start. Still open:
+  - [ ] Someone listens for a pulse where the recording repeats, above all in choirs and in low tuba notes.
+- [x] A bass guitar with recordings in its whole range.
+- [x] A large piano with all 16 strengths of touch: `muse sounds get Piano --large`.
+- [x] Recordings for electric guitar, banjo, ukulele and accordion. The banjo has none above A#4.
+- [ ] A solo cello, CC0: Karoryfer has one, but without vibrato. Listen to it beside the present section, then decide.
+- [ ] A solo viola and a mandolin, CC0 or CC BY. None found yet.
 - [ ] Muted horn and trumpet: VSCO 2 has them, but Muse does not use them yet.
 - Not to be used: GeneralUser GS, Sonatina and the effects of JUCE, because of their licences.
 

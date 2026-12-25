@@ -300,6 +300,13 @@ func (s *server) request(m *message, p params) (result any, waits bool, err erro
 	case "muse/stop":
 		s.stopMusic()
 		return nil, false, nil
+	case "muse/instruments":
+		result, err = s.instruments()
+		return result, false, err
+	case "muse/getInstruments":
+		return nil, true, s.getInstruments(m)
+	case "muse/updateInstruments":
+		return nil, true, s.updateInstruments(m)
 	}
 	f := s.files[p.TextDocument.URI]
 	if f == nil {

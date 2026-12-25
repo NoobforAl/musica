@@ -47,6 +47,7 @@ type Instrument struct {
 	Gain   float64           `json:"gain"`             // makes instruments from different libraries equally loud
 	Styles map[string]string `json:"styles,omitempty"` // files for other ways to play, or for other vowels
 	Files  []File            `json:"files"`
+	Large  *Instrument       `json:"large,omitempty"` // the same with many more recordings, for people who want it
 }
 
 // File is one file of a source.
@@ -153,7 +154,7 @@ func (c *Catalog) Get(ctx context.Context, folder, name string, files []File, do
 		}
 		wait.Go(func() {
 			defer func() { <-places }()
-			err := fetch(ctx, c.Sources[i.Source].Files, f, i.place(folder, f.Path))
+			err := again(ctx, func() error { return fetch(ctx, c.Sources[i.Source].Files, f, i.place(folder, f.Path)) })
 			mu.Lock()
 			defer mu.Unlock()
 			if err == nil {
@@ -171,12 +172,56 @@ func (c *Catalog) Get(ctx context.Context, folder, name string, files []File, do
 	return first
 }
 
+// errBusy is a failure that can go away by itself: a lost connection, or a server with too much to do.
+var errBusy = errors.New("the download failed")
+
+// pause is how long the first rest is before a file is tried again.
+var pause = time.Second
+
+// quiet is how long a server may send nothing.
+var quiet = 30 * time.Second
+
+// listener starts the time again whenever something arrives.
+type listener struct {
+	io.Reader
+	silent *time.Timer
+}
+
+func (l listener) Read(p []byte) (int, error) {
+	n, err := l.Reader.Read(p)
+	if n > 0 {
+		l.silent.Reset(quiet)
+	}
+	return n, err
+}
+
+// again tries a download up to four times, because a long one must not end with one lost
+// connection.
+func again(ctx context.Context, try func() error) error {
+	wait := pause
+	for n := 1; ; n++ {
+		err := try()
+		if err == nil || !errors.Is(err, errBusy) || n == 4 {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return err
+		case <-time.After(wait):
+			wait *= 3
+		}
+	}
+}
+
 func fetch(ctx context.Context, base string, f File, to string) (err error) {
 	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
 		return err
 	}
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
 	defer cancel()
+	// A connection can stay open and send nothing more. Then a new one is better.
+	silent := time.AfterFunc(quiet, cancel)
+	defer silent.Stop()
 	path := f.Path
 	if f.Zip != "" {
 		path = f.Zip
@@ -196,15 +241,18 @@ func fetch(ctx context.Context, base string, f File, to string) (err error) {
 	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return fmt.Errorf("the download failed: %w", err)
+		return fmt.Errorf("%w: %w", errBusy, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode >= 500 || resp.StatusCode == http.StatusTooManyRequests {
+		return fmt.Errorf("%w: %s, %d %s", errBusy, f.Path, resp.StatusCode, http.StatusText(resp.StatusCode))
+	}
 	if resp.StatusCode != expected {
 		return fmt.Errorf("the download of %s failed: %d %s", f.Path, resp.StatusCode, http.StatusText(resp.StatusCode))
 	}
-	var in io.Reader = resp.Body
+	var in io.Reader = listener{resp.Body, silent}
 	if f.Zip != "" {
-		in = flate.NewReader(io.LimitReader(resp.Body, f.Packed))
+		in = flate.NewReader(io.LimitReader(in, f.Packed))
 	}
 	part, err := os.CreateTemp(filepath.Dir(to), "part-*")
 	if err != nil {
@@ -218,7 +266,7 @@ func fetch(ctx context.Context, base string, f File, to string) (err error) {
 	sum := sha256.New()
 	size, err := io.Copy(io.MultiWriter(part, sum), io.LimitReader(in, f.Size+1))
 	if err = errors.Join(err, part.Close()); err != nil {
-		return fmt.Errorf("the download failed: %w", err)
+		return fmt.Errorf("%w: %w", errBusy, err)
 	}
 	if size != f.Size || hex.EncodeToString(sum.Sum(nil)) != f.SHA256 {
 		return fmt.Errorf("%s is not the file that was expected, so it was thrown away", f.Path)

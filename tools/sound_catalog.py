@@ -3,8 +3,11 @@
 Run it only to add or change an instrument:
 
     python -I tools/sound_catalog.py <folder for downloads> [instruments to renew, or all]
+    python -I tools/sound_catalog.py <folder for downloads> loops [instruments]
 
-It needs numpy and the program ffmpeg, and downloads every file once (about 3 GB) to record its size and
+The second one only looks for the loops of held notes again.
+
+It needs numpy and the program ffmpeg, and downloads every file once (about 4 GB) to record its size and
 SHA-256 sum. The orchestra gets new SFZ files: the original ones leave some notes silent,
 and some notes are 20 dB louder or 0.2 s later than others.
 Read docs/design/10-audio-tools.md first for the rules about licences.
@@ -34,10 +37,29 @@ SOURCES = {
     "salamander": ("sfzinstruments/SalamanderGrandPiano", "3382bf9496bba2486f5ab0de55a264d1dfc38404", {
         "name": "Salamander Grand Piano V3", "author": "Alexander Holm",
         "licence": "CC BY 3.0", "page": "https://github.com/sfzinstruments/SalamanderGrandPiano",
-        "changes": "5 of the 16 loudness layers, a simpler SFZ file, and no pedal or key noises"}),
+        "changes": "5 of the 16 loudness layers (all of them in the large one), a simpler SFZ file, and no pedal or key noises"}),
     "guitar": ("freepats/spanish-classical-guitar", "6f4eb1b092acc88f5448cea1a0001bd07b971af8", {
         "name": "Spanish Classical Guitar", "author": "Roberto, for the FreePats project",
         "licence": "CC0 1.0", "page": "https://github.com/freepats/spanish-classical-guitar"}),
+    "eguitar": ("freepats/electric-guitar-FSBS-clean", "192cf0d9bf2c4ba6ead8e3524ba3f78818e4fe91", {
+        "name": "Electric Guitar FSBS, clean", "author": "the FreePats project",
+        "licence": "CC0 1.0", "page": "https://github.com/freepats/electric-guitar-FSBS-clean",
+        "changes": "a new SFZ file with even loudness, tuning and timing"}),
+    "ukulele": ("freepats/ukulele1", "86d345f6f7b79a106ace98eca0da19b087786dba", {
+        "name": "Ukulele", "author": "Mateusz Dąbrowski, for the FreePats project",
+        "licence": "CC0 1.0", "page": "https://github.com/freepats/ukulele1",
+        "changes": "a new SFZ file with even loudness, tuning and timing"}),
+    "accordion": ("freepats/button-accordion-HN", "d70d16456fd99305d1c24c612b205ab38846eb0f", {
+        "name": "Button Accordion HN", "author": "Jeff Stauffer and michael02022, for the FreePats project",
+        "licence": "CC0 1.0", "page": "https://github.com/freepats/button-accordion-HN"}),
+    "banjo": ("sfzinstruments/ganjo", "ccff5cd5cd3b513873a48994c07724d9d3c39e1c", {
+        "name": "Ganjo, a banjo with six strings", "author": "itsclipping",
+        "licence": "CC0 1.0", "page": "https://github.com/sfzinstruments/ganjo",
+        "changes": "a new SFZ file with even loudness, tuning and timing"}),
+    "basses": ("sfzinstruments/karoryfer.black-and-blue-basses", "6e7d674cdb41be7a54dbccb15472401ad01099b9", {
+        "name": "Black And Blue Basses", "author": "Karoryfer Samples",
+        "licence": "CC0 1.0", "page": "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+        "changes": "only the black bass, 2 of the 4 recordings of each note, and a new SFZ file with even loudness, tuning and timing"}),
     "bass": ("freepats/electric-bass-YR", "8dcb7ea9116f417273ef8c030d15e7b3aa654301", {
         "name": "Finger Bass YR", "author": "Andrea Biasior, for the FreePats project",
         "licence": "CC0 1.0", "page": "https://github.com/freepats/electric-bass-YR"}),
@@ -109,7 +131,11 @@ INSTRUMENTS = {
     "HandDrums": ("vcsl", "", 2),
     "Piano": ("salamander", "", 1.3),
     "Guitar": ("guitar", "SpanishClassicalGuitar-20190618.sfz", 0.75),
-    "BassGuitar": ("bass", "FingerBassYR 20190930.sfz", 0.66),
+    "BassGuitar": ("basses", "", 2),
+    "ElectricGuitar": ("eguitar", "", 1.5),
+    "Ukulele": ("ukulele", "", 2),
+    "Banjo": ("banjo", "", 2),
+    "Accordion": ("accordion", "PRESET Button Accordion HN tuned.sfz", 0.35),
 }
 
 # Other ways to play, with recordings of their own.
@@ -134,6 +160,12 @@ STYLES = {
 # and its turn, then the loudness words from soft to loud, and the release in seconds.
 # These libraries count octaves from another number: their C3 is the middle C, our C4.
 NAMED = {
+    "BassGuitar": {
+        "": (r"Samples/darkblack/reg/darkblack_(?P<note>[a-g]b?\d)_(?P<loud>\w+)_rr(?P<turn>[12]).wav", "p mp mf f", 0.15),
+        "short": (r"Samples/darkblack/stac/darkblack_(?P<note>[a-g]b?\d)_stac_rr(?P<turn>\d).wav", "", 0.1)},
+    "ElectricGuitar": {"": (r"samples/bridge/(?P<note>[A-G]#?\d)_s\d(?P<loud>|_soft)_0(?P<turn>\d).flac", "_soft |", 0.25)},
+    "Ukulele": {"": (r"samples/(?P<note>[A-G]#?\d).flac", "", 0.35)},
+    "Banjo": {"": (r"Common/Banjo_Common - (?P<note>[A-G]#?\d)(_(?P<turn>[2-4]))?.wav", "", 0.25)},
     "SopranoRecorder": {
         "": (r".*/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_(?P<note>[A-G]#?\d)_rr1_Main.wav", "", 0.4),
         "short": (r".*/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_(?P<note>[A-G]#?\d)_rr1_Main.wav", "", 0.4)},
@@ -194,6 +226,7 @@ DRUMS = {
         62: (SKIN + r"Darbuka/Darbuka_3_hit_vl(?P<loud>\d)_rr(?P<turn>\d).wav", -4),
         41: (SKIN + r"Frame Drum/HDrumL_Hit_v(?P<loud>\d)_rr(?P<turn>\d)_Sum.wav", 0)},
 }
+LARGE = {"Piano"}  # these also have a version with many more recordings
 LOUDNESS = "ppp pp p mp mf f ff fff".split()
 
 # Soft notes use another recording: the quiet stops of the organ.
@@ -201,6 +234,10 @@ SOFT = {"OrganLoud.sfz": "OrganQuiet.sfz"}
 VOWELS = ["ah", "eh", "ee", "oh", "oo"]
 
 LAYERS = [(3, 1, 36), (6, 37, 58), (9, 59, 80), (12, 81, 104), (15, 105, 127)]  # layer, softest, loudest
+# Every layer, for people who want the large piano. The middle of each one above stays where it is.
+ALL_LAYERS = [(n, low, high) for n, (low, high) in enumerate([
+    (1, 10), (11, 19), (20, 27), (28, 34), (35, 41), (42, 48), (49, 55), (56, 62), (63, 70), (71, 78), (79, 86),
+    (87, 94), (95, 102), (103, 110), (111, 119), (120, 127)], 1)]
 
 folder = sys.argv[1]
 listing = threading.Lock()
@@ -259,12 +296,12 @@ def names(source):
         return {x["path"].lower(): x["path"] for x in json.load(f)["tree"] if x["type"] == "blob"}
 
 
-def piano():
+def piano(layers):
     """A plain SFZ file for the Salamander piano, made from its own lists."""
     keys = re.findall(r"lokey=(\d+) hikey=(\d+) pitch_keycenter=(\d+) sample=(\S+?)\$VEL", get("salamander", "Data/region.txt").decode())
     out = ["// Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0. Shortened for Muse.",
            "<global> ampeg_attack=0.001 amp_veltrack=73"]
-    for layer, low, high in LAYERS:
+    for layer, low, high in layers:
         silence = re.findall(r"\$OFF\d+ (\d+)", get("salamander", f"Data/vel_{layer:02}.txt").decode())
         out.append(f"<group> lovel={low} hivel={high}")
         for (lokey, hikey, center, name), skip in zip(keys, silence, strict=True):
@@ -279,8 +316,12 @@ def load(source, path):
     """Both sides of a recording mixed, and its sample rate."""
     get(source, path)
     place = os.path.join(folder, source, *path.split("/"))
-    if path.endswith(".flac"):
-        plain = place[:-5] + ".wav"
+    with open(place, "rb") as f:
+        whole = f.read(4096).find(b"fmt ")
+        f.seek(whole + 8)
+        numbers = whole > 0 and f.read(2) == b"\x01\x00"  # not a FLAC file, and not one with fractions
+    if not numbers:
+        plain = place + ".plain.wav"
         if not os.path.exists(plain):
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", place, "-c:a", "pcm_s24le", plain], check=True, stdin=subprocess.DEVNULL)
         place = plain
@@ -306,7 +347,7 @@ OVERTONES = {"Timpani": 1, "Marimba": 1, "Vibraphone": 1, "Xylophone": 1, "Glock
 
 # Octaves from the note in the name of a recording to the one that is heard: the piccolo is
 # named as written.
-OCTAVE = {"Piccolo": 1, "ElectricPiano": -1}
+OCTAVE = {"Piccolo": 1, "ElectricPiano": -1, "BassGuitar": -2, "ElectricGuitar": -1, "Ukulele": -1, "Banjo": -2}
 
 
 # How far a tone must have grown, next to its full loudness, where Muse begins to play it.
@@ -338,6 +379,9 @@ def measure(source, path, key, overtones, short, grown):
         cents.append((power * around).sum() / power.sum())
     return skip, 20 * np.log10(level), round(float(np.median(cents))) if cents else 0
 
+
+# A plucked string that is played again must not sound like the same recording.
+TURNS = {"BassGuitar", "ElectricGuitar", "Banjo"}
 
 LEVEL = -20  # dB of the loudest notes
 SHORTER = 2.5  # dB less for short notes, which follow each other closely
@@ -393,7 +437,7 @@ def even(name, source, regions, release, short=False, ring=0.5):
            f"<global> ampeg_attack={0.04 if grown > 0.5 else 0.02 if grown > 0.1 and not short else 0.003} ampeg_release={release}"]
     edges = sorted({r[2] for r in regions if r[2] > 1} | {1}) + [128]
     # Only short sounds are repeated so fast that hearing one recording again would stand out.
-    turns = max(r[4] for r in regions) if short else 1
+    turns = max(r[4] for r in regions) if short or name in TURNS else 1
     for low, high in zip(edges, edges[1:]):
         for turn in range(1, turns + 1):
             order = f" seq_length={turns} seq_position={turn}" if turns > 1 else ""
@@ -416,6 +460,63 @@ def even(name, source, regions, release, short=False, ring=0.5):
     return "\n".join(out) + "\n"
 
 
+# These play a note as long as the music wants. The saxophones and the accordion have loops already.
+HELD = {"Violin", "Violins", "Viola", "Cello", "Contrabass", "Piccolo", "Flute", "Oboe", "Clarinet", "Bassoon",
+        "SopranoRecorder", "AltoRecorder", "Horn", "Trumpet", "Trombone", "Tuba", "Organ", "Soprano", "Alto", "Tenor", "Bass"}
+
+
+def loop(source, path, skip):
+    """The part of a held note that can be repeated without being noticed: its first and last
+    sample, the length of the crossfade in seconds, and how alike both ends are, up to 1."""
+    sound, rate = load(source, path)
+    hop = rate // 100
+    level = 20 * np.log10(rms(sound, rate // 5)[::hop] + 1e-9)  # over 0.2 s, 100 times in a second
+    first = skip // hop + 60  # after the beginning of the note
+    usual = np.median(level[first : max(first + 1, int(len(level) * 0.7))])
+    away = np.flatnonzero(np.abs(level[first:] - usual) > 5)
+    # The steady part ends where the player begins to stop.
+    last = (first + away[0] if len(away) and away[0] > 100 else len(level)) - 25
+    if last - first < 100:
+        return None
+    size = int(0.12 * rate)
+    best = None
+    ends = np.arange((first + max(80, (last - first) // 2)) * hop, last * hop)
+    zone = sound[ends[0] - size : ends[-1]]
+    energy = np.sqrt(np.maximum(np.convolve(zone**2, np.ones(size), "valid"), 1e-12)) if len(zone) < 4096 else rms(zone, size) * np.sqrt(size)
+    length = 1 << int(np.ceil(np.log2(len(zone) + size)))
+    spectrum = np.fft.rfft(zone, length)
+    for start in np.linspace(first * hop + size, (first + (last - first) // 3) * hop + size, 24).astype(int):
+        piece = sound[start - size : start]
+        alike = np.fft.irfft(spectrum * np.conj(np.fft.rfft(piece, length)), length)[: len(energy)] / (energy * np.sqrt((piece**2).sum()) + 1e-12)
+        where = np.arange(len(energy)) + ends[0]
+        step = np.abs(level[np.minimum(where // hop, len(level) - 1)] - level[min(start // hop, len(level) - 1)])
+        # Alike, equally loud, and long, so that the ear does not learn it.
+        score = alike - 0.12 * step + 0.03 * np.minimum((where - start) / rate, 5)
+        k = int(np.argmax(score))
+        if best is None or score[k] > best[0]:
+            best = (score[k], start, int(where[k]), float(alike[k]))
+    _, start, end, alike = best
+    # Many players together are never quite alike, so they need a longer crossfade.
+    fade = 0.1 if alike > 0.9 else 0.25 if alike > 0.7 else 0.45
+    return start, end, min(fade, (start - skip) / rate * 0.8, (end - start) / rate * 0.45), alike
+
+
+def looped(name, source, text):
+    """Adds loops to the held notes of an SFZ file."""
+    text = re.sub(r" loop_\w+=\S+", "", text)
+    regions = sorted(set(re.findall(r"sample=(.*?) lokey=.*? offset=(\d+)", text)))
+    with ThreadPoolExecutor(8) as pool:
+        found = dict(zip(regions, pool.map(lambda r: loop(source, r[0], int(r[1])), regions), strict=True))
+    good = [x for x in found.values() if x]
+    print(name, "loops", len(good), "of", len(regions), "alike", " ".join(f"{x[3]:.2f}" for x in sorted(good, key=lambda x: x[3])[:: max(1, len(good) // 8)]),
+          "seconds", " ".join(f"{(x[1] - x[0]) / 48000:.1f}" for x in sorted(good, key=lambda x: x[1] - x[0])[:: max(1, len(good) // 5)]), file=sys.stderr)
+
+    def add(m):
+        x = found[m[1], m[2]]
+        return m[0] + (f" loop_mode=loop_continuous loop_start={x[0]} loop_end={x[1] - 1} loop_crossfade={x[2]:.2f}" if x else "")
+    return re.sub(r"sample=(.*?) lokey=.*? offset=(\d+)", add, text)
+
+
 def named(name, source, style):
     """Recordings found by their names, like regions_of."""
     pattern, words, release = NAMED[name][style]
@@ -423,11 +524,11 @@ def named(name, source, style):
     for path in sorted(names(source).values()):
         if found := re.fullmatch(pattern, path):
             parts = found.groupdict()
-            letter, octave = parts["note"][:-1], int(parts["note"][-1])
-            key = 12 * (octave + 2) + "C C#D D#E F F#G G#A A#B ".index(letter.ljust(2)) // 2
+            note, octave = parts["note"][:-1], int(parts["note"][-1])
+            key = 12 * (octave + 2) + "C D EF G A B".index(note[0].upper()) + note.count("#") - note[1:].count("b")
             layer = [parts["loud"] in w for w in words].index(True) if words else 0
             of = len(words) or 1
-            out.append((path, key, 127 * layer // of + 1, 127 * (layer + 1) // of, 1))
+            out.append((path, key, 127 * layer // of + 1, 127 * (layer + 1) // of, int(parts.get("turn") or 1)))
     return out, release
 
 
@@ -512,7 +613,7 @@ def texts(name, source, sfz):
     if source == "choir":
         out = {vowel: even(name, source, *choir(sfz, vowel)) for vowel in VOWELS}
         return {"": out.pop("ah")} | out
-    return {"": piano() if source == "salamander" else stretched(get(source, sfz).decode("latin1"))}
+    return {"": piano(ALL_LAYERS if sfz == "large" else LAYERS) if source == "salamander" else stretched(get(source, sfz).decode("latin1"))}
 
 
 def instrument(name, source, sfz, gain):
@@ -520,8 +621,10 @@ def instrument(name, source, sfz, gain):
     own, paths, styles = [], set(), {}
     for style, text in texts(name, source, sfz).items():
         paths |= {path.strip() for path in re.findall(r"sample=(.*?)(?=\s+\w+=|\s*$)", text, re.M)}
+        if name in HELD and style not in ("short", "pluck"):
+            text = looped(name, source, text)
         text = "<control> default_path=../\n" + text  # the file is in the folder "muse"
-        styles[style] = f"muse/{name}{'-' if style else ''}{style}.sfz"
+        styles[style] = f"muse/{name}{'-large' * (sfz == 'large')}{'-' if style else ''}{style}.sfz"
         own.append(entry(styles[style], text.encode()) | {"text": text})
     if source == "choir":
         paths.add("ATTRIBUTION.txt")
@@ -530,11 +633,12 @@ def instrument(name, source, sfz, gain):
     else:
         known = names(source)
         paths = {known[path.lower()] for path in paths}
-        paths.add(known.get("license") or known["license.txt"])
+        paths.add(next(known[x] for x in ("license", "license.txt", "license.md") if x in known))
         with ThreadPoolExecutor(12) as pool:
             rest = list(pool.map(lambda p: entry(p, get(source, p)), sorted(paths)))
     item = {"source": source, "sfz": styles.pop(""), "gain": gain}
-    return item | ({"styles": styles} if styles else {}) | {"files": own + rest}
+    large = {"large": instrument(name, source, "large", gain)} if name in LARGE and sfz != "large" else {}
+    return item | ({"styles": styles} if styles else {}) | {"files": own + rest} | large
 
 
 def entry(path, data):
@@ -557,6 +661,13 @@ target = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "interna
 with open(target, encoding="utf8") as f:
     before = json.load(f)["instruments"]
 wanted = sys.argv[2:] or list(INSTRUMENTS)
+if wanted[0] == "loops":
+    for name in [n for n in INSTRUMENTS if n in HELD and n in (wanted[1:] or HELD)]:
+        item = before[name]
+        for f in item["files"]:
+            if "text" in f and not f["path"].endswith(("-short.sfz", "-pluck.sfz")):
+                f |= entry(f["path"], (text := looped(name, item["source"], f["text"])).encode()) | {"text": text}
+    wanted = [""]
 with ThreadPoolExecutor(4) as several:
     made = list(several.map(lambda x: instrument(x[0], *x[1]) if x[0] in wanted else before[x[0]], INSTRUMENTS.items()))
 catalog = {

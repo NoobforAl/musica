@@ -7,7 +7,9 @@ import type { Program } from './program.ts';
 import {
 	type Download,
 	downloadNote,
+	getInstrumentsRequest,
 	getSoundsRequest,
+	instrumentsRequest,
 	type MusicResult,
 	musicRequest,
 	type Playback,
@@ -16,6 +18,7 @@ import {
 	type PrintResult,
 	playbackNote,
 	playRequest,
+	type RecordedList,
 	type SavedSound,
 	type ScoreResult,
 	type SoundReady,
@@ -24,6 +27,7 @@ import {
 	scoreRequest,
 	soundReadyRequest,
 	stopRequest,
+	updateInstrumentsRequest,
 	volumeNote,
 } from './protocol.ts';
 import type { Music } from './result/music.ts';
@@ -149,6 +153,33 @@ export class Server implements vscode.Disposable {
 
 	async getSounds(document: vscode.TextDocument, cancel: vscode.CancellationToken): Promise<void> {
 		await this.#ask(getSoundsRequest, document, {}, cancel);
+	}
+
+	/** Asks for something that belongs to no file. */
+	async #plain<T>(request: string, params: object, cancel?: vscode.CancellationToken): Promise<T> {
+		if (!this.#client || !this.running) {
+			throw new Error('Muse is not running. See Muse: Show Log.');
+		}
+		if (cancel) {
+			return this.#client.sendRequest<T>(request, params, cancel);
+		}
+		return this.#client.sendRequest<T>(request, params);
+	}
+
+	instruments(): Promise<RecordedList> {
+		return this.#plain(instrumentsRequest, {});
+	}
+
+	getInstruments(
+		names: string[],
+		large: string[],
+		cancel: vscode.CancellationToken
+	): Promise<object> {
+		return this.#plain(getInstrumentsRequest, { names, large }, cancel);
+	}
+
+	updateInstruments(cancel: vscode.CancellationToken): Promise<{ changed: number }> {
+		return this.#plain(updateInstrumentsRequest, {}, cancel);
 	}
 
 	#ask<T>(

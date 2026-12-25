@@ -6,11 +6,13 @@ import (
 	"encoding/hex"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func TestCatalog(t *testing.T) {
@@ -100,5 +102,146 @@ func TestGet(t *testing.T) {
 	cancel()
 	if err := c.Get(stopped, t.TempDir(), "X", c.Instruments["X"].Files, func(int64) {}); err == nil {
 		t.Error("went on after a stop")
+	}
+}
+
+// shop is a small catalog on a server of its own.
+func shop(t *testing.T, answer http.HandlerFunc) (*Catalog, string) {
+	server := httptest.NewServer(answer)
+	t.Cleanup(server.Close)
+	file := func(path, text string) File { return File{Path: path, Size: int64(len(text)), SHA256: sum(text)} }
+	c := &Catalog{
+		Sources: map[string]Source{"s": {Files: server.URL + "/"}},
+		Instruments: map[string]Instrument{
+			"Flute": {Source: "s", SFZ: "f.sfz", Files: []File{file("f1.wav", "f1.wav"), file("LICENSE", "LICENSE")}},
+			"Oboe":  {Source: "s", SFZ: "o.sfz", Files: []File{file("o1.wav", "o1.wav"), file("LICENSE", "LICENSE")}},
+			"Piano": {
+				Source: "s", SFZ: "p.sfz", Files: []File{file("p1.wav", "p1.wav")},
+				Large: &Instrument{Source: "s", SFZ: "large.sfz", Files: []File{file("p1.wav", "p1.wav"), file("p2.wav", "p2.wav")}},
+			},
+		},
+	}
+	return c, folderFor(t)
+}
+
+// folderFor is like t.TempDir, but it is patient: on Windows a virus scanner can hold a file
+// for a moment after it was deleted.
+func folderFor(t *testing.T) string {
+	folder, err := os.MkdirTemp("", "muse-sounds-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		for range 50 {
+			if err = os.RemoveAll(folder); err == nil {
+				return
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		t.Error(err)
+	})
+	return folder
+}
+
+func named(w http.ResponseWriter, r *http.Request) {
+	_, _ = w.Write([]byte(strings.TrimPrefix(r.URL.Path, "/")))
+}
+
+func (c *Catalog) all(t *testing.T, folder string, steps []Step) {
+	t.Helper()
+	for _, s := range steps {
+		if err := c.Get(context.Background(), folder, s.Name, s.Files, func(int64) {}); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestLostConnections(t *testing.T) {
+	pause, quiet = time.Millisecond, 100*time.Millisecond
+	defer func() { pause, quiet = time.Second, 30*time.Second }()
+	var asked atomic.Int32
+	c, folder := shop(t, func(w http.ResponseWriter, r *http.Request) {
+		switch asked.Add(1) {
+		case 1:
+			w.WriteHeader(http.StatusServiceUnavailable)
+		case 2: // it begins, and then nothing more comes
+			w.Header().Set("Content-Length", "6")
+			_, _ = w.Write([]byte("p"))
+			w.(http.Flusher).Flush()
+			<-r.Context().Done()
+		default:
+			named(w, r)
+		}
+	})
+	c.all(t, folder, []Step{{"Piano", c.Instruments["Piano"].Files}})
+	if asked.Load() != 3 {
+		t.Error("asked", asked.Load())
+	}
+	asked.Store(-100)
+	c2, folder := shop(t, func(w http.ResponseWriter, _ *http.Request) { asked.Add(1); w.WriteHeader(http.StatusBadGateway) })
+	if err := c2.Get(context.Background(), folder, "Piano", c2.Instruments["Piano"].Files, func(int64) {}); err == nil || asked.Load() != -96 {
+		t.Error(err, asked.Load())
+	}
+}
+
+func TestUpdate(t *testing.T) {
+	c, folder := shop(t, named)
+	place := func(name string) string { return filepath.Join(folder, "s", name) }
+	there := func(name string) bool { _, err := os.Stat(place(name)); return err == nil }
+
+	// The large version counts when all of it is there.
+	c.all(t, folder, []Step{{"Piano", c.Instruments["Piano"].Files}, {"Flute", c.Instruments["Flute"].Files[:1]}})
+	if c.largest(folder).Instruments["Piano"].SFZ != "p.sfz" {
+		t.Error("the large piano is not complete")
+	}
+	if err := c.Want(folder, []string{"Piano", "Oboe"}, true); err != nil {
+		t.Fatal(err)
+	}
+	// One file is damaged, one instrument was never finished, and one was wanted only in part.
+	if err := os.WriteFile(place("p1.wav"), []byte("p1-wav"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	damaged, err := c.Check(context.Background(), folder, func(int64) {})
+	if err != nil || len(damaged) != 1 || damaged[0] != place("p1.wav") {
+		t.Fatal(damaged, err)
+	}
+	steps, err := c.Update(folder, damaged)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.all(t, folder, steps)
+	for _, name := range []string{"p1.wav", "p2.wav", "o1.wav", "LICENSE"} {
+		if !there(name) {
+			t.Error("no", name)
+		}
+	}
+	if damaged, _ := c.Check(context.Background(), folder, func(int64) {}); len(damaged) > 0 {
+		t.Error(damaged)
+	}
+	if c.largest(folder).Instruments["Piano"].SFZ != "large.sfz" {
+		t.Error("the large piano is not used")
+	}
+	if steps, _ := c.Update(folder, nil); len(steps) > 0 {
+		t.Error("not up to date:", steps)
+	}
+
+	// Files of an older version are found, and nothing else.
+	if err := os.WriteFile(place("old.wav"), []byte("old"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	old, err := c.Unused(folder)
+	if err != nil || len(old) != 1 || old[0].Place != place("old.wav") {
+		t.Fatal(old, err)
+	}
+	if err := c.Clean(folder, old); err != nil || there("old.wav") {
+		t.Error("the old file is still there", err)
+	}
+
+	// The licence stays as long as someone needs it.
+	if _, _, err := c.Remove(folder, []string{"Oboe"}); err != nil || there("o1.wav") || !there("LICENSE") || !there("f1.wav") {
+		t.Error("wrong files after remove", err)
+	}
+	if steps, _ := c.Update(folder, nil); len(steps) > 0 {
+		t.Error("what was removed comes back:", steps)
 	}
 }

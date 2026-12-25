@@ -3,11 +3,9 @@ package main
 import (
 	"bufio"
 	"cmp"
-	"context"
 	"errors"
 	"fmt"
 	"io"
-	"maps"
 	"math"
 	"os"
 	"os/signal"
@@ -16,14 +14,12 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 
 	"muselang/internal/diag"
 	"muselang/internal/engine"
 	"muselang/internal/export/midi"
 	"muselang/internal/plan"
 	"muselang/internal/plugins"
-	"muselang/internal/sounds"
 	"muselang/internal/studio"
 	"muselang/internal/timing"
 )
@@ -170,24 +166,28 @@ func place(p *plan.Plan, text string) (timing.Flicks, error) {
 	return 0, fmt.Errorf("there is no measure %d. The last one is %d", number, p.Measures[len(p.Measures)-1].Number)
 }
 
-// useSounds finds the sounds of the players, and says how to get recordings that are missing.
-func (r *request) useSounds(p *plan.Plan, stdout io.Writer) error {
+// useSounds finds the sounds of the players. If recordings are missing, it offers to get them,
+// or says how. After a download the plan must be made again.
+func (r *request) useSounds(p *plan.Plan, stdin io.Reader, stdout, stderr io.Writer) (again bool, err error) {
 	if r.simple {
 		err := studio.Clips(p, filepath.Dir(r.song))
 		plugins.Use(p)
 		warn(stdout, p.Warnings)
-		return err
+		return false, err
 	}
 	missing, err := studio.Sounds(p, filepath.Dir(r.song))
 	if err != nil {
-		return err
+		return false, err
+	}
+	if len(missing.Files) > 0 && r.offer(missing, stdin, stdout, stderr) {
+		return true, nil
 	}
 	warn(stdout, p.Warnings)
 	if len(missing.Files) > 0 {
 		fmt.Fprintf(stdout, "Simple built-in sounds are used for: %s.\nTo hear recorded ones (%s), run: muse sounds get %s\n",
 			missing.Instruments(), studio.Megabytes(missing.Size), quoted(r.song))
 	}
-	return nil
+	return false, nil
 }
 
 func warn(stdout io.Writer, warnings []string) {
@@ -261,14 +261,20 @@ func export(args []string, stdout, stderr io.Writer) int {
 // ---- muse render and muse play ----
 
 // prepare does what render and play share. The caller must close the engine.
-func (r *request) prepare(stdout, stderr io.Writer) (e *engine.Engine, p *plan.Plan, from timing.Flicks, ok bool) {
+func (r *request) prepare(stdin io.Reader, stdout, stderr io.Writer) (e *engine.Engine, p *plan.Plan, from timing.Flicks, ok bool) {
 	p, ok = r.perform(stderr)
 	if !ok {
 		return nil, nil, 0, false
 	}
 	from, err := place(p, r.from)
 	if err == nil {
-		err = r.useSounds(p, stdout)
+		var again bool
+		if again, err = r.useSounds(p, stdin, stdout, stderr); err == nil && again {
+			if p, ok = r.perform(stderr); !ok {
+				return nil, nil, 0, false
+			}
+			_, err = r.useSounds(p, nil, stdout, stderr)
+		}
 	}
 	if err == nil {
 		studio.SetRoom(p, r.room)
@@ -300,7 +306,7 @@ func render(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "%s must end with .wav, .flac, .mp3, .ogg, .opus or .m4a\n", name)
 		return 2
 	}
-	e, p, from, ok := r.prepare(stdout, stderr)
+	e, p, from, ok := r.prepare(nil, stdout, stderr)
 	if !ok {
 		return 1
 	}
@@ -347,7 +353,7 @@ func loudness(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 2
 	}
-	e, p, from, ok := r.prepare(stdout, stderr)
+	e, p, from, ok := r.prepare(nil, stdout, stderr)
 	if !ok {
 		return 1
 	}
@@ -387,7 +393,7 @@ func play(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 2
 	}
-	e, p, from, ok := r.prepare(stdout, stderr)
+	e, p, from, ok := r.prepare(stdin, stdout, stderr)
 	if !ok {
 		return 1
 	}
@@ -485,101 +491,4 @@ func isTerminal(w io.Writer) bool {
 	}
 	info, err := f.Stat()
 	return err == nil && info.Mode()&os.ModeCharDevice != 0
-}
-
-// ---- muse sounds ----
-
-func soundsCommand(args []string, stdout, stderr io.Writer) int {
-	catalog := sounds.Load()
-	folder, err := sounds.Folder()
-	if err != nil {
-		fmt.Fprintln(stderr, err)
-		return 1
-	}
-	switch {
-	case len(args) == 0:
-		fmt.Fprintf(stdout, "Recorded instruments, kept in %s:\n\n", folder)
-		for _, name := range catalog.Names() {
-			state := "ready"
-			if missing := catalog.Missing(folder, name); len(missing) > 0 {
-				state = studio.Megabytes(sounds.Size(missing)) + " to download"
-			}
-			s := catalog.Sources[catalog.Instruments[name].Source]
-			fmt.Fprintf(stdout, "  %-20s  %-18s  %s, %s\n", name, state, s.Name, s.Licence)
-		}
-		fmt.Fprint(stdout, "\nTo download what a piece needs, run: muse sounds get song.muse\nTo download whole instruments: muse sounds get Violin Cello\nWho recorded them: muse sounds credits\n")
-		return 0
-	case args[0] == "credits" && len(args) == 1:
-		for _, name := range catalog.Names() {
-			s := catalog.Sources[catalog.Instruments[name].Source]
-			fmt.Fprintf(stdout, "%s: %s by %s, %s, %s\n", name, s.Name, s.Author, s.Licence, s.Page)
-			if s.Changes != "" {
-				fmt.Fprintf(stdout, "  Changed for Muse: %s\n", s.Changes)
-			}
-		}
-		return 0
-	case args[0] == "get" && len(args) > 1:
-		return getSounds(catalog, folder, args[1:], stdout, stderr)
-	}
-	fmt.Fprintln(stderr, "Write: muse sounds, muse sounds get Violin, or muse sounds credits")
-	return 2
-}
-
-func getSounds(catalog *sounds.Catalog, folder string, args []string, stdout, stderr io.Writer) int {
-	wanted := map[string]map[string]sounds.File{} // by instrument and path
-	add := func(name string, files []sounds.File) {
-		if wanted[name] == nil {
-			wanted[name] = map[string]sounds.File{}
-		}
-		for _, f := range files {
-			wanted[name][f.Path] = f
-		}
-	}
-	for _, a := range args {
-		if _, ok := catalog.Instruments[a]; ok {
-			add(a, catalog.Missing(folder, a))
-			continue
-		}
-		if !strings.HasSuffix(a, ".muse") {
-			fmt.Fprintf(stderr, "There is no recorded sound for %s. To see all: muse sounds\n", a)
-			return 2
-		}
-		music, ok := compile(a, stderr)
-		if !ok {
-			return 1
-		}
-		files, err := studio.Needed(music, folder)
-		if err != nil {
-			fmt.Fprintln(stderr, err)
-			return 1
-		}
-		for name, list := range files {
-			add(name, list)
-		}
-	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	defer stop()
-	for _, name := range slices.Sorted(maps.Keys(wanted)) {
-		files := slices.Collect(maps.Values(wanted[name]))
-		total := sounds.Size(files)
-		if total == 0 {
-			fmt.Fprintf(stdout, "%s: ready\n", name)
-			continue
-		}
-		fmt.Fprintf(stdout, "%s: downloading %s", name, studio.Megabytes(total))
-		got, screen, shown := int64(0), isTerminal(stdout), time.Time{}
-		err := catalog.Get(ctx, folder, name, files, func(size int64) {
-			got += size
-			if screen && time.Since(shown) > 200*time.Millisecond {
-				fmt.Fprintf(stdout, "\r%s: downloading %s, %d%% ", name, studio.Megabytes(total), 100*got/total)
-				shown = time.Now()
-			}
-		})
-		if err != nil {
-			fmt.Fprintf(stderr, "\n%v\nRun the same command to go on from here.\n", err)
-			return 1
-		}
-		fmt.Fprint(stdout, ". Ready.\n")
-	}
-	return 0
 }

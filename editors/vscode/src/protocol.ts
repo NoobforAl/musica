@@ -15,6 +15,12 @@ export const stopRequest = 'muse/stop';
 export const volumeNote = 'muse/volume';
 /** Downloads the recordings that a file uses. */
 export const getSoundsRequest = 'muse/getSounds';
+/** Lists the recorded instruments, to choose from. */
+export const instrumentsRequest = 'muse/instruments';
+/** Downloads whole instruments. */
+export const getInstrumentsRequest = 'muse/getInstruments';
+/** Repairs the recordings that are there, and brings new ones. */
+export const updateInstrumentsRequest = 'muse/updateInstruments';
 /** The server says where the music is. */
 export const playbackNote = 'muse/playback';
 /** Whether everything is there to save sound. */
@@ -115,6 +121,23 @@ export interface Playback {
 	notes?: Location[];
 	/** Why the music stopped, if it was not the end. */
 	problem?: string;
+}
+
+export interface Recorded {
+	name: string;
+	/** The version with many more recordings. */
+	large: boolean;
+	ready: boolean;
+	/** What must still be downloaded. */
+	size?: string;
+	/** The library that it comes from. */
+	from: string;
+}
+
+export interface RecordedList {
+	instruments: Recorded[];
+	/** The size of what is on this computer. */
+	present: string;
 }
 
 export interface Download {

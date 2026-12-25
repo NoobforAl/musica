@@ -52,7 +52,7 @@ Usage:
   muse export musicxml [file] [out.musicxml]
                         Save the sheet music for MuseScore, Dorico and others
   muse instruments      List the instruments, or tell more: muse instruments Violin
-  muse sounds           List the recorded instruments and get them
+  muse sounds           List the recorded instruments, get them and keep them up to date
   muse plugins          List the CLAP plugins of this computer, and choose which ones Muse may use
   muse package          Get instruments and sounds from other people, or share yours
   muse lsp              Help an editor while you write. Editors start this
@@ -184,7 +184,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "instruments":
 		return listInstruments(rest, stdout, stderr)
 	case "sounds":
-		return soundsCommand(rest, stdout, stderr)
+		return soundsCommand(rest, os.Stdin, stdout, stderr)
 	case "plugins":
 		return pluginsCommand(rest, os.Stdin, stdout, stderr)
 	case "package":

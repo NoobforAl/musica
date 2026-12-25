@@ -3,7 +3,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { plain } from './plain.ts';
-import type { Missing, Playback } from './protocol.ts';
+import type { Missing, Playback, Recorded, RecordedList } from './protocol.ts';
 import type { Server } from './server.ts';
 
 /** Muse writes these answers for the user. Others are for the log. */
@@ -12,6 +12,15 @@ const cancelled = -32800;
 
 const clock = (seconds: number) =>
 	`${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+/** One line of the list of instruments to download. */
+function choice(i: Recorded): vscode.QuickPickItem & { instrument: Recorded } {
+	if (i.large) {
+		const detail = 'With many more recordings, for the best sound';
+		return { label: `${i.name}, large`, description: i.size, detail, instrument: i };
+	}
+	return { label: i.name, description: i.size, detail: i.from, instrument: i };
+}
 
 export class Player implements vscode.Disposable {
 	readonly #server: Server;
@@ -105,9 +114,69 @@ export class Player implements vscode.Disposable {
 
 	/** Downloads the recordings that a file uses. It returns false if that did not work. */
 	async download(document: vscode.TextDocument): Promise<boolean> {
+		const done = await this.#wait('Muse: downloading instruments', (cancel) =>
+			this.#server.getSounds(document, cancel).then(() => true)
+		);
+		return done ?? false;
+	}
+
+	/** Lets the user choose instruments to download, for all pieces. */
+	async chooseInstruments(): Promise<void> {
+		let list: RecordedList;
+		try {
+			list = await this.#server.instruments();
+		} catch (error) {
+			this.explain(error);
+			return;
+		}
+		const items = list.instruments.filter((i) => !i.ready).map(choice);
+		if (items.length === 0) {
+			void vscode.window.showInformationMessage(
+				`All recorded instruments are on this computer (${list.present}).`
+			);
+			return;
+		}
+		const chosen = await vscode.window.showQuickPick(items, {
+			canPickMany: true,
+			matchOnDetail: true,
+			title: `Download instruments (${list.present} are on this computer)`,
+			placeHolder: 'Choose instruments. The box at the top left chooses all.',
+		});
+		if (!chosen?.length) {
+			return;
+		}
+		const names = (large: boolean) =>
+			chosen.filter((c) => c.instrument.large === large).map((c) => c.instrument.name);
+		const done = await this.#wait('Muse: downloading instruments', (cancel) =>
+			this.#server.getInstruments(names(false), names(true), cancel)
+		);
+		if (done) {
+			void vscode.window.showInformationMessage('The instruments are ready.');
+		}
+	}
+
+	/** Repairs damaged recordings and brings new ones. */
+	async updateInstruments(): Promise<void> {
+		const done = await this.#wait('Muse: checking the instruments', (cancel) =>
+			this.#server.updateInstruments(cancel)
+		);
+		if (done) {
+			let news = 'All your instruments are up to date.';
+			if (done.changed > 0) {
+				news = `Instruments with new recordings: ${done.changed}.`;
+			}
+			void vscode.window.showInformationMessage(news);
+		}
+	}
+
+	/** Shows how far a download is. Without an answer, it failed or the user stopped it. */
+	async #wait<T>(
+		title: string,
+		work: (cancel: vscode.CancellationToken) => Promise<T>
+	): Promise<T | undefined> {
 		const options = {
 			location: vscode.ProgressLocation.Notification,
-			title: 'Muse: downloading instruments',
+			title,
 			cancellable: true,
 		};
 		return vscode.window.withProgress(options, async (progress, cancel) => {
@@ -117,11 +186,10 @@ export class Player implements vscode.Disposable {
 				done = d.percent;
 			});
 			try {
-				await this.#server.getSounds(document, cancel);
-				return true;
+				return await work(cancel);
 			} catch (error) {
 				this.explain(error);
-				return false;
+				return;
 			} finally {
 				news.dispose();
 			}

@@ -2,7 +2,7 @@
 	"name": "muse-language",
 	"displayName": "Muse",
 	"description": "Write music as text: help while you type, and a play button. For Muse, a text language for composing music.",
-	"version": "0.3.3",
+	"version": "0.3.4",
 	"publisher": "muselang",
 	"license": "Apache-2.0",
 	"icon": "images/icon.png",
@@ -128,6 +128,17 @@
 					"light": "images/export-light.svg",
 					"dark": "images/export-dark.svg"
 				}
+			},
+			{
+				"command": "muse.getInstruments",
+				"title": "Download Instruments",
+				"category": "Muse",
+				"icon": "$(cloud-download)"
+			},
+			{
+				"command": "muse.updateInstruments",
+				"title": "Update Instruments",
+				"category": "Muse"
 			},
 			{
 				"command": "muse.restartServer",
