@@ -31,23 +31,25 @@ class Files {
 public:
     explicit Files(int rate) : rate_(rate) {}
 
-    std::vector<float> stereo(const std::string& name) {
-        auto& samples = files_[name];
-        if (!samples.empty()) return samples;
+    // Tracks with the same file share its sound, so the limit counts all the memory in use.
+    std::shared_ptr<const std::vector<float>> stereo(const std::string& name) {
+        auto& known = files_[name];
+        if (known) return known;
         const std::filesystem::path file(std::u8string(name.begin(), name.end()));
         auto audio = media::readAudio(file, rate_, left_);
         if (audio.samples.empty()) throw std::runtime_error("there is no sound in " + name);
         left_ -= double(audio.frames()) / rate_;
-        if (audio.channels == 2) return samples = std::move(audio.samples);
+        if (audio.channels == 2) return known = std::make_shared<const std::vector<float>>(std::move(audio.samples));
+        std::vector<float> samples;
         samples.reserve(audio.samples.size() * 2);
         for (const float s : audio.samples) samples.insert(samples.end(), 2, s);
-        return samples;
+        return known = std::make_shared<const std::vector<float>>(std::move(samples));
     }
 
 private:
     int rate_;
     double left_ = kClipSeconds;
-    std::map<std::string, std::vector<float>> files_;
+    std::map<std::string, std::shared_ptr<const std::vector<float>>> files_;
 };
 
 // The last bus on the way of a track, or the track itself.
@@ -179,7 +181,7 @@ std::array<float, 2> Renderer::sides(const Track& track, std::int64_t at) {
 void Renderer::addClips(Track& track) {
     left_.fill(0);
     right_.fill(0);
-    const auto length = std::int64_t(track.sound.size() / 2);
+    const auto length = std::int64_t(track.sound->size() / 2);
     const auto soft = std::max<std::int64_t>(1, std::int64_t(kSoftEnd * rate_));
     for (const auto& clip : track.clips) {
         const auto until = std::min(clip.until, clip.from + length);
@@ -187,8 +189,8 @@ void Renderer::addClips(Track& track) {
         const auto now = ahead_ + track.in;
         for (auto at = std::max(now, clip.from); at < std::min(now + kBlock, until); ++at) {
             const float gain = cut ? std::min(1.0F, float(until - at) / float(soft)) : 1.0F;
-            left_[size_t(at - now)] += track.sound[size_t(at - clip.from) * 2] * gain;
-            right_[size_t(at - now)] += track.sound[(size_t(at - clip.from) * 2) + 1] * gain;
+            left_[size_t(at - now)] += (*track.sound)[size_t(at - clip.from) * 2] * gain;
+            right_[size_t(at - now)] += (*track.sound)[(size_t(at - clip.from) * 2) + 1] * gain;
         }
     }
 }

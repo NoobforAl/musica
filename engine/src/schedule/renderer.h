@@ -76,8 +76,8 @@ private:
         Part& of(std::optional<size_t> space);
     };
     struct Track {
-        std::unique_ptr<voices::Instrument> instrument; // none for a clip
-        std::vector<float> sound;                       // of a clip, in stereo
+        std::unique_ptr<voices::Instrument> instrument;  // none for a clip
+        std::shared_ptr<const std::vector<float>> sound; // of a clip, in stereo
         std::vector<Clip> clips;
         float gain;
         float pan;
