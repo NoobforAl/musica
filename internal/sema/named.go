@@ -321,9 +321,14 @@ func (pl *place) expand(it *syntax.Item) (out []unit, done, ok bool) {
 		return nil, true, false
 	}
 	for i := range out {
-		if !out[i].zero {
-			out[i].addMarks(it)
+		u := &out[i]
+		if u.zero || len(it.Marks) == 0 && it.With == "" {
+			continue
 		}
+		if u.length != nil && !pl.room(size(u.build(*u.length), maxCopied)*it.Times, it.Span, name) {
+			return nil, true, false // each mark copies everything inside
+		}
+		u.addMarks(it)
 	}
 	if len(out)*it.Times > maxSteps {
 		pl.fail(it.Span, "E802", "These are too many notes at once.", fmt.Sprintf("Use repeat 4 { %s }.", name))
@@ -403,6 +408,8 @@ func size(n ir.Node, most int) int {
 	all := 1
 	var in []ir.Node
 	switch n := n.(type) {
+	case *ir.Note:
+		all += len(n.Pitches)
 	case *ir.Sequence:
 		in = n.Items
 	case *ir.Parallel:

@@ -169,14 +169,17 @@ func TestNamedValuesStop(t *testing.T) {
 	// Short files that stand for a very large number of notes.
 	many := "C4 " + strings.Repeat("a ", 20_000)
 	for _, text := range []string{
-		"notes a = C4 x9999\nuse Piano as pf\ncomposition S { measure 1 { pf. " + many + " } }",
-		"notes a = C4 quarter x9999\nuse Piano as pf\ncomposition S { measure 1 { pf. " + many + " } }",
-		"notes a = C4 quarter x9999\nuse Piano as pf\ncomposition S { measure 1 { pf. " + strings.Repeat("a up 1 ", 20_000) + " } }",
+		"notes a = C4 x1000\nuse Piano as pf\ncomposition S { measure 1 { pf. " + many + " } }",
+		"notes a = C4 quarter x1000\nuse Piano as pf\ncomposition S { measure 1 { pf. " + many + " } }",
+		"notes a = C4 quarter x1000\nuse Piano as pf\ncomposition S { measure 1 { pf. " + strings.Repeat("a up 1 ", 20_000) + " } }",
+		"notes a = C4 quarter x1000\nuse Piano as pf\ncomposition S { measure 1 { pf. a staccato x1000 } }",
+		"notes a = C4 quarter x1000\nuse Piano as pf\ncomposition S { measure 1 { pf. " + strings.Repeat("a staccato accent ", 300) + " } }",
+		"chord c = " + strings.Repeat("C4 E4 ", 40) + "\nnotes a = chord c quarter x1000\nuse Piano as pf\ncomposition S { measure 1 { pf. " + strings.Repeat("a up 1 ", 300) + " } }",
 		"notes b = C4 quarter x99\nnotes a = " + strings.Repeat("b ", 9_000) + "\nuse Piano as pf\ncomposition S { measure 1 { pf. " + strings.Repeat("a up 1 ", 200) + " } }",
-		"notes a = C4 x9999\nrhythm r = " + strings.Repeat("rest quarter ", 9_000) + "quarter\nuse Piano as pf\ncomposition S { measure 1 { pf. a each r } }",
+		"notes a = C4 x1000\nrhythm r = " + strings.Repeat("rest quarter ", 9_000) + "quarter\nuse Piano as pf\ncomposition S { measure 1 { pf. a each r } }",
 	} {
 		quickly(t, func() {
-			if _, l := compileWith(text, nil); len(l.Sorted()) != 1 || l.Sorted()[0].Code != "E802" {
+			if _, l := compileWith(text, nil); len(l.Sorted()) != 1 || !strings.Contains(l.Sorted()[0].Message, "the piece has too many notes") {
 				t.Errorf("%.900s", show(l))
 			}
 		})
