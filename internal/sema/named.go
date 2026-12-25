@@ -322,11 +322,11 @@ func (pl *place) expand(it *syntax.Item) (out []unit, done, ok bool) {
 	}
 	for i := range out {
 		u := &out[i]
-		if u.zero || len(it.Marks) == 0 && it.With == "" {
+		if u.zero {
 			continue
 		}
-		if u.length != nil && !pl.room(size(u.build(*u.length), maxCopied)*it.Times, it.Span, name) {
-			return nil, true, false // each mark copies everything inside
+		if !pl.copies(u, it) {
+			return nil, true, false
 		}
 		u.addMarks(it)
 	}
@@ -388,7 +388,11 @@ func (pl *place) wrapped(it *syntax.Item, v *value, units []unit) ([]unit, bool)
 			if u.zero {
 				continue
 			}
-			if _, ok := pl.change(u.build(timing.R(1, 4)), c); !ok {
+			one := u.build(u.long())
+			if !pl.room(size(one, maxCopied), it.Span, v.Name.Text) {
+				return nil, false
+			}
+			if _, ok := pl.change(one, c); !ok {
 				return nil, false
 			}
 			units[i].build = func(r timing.Rat) ir.Node { n, _ := pl.change(u.build(r), c); return n }
@@ -409,7 +413,7 @@ func size(n ir.Node, most int) int {
 	var in []ir.Node
 	switch n := n.(type) {
 	case *ir.Note:
-		all += len(n.Pitches)
+		all += len(n.Pitches) + len(n.Marks)
 	case *ir.Sequence:
 		in = n.Items
 	case *ir.Parallel:
@@ -615,6 +619,9 @@ func (pl *place) give(units []unit, steps []step, it *syntax.Item) (out []unit, 
 		if u.length == nil && !u.zero {
 			for steps[k].rest {
 				rests()
+			}
+			if !pl.copies(&u, it) {
+				return nil, false, false
 			}
 			r := steps[k].length
 			u.length, any = &r, true

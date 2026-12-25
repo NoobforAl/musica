@@ -567,6 +567,9 @@ func (pl *place) units(items []syntax.Item) (out []unit, ok bool) {
 			any := false
 			for i := start; i < len(out); i++ {
 				if u := &out[i]; u.length == nil && !u.zero {
+					if !pl.copies(u, it) {
+						return nil, false
+					}
 					u.length, any = &length, true
 					u.addMarks(it)
 				}
@@ -643,7 +646,30 @@ func (u *unit) addMarks(it *syntax.Item) {
 		return
 	}
 	build, marks, with := u.build, it.Marks, it.With
-	u.build = func(r timing.Rat) ir.Node { return mark(build(r), marks, with) }
+	var made ir.Node // equal uses share it
+	var long timing.Rat
+	u.build = func(r timing.Rat) ir.Node {
+		if made == nil || long != r {
+			made, long = mark(build(r), marks, with), r
+		}
+		return made
+	}
+}
+
+// copies counts what new marks have to copy.
+func (pl *place) copies(u *unit, it *syntax.Item) bool {
+	if len(it.Marks) == 0 && it.With == "" {
+		return true
+	}
+	return pl.room(size(u.build(u.long()), maxCopied)*(1+len(it.Marks)), it.Span, u.text)
+}
+
+// long is the length of a unit, or any length if it has none yet.
+func (u *unit) long() timing.Rat {
+	if u.length != nil {
+		return *u.length
+	}
+	return timing.R(1, 4)
 }
 
 // mark adds marks to every note of a node, on a copy.
