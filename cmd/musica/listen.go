@@ -408,7 +408,10 @@ func play(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	typed := make(chan string)
 	gone := make(chan struct{})
 	defer close(gone)
+	read := make(chan struct{})
+	waitForEnter = func() { <-read }
 	go func() {
+		defer close(read)
 		lines := bufio.NewScanner(stdin)
 		for lines.Scan() {
 			select {

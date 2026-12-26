@@ -117,6 +117,10 @@ const maxShown = 20
 // style is how messages look. main chooses it.
 var style diag.Style
 
+// waitForEnter waits until someone presses Enter. play changes it, because it already reads
+// what is typed.
+var waitForEnter = func() { _, _ = os.Stdin.Read(make([]byte, 1)) }
+
 func main() {
 	args, color := withoutColor(os.Args[1:])
 	switch color {
@@ -131,7 +135,7 @@ func main() {
 	code := run(args, os.Stdout, os.Stderr)
 	if code != 0 && ownWindow() {
 		fmt.Fprint(os.Stderr, "\nPress Enter to close this window.")
-		_, _ = os.Stdin.Read(make([]byte, 1))
+		waitForEnter()
 	}
 	os.Exit(code)
 }
