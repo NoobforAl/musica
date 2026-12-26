@@ -102,6 +102,7 @@ func Start(path string) (*Engine, error) {
 	}
 	e.in = in
 	e.cmd.Stderr = &e.errors
+	e.cmd.WaitDelay = time.Second // a program that the engine left behind may hold Stderr open
 	e.wait = sync.OnceValue(e.cmd.Wait)
 	if err := e.cmd.Start(); err != nil {
 		return nil, fmt.Errorf("musica-engine does not start: %w", err)

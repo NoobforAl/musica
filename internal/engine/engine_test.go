@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -14,6 +15,8 @@ import (
 	"musicalang/internal/plan"
 	"musicalang/internal/timing"
 )
+
+const childTime = 5 * time.Second
 
 // The test program can play the part of an engine that misbehaves.
 func TestMain(m *testing.M) {
@@ -29,6 +32,15 @@ func TestMain(m *testing.M) {
 		os.Exit(3)
 	case "garbage":
 		fmt.Println("Hello!")
+	case "parent": // leaves a program behind that holds Stderr open
+		child := exec.Command(os.Args[0])
+		child.Env = append(os.Environ(), "FAKE_ENGINE=child")
+		child.Stderr = os.Stderr
+		fmt.Fprintln(os.Stderr, "out of luck", child.Start())
+		os.Exit(3)
+	case "child":
+		time.Sleep(childTime)
+		os.Exit(0)
 	}
 	bufio.NewScanner(os.Stdin).Scan()
 }
@@ -49,6 +61,25 @@ func TestWrongEngines(t *testing.T) {
 	if _, err := Start(filepath.Join(t.TempDir(), "nothing")); err == nil {
 		t.Error("started nothing")
 	}
+}
+
+// The editor must not wait for a program that a broken engine left behind.
+func TestLeftBehind(t *testing.T) {
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("FAKE_ENGINE", "parent")
+	start := time.Now()
+	_, err = Start(self)
+	took := time.Since(start)
+	if err == nil || !strings.Contains(err.Error(), "out of luck <nil>") {
+		t.Error(err)
+	}
+	if took > childTime-time.Second {
+		t.Errorf("waited %v", took)
+	}
+	time.Sleep(childTime + time.Second - took) // the test program can only be removed when nobody runs it
 }
 
 // real starts the C++ engine if it has been built.

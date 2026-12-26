@@ -8,6 +8,8 @@ function Assert($what, $ok) { if (-not $ok) { throw "Wrong: $what" } else { "ok:
 $setup = Resolve-Path dist\musica-windows-setup.exe
 $quiet = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
 
+function Get-Kind($classes) { if (Test-Path "$classes\.muse") { (Get-Item "$classes\.muse").GetValue('') } }
+
 function Test-Install($title, $options, $folder, $scope, $classes, $engine) {
     "--- $title"
     $before = [Environment]::GetEnvironmentVariable('Path', $scope)
@@ -44,16 +46,47 @@ function Test-Install($title, $options, $folder, $scope, $classes, $engine) {
         Remove-Item "$folder\examples\my-own.muse"
     }
 
+    if ($engine) {
+        $command = (Get-Item "$classes\Musica.Music\shell\play\command").GetValue('')
+        Assert 'a double click starts Musica itself' ($command -eq "`"$musica`" play `"%1`"")
+    }
+
     $p = Start-Process "$folder\unins000.exe" $quiet -Wait -PassThru
     Assert 'the uninstaller ends well' ($p.ExitCode -eq 0)
     for ($i = 0; $i -lt 20 -and (Test-Path $folder); $i++) { Start-Sleep 1 }
     Assert 'the folder is gone' (-not (Test-Path $folder))
     Assert 'the search path is as before' (([Environment]::GetEnvironmentVariable('Path', $scope) -replace ';+$') -eq ("$before" -replace ';+$'))
-    Assert 'the kind of file is gone' (-not (Test-Path "$classes\Musica.Music"))
+    Assert 'the kind of file is gone' (-not (Test-Path "$classes\Musica.Music") -and -not (Get-Kind $classes))
+    Assert 'no notes of the installer are left' (-not (Test-Path ($classes -replace 'Classes$', 'Musica')))
+}
+
+# What another program or a person had set before stays theirs.
+function Test-Others {
+    '--- with settings of others'
+    New-Item "$user\.muse" -Force | Out-Null
+    Set-Item "$user\.muse" 'Other.Program'
+    $path = [Environment]::GetEnvironmentVariable('Path', 'User')
+    [Environment]::SetEnvironmentVariable('Path', "$own;$path", 'User')
+
+    $p = Start-Process $setup "$quiet /CURRENTUSER" -Wait -PassThru
+    Assert 'the installer ends well' ($p.ExitCode -eq 0)
+    Assert 'Musica has the .muse files' ((Get-Kind $user) -eq 'Musica.Music')
+    $p = Start-Process $setup "$quiet /CURRENTUSER /COMPONENTS=`"main`"" -Wait -PassThru
+    Assert 'installing without the engine ends well' ($p.ExitCode -eq 0)
+    Assert 'nothing offers to play without the engine' (-not (Test-Path "$user\Musica.Music"))
+    Assert 'the other program has its files back' ((Get-Kind $user) -eq 'Other.Program')
+
+    $p = Start-Process "$own\unins000.exe" $quiet -Wait -PassThru
+    Assert 'the uninstaller ends well' ($p.ExitCode -eq 0)
+    Assert 'the other program still has its files' ((Get-Kind $user) -eq 'Other.Program')
+    Assert 'the entry of the person is still there' ([Environment]::GetEnvironmentVariable('Path', 'User') -split ';' -contains $own)
+    [Environment]::SetEnvironmentVariable('Path', $path, 'User')
+    Remove-Item "$user\.muse"
 }
 
 $own = "$env:LOCALAPPDATA\Programs\Musica"
 $user = 'HKCU:\Software\Classes'
 Test-Install 'for me' '/CURRENTUSER' $own User $user $true
 Test-Install 'for everyone' '/ALLUSERS' "$env:ProgramFiles\Musica" Machine 'HKLM:\Software\Classes' $true
+Test-Others
 Test-Install 'without the engine' '/CURRENTUSER /COMPONENTS="main"' $own User $user $false

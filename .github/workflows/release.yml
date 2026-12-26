@@ -37,5 +37,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The downloads must come from the tested commit, also if someone moved the tag meanwhile.
+          now=$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$GITHUB_REF_NAME" --jq .sha)
+          [ "$now" = "$GITHUB_SHA" ] || { echo "The tag now stands at $now, but $GITHUB_SHA was tested."; exit 1; }
           cd files && sha256sum -- * | tee SHA256SUMS.txt && cd ..
-          gh release create "$GITHUB_REF_NAME" files/* --title "Musica ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md --generate-notes
+          gh release create "$GITHUB_REF_NAME" files/* --verify-tag --title "Musica ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md --generate-notes

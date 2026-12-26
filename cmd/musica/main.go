@@ -128,7 +128,12 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Write --color always or --color never.")
 		os.Exit(2)
 	}
-	os.Exit(run(args, os.Stdout, os.Stderr))
+	code := run(args, os.Stdout, os.Stderr)
+	if code != 0 && ownWindow() {
+		fmt.Fprint(os.Stderr, "\nPress Enter to close this window.")
+		_, _ = os.Stdin.Read(make([]byte, 1))
+	}
+	os.Exit(code)
 }
 
 // withoutColor takes --color out of the words of a command. It works with all of them.
