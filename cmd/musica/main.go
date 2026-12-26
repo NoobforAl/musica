@@ -25,7 +25,8 @@ import (
 	"musicalang/internal/timing"
 )
 
-const version = "0.0.0-dev"
+// version is set by tools/package for a release.
+var version = "0.0.0-dev"
 
 const usage = `Musica: a language for composing music.
 
@@ -116,6 +117,10 @@ const maxShown = 20
 // style is how messages look. main chooses it.
 var style diag.Style
 
+// waitForEnter waits until someone presses Enter. play changes it, because it already reads
+// what is typed.
+var waitForEnter = func() { _, _ = os.Stdin.Read(make([]byte, 1)) }
+
 func main() {
 	args, color := withoutColor(os.Args[1:])
 	switch color {
@@ -127,7 +132,12 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Write --color always or --color never.")
 		os.Exit(2)
 	}
-	os.Exit(run(args, os.Stdout, os.Stderr))
+	code := run(args, os.Stdout, os.Stderr)
+	if code != 0 && ownWindow() {
+		fmt.Fprint(os.Stderr, "\nPress Enter to close this window.")
+		waitForEnter()
+	}
+	os.Exit(code)
 }
 
 // withoutColor takes --color out of the words of a command. It works with all of them.

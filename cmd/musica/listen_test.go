@@ -2,11 +2,13 @@ package main
 
 import (
 	"bytes"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 const twoPieces = `composition One {
@@ -106,6 +108,23 @@ func TestListening(t *testing.T) {
 		var out bytes.Buffer
 		if play([]string{"two.muse", "--piece", "One"}, strings.NewReader("\nx\n2\n\nq\n"), &out, &out) != 0 || !strings.Contains(out.String(), "Paused") {
 			t.Error(out.String())
+		}
+		// Afterwards, one Enter is enough to close the window.
+		keys, person := io.Pipe()
+		go func() { _, _ = io.WriteString(person, "q\n") }()
+		play([]string{"two.muse", "--piece", "One"}, keys, &out, &out)
+		closed := make(chan struct{})
+		go func() { waitForEnter(); close(closed) }()
+		select {
+		case <-closed:
+			t.Error("the window closed without Enter")
+		case <-time.After(100 * time.Millisecond):
+		}
+		go func() { _, _ = io.WriteString(person, "\n") }()
+		select {
+		case <-closed:
+		case <-time.After(5 * time.Second):
+			t.Error("Enter did not close the window")
 		}
 	}
 	if err := os.WriteFile("precious", []byte("keep"), 0o644); err != nil {

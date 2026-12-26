@@ -94,10 +94,11 @@ func main() {
 	goos := flag.String("os", runtime.GOOS, "system: windows, linux or darwin")
 	arch := flag.String("arch", runtime.GOARCH, "processor: amd64 or arm64")
 	engine := flag.String("engine", "engine/build/release", "folder with musica-engine")
+	version := flag.String("version", "", "version of a release, such as 0.1.0")
 	deps := flag.String("deps", "engine/build/release/_deps", "folder with the C++ libraries, for their licences")
 	folder := flag.String("folder", "", "write only the files, into this folder; what is there is removed")
 	flag.Parse()
-	if err := pack(*goos, *arch, *engine, *deps, *folder); err != nil {
+	if err := pack(*goos, *arch, *engine, *deps, *folder, *version); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -111,7 +112,7 @@ https://github.com/rism-digital/verovio, version 6.5.0. You may replace it with 
 
 `
 
-func pack(goos, arch, engine, deps, only string) error {
+func pack(goos, arch, engine, deps, only, version string) error {
 	name := fmt.Sprintf("musica-%s-%s", goos, arch)
 	folder := filepath.Join("dist", name)
 	if only != "" {
@@ -135,7 +136,11 @@ func pack(goos, arch, engine, deps, only string) error {
 		warning = "\nmacOS may refuse the program, because it is not signed yet. Allow it in\nSystem Settings, Privacy & Security.\n"
 	}
 
-	build := exec.Command("go", "build", "-tags", "release", "-trimpath", "-ldflags", "-s -w", "-o", filepath.Join(folder, "musica"+exe), "./cmd/musica")
+	flags := "-s -w"
+	if version != "" {
+		flags += " -X main.version=" + version
+	}
+	build := exec.Command("go", "build", "-tags", "release", "-trimpath", "-ldflags", flags, "-o", filepath.Join(folder, "musica"+exe), "./cmd/musica")
 	build.Env = append(os.Environ(), "GOOS="+goos, "GOARCH="+arch, "CGO_ENABLED=0")
 	build.Stderr = os.Stderr
 	if err := build.Run(); err != nil {

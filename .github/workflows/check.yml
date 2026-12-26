@@ -1,0 +1,77 @@
+# First looks at the code with the linters. Only if they find nothing, the tests run.
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  lint:
+    name: Linters
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: editors/vscode/package-lock.json
+      - name: Go
+        uses: golangci/golangci-lint-action@v10.0.0
+        with:
+          version: v2.14.0
+      - name: Go for Windows and macOS
+        run: |
+          GOOS=windows go vet ./...
+          GOOS=darwin go vet ./...
+      - name: C++ layout
+        run: |
+          pipx install clang-format==23.1.8
+          git ls-files -z 'engine/src/*.cpp' 'engine/src/*.h' 'engine/tests/*.cpp' 'engine/tests/*.h' |
+            xargs -0 clang-format --dry-run --Werror
+      - name: Extension
+        working-directory: editors/vscode
+        run: |
+          npm ci
+          npm run lint
+          npm run check
+  go:
+    name: Go (${{ matrix.os }})
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - name: Random texts
+        run: go test ./internal/sema -run '^$' -fuzz FuzzCompile -fuzztime 30s
+        if: matrix.os == 'ubuntu-24.04'
+  extension:
+    name: VS Code extension
+    needs: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: editors/vscode/package-lock.json
+      - run: npm ci
+        working-directory: editors/vscode
+      - run: npm test
+        working-directory: editors/vscode
