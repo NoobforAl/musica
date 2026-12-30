@@ -110,12 +110,10 @@ Task 1 comes first, and may change the order of the others.
 
 ## Known limits of the sound
 
-- Notes longer than the recording end early.
 - Singers sing vowels only, and always as a choir.
 - Starting in the middle leaves out notes that began before.
 - SF2 and SF3: vibrato and filter movements of the font are not played.
-- These instruments have no recordings yet: English horn, bass clarinet, contrabassoon, bass trombone, euphonium, electric guitar, ukulele, mandolin, banjo, celesta and accordion.
-- The bass guitar has recordings for one octave only.
+- These instruments have no recordings yet: English horn, bass clarinet, contrabassoon, bass trombone, euphonium, mandolin and celesta.
 - The Linux package needs Ubuntu 24.04 or newer, because it is built there.
 - The programs are not signed, so Windows and macOS show a warning.
 - FFmpeg makes the packages about 60 MB. A smaller build is planned before the first public release.

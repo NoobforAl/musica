@@ -70,7 +70,7 @@ All use the `wind` kind.
 | `BassGuitar` | E1 to D#4 | Up P8 | E1 A1 D2 G2, 20 | FreePats YR, Karoryfer | 3 |
 | `Ukulele` | C4 to A5 | As sounding | G4 C4 E4 A4, 12 | FreePats | 5 |
 | `Mandolin` | G3 to A6 | As sounding | G3 D4 A4 E5, 17 | None yet: licence unclear | 5 |
-| `Banjo` (5-string) | D3 to C6 | Up P8 | G4 D3 G3 B3 D4, 22 | None yet: licence unclear | 5 |
+| `Banjo` (5-string) | D3 to C6 | Up P8 | G4 D3 G3 B3 D4, 22 | Ganjo, up to A#4 | 5 |
 
 All use the `fretted` mechanism. The mandolin has pairs of strings, modelled as four. The banjo's short G4 string starts at the fifth fret, so its top note comes from the D4 string. A steel-string acoustic guitar still needs a sound source.
 
@@ -80,7 +80,7 @@ All use the `fretted` mechanism. The mandolin has pairs of strings, modelled as 
 |---|---|---|---|---|
 | `Piano` | A0 to C8 | As sounding | Salamander, VCSL | 3 |
 | `UprightPiano` | A0 to C8 | As sounding | VSCO 2, VCSL | 5 |
-| `ElectricPiano` | E1 to E7 | As sounding | None yet; VCSL has an FM piano | 5 |
+| `ElectricPiano` | E1 to E7 | As sounding | VCSL | 5 |
 | `Harpsichord` | F1 to F6 | As sounding | VCSL | 5 |
 | `Organ` | C2 to C7, pedals C2 to G4 | As sounding | VSCO 2, VCSL | 5 |
 | `Celesta` | C4 to C8 | Down P8 | None yet | 5 |
