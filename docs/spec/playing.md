@@ -129,6 +129,29 @@ These stand after `use Violin as vi`, or in `play` for a whole piece. In `play` 
 
 LUFS is the usual measure for how loud people hear music (ITU-R BS.1770, EBU R 128).
 
+## Two versions of a sound
+
+`musica compare before.wav after.wav` measures two sound files and shows the difference. It helps when you change a sound and want to know what really changed. It never says which one is better.
+
+| Line | What it means |
+|---|---|
+| Loudness, highest wave | As the files are. Everything below is measured after both were made equally loud |
+| Clicks | Sudden jumps in the sound |
+| Quietest moments | How far the noise lies below the music. `-` if there is no quiet moment |
+| Brightness | The middle of all frequencies |
+| Width | 0 is the same on both sides |
+
+A model can also judge both files: [Audiobox Aesthetics](https://huggingface.co/OpenVoiceOS-Model-Exports/audiobox-aesthetics-onnx) by Meta, CC BY 4.0. Musica does not contain it. `musica models get judge` downloads it once (416 MB); if that is stopped, the same command goes on. Afterwards it needs no internet. It hears 10 seconds at a time, in mono, and nothing above 8,000 Hz, and it never learned to judge single instruments. So it is only a hint: your ears decide.
+
+| Command | What it does |
+|---|---|
+| `musica compare before.wav after.wav` | Shows what is different. `--json` writes it for other programs |
+| `musica models` | Lists the models, their authors and licences, and what is on this computer |
+| `musica models get judge` | Downloads the model, or checks the one that is here and repairs it |
+| `musica models remove judge` | Deletes it |
+
+`MUSICA_MODELS` names another folder for the models.
+
 ## Pieces together
 
 `main` never changes a piece. The rules for time are in [meaning](meaning.md#main).

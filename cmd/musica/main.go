@@ -48,6 +48,9 @@ Usage:
   musica render [file] [out.wav]
                           Save a piece as sound: .wav .flac .mp3 .ogg .opus .m4a
   musica loudness [file]  Tell how loud a piece and each of its players are
+  musica compare before.wav after.wav
+                          Measure what is different between two sound files.
+                          --json writes it for other programs
   musica score [file] [out.html]
                           Write the sheet music: .html to read and print, or .svg
   musica import song.musicxml [out.muse]
@@ -59,6 +62,7 @@ Usage:
                           Save the sheet music for MuseScore, Dorico and others
   musica instruments      List the instruments, or tell more: musica instruments Violin
   musica sounds           List the recorded instruments, get them and keep them up to date
+  musica models           List the models that learned from recordings, get or remove them
   musica plugins          List the CLAP plugins of this computer, and choose which ones Musica may use
   musica package          Get instruments and sounds from other people, or share yours
   musica lsp              Help an editor while you write. Editors start this
@@ -211,6 +215,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return render(rest, stdout, stderr)
 	case "loudness":
 		return loudness(rest, stdout, stderr)
+	case "compare":
+		return compare(rest, stdout, stderr)
 	case "import":
 		return importFile(rest, stdout, stderr)
 	case "score":
@@ -221,6 +227,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return listInstruments(rest, stdout, stderr)
 	case "sounds":
 		return soundsCommand(rest, os.Stdin, stdout, stderr)
+	case "models":
+		return modelsCommand(rest, stdout, stderr)
 	case "plugins":
 		return pluginsCommand(rest, os.Stdin, stdout, stderr)
 	case "package":
