@@ -80,9 +80,9 @@ if(LINUX)
 endif()
 add_dependencies(musica-engine musica-plugin-host)
 
-# Only this program runs a model that learned from recordings.
+# Only these programs run models that learned from recordings.
 if(MUSICA_LISTEN)
-    add_executable(musica-listen src/listen/main.cpp src/listen/model.cpp src/listen/notes.cpp)
+    add_executable(musica-listen src/listen/main.cpp src/listen/model.cpp src/listen/runtime.cpp src/listen/notes.cpp)
     target_link_libraries(musica-listen PRIVATE musica_media musica_onnx nlohmann_json::nlohmann_json ${CMAKE_DL_LIBS})
     musica_utf8(musica-listen)
     musica_icon(musica-listen)
@@ -92,6 +92,17 @@ if(MUSICA_LISTEN)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different ${MUSICA_LISTEN_MODEL} $<TARGET_FILE_DIR:musica-listen>/basic-pitch.onnx)
     if(LINUX)
         target_link_options(musica-listen PRIVATE -static-libstdc++ -static-libgcc)
+    endif()
+
+    # Its model is large, so people download it only if they want it: musica models get judge.
+    add_executable(musica-judge src/judge/main.cpp src/judge/measure.cpp src/judge/scores.cpp src/listen/runtime.cpp
+        src/effects/loudness.cpp src/effects/tone.cpp)
+    target_link_libraries(musica-judge PRIVATE musica_media musica_onnx nlohmann_json::nlohmann_json ${CMAKE_DL_LIBS})
+    musica_utf8(musica-judge)
+    musica_icon(musica-judge)
+    add_dependencies(musica-judge musica-listen) # which brings the libraries of both
+    if(LINUX)
+        target_link_options(musica-judge PRIVATE -static-libstdc++ -static-libgcc)
     endif()
 endif()
 
@@ -103,7 +114,7 @@ if(MUSICA_TESTS)
     include(Catch)
     add_executable(musica-tests tests/libraries_test.cpp tests/audio_file_test.cpp
         tests/engine_test.cpp tests/mix_test.cpp tests/designed_test.cpp tests/effects_test.cpp tests/protocol_test.cpp tests/plugins_test.cpp
-        tests/listen_test.cpp src/listen/notes.cpp)
+        tests/listen_test.cpp src/listen/notes.cpp tests/judge_test.cpp src/judge/measure.cpp)
     target_link_libraries(musica-tests PRIVATE
         musica_engine musica_miniaudio sfizz::static nlohmann_json::nlohmann_json Catch2::Catch2WithMain)
     musica_utf8(musica-tests)

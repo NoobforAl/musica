@@ -9,6 +9,8 @@
 
 namespace musica::listen {
 
+struct Runtime;
+
 class Model {
 public:
     // The folder has the model and ONNX Runtime. Throws std::runtime_error if one does not work.
@@ -21,7 +23,6 @@ public:
     Heard hear(const std::vector<float>& sound);
 
 private:
-    struct Runtime;
     std::unique_ptr<Runtime> runtime_;
 };
 

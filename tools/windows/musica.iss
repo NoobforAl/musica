@@ -44,7 +44,7 @@ Name: "custom"; Description: "Choose the parts"; Flags: iscustom
 Name: "main"; Description: "Musica: checks music, and saves MIDI and MusicXML"; Types: full custom; Flags: fixed
 Name: "engine"; Description: "Audio engine: plays music and saves it as sound"; Types: full
 Name: "score"; Description: "Sheet music: draws pages to read and print"; Types: full
-Name: "listen"; Description: "Recordings: finds the notes in a sound file"; Types: full
+Name: "listen"; Description: "Recordings: finds the notes in a sound file, and compares two versions"; Types: full
 Name: "examples"; Description: "Examples"; Types: full
 
 [Tasks]
@@ -62,7 +62,7 @@ Type: files; Name: "{app}\verovio.exe"
 
 [Files]
 ; A file that no other line names belongs to the main part, so that nothing can be forgotten.
-Source: "{#Folder}\*"; DestDir: "{app}"; Excludes: "\musica-engine.exe,\musica-plugin-host.exe,\musica-listen.exe,\verovio.exe,\verovio-data,\av*.dll,\sw*.dll,\onnxruntime.dll,\basic-pitch.onnx"; Flags: ignoreversion recursesubdirs; Components: main
+Source: "{#Folder}\*"; DestDir: "{app}"; Excludes: "\musica-engine.exe,\musica-plugin-host.exe,\musica-listen.exe,\musica-judge.exe,\verovio.exe,\verovio-data,\av*.dll,\sw*.dll,\onnxruntime.dll,\basic-pitch.onnx"; Flags: ignoreversion recursesubdirs; Components: main
 Source: "{#Folder}\musica-engine.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: engine
 Source: "{#Folder}\musica-plugin-host.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: engine
 Source: "{#Folder}\av*.dll"; DestDir: "{app}"; Flags: ignoreversion; Components: engine listen
@@ -70,6 +70,7 @@ Source: "{#Folder}\sw*.dll"; DestDir: "{app}"; Flags: ignoreversion; Components:
 Source: "{#Folder}\verovio.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: score
 Source: "{#Folder}\verovio-data\*"; DestDir: "{app}\verovio-data"; Flags: ignoreversion recursesubdirs; Components: score
 Source: "{#Folder}\musica-listen.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: listen
+Source: "{#Folder}\musica-judge.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: listen
 Source: "{#Folder}\onnxruntime.dll"; DestDir: "{app}"; Flags: ignoreversion; Components: listen
 Source: "{#Folder}\basic-pitch.onnx"; DestDir: "{app}"; Flags: ignoreversion; Components: listen
 ; People change these pieces. So each version has its own folder, and nothing is written over.

@@ -21,8 +21,9 @@ Everything else in Go uses the standard library: the parser, the checker, JSON, 
 |---|---|---|---|---|
 | [miniaudio](https://github.com/mackron/miniaudio) | 0.11.26 | MIT-0 or public domain | Speakers, and plain WAV files | 3 |
 | [FFmpeg](https://ffmpeg.org) | 9.1, [LGPL shared build](https://github.com/FFmpeg-Builds/FFmpeg-Builds) of 2026-11-30 | LGPL-3.0 | Reading and writing MP3, AAC, Opus, Ogg, FLAC; sound from video files; changing the sample rate | 3 |
-| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | 1.28.3, official build | MIT | Runs the model in `musica-listen`. Not 1.29 or later: those builds send usage reports to Microsoft | After 10 |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | 1.28.3, official build | MIT | Runs the models in `musica-listen` and `musica-judge`. Not 1.29 or later: those builds send usage reports to Microsoft | After 10 |
 | [Basic Pitch](https://github.com/spotify/basic-pitch) | 0.4.0, model and method | Apache-2.0 | Finds the notes in a recording | After 10 |
+| [Audiobox Aesthetics](https://huggingface.co/OpenVoiceOS-Model-Exports/audiobox-aesthetics-onnx) | Commit `6ed11a0`, 2026-12-24, as ONNX | CC BY 4.0 | Compares two versions of a sound. Not in the package: `musica models get judge` | After 10 |
 | [sfizz](https://github.com/sfztools/sfizz) | Commit `d55c538`, 2026-12-23 | BSD-2-Clause | Playing instruments from recorded sounds (SFZ) | 3 |
 | [nlohmann/json](https://github.com/nlohmann/json) | 3.12.0 | MIT | Reading the music sent by the Go program | 3 |
 | [CLAP](https://github.com/free-audio/clap) | 1.2.11 | MIT | Only headers: how to talk to plugins from other people | 10 |

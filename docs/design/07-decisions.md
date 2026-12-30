@@ -130,6 +130,8 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-25 | The sound check hears each player apart, from files that the engine writes to a temporary folder. The check itself is Go | The engine did not have to change, and a masked player can be named |
 | 2026-12-25 | Tablature is written only when asked for, and import skips it | It shows the same notes a second time |
 | 2026-12-26 | The language is called Musica; before, it was Muse. The file ending `.muse`, `muse.toml` and `muse.lock` stay | A friendly word in many languages, and no clash with Muse Group. Old pieces work without a change |
+| 2026-12-31 | A model may compare two versions of a sound: `musica compare`. It gives no total and no winner, and it never judges the music. Each of its scales is shown only if it tells clean sound from spoiled sound in 80% of pairs | The owner's wish. No model is proven for the sound of instruments, so it gives a hint and ears decide |
+| 2026-12-31 | Large models are not in the package. `musica models get` brings them, with a fixed version and a SHA-256 sum. The model runs in a program of its own, never in `play`, `check` or `render` | 416 MB is more than all the rest, and rendering must stay repeatable |
 
 ## Decisions the project owner must make
 

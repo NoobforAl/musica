@@ -1,83 +1,18 @@
 #include "listen/model.h"
 
-#define ORT_API_MANUAL_INIT // the library is opened below, not when the program starts
-#include <onnxruntime_cxx_api.h>
-
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <stdexcept>
-#include <string>
-#include <thread>
 
-#ifdef _WIN32
-#define NOMINMAX
-#include <windows.h>
-#else
-#include <dlfcn.h>
-#endif
+#include "listen/runtime.h"
 
 namespace musica::listen {
-namespace {
-
-// Opens ONNX Runtime from the folder of Musica and from nowhere else: Windows has an old copy of
-// its own. If it is missing or does not start, people can read why.
-const OrtApi* openRuntime(const std::filesystem::path& folder) {
-    using Base = decltype(&OrtGetApiBase);
-#ifdef _WIN32
-    const auto file = std::filesystem::absolute(folder / "onnxruntime.dll").make_preferred();
-    const HMODULE library =
-        LoadLibraryExW(file.c_str(), nullptr, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
-    if (!library && std::filesystem::exists(file))
-        throw std::runtime_error(
-            "onnxruntime.dll does not start. It needs the \"Microsoft Visual C++ "
-            "Redistributable\". Get it from microsoft.com, install it, and try again");
-    const auto base = library ? reinterpret_cast<Base>(GetProcAddress(library, "OrtGetApiBase")) : nullptr;
-#else
-#ifdef __APPLE__
-    const auto file = std::filesystem::absolute(folder / "libonnxruntime.dylib");
-#else
-    const auto file = std::filesystem::absolute(folder / "libonnxruntime.so");
-#endif
-    void* library = dlopen(file.c_str(), RTLD_NOW | RTLD_LOCAL);
-    const auto base = library ? reinterpret_cast<Base>(dlsym(library, "OrtGetApiBase")) : nullptr;
-#endif
-    const OrtApi* api = base ? base()->GetApi(ORT_API_VERSION) : nullptr;
-    if (!api) throw std::runtime_error(file.filename().string() + " is missing or does not fit. Install Musica again");
-    return api;
-}
-
-const OrtApi* api(const std::filesystem::path& folder) {
-    const OrtApi* found = openRuntime(folder);
-    Ort::InitApi(found);
-    return found;
-}
-
-Ort::SessionOptions settings() {
-    Ort::SessionOptions o;
-    // More threads do not make such a small model faster.
-    o.SetIntraOpNumThreads(int(std::clamp(std::thread::hardware_concurrency(), 1U, 4U)));
-    return o;
-}
-
-} // namespace
-
-struct Model::Runtime {
-    const OrtApi* api;
-    Ort::Env env;
-    Ort::Session session;
-
-    explicit Runtime(const std::filesystem::path& folder)
-        : api(listen::api(folder)), env(ORT_LOGGING_LEVEL_FATAL, "musica-listen"), session(nullptr) {
-        env.DisableTelemetryEvents(); // on Windows it would report to Microsoft
-        session = Ort::Session(env, (folder / "basic-pitch.onnx").c_str(), settings());
-    }
-};
 
 Model::Model(const std::filesystem::path& folder) {
     if (!std::filesystem::exists(folder / "basic-pitch.onnx"))
         throw std::runtime_error("basic-pitch.onnx is missing. Install Musica again");
-    runtime_ = std::make_unique<Runtime>(folder);
+    runtime_ = std::make_unique<Runtime>(folder, folder / "basic-pitch.onnx", 4); // more threads do not make it faster
 }
 
 Model::~Model() = default;

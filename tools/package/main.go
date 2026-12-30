@@ -147,7 +147,7 @@ func pack(goos, arch, engine, deps, only, version string) error {
 		return err
 	}
 	files := []string{filepath.Join(engine, "musica-engine"+exe), filepath.Join(engine, "musica-plugin-host"+exe), filepath.Join(engine, "verovio"+exe),
-		filepath.Join(engine, "musica-listen"+exe), filepath.Join(engine, "basic-pitch.onnx"), filepath.Join(engine, onnx)}
+		filepath.Join(engine, "musica-listen"+exe), filepath.Join(engine, "musica-judge"+exe), filepath.Join(engine, "basic-pitch.onnx"), filepath.Join(engine, onnx)}
 	for _, pattern := range libraries {
 		found, err := filepath.Glob(filepath.Join(engine, pattern))
 		if err != nil || len(found) == 0 {
