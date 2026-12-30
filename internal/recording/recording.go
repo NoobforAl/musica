@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -23,8 +22,6 @@ import (
 const (
 	// limit is how long listening may take. Half an hour of music needs about a minute.
 	limit = 10 * time.Minute
-	// maxAnswer is the most that a program may say.
-	maxAnswer = 64 << 20
 	// maxFile is the largest recording. musica-listen also stops after half an hour of sound.
 	maxFile = 2 << 30
 	// shortest is the length in milliseconds that a note must have. Shorter ones are mostly noise.
@@ -153,7 +150,7 @@ func listen(ctx context.Context, file, copied string) ([]note, error) {
 	if copied != "" {
 		args = append(args, copied)
 	}
-	out, err := run(ctx, limit, program, args...)
+	out, err := engine.Run(ctx, limit, program, args...)
 	if err != nil {
 		return nil, errors.New(strings.ReplaceAll(err.Error(), file, "it"))
 	}
@@ -165,44 +162,4 @@ func listen(ctx context.Context, file, copied string) ([]note, error) {
 	}
 	slices.SortStableFunc(heard.Notes, func(a, b note) int { return cmp.Compare(a.from, b.from) })
 	return heard.Notes, nil
-}
-
-// run starts a program, waits for it and returns what it writes.
-func run(ctx context.Context, longest time.Duration, program string, args ...string) ([]byte, error) {
-	name := strings.TrimSuffix(filepath.Base(program), ".exe")
-	ctx, stop := context.WithTimeout(ctx, longest)
-	defer stop()
-	c := exec.CommandContext(ctx, program, args...)
-	c.WaitDelay = 5 * time.Second
-	out, said := &some{most: maxAnswer}, &some{most: 2000}
-	c.Stdout, c.Stderr = out, said
-	err := c.Run()
-	switch {
-	case errors.Is(ctx.Err(), context.DeadlineExceeded):
-		return nil, fmt.Errorf("%s needed too much time", name)
-	case ctx.Err() != nil:
-		return nil, ctx.Err()
-	case out.cut:
-		return nil, fmt.Errorf("%s said too much", name)
-	case err == nil:
-		return out.text, nil
-	}
-	if text := strings.TrimSpace(string(said.text)); text != "" && c.ProcessState != nil && c.ProcessState.ExitCode() == 1 {
-		return nil, errors.New(text)
-	}
-	return nil, fmt.Errorf("%s stopped unexpectedly: %w", name, err)
-}
-
-// some keeps the beginning of what a program writes.
-type some struct {
-	text []byte
-	most int
-	cut  bool
-}
-
-func (s *some) Write(p []byte) (int, error) {
-	room := s.most - len(s.text)
-	s.cut = s.cut || len(p) > room
-	s.text = append(s.text, p[:min(len(p), room)]...)
-	return len(p), nil
 }
