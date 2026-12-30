@@ -134,6 +134,7 @@ Musica is open source under [Apache-2.0](LICENSE). Everyone may use it, change i
 **The music you write is yours.** Two things have licences of their own:
 
 - **Recorded instruments** are downloaded separately. Some, under CC BY, ask you to name their authors when you publish the sound. `musica sounds` shows the licence of each.
+- **The model for `musica compare`** is downloaded only if you ask for it. `musica models` shows its author and licence.
 - **Programs from others** that come with the finished packages, such as FFmpeg and Verovio (LGPL), keep their licences. They are listed in [docs/dependencies.md](docs/dependencies.md).
 
 **There is no warranty.** Musica comes as it is, and you use it at your own risk. The [licence](LICENSE) says this in full.

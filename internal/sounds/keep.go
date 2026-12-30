@@ -144,7 +144,7 @@ func (c *Catalog) Check(ctx context.Context, folder string, done func(int64)) (d
 		places <- struct{}{}
 		wait.Go(func() {
 			defer func() { <-places }()
-			good, err := intact(place, f)
+			good, err := Intact(place, f)
 			mu.Lock()
 			defer mu.Unlock()
 			switch {
@@ -164,7 +164,8 @@ func (c *Catalog) Check(ctx context.Context, folder string, done func(int64)) (d
 	return damaged, errors.Join(first, ctx.Err())
 }
 
-func intact(place string, f File) (bool, error) {
+// Intact reports whether a file on this computer is the one that was tested. It reads all of it.
+func Intact(place string, f File) (bool, error) {
 	in, err := os.Open(place)
 	if err != nil {
 		return false, err

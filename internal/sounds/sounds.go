@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash"
 	"io"
 	"net/http"
 	"net/url"
@@ -223,15 +224,8 @@ func again(ctx context.Context, try func() error) error {
 	}
 }
 
-func fetch(ctx context.Context, base string, f File, to string) (err error) {
-	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
-		return err
-	}
-	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
-	defer cancel()
-	// A connection can stay open and send nothing more. Then a new one is better.
-	silent := time.AfterFunc(quiet, cancel)
-	defer silent.Stop()
+// ask sends the request for a file, or for what follows its first bytes.
+func ask(ctx context.Context, base string, f File, from int64) (*http.Response, error) {
 	path := f.Path
 	if f.Zip != "" {
 		path = f.Zip
@@ -242,24 +236,53 @@ func fetch(ctx context.Context, base string, f File, to string) (err error) {
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+strings.Join(parts, "/"), nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	expected := http.StatusOK
-	if f.Zip != "" {
+	switch {
+	case f.Zip != "":
 		req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", f.At, f.At+f.Packed-1))
+		expected = http.StatusPartialContent
+	case from > 0:
+		req.Header.Set("Range", fmt.Sprintf("bytes=%d-", from))
 		expected = http.StatusPartialContent
 	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return fmt.Errorf("%w: %w", errBusy, err)
+		return nil, fmt.Errorf("%w: %w", errBusy, err)
+	}
+	if resp.StatusCode == expected {
+		return resp, nil
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode >= 500 || resp.StatusCode == http.StatusTooManyRequests {
+		return nil, fmt.Errorf("%w: %s, %d %s", errBusy, f.Path, resp.StatusCode, http.StatusText(resp.StatusCode))
+	}
+	return nil, fmt.Errorf("the download of %s failed: %d %s", f.Path, resp.StatusCode, http.StatusText(resp.StatusCode))
+}
+
+// is reports whether the bytes that came are the file that was tested.
+func (f File) is(size int64, sum hash.Hash) error {
+	if size != f.Size || hex.EncodeToString(sum.Sum(nil)) != f.SHA256 {
+		return fmt.Errorf("%s is not the file that was expected, so it was thrown away", f.Path)
+	}
+	return nil
+}
+
+func fetch(ctx context.Context, base string, f File, to string) (err error) {
+	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
+	defer cancel()
+	// A connection can stay open and send nothing more. Then a new one is better.
+	silent := time.AfterFunc(quiet, cancel)
+	defer silent.Stop()
+	resp, err := ask(ctx, base, f, 0)
+	if err != nil {
+		return err
 	}
 	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode >= 500 || resp.StatusCode == http.StatusTooManyRequests {
-		return fmt.Errorf("%w: %s, %d %s", errBusy, f.Path, resp.StatusCode, http.StatusText(resp.StatusCode))
-	}
-	if resp.StatusCode != expected {
-		return fmt.Errorf("the download of %s failed: %d %s", f.Path, resp.StatusCode, http.StatusText(resp.StatusCode))
-	}
 	var in io.Reader = listener{resp.Body, silent}
 	if f.Zip != "" {
 		in = flate.NewReader(io.LimitReader(in, f.Packed))
@@ -278,8 +301,8 @@ func fetch(ctx context.Context, base string, f File, to string) (err error) {
 	if err = errors.Join(err, part.Close()); err != nil {
 		return fmt.Errorf("%w: %w", errBusy, err)
 	}
-	if size != f.Size || hex.EncodeToString(sum.Sum(nil)) != f.SHA256 {
-		return fmt.Errorf("%s is not the file that was expected, so it was thrown away", f.Path)
+	if err := f.is(size, sum); err != nil {
+		return err
 	}
 	return os.Rename(part.Name(), to)
 }

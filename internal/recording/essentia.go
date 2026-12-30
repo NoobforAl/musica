@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"musicalang/internal/engine"
 	"musicalang/internal/theory"
 )
 
@@ -64,7 +65,7 @@ func (o *opinion) differs(tempo float64, k *theory.Key) string {
 // and open other files or internet addresses. The answer goes beside the file.
 func ask(ctx context.Context, program, file string) (*opinion, error) {
 	answer := filepath.Join(filepath.Dir(file), "answer.json")
-	if _, err := run(ctx, 5*time.Minute, program, file, answer); err != nil {
+	if _, err := engine.Run(ctx, 5*time.Minute, program, file, answer); err != nil {
 		return nil, err
 	}
 	f, err := os.Open(answer)
@@ -72,7 +73,7 @@ func ask(ctx context.Context, program, file string) (*opinion, error) {
 		return nil, errors.New("it wrote no answer")
 	}
 	defer func() { _ = f.Close() }()
-	data, err := io.ReadAll(io.LimitReader(f, maxAnswer))
+	data, err := io.ReadAll(io.LimitReader(f, engine.MaxAnswer))
 	if err != nil {
 		return nil, err
 	}
