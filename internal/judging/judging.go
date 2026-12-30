@@ -24,7 +24,7 @@ type Heard struct {
 	Loudness   *float64 `json:"loudness"`   // in LUFS; nil for silence
 	Peak       float64  `json:"peak"`       // the highest wave; 1 is the most that a file can hold
 	Clicks     int      `json:"clicks"`     // sudden jumps
-	Noise      *float64 `json:"noise"`      // decibels of the quietest moments, next to the music; nil if there are none
+	Noise      *float64 `json:"noise"`      // decibels of what never stops, next to the music; nil if the sound is too short
 	Brightness float64  `json:"brightness"` // the middle of all frequencies in Hz
 	Width      float64  `json:"width"`      // from 0, the same on both sides, to 1
 	// Scores are what the model thinks, from 1 to 10. A scale can be missing.

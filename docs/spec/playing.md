@@ -137,11 +137,11 @@ LUFS is the usual measure for how loud people hear music (ITU-R BS.1770, EBU R 1
 |---|---|
 | Loudness, highest wave | As the files are. Everything below is measured after both were made equally loud |
 | Clicks | Sudden jumps in the sound |
-| Quietest moments | How far the noise lies below the music. `-` if there is no quiet moment |
+| Steady noise | Sound that never stops, next to the music. Full music without pauses counts too, so only the difference between two versions says something. `-` if the sound is shorter than a second |
 | Brightness | The middle of all frequencies |
 | Width | 0 is the same on both sides |
 
-A model can also judge both files: [Audiobox Aesthetics](https://huggingface.co/OpenVoiceOS-Model-Exports/audiobox-aesthetics-onnx) by Meta, CC BY 4.0. Musica does not contain it. `musica models get judge` downloads it once (416 MB); if that is stopped, the same command goes on. Afterwards it needs no internet. It hears 10 seconds at a time, in mono, and nothing above 8,000 Hz, and it never learned to judge single instruments. So it is only a hint: your ears decide.
+A model can also judge both files: [Audiobox Aesthetics](https://huggingface.co/OpenVoiceOS-Model-Exports/audiobox-aesthetics-onnx) by Meta, CC BY 4.0. Musica does not contain it. `musica models get judge` downloads it once (416 MB); if that is stopped, the same command goes on. Afterwards it needs no internet. It hears 10 seconds at a time, in mono, and nothing above 8,000 Hz. So it is only a hint: your ears decide.
 
 | Command | What it does |
 |---|---|

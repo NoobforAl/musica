@@ -26,7 +26,7 @@ func TestShowCompared(t *testing.T) {
 
 At the same loudness:
   Clicks                            3            0           -3
-  Quietest moments           -71.5 dB            -
+  Steady noise               -71.5 dB            -
   Brightness                  2100 Hz      2350 Hz         +250
   Width, from 0 to 1             0.31         0.30        -0.01
 

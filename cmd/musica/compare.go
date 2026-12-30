@@ -150,7 +150,7 @@ func showCompared(w io.Writer, before, after judging.Heard, state string) {
 	line("Highest wave", func(h judging.Heard) float64 { return 20 * math.Log10(max(h.Peak, 1e-6)) }, 1, "dB")
 	fmt.Fprintln(w, "\nAt the same loudness:")
 	line("Clicks", func(h judging.Heard) float64 { return float64(h.Clicks) }, 0, "")
-	row(w, "Quietest moments", before.Noise, after.Noise, 1, "dB")
+	row(w, "Steady noise", before.Noise, after.Noise, 1, "dB")
 	line("Brightness", func(h judging.Heard) float64 { return h.Brightness }, 0, "Hz")
 	line("Width, from 0 to 1", func(h judging.Heard) float64 { return h.Width }, 2, "")
 	switch state {
