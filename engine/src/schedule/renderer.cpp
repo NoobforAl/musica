@@ -162,17 +162,10 @@ void Renderer::seek(plan::Flicks time) {
     }
 }
 
-float Renderer::value(const Curve& curve, std::int64_t at) {
-    const auto after = std::partition_point(curve.begin(), curve.end(), [&](const Point& p) { return p.at <= at; });
-    if (after == curve.begin()) return curve.front().value;
-    if (after == curve.end()) return curve.back().value;
-    const auto& a = *std::prev(after);
-    return a.value + ((after->value - a.value) * float(at - a.at) / float(after->at - a.at));
-}
-
 // Moving a sound to one side keeps its power the same. In the middle nothing changes.
 std::array<float, 2> Renderer::sides(const Track& track, std::int64_t at) {
-    const double pan = std::clamp(double(track.pan) + (track.pans.empty() ? 0 : value(track.pans, at)), -1.0, 1.0);
+    const double pan =
+        std::clamp(double(track.pan) + (track.pans.empty() ? 0 : effects::value(track.pans, at)), -1.0, 1.0);
     const double angle = (pan + 1) * std::numbers::pi / 4;
     return {float(track.gain * std::cos(angle) / kMiddle), float(track.gain * std::sin(angle) / kMiddle)};
 }
@@ -226,10 +219,11 @@ void Renderer::play(Track& track) {
     for (const auto& fade : track.fades) {
         // Most of the time nothing changes in a block.
         const auto inside = std::partition_point(fade.begin(), fade.end(), [&](auto& p) { return p.at <= now; });
-        const float first = value(fade, now);
-        const bool same = (inside == fade.end() || inside->at >= now + kBlock) && value(fade, now + kBlock) == first;
+        const float first = effects::value(fade, now);
+        const bool same =
+            (inside == fade.end() || inside->at >= now + kBlock) && effects::value(fade, now + kBlock) == first;
         for (int i = 0; i < kBlock; ++i) {
-            const float gain = same ? first : value(fade, now + i);
+            const float gain = same ? first : effects::value(fade, now + i);
             for (const auto& lane : lanes) {
                 lane.left[i] *= gain;
                 lane.right[i] *= gain;
@@ -366,7 +360,7 @@ void Renderer::shape(Track& track) {
     for (int i = 0; i < kBlock; i += kStep) {
         std::array<float, 4> now = track.still;
         for (size_t k = 0; k < now.size(); ++k)
-            if (!track.changes[k].empty()) now[k] = value(track.changes[k], ahead_ + track.in + i);
+            if (!track.changes[k].empty()) now[k] = effects::value(track.changes[k], ahead_ + track.in + i);
         track.tone.set(now[0], now[1], now[2], rate_);
         track.even.set(now[3]);
         track.tone.run(left_.data() + i, right_.data() + i, kStep);

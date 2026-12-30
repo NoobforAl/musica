@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "effects/between.h"
 #include "effects/chain.h"
 #include "effects/room.h"
 #include "effects/tone.h"
@@ -61,11 +62,7 @@ private:
         int key;
         int velocity; // 0 ends the note
     };
-    struct Point {
-        std::int64_t at;
-        float value;
-    };
-    using Curve = std::vector<Point>;
+    using Curve = effects::Curve;
     struct Clip {
         std::int64_t from, until;
     };
@@ -103,7 +100,7 @@ private:
         // are together again in the end. These say how much: at the start, before the effects,
         // and after them.
         std::int64_t start = 0, in = 0, out = 0;
-        float echoAt(std::int64_t at) const { return changes[4].empty() ? echo : value(changes[4], at); }
+        float echoAt(std::int64_t at) const { return changes[4].empty() ? echo : effects::value(changes[4], at); }
         bool echoes() const { return space && (echo > 0 || !changes[4].empty()); }
     };
     struct Space {
@@ -118,7 +115,6 @@ private:
         Block now{};
     };
 
-    static float value(const Curve& curve, std::int64_t at);
     static std::array<float, 2> sides(const Track& track, std::int64_t at);
 
     size_t groupOf(const std::string& name);
