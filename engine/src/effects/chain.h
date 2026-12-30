@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "effects/between.h"
 #include "plan/plan.h"
 
 namespace musica::effects {
@@ -39,26 +40,19 @@ public:
     void silence();
     int latency(); // samples that the sound comes too late; waits until its plugins are loaded
     void troubles(std::vector<std::string>& to) const; // what went wrong, in sentences for people
-    void loud(float loud) { loud_ = loud; }
 
     bool empty() const { return steps_.empty(); }
     double pause() const { return pause_; } // seconds of silence that may come before more sound
     double ring() const { return ring_; }   // seconds until everything has died away
 
 private:
-    struct Point {
-        std::int64_t at;
-        float value;
-    };
     struct Step {
         std::unique_ptr<Effect> effect;   // or
         std::unique_ptr<Outside> outside; // a plugin
         std::array<float, plan::kValues> values;
-        std::array<std::vector<Point>, plan::kValues> changes;
+        std::array<Curve, plan::kValues> changes;
         bool moves = false;
     };
-
-    static float value(const std::vector<Point>& points, std::int64_t at, bool octaves);
 
     std::vector<Step> steps_;
     std::vector<Lane> part_;

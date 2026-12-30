@@ -22,12 +22,6 @@ constexpr double kTau = 2 * std::numbers::pi;
 
 float of(const Values& values, Value which) { return values[size_t(which)]; }
 
-// The four samples around a place between two of them, in a line that begins at its oldest.
-double between(double a, double b, double c, double d, double t) {
-    const double c1 = (c - a) / 2, c2 = a - (2.5 * b) + (2 * c) - (d / 2), c3 = ((d - a) / 2) + (1.5 * (b - c));
-    return (((((c3 * t) + c2) * t) + c1) * t) + b;
-}
-
 // What was heard before.
 class Memory {
 public:
@@ -40,7 +34,7 @@ public:
     float back(size_t frames) const { return line_[at_ >= frames ? at_ - frames : at_ + line_.size() - frames]; }
     double back(double frames) const {
         const auto whole = size_t(frames);
-        return between(back(whole - 1), back(whole), back(whole + 1), back(whole + 2), frames - double(whole));
+        return smooth(back(whole - 1), back(whole), back(whole + 1), back(whole + 2), frames - double(whole));
     }
     void silence() { std::fill(line_.begin(), line_.end(), 0.0F); }
 
@@ -275,7 +269,9 @@ public:
                 lines_[k].write(float(x + (echo * again_)));
                 x = float(x + (echo * amount_));
             }
-            if (now_ != next_ && (part_ += swap_) >= 1) {
+            if (now_ == next_) continue;
+            part_ += swap_;
+            if (part_ >= 1) {
                 now_ = next_;
                 part_ = 0;
             }
@@ -450,22 +446,10 @@ void Chain::run(const std::vector<Lane>& lanes, int frames, std::int64_t at) {
             if (step.moves)
                 for (size_t v = 0; v < plan::kValues; ++v)
                     if (!step.changes[v].empty())
-                        step.values[v] = value(step.changes[v], at + from, Value(v) == Value::hertz);
+                        step.values[v] = effects::value(step.changes[v], at + from, Value(v) == Value::hertz);
             step.effect->run(part_, std::min(kStep, frames - from), step.values, loud_);
         }
     }
-}
-
-// Between two points a value changes evenly. For a frequency, even means the same number of
-// octaves in the same time, because that is how it sounds.
-float Chain::value(const std::vector<Point>& points, std::int64_t at, bool octaves) {
-    const auto after = std::partition_point(points.begin(), points.end(), [&](const Point& p) { return p.at <= at; });
-    if (after == points.begin()) return points.front().value;
-    if (after == points.end()) return points.back().value;
-    const auto& before = *std::prev(after);
-    const float part = float(at - before.at) / float(after->at - before.at);
-    if (octaves) return before.value * std::pow(after->value / before.value, part);
-    return before.value + ((after->value - before.value) * part);
 }
 
 void Chain::silence() {

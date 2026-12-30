@@ -9,16 +9,15 @@
 #include <string>
 #include <vector>
 
+#include "effects/between.h"
 #include "effects/chain.h"
-#include "effects/limiter.h"
 #include "effects/room.h"
 #include "effects/tone.h"
 #include "plan/plan.h"
+#include "schedule/master.h"
 #include "voices/instrument.h"
 
 namespace musica::schedule {
-
-constexpr int kBlock = voices::kBlock;
 
 class Renderer {
 public:
@@ -35,11 +34,18 @@ public:
     std::int64_t position() const { return position_; } // in samples from the start of the piece
     int rate() const { return rate_; }
 
-    // Plays everything louder or softer, as if the plan had said so. 1 changes nothing.
-    void lift(double gain) { lift_ = float(gain); }
-
     // The most that the loudest moments were turned down; 1 is not at all.
-    float least() const { return limiter_.least(); }
+    float least() const { return master_.least(); }
+
+    // For files. The next block before the last step, with each player alone if they are wanted.
+    // It goes on without an end: over tells when to stop.
+    void make(Block& all, std::vector<Block>& alone);
+
+    // Whether the piece has ended at a place, after so many silent samples.
+    bool over(std::int64_t at, std::int64_t quiet) const;
+
+    // Whether nobody would hear a block, also if it is made louder.
+    static bool silent(const Block& block, float louder);
 
     // What went wrong with plugins since the last time, in sentences for people.
     std::vector<std::string> troubles();
@@ -48,21 +54,15 @@ public:
     // block. All of them together are exactly what block wrote.
     size_t players() const { return apart_ ? groups_.size() : 0; }
     const std::string& name(size_t player) const { return groups_[player].name; }
-    const std::vector<float>& alone(size_t player) const { return groups_[player].out; }
+    const Block& alone(size_t player) const { return master_.alone()[player]; }
 
 private:
-    using Block = std::array<float, size_t(kBlock) * 2>;
-
     struct Event {
         std::int64_t at;
         int key;
         int velocity; // 0 ends the note
     };
-    struct Point {
-        std::int64_t at;
-        float value;
-    };
-    using Curve = std::vector<Point>;
+    using Curve = effects::Curve;
     struct Clip {
         std::int64_t from, until;
     };
@@ -100,7 +100,7 @@ private:
         // are together again in the end. These say how much: at the start, before the effects,
         // and after them.
         std::int64_t start = 0, in = 0, out = 0;
-        float echoAt(std::int64_t at) const { return changes[4].empty() ? echo : value(changes[4], at); }
+        float echoAt(std::int64_t at) const { return changes[4].empty() ? echo : effects::value(changes[4], at); }
         bool echoes() const { return space && (echo > 0 || !changes[4].empty()); }
     };
     struct Space {
@@ -112,10 +112,9 @@ private:
     struct Group {
         std::string name;
         std::vector<Space> spaces;
-        std::vector<float> now, out;
+        Block now{};
     };
 
-    static float value(const Curve& curve, std::int64_t at);
     static std::array<float, 2> sides(const Track& track, std::int64_t at);
 
     size_t groupOf(const std::string& name);
@@ -127,27 +126,24 @@ private:
     void shape(Track& track);
     void finish(Block& out);
     void play(Track& track);
-    bool mix(Block& out);
+    void mix(Block& out);
 
     int rate_;
     bool apart_;
     float gain_;
-    float lift_ = 1;
     std::int64_t end_;
     std::int64_t position_ = 0;             // of what block writes next
     std::int64_t lead_ = 0;                 // samples that are played before the start, only for plugins
     std::int64_t mainLate_ = 0;             // of the effects on everything
     std::vector<std::string> early_, told_; // troubles: from the start, and all that were given away
     std::int64_t ahead_ = 0;                // of what mix makes next: one block later, for the limiter
-    bool started_ = false;
-    bool more_ = true;
-    int quiet_ = 0; // samples of silence after the end
+    std::int64_t quiet_ = 0;                // samples of silence until now
     std::vector<Track> tracks_;
     std::vector<Group> groups_;
     effects::Chain effects_; // on everything
     double pause_ = 0.1;     // seconds of silence after which the end is really the end
     double tail_ = 0;        // seconds that the last notes may ring
-    effects::Limiter limiter_;
+    Master master_;
     std::array<float, kBlock> left_{}, right_{};
 };
 

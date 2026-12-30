@@ -69,13 +69,14 @@ float Crest::next(float sample) {
 
 void Crest::silence() { last_ = {}; }
 
-Loudness::Loudness(int rate) : ear_{Filter(head(rate)), Filter(low(rate))}, step_(std::max(1, rate / 10)) {}
+Loudness::Loudness(int rate, bool peaks)
+    : ear_{Filter(head(rate)), Filter(low(rate))}, step_(std::max(1, rate / 10)), peaks_(peaks) {}
 
 void Loudness::hear(const float* sound, int frames) {
     for (int i = 0; i < frames; ++i) {
         for (size_t side = 0; side < 2; ++side) {
             const float now = sound[(size_t(i) * 2) + side];
-            peak_ = std::max(peak_, crest_[side].next(now));
+            if (peaks_) peak_ = std::max(peak_, crest_[side].next(now));
             const double x = ear_[1].run(side, ear_[0].run(side, now));
             sum_ += x * x;
         }

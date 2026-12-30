@@ -6,6 +6,7 @@
 #include <mutex>
 #include <numbers>
 
+#include "effects/between.h"
 #include "effects/sweep.h"
 #include "voices/design.h"
 #include "voices/instrument.h"
@@ -32,7 +33,7 @@ public:
     explicit Waves(Shape shape) {
         std::vector<double> sum(kTable);
         std::vector<int> sizes;
-        for (double n = 1; n < kMostPartials; n = std::max(n + 1, std::floor(n * 1.12))) sizes.push_back(int(n));
+        for (int n = 1; n < kMostPartials; n = std::max(n + 1, int(n * 1.12))) sizes.push_back(n);
         sizes.push_back(kMostPartials);
         int done = 0;
         for (const int size : sizes) {
@@ -83,14 +84,10 @@ private:
     std::map<int, Table> tables_;
 };
 
-// A smooth line through four samples.
 double read(const Table& table, double phase) {
     const double at = phase * double(kTable);
     const auto i = size_t(at);
-    const double t = at - double(i);
-    const double a = table[i], b = table[i + 1], c = table[i + 2], d = table[i + 3];
-    const double c1 = (c - a) / 2, c2 = a - (2.5 * b) + (2 * c) - (d / 2), c3 = ((d - a) / 2) + (1.5 * (b - c));
-    return (((((c3 * t) + c2) * t) + c1) * t) + b;
+    return effects::smooth(table[i], table[i + 1], table[i + 2], table[i + 3], at - double(i));
 }
 
 struct Oscillator {
