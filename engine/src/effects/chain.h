@@ -40,7 +40,6 @@ public:
     void silence();
     int latency(); // samples that the sound comes too late; waits until its plugins are loaded
     void troubles(std::vector<std::string>& to) const; // what went wrong, in sentences for people
-    void loud(float loud) { loud_ = loud; }
 
     bool empty() const { return steps_.empty(); }
     double pause() const { return pause_; } // seconds of silence that may come before more sound

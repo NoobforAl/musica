@@ -25,6 +25,7 @@ constexpr double kSilence = -70;  // LUFS
 constexpr double kClose = 0.05;   // LU; near enough to the loudness that was asked for
 constexpr int kTries = 6;         // to come that near
 constexpr double kMostLift = 100; // 40 dB
+constexpr auto kFull = "cannot write a temporary file. Is the disk full?";
 
 // Writes plain WAV as it goes, so a long piece needs little memory.
 class Wav {
@@ -72,8 +73,10 @@ private:
 // playing again would take long, and other recordings of the same notes could be chosen.
 class Music {
 public:
-    Music(schedule::Renderer& renderer, bool keep) : renderer_(renderer), start_(renderer.position()), at_(start_) {
-        if (keep) file_ = open();
+    // beside is the file that will be written, or empty.
+    Music(schedule::Renderer& renderer, bool keep, const std::filesystem::path& beside)
+        : renderer_(renderer), start_(renderer.position()), at_(start_) {
+        if (keep) file_ = open(beside);
     }
 
     // From the start again, this time so much louder.
@@ -96,6 +99,8 @@ public:
                 std::fseek(file_.get(), 0, SEEK_END); // between reading and writing
                 store(all);
                 for (const auto& player : alone) store(player);
+                // Going to another place would hide that the disk is full.
+                if (std::fflush(file_.get()) != 0) throw std::runtime_error(kFull);
                 ++kept_;
             }
         }
@@ -113,17 +118,20 @@ private:
     };
     using File = std::unique_ptr<std::FILE, Close>;
 
-    // A file that the system removes by itself, also if the engine is stopped.
-    static File open() {
-#ifdef _WIN32
+    // A file that the system removes by itself, also if the engine is stopped. It stands beside
+    // the finished one: the usual place for temporary files is often in memory, and too small.
+    static File open(const std::filesystem::path& beside) {
         std::random_device random; // another engine may be at work
-        const auto name = "musica-" + std::to_string(random()) + std::to_string(random()) + ".mix";
+        const auto folder = beside.empty() ? std::filesystem::temp_directory_path() : beside.parent_path();
+        const auto name = folder / ("musica-" + std::to_string(random()) + std::to_string(random()) + ".mix");
+#ifdef _WIN32
         std::FILE* opened = nullptr;
-        if (_wfopen_s(&opened, (std::filesystem::temp_directory_path() / name).c_str(), L"w+bxTD") != 0)
-            opened = nullptr;
+        if (_wfopen_s(&opened, name.c_str(), L"w+bxTD") != 0) opened = nullptr;
         File file(opened);
 #else
-        File file(std::tmpfile());
+        File file(std::fopen(name.c_str(), "w+bx"));
+        std::error_code none; // it stays usable without its name
+        if (file) std::filesystem::remove(name, none);
 #endif
         if (!file) throw std::runtime_error("cannot write a temporary file");
         return file;
@@ -131,7 +139,7 @@ private:
 
     void store(const schedule::Block& block) {
         if (std::fwrite(block.data(), sizeof(float), block.size(), file_.get()) != block.size())
-            throw std::runtime_error("cannot write a temporary file. Is the disk full?");
+            throw std::runtime_error(kFull);
     }
 
     void load(schedule::Block& block) {
@@ -206,7 +214,7 @@ Saved once(schedule::Renderer& renderer, Music& music, const std::filesystem::pa
 Saved save(schedule::Renderer& renderer, const std::filesystem::path& file, const Wish& wish) {
     const effects::Tiny tiny;
     renderer.seek(wish.from);
-    Music music(renderer, wish.loudness.has_value());
+    Music music(renderer, wish.loudness.has_value(), file);
     if (!wish.loudness) return once(renderer, music, file, wish);
     // Turning the loudest moments down makes everything softer than calculated, so look again.
     double lift = 1, got = measure(renderer, music);
