@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"path"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"runtime/debug"
 	"slices"
@@ -68,9 +69,21 @@ type file struct {
 	version int
 	text    string
 	checked *studio.Checked // of this text, or nil
+	reads   []reading       // what checked is made of, besides the text
+	unsure  bool            // what was read may have changed since
+	advice  *advice         // about checked, or nil
 	names   *names          // of this text, or nil
 	before  *names          // the last ones, for a text that is not clear
 	shown   bool            // its mistakes were sent
+}
+
+// reading is what the check got when it asked for another file, also if there was none.
+type reading struct{ name, text, problem string }
+
+// advice is what musica lint says with the settings of a project.
+type advice struct {
+	set  *project.Project
+	list []diag.Diagnostic
 }
 
 // Serve talks to an editor until it says goodbye or is gone.
@@ -270,23 +283,19 @@ func (s *server) set(o options) {
 	}
 }
 
-// changed forgets what was worked out. If only one file changed, files that use no others
-// keep their results.
+// changed is called when one file has a new text, or with nil when any other file may be
+// different, also on the disk. What was worked out from other files is then looked at again.
 func (s *server) changed(one *file) {
 	for _, f := range s.files {
-		if one != nil && f != one && f.checked != nil && !f.usesFiles() {
+		f.names = nil
+		if f == one {
+			f.checked = nil
+		} else if one != nil && f.checked != nil && len(f.reads) == 0 {
 			continue
 		}
-		f.checked, f.names, f.shown = nil, nil, false
+		f.unsure, f.shown = true, false
 	}
 	s.due = time.Now().Add(pause)
-}
-
-func (f *file) usesFiles() bool {
-	return slices.ContainsFunc(f.checked.File.Decls, func(d syntax.Decl) bool {
-		u, ok := d.(*syntax.Use)
-		return ok && u.File
-	})
 }
 
 func (s *server) request(m *message, p params) (result any, waits bool, err error) {
@@ -484,10 +493,37 @@ func (s *server) load(f *file, open studio.Open) sema.Load {
 }
 
 func (s *server) check(f *file) *studio.Checked {
+	if f.checked != nil && f.unsure && !s.current(f) {
+		f.checked = nil
+	}
+	f.unsure = false
 	if f.checked == nil {
-		f.checked = studio.Compile(f.name, f.text, s.load(f, s.openText))
+		f.reads, f.advice = nil, nil
+		load := s.load(f, s.openText)
+		f.checked = studio.Compile(f.name, f.text, func(name string) (string, error) {
+			text, err := load(name)
+			f.reads = append(f.reads, readingOf(name, text, err))
+			return text, err
+		})
 	}
 	return f.checked
+}
+
+func readingOf(name, text string, err error) reading {
+	if err != nil {
+		return reading{name: name, problem: "no file: " + err.Error()}
+	}
+	return reading{name: name, text: text}
+}
+
+// current reports whether a check would read the same as the last time. Reading again is much
+// faster than checking, and it also notices what other programs did.
+func (s *server) current(f *file) bool {
+	load := s.load(f, s.openText)
+	return !slices.ContainsFunc(f.reads, func(old reading) bool {
+		text, err := load(old.name)
+		return readingOf(old.name, text, err) != old
+	})
 }
 
 // ---- Places ----
@@ -561,15 +597,27 @@ func (s *server) mistakes(f *file) []diagnostic {
 			}
 			out = append(out, x)
 		} else if c.Fine() && s.playability {
-			studio.Lint(c.Music, set, all)
+			f.lint(set, all)
 		}
 	} else if c.Fine() && s.playability {
-		studio.Lint(c.Music, &project.Project{}, all)
+		f.lint(&project.Project{}, all)
 	}
 	for _, d := range all.Sorted() {
 		out = append(out, s.diagnostic(c, d))
 	}
 	return out
+}
+
+// lint adds the advice about a checked file. It is worked out again only for other settings.
+func (f *file) lint(set *project.Project, to *diag.List) {
+	if f.advice == nil || !reflect.DeepEqual(f.advice.set, set) {
+		found := &diag.List{}
+		studio.Lint(f.checked.Music, set, found)
+		f.advice = &advice{set, found.Sorted()}
+	}
+	for _, d := range f.advice.list {
+		to.Add(d)
+	}
 }
 
 func (s *server) diagnostic(c *studio.Checked, d diag.Diagnostic) diagnostic {
