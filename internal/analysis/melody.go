@@ -329,15 +329,17 @@ func (a *analyzer) findMotifs(ctx context.Context) error {
 	for i := range all {
 		taken[i] = make([]bool, len(all[i].l.events))
 	}
-	key := func(m []move) string {
-		b := make([]byte, 0, 8*len(m))
+	// The key is only good until the next one, because the bytes are used again.
+	buffer := make([]byte, 0, 8*longIdea)
+	key := func(m []move) []byte {
+		b := buffer[:0]
 		for i, x := range m {
 			b = append(b, byte(x.letters), byte(x.letters>>8))
 			if i < len(m)-1 { // how long the last note is does not count
 				b = append(b, byte(x.ratio), byte(x.ratio>>8), byte(x.per), byte(x.per>>8))
 			}
 		}
-		return string(b)
+		return b
 	}
 	same := func(m []move) bool { // one note again and again is no idea
 		moves := 0
@@ -362,10 +364,10 @@ func (a *analyzer) findMotifs(ctx context.Context) error {
 					continue
 				}
 				k := key(m)
-				f := seen[k]
+				f := seen[string(k)]
 				if f == nil {
 					f = &found{first: use{line: g.l, from: i}, order: len(order)}
-					seen[k] = f
+					seen[string(k)] = f
 					order = append(order, f)
 				}
 				if f.line != g.l || i >= f.last {
@@ -400,10 +402,10 @@ func (a *analyzer) findMotifs(ctx context.Context) error {
 					return ctx.Err()
 				}
 				m := &motif{line: f.first.line, from: f.first.from, length: n}
-				want := key(all[lineOf[m.line]].moves[m.from : m.from+n-1])
+				want := string(key(all[lineOf[m.line]].moves[m.from : m.from+n-1]))
 				for gi, g := range all {
 					for i := 0; i+n <= len(g.l.events); i++ {
-						if !slices.Contains(taken[gi][i:i+n], true) && key(g.moves[i:i+n-1]) == want {
+						if !slices.Contains(taken[gi][i:i+n], true) && string(key(g.moves[i:i+n-1])) == want {
 							m.uses = append(m.uses, use{line: g.l, from: i})
 							i += n - 1
 						}

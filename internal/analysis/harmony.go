@@ -89,9 +89,10 @@ func (a *analyzer) findChords(ctx context.Context) error {
 	sum := make([][12]float64, n+1) // how much each note sounded before a slice
 	low := make([]int, n)           // the lowest note, or -1
 	letters := make([][12]int, n)   // the letter of each note, counted from 1
+	costs := make([]float64, n)     // of a chord that begins here
 	for i, x := range a.slices {
 		sum[i+1] = sum[i]
-		low[i] = -1
+		low[i], costs[i] = -1, newChord+a.weak(i)
 		weight := min(1, max(0.25, x.quarters))
 		seen := 0
 		for _, t := range x.tones {
@@ -118,23 +119,30 @@ func (a *analyzer) findChords(ctx context.Context) error {
 		}
 		best[j].score = math.Inf(-1)
 		for i := j - 1; i >= 0 && i >= j-farthest && a.slices[j-1].bar-a.slices[i].bar < 2; i-- {
-			var w [12]float64
+			var w [24]float64 // two octaves, so that a tone above any root is in it
+			var top [4]float64
 			all := 0.0
-			for c := range w {
-				w[c] = sum[j][c] - sum[i][c]
-				if w[c] < 1e-9 {
-					w[c] = 0
+			for c := range 12 {
+				x := sum[j][c] - sum[i][c]
+				if x < 1e-9 {
+					x = 0
 				}
-				all += w[c]
-			}
-			cost := newChord + a.weak(i)
-			try := func(score float64, root, shape int) {
-				if score += best[i].score - cost; score > best[j].score+1e-9 {
-					best[j] = step{score, i, root, shape}
+				w[c], w[c+12] = x, x
+				all += x
+				for k := range top {
+					if x > top[k] {
+						x, top[k] = top[k], x
+					}
 				}
 			}
-			try(-noChord*all, 0, -1)
-			if all == 0 {
+			before := best[i].score - costs[i]
+			better := func(score float64) bool { return score+before > best[j].score+1e-9 }
+			if score := -noChord * all; better(score) {
+				best[j] = step{score + before, i, 0, -1}
+			}
+			// A chord has at most four tones, so none can be better than the four that sound most.
+			// The rest is for rounding.
+			if most := top[0] + top[1] + top[2] + top[3]; all == 0 || !better(most-(all-most)+1e-6) {
 				continue
 			}
 			for root := range 12 {
@@ -145,14 +153,18 @@ func (a *analyzer) findChords(ctx context.Context) error {
 					h := &shapes[k]
 					in, lost := 0.0, 0.0
 					for _, t := range h.tones {
-						if x := w[(root+t)%12]; x > 0 {
+						if x := w[root+t]; x > 0 {
 							in += x
 						} else {
 							lost += missing
 						}
 					}
-					if len(h.tones) == 4 && w[(root+h.tones[3])%12] == 0 {
+					if len(h.tones) == 4 && w[root+h.tones[3]] == 0 {
 						continue // a seventh chord needs its seventh
+					}
+					score := in - (all - in) - lost - h.rare
+					if !better(score) {
+						continue
 					}
 					// The spelling decides between chords with the same keys, and so does the bass.
 					written := 0.0
@@ -165,7 +177,9 @@ func (a *analyzer) findChords(ctx context.Context) error {
 					if low[i] >= 0 && low[i]%12 != root {
 						written += clearRoot
 					}
-					try(in-(all-in)-lost-h.rare-written, root, k)
+					if score -= written; better(score) {
+						best[j] = step{score + before, i, root, k}
+					}
 				}
 			}
 		}

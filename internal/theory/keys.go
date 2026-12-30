@@ -17,10 +17,22 @@ var Keys = func() (out []Key) {
 	return out
 }()
 
+// tonics are the usual ones as numbers. The deep check asks for them very often.
+var tonics = func() map[string]int {
+	out := map[string]int{}
+	for step := range semitones {
+		for alter := -1; alter <= 1; alter++ {
+			p := Pitch{Step: step, Alter: alter, Octave: 4}
+			out[p.Class()] = p.MIDI() % 12
+		}
+	}
+	return out
+}()
+
 // Lowest is the tonic as a number from 0, which is C, to 11.
 func (k Key) Lowest() int {
-	if k.Tonic == "" {
-		return 0
+	if low, usual := tonics[k.Tonic]; usual || k.Tonic == "" {
+		return low
 	}
 	p, _, _ := ParsePitch(k.Tonic)
 	p.Octave = 4

@@ -53,3 +53,11 @@ func TestSpellKeepsTheSound(t *testing.T) {
 		}
 	}
 }
+
+func TestLowest(t *testing.T) {
+	for tonic, want := range map[string]int{"": 0, "C": 0, "Cb": 11, "B#": 0, "F#": 6, "Bb": 10, "A": 9, "F##": 7, "Sol": 7} {
+		if got := (Key{Tonic: tonic}).Lowest(); got != want {
+			t.Errorf("%s = %d, want %d", tonic, got, want)
+		}
+	}
+}

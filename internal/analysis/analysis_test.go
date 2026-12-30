@@ -127,6 +127,15 @@ func TestChords(t *testing.T) {
 	}
 }
 
+// The search skips places where the four notes that sound most are not enough.
+func TestChordsHaveFourTones(t *testing.T) {
+	for _, h := range shapes {
+		if len(h.tones) > 4 || h.rare < 0 {
+			t.Errorf("%q does not fit the limit in findChords", h.name)
+		}
+	}
+}
+
 func TestKeysAndCadences(t *testing.T) {
 	const inC = "chord C4 E4 G4 whole|chord F4 A4 C5 whole|chord G4 B4 D5 whole|chord C4 E4 G4 whole"
 	const inG = "chord G4 B4 D5 whole|chord D4 F#4 A4 whole|chord C4 E4 G4 half chord D4 F#4 A4 half|chord G4 B4 D5 whole"
@@ -534,6 +543,27 @@ func BenchmarkPiece(b *testing.B) {
 				}
 			}
 		})
+	}
+}
+
+// Chords of any notes give the search for chords the most to do.
+func BenchmarkChords(b *testing.B) {
+	var text strings.Builder
+	text.WriteString("use Piano as pf\ncomposition Long {\n    meter 4/4\n")
+	r := rand.New(rand.NewPCG(1, 2))
+	note := func() string { return strings.Fields("C D E F G A B")[r.IntN(7)] }
+	for i := range 100_000 / 24 {
+		fmt.Fprintf(&text, "    measure %d { pf. ", i+1)
+		for range 8 {
+			fmt.Fprintf(&text, "{ %s3 %s4 %s5 } ", note(), note(), note())
+		}
+		text.WriteString("each eighth }\n")
+	}
+	p := compile(b, "long.muse", text.String()+"}\n").Pieces[0]
+	for b.Loop() {
+		if _, err := Piece(context.Background(), p, Options{}); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 
