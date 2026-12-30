@@ -2,6 +2,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <chrono>
 #include <filesystem>
 #include <random>
 
@@ -227,6 +228,66 @@ TEST_CASE("nothing is too loud, and a piece can be as loud as asked", "[file]") 
     std::filesystem::remove(wish.players["B"]);
 }
 
+TEST_CASE("asking for a loudness changes nothing but the loudness", "[file]") {
+    // Two recordings take turns, and an odd number of notes would swap them if the music were
+    // played again. The last note dies away, so a louder file is longer.
+    const auto folder = scratch("musica-turns");
+    std::filesystem::create_directories(folder);
+    musica::media::writeAudio(folder / "low.wav", {kRate, 1, test::sine(220, kRate, 1, 0.05), {}});
+    musica::media::writeAudio(folder / "high.wav", {kRate, 1, test::sine(660, kRate, 1, 0.2), {}});
+    Plan plan;
+    plan.length = kPerSecond * 3;
+    plan.room = {2.0F, 0.5F};
+    plan.tracks.push_back({"A", "organ"});
+    plan.tracks[0].sfz = (folder / "turns.sfz").string();
+    plan.tracks[0].sfzText =
+        "<group> seq_length=2 pitch_keytrack=0 ampeg_release=0.1\n"
+        "<region> sample=low.wav seq_position=1\n<region> sample=high.wav seq_position=2\n";
+    for (int i = 0; i < 3; ++i) plan.notes.push_back({kPerSecond * i, kPerSecond / 2, 0, 60, 100});
+    const auto render = [&](std::optional<double> loudness) {
+        Renderer renderer(plan, kRate, true);
+        musica::output::Wish wish;
+        wish.loudness = loudness;
+        wish.players["A"] = folder / "alone.wav";
+        const auto saved = musica::output::save(renderer, folder / "all.wav", wish);
+        CHECK(saved.held == 0); // so everything is only multiplied
+        return std::pair{musica::media::readAudio(folder / "all.wav", kRate).samples,
+                         musica::media::readAudio(folder / "alone.wav", kRate).samples};
+    };
+    const auto [plain, plainAlone] = render({});
+    const double wanted = GENERATE(-24, -40);
+    const auto [asked, askedAlone] = render(wanted);
+    CAPTURE(wanted, plain.size(), asked.size());
+    CHECK((asked.size() > plain.size()) == (test::peak(asked) > test::peak(plain)));
+    const double gain = test::peak(asked) / test::peak(plain);
+    double most = 0;
+    for (size_t i = 0; i < std::min(asked.size(), plain.size()); ++i) {
+        most = std::max(most, std::abs(asked[i] - (plain[i] * gain)));
+        most = std::max(most, std::abs(askedAlone[i] - (plainAlone[i] * gain)));
+    }
+    CHECK(most < 1e-5);
+    std::filesystem::remove_all(folder);
+}
+
+TEST_CASE("rests take no longer than music", "[speed]") {
+    // Echoes that die away must not slow the engine down.
+    const auto time = [](bool rests) {
+        auto plan = band(1);
+        plan.length = kPerSecond * 40;
+        if (!rests)
+            for (int i = 8; i < 80; ++i)
+                for (int k = 0; k < 3; ++k)
+                    plan.notes.push_back({kPerSecond / 2 * i, kPerSecond / 3, k, 48 + (7 * k) + (i % 8), 80});
+        Renderer renderer(plan, kRate);
+        const auto start = std::chrono::steady_clock::now();
+        all(renderer);
+        return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    };
+    const double music = time(false), rests = time(true);
+    CAPTURE(music, rests);
+    CHECK(rests < music * 2);
+}
+
 TEST_CASE("a sound file is played in its place", "[clip]") {
     const auto file = scratch("musica-clip.wav");
     musica::media::writeAudio(file, {44100, GENERATE(1, 2), test::sine(441, 44100, 4), {}});
@@ -270,4 +331,28 @@ TEST_CASE("a player moves from one side to the other", "[mix]") {
     CHECK(side(0.5, 0) - side(0.5, 1) > 60);
     CHECK_THAT(side(1.95, 0) - side(1.95, 1), WithinAbs(0, 1));
     CHECK(side(3.5, 1) - side(3.5, 0) > 60);
+}
+
+TEST_CASE("mixing speed", "[.speed]") {
+    // Of one minute of sound that is never silent.
+    std::vector<float> wave(size_t(kBlock) * 2);
+    std::mt19937 random(1); // NOLINT: the same numbers each time
+    std::normal_distribution<float> noise(0, 0.05F);
+    for (auto& s : wave) s = noise(random);
+    const auto time = [&](const char* name, const auto& work) {
+        const auto start = std::chrono::steady_clock::now();
+        for (int i = 0; i < 60 * kRate / kBlock; ++i) work();
+        const std::chrono::duration<double, std::milli> taken = std::chrono::steady_clock::now() - start;
+        WARN(name << ": " << taken.count() << " ms");
+    };
+    auto out = wave;
+    musica::effects::Room room(2, 0.3F, kRate);
+    time("room", [&] { room.add(wave.data(), out.data(), kBlock); });
+    musica::effects::Loudness peaks(kRate), meter(kRate, false);
+    time("meter with peaks", [&] { peaks.hear(wave.data(), kBlock); });
+    time("meter", [&] { meter.hear(wave.data(), kBlock); });
+    musica::effects::Limiter limiter(kRate);
+    time("limiter", [&] { limiter.run(out.data()); });
+    musica::effects::Tone tone(3, 3, 3, kRate);
+    time("tone", [&] { tone.run(out.data(), out.data() + kBlock, kBlock); });
 }

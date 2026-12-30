@@ -8,16 +8,14 @@
 #include <numbers>
 #include <stdexcept>
 
+#include "effects/tiny.h"
 #include "media/audio_file.h"
 
 namespace musica::schedule {
 
 namespace {
 
-static_assert(effects::Limiter::kLate == kBlock);
-
-constexpr float kSilent = 0.0001F; // -80 dB
-constexpr std::ptrdiff_t kSamples = std::ptrdiff_t(kBlock) * 2;
+constexpr float kSilent = 0.0001F;      // -80 dB
 constexpr double kLongestTail = 10;     // seconds that the last notes may ring
 constexpr size_t kMostPrograms = 32;    // plugins at the same time
 constexpr double kMostMemory = 600;     // seconds that all delays remember, at 48 kHz
@@ -62,7 +60,7 @@ const plan::Track& whole(const plan::Plan& plan, const plan::Track& track) {
 } // namespace
 
 Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
-    : rate_(rate), apart_(apart), gain_(plan.gain), end_(plan::frame(plan.length, rate)), limiter_(rate) {
+    : rate_(rate), apart_(apart), gain_(plan.gain), end_(plan::frame(plan.length, rate)), master_(rate, 0) {
     Files files(rate);
     const auto curve = [&](const std::vector<plan::Point>& points) {
         Curve out;
@@ -71,6 +69,7 @@ Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
     };
     if (!apart) groupOf("");
     std::vector<const plan::Track*> all;
+    all.reserve(plan.tracks.size() + plan.buses.size());
     for (const auto& track : plan.tracks) all.push_back(&track);
     for (const auto& bus : plan.buses) all.push_back(&bus);
     for (const auto* each : all) {
@@ -119,12 +118,13 @@ Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
             return a.at != b.at ? a.at<b.at : (a.velocity == 0)>(b.velocity == 0);
         });
     ahead_ = -lead_;
+    master_ = Master(rate, players());
 }
 
 size_t Renderer::groupOf(const std::string& name) {
     const auto found = std::find_if(groups_.begin(), groups_.end(), [&](const Group& g) { return g.name == name; });
     if (found != groups_.end()) return size_t(found - groups_.begin());
-    groups_.push_back({name, {}, std::vector<float>(size_t(kSamples)), std::vector<float>(size_t(kSamples))});
+    groups_.push_back({name, {}, {}});
     return groups_.size() - 1;
 }
 
@@ -140,12 +140,10 @@ void Renderer::seek(plan::Flicks time) {
     position_ = plan::frame(std::max<plan::Flicks>(0, time), rate_);
     ahead_ = position_ - lead_;
     quiet_ = 0;
-    started_ = false;
-    more_ = true;
-    limiter_.silence();
+    master_.silence();
     effects_.silence();
     for (auto& group : groups_) {
-        std::fill(group.now.begin(), group.now.end(), 0.0F);
+        group.now.fill(0);
         for (auto& space : group.spaces) space.room.silence();
     }
     for (auto& track : tracks_) {
@@ -340,7 +338,7 @@ void Renderer::pass(Track& track) {
     const auto now = ahead_ + track.out;
     const auto from = sides(track, now), to = track.pans.empty() ? from : sides(track, now + kBlock);
     auto& group = groups_[track.group];
-    const float gain = track.bus ? 1 : gain_ * lift_;
+    const float gain = track.bus ? 1 : gain_;
     const auto give = [&](const float* left, const float* right, std::optional<size_t> space, bool echo = false) {
         auto* sum = track.bus ? &tracks_[*track.bus].sum->of(space) : nullptr;
         float* out = space ? group.spaces[*space].in.data() : group.now.data();
@@ -388,7 +386,6 @@ void Renderer::finish(Block& out) {
         }
         lanes.push_back({apart[k].data(), apart[k].data() + kBlock});
     }
-    effects_.loud(1 / lift_);
     effects_.run(lanes, kBlock, ahead_ + mainLate_);
     if (apart_) out.fill(0);
     for (size_t k = apart_ ? 1 : 0; k < apart.size(); ++k)
@@ -405,36 +402,16 @@ void Renderer::finish(Block& out) {
         }
 }
 
-// Makes the next block, before the limiter. Returns false once everything has died away.
-bool Renderer::mix(Block& out) {
-    if (ahead_ >= end_ && (quiet_ >= int(pause_ * rate_) || ahead_ >= end_ + std::int64_t(tail_ * rate_))) return false;
+// Makes the next block, before the limiter.
+void Renderer::mix(Block& out) {
     out.fill(0);
     for (auto& group : groups_) {
-        std::fill(group.now.begin(), group.now.end(), 0.0F);
+        group.now.fill(0);
         for (auto& space : group.spaces) space.in.fill(0);
     }
-    const float gain = gain_ * lift_;
     for (auto& track : tracks_) {
         play(track);
-        if (track.bus || track.sum) {
-            pass(track);
-            continue;
-        }
-        const auto now = ahead_ + track.out;
-        const auto from = sides(track, now), to = track.pans.empty() ? from : sides(track, now + kBlock);
-        auto& group = groups_[track.group];
-        float* send = track.space ? group.spaces[*track.space].in.data() : nullptr;
-        for (size_t i = 0; i < size_t(kBlock); ++i) {
-            const float part = float(i) / kBlock;
-            const float left = left_[i] * (from[0] + ((to[0] - from[0]) * part)) * gain;
-            const float right = right_[i] * (from[1] + ((to[1] - from[1]) * part)) * gain;
-            group.now[2 * i] += left;
-            group.now[(2 * i) + 1] += right;
-            if (!send) continue;
-            const float echo = track.changes[4].empty() ? track.echo : track.echoAt(now + std::int64_t(i));
-            send[2 * i] += left * echo;
-            send[(2 * i) + 1] += right * echo;
-        }
+        pass(track);
     }
     for (auto& group : groups_) {
         for (auto& space : group.spaces) space.room.add(space.in.data(), group.now.data(), kBlock);
@@ -442,35 +419,32 @@ bool Renderer::mix(Block& out) {
     }
     if (!effects_.empty()) finish(out);
     ahead_ += kBlock;
-    const bool silent = std::all_of(out.begin(), out.end(), [](float s) { return std::abs(s) < kSilent; });
-    quiet_ = silent ? quiet_ + kBlock : 0;
-    return true;
+}
+
+void Renderer::make(Block& all, std::vector<Block>& alone) {
+    const effects::Tiny tiny;
+    while (ahead_ < position_) mix(all); // only for the plugins
+    mix(all);
+    for (size_t i = 0; i < alone.size(); ++i) alone[i] = groups_[i].now;
+}
+
+bool Renderer::over(std::int64_t at, std::int64_t quiet) const {
+    return at >= end_ && (quiet >= std::int64_t(pause_ * rate_) || at >= end_ + std::int64_t(tail_ * rate_));
+}
+
+bool Renderer::silent(const Block& block, float louder) {
+    return std::all_of(block.begin(), block.end(), [&](float s) { return std::abs(s) * louder < kSilent; });
 }
 
 bool Renderer::block(float* out) {
-    Block next;
-    if (!started_) { // the limiter hears one block before it lets the first one out
-        started_ = true;
-        more_ = true;
-        while (more_ && ahead_ < position_) more_ = mix(next); // only for the plugins
-        if (more_) more_ = mix(next);
-        if (more_) limiter_.run(next.data());
-    }
-    if (!more_) return false;
-    if (apart_)
-        for (auto& group : groups_) std::copy(group.now.begin(), group.now.end(), group.out.begin());
-    more_ = mix(next);
-    if (!more_) next.fill(0);
-    limiter_.run(next.data());
-    std::copy(next.begin(), next.end(), out);
-    if (apart_) {
-        for (auto& group : groups_) {
-            for (size_t i = 0; i < size_t(kBlock); ++i) {
-                group.out[2 * i] *= limiter_.gains()[i];
-                group.out[(2 * i) + 1] *= limiter_.gains()[i];
-            }
-        }
-    }
+    const effects::Tiny tiny;
+    const auto next = [&](Block& all, std::vector<Block>& alone) {
+        if (over(ahead_, quiet_)) return false;
+        make(all, alone);
+        quiet_ = silent(all, 1) ? quiet_ + kBlock : 0;
+        return true;
+    };
+    if (!master_.block(next, out)) return false;
     position_ += kBlock;
     return true;
 }

@@ -27,7 +27,8 @@ private:
 
 class Loudness {
 public:
-    explicit Loudness(int rate);
+    // Finding the highest wave takes most of the time, so it can be left out.
+    explicit Loudness(int rate, bool peaks = true);
 
     // Left and right take turns.
     void hear(const float* sound, int frames);
@@ -38,7 +39,7 @@ public:
     // Where the loudest 3 seconds begin, in samples.
     std::int64_t loudest() const { return loudestAt_; }
 
-    // The highest wave; 1 is the most that a file can hold.
+    // The highest wave, unless it was left out; 1 is the most that a file can hold.
     float peak() const { return peak_; }
 
 private:
@@ -48,6 +49,7 @@ private:
     std::array<Filter, 2> ear_;
     std::array<Crest, 2> crest_;
     std::int64_t step_; // samples in 100 ms
+    bool peaks_;
     std::int64_t heard_ = 0;
     double sum_ = 0;
     std::vector<double> powers_; // of each 100 ms
