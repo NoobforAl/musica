@@ -366,3 +366,19 @@ func TestLoudnessAtTheEnd(t *testing.T) {
 		t.Error(got)
 	}
 }
+
+// A pattern may have a short name, such as M for a motif.
+func TestShortNamesOfPatterns(t *testing.T) {
+	for _, use := range []string{"M", "M()", "V1", "V1(G4)", "vi.M", "vi.V1(G4)", "M reversed", "H4"} {
+		m, l := compile("test.muse", "use Violin as vi\ncomposition T {\ninstrument Violin\nmeasure 1 { "+use+" }\n}\npattern M { C4 whole }\npattern V1(x = G4) { x whole }\npattern H4 { D4 whole }\n")
+		if len(l.Sorted()) > 0 || len(m.Pieces[0].Cells) != 1 {
+			t.Errorf("%s\n%s", use, show(l))
+		}
+	}
+	for _, use := range []string{"M", "H4", "H", "V1"} {
+		_, l := compile("test.muse", "composition T {\ninstrument Violin\nmeasure 1 { "+use+" whole }\n}\n")
+		if ds := l.Sorted(); len(ds) != 1 || ds[0].Code != "E106" {
+			t.Errorf("%s\n%s", use, show(l))
+		}
+	}
+}

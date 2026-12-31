@@ -41,6 +41,7 @@ type parser struct {
 	i     int
 	close map[int]int     // index of { to index of its }
 	short map[string]bool // short names from use that look like a length, such as q
+	own   map[string]bool // the patterns of this file, also those below
 }
 
 const maxDepth = 100
@@ -1107,6 +1108,23 @@ func (p *parser) items(end func() bool) (out []Item, bad bool) {
 	return out, false
 }
 
+// isCall reports whether a word that looks like a note of another language, such as M or V1, is
+// a pattern: because of its inputs, or because this file has it.
+func (p *parser) isCall(t Token) bool {
+	if s := p.tok(); s.Is("(") && !s.Space {
+		return true
+	}
+	if p.own == nil {
+		p.own = map[string]bool{}
+		for i, x := range p.toks[:len(p.toks)-1] {
+			if x.Is("pattern") && p.toks[i+1].Kind == Word {
+				p.own[p.toks[i+1].Text] = true
+			}
+		}
+	}
+	return p.own[t.Text]
+}
+
 func badOctave(word string) bool {
 	_, octave, ok := theory.ParsePitch(word)
 	return ok && len(octave) > 1
@@ -1250,10 +1268,12 @@ func (p *parser) item() (it Item, ok bool) {
 			return it, false
 		}
 		return it, true
-	case otherNote.MatchString(t.Text):
+	case otherNote.MatchString(t.Text) && !p.isCall(t):
 		help := "Notes are A to G."
 		if t.Text[0] == 'H' {
 			help = "Notes are A to G. The German H is B, and the German B is Bb."
+		} else if !strings.ContainsAny(t.Text, "#b") {
+			help = fmt.Sprintf("Notes are A to G. For a pattern from another file, write %s().", t.Text)
 		}
 		p.fail(t.Span, "E106", "There is no note "+t.Text[:1]+".", help)
 		return it, false
