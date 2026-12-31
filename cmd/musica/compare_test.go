@@ -31,10 +31,10 @@ At the same loudness:
   Width, from 0 to 1             0.31         0.30        -0.01
 
 What the model thinks, from 1 to 10:
-  Pleasant to hear                7.1          7.5         +0.4
-  Clean recording                 7.8          7.4         -0.4
+  Clean recording                7.80         7.40        -0.40
 
-The model hears 10 seconds at a time, in mono, and nothing above 8000 Hz. It is only a hint: your ears decide.
+The model notices hiss, distortion and dull sound. It does not notice wrong tuning, and it hears
+nothing above 8000 Hz. A difference below 0.2 says nothing. It is only a hint: your ears decide.
 `
 	if out.String() != want {
 		t.Errorf("got\n%s\nnot\n%s", out.String(), want)

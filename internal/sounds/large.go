@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net/http"
 	"os"
 	"path/filepath"
 	"time"
@@ -22,14 +23,34 @@ func Large(ctx context.Context, base string, f File, to string, told func(int64)
 	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
 		return err
 	}
-	err := again(ctx, func() error { return more(ctx, base, f, Part(to), told) })
+	size := func() int64 {
+		info, err := os.Stat(Part(to))
+		if err != nil {
+			return 0
+		}
+		return info.Size()
+	}
+	var err error
+	for {
+		before := size()
+		err = again(ctx, func() error { return more(ctx, base, f, Part(to), told) })
+		// A bad connection may break often, as long as something arrives in between.
+		if ctx.Err() != nil || !errors.Is(err, errBusy) || size() <= before {
+			break
+		}
+	}
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
 	if err == nil {
-		return os.Rename(Part(to), to)
+		if err = os.Rename(Part(to), to); err == nil {
+			return nil
+		}
+		if whole, _ := Intact(to, f); whole { // another call was faster
+			return nil
+		}
 	}
-	if !errors.Is(err, errBusy) { // going on from here would only fail again
+	if errors.Is(err, errWrong) { // going on from here would only fail again
 		_ = os.Remove(Part(to))
 	}
 	return err
@@ -58,6 +79,16 @@ func more(ctx context.Context, base string, f File, name string, told func(int64
 			return err
 		}
 		defer func() { _ = resp.Body.Close() }()
+		if resp.StatusCode == http.StatusOK && have > 0 { // it begins anew
+			if _, err := part.Seek(0, io.SeekStart); err != nil {
+				return err
+			}
+			if err := part.Truncate(0); err != nil {
+				return err
+			}
+			sum.Reset()
+			have = 0
+		}
 		in := io.LimitReader(listener{resp.Body, silent}, f.Size-have+1)
 		n, err := io.Copy(io.MultiWriter(part, sum, &counter{have, told}), in)
 		have += n

@@ -22,14 +22,6 @@ const compareHelp = `musica compare needs two sound files:
   musica compare before.wav after.wav --json    The same for other programs
 To make a sound file from a piece: musica render song.muse`
 
-// scales are what the model judges, in the order in which they are shown.
-var scales = []struct{ key, name string }{
-	{"enjoyment", "Pleasant to hear"},
-	{"usefulness", "Useful for other work"},
-	{"complexity", "Complex"},
-	{"quality", "Clean recording"},
-}
-
 // compared is one file in the answer for other programs.
 type compared struct {
 	File string `json:"file"`
@@ -161,22 +153,13 @@ func showCompared(w io.Writer, before, after judging.Heard, state string) {
 		fmt.Fprintln(w, "\nThe model that judges both files is damaged. To repair it: musica models get judge")
 		return
 	}
-	shown := false
-	for _, s := range scales {
-		b, one := before.Scores[s.key]
-		a, two := after.Scores[s.key]
-		if !one || !two {
-			continue
-		}
-		if !shown {
-			fmt.Fprintln(w, "\nWhat the model thinks, from 1 to 10:")
-			shown = true
-		}
-		row(w, s.name, &b, &a, 1, "")
-	}
-	if !shown {
+	b, one := before.Scores["quality"]
+	a, two := after.Scores["quality"]
+	if !one || !two {
 		fmt.Fprintln(w, "\nThe model gave no scores for these files.")
 		return
 	}
-	fmt.Fprintln(w, "\nThe model hears 10 seconds at a time, in mono, and nothing above 8000 Hz. It is only a hint: your ears decide.")
+	fmt.Fprintln(w, "\nWhat the model thinks, from 1 to 10:")
+	row(w, "Clean recording", &b, &a, 2, "")
+	fmt.Fprintln(w, "\nThe model notices hiss, distortion and dull sound. It does not notice wrong tuning, and it hears\nnothing above 8000 Hz. A difference below 0.2 says nothing. It is only a hint: your ears decide.")
 }

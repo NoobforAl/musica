@@ -7,8 +7,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"musicalang/internal/engine"
@@ -30,6 +32,10 @@ type Heard struct {
 	// Scores are what the model thinks, from 1 to 10. A scale can be missing.
 	Scores map[string]float64 `json:"scores,omitempty"`
 }
+
+// Trusted are the scales of the model that tell clean sound from spoiled sound often enough. The
+// others are left out: docs/judge.md has the numbers.
+var Trusted = []string{"quality"}
 
 // Measure listens to files. model is the file of the model, or empty to measure without it.
 func Measure(ctx context.Context, model string, files ...string) ([]Heard, error) {
@@ -63,6 +69,9 @@ func Measure(ctx context.Context, model string, files ...string) ([]Heard, error
 	}
 	if len(answer.Files) != len(files) {
 		return nil, errors.New("musica-judge gave a strange answer")
+	}
+	for _, h := range answer.Files {
+		maps.DeleteFunc(h.Scores, func(scale string, _ float64) bool { return !slices.Contains(Trusted, scale) })
 	}
 	return answer.Files, nil
 }

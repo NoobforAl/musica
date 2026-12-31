@@ -72,6 +72,24 @@ TEST_CASE("Only jumps that are alone count as clicks", "[judge]") {
     CHECK(measured(drum).clicks == 0);
 }
 
+TEST_CASE("The steep waves of a synthesizer are not clicks", "[judge]") {
+    for (const double hz : {27.5, 55.0, 110.0}) {
+        std::vector<float> saw(size_t{4} * kRate);
+        for (size_t i = 0; i < saw.size(); ++i) saw[i] = float(0.4 * (std::fmod(hz * double(i) / kRate, 1.0) - 0.5));
+        CHECK(measured(saw).clicks == 0);
+    }
+}
+
+TEST_CASE("Both sides are measured", "[judge]") {
+    const auto clean = plucked(), hiss = withNoise(plucked(), 0.003);
+    const auto left = measured(hiss, clean), right = measured(clean, hiss);
+    CHECK(number(left.noise) == Catch::Approx(number(right.noise)).margin(0.01));
+    CHECK(number(left.noise) > number(measured(clean).noise) + 20);
+    CHECK(left.brightness == Catch::Approx(right.brightness).epsilon(1e-3));
+    CHECK(measured(std::vector<float>(clean.size()), clean).brightness ==
+          Catch::Approx(measured(clean).brightness).epsilon(0.01));
+}
+
 TEST_CASE("Noise is found under music that never stops", "[judge]") {
     const auto clean = measured(plucked());
     const auto soft = measured(withNoise(plucked(), 0.0003)), loud = measured(withNoise(plucked(), 0.003));
@@ -108,6 +126,10 @@ TEST_CASE("A louder copy measures the same, apart from its loudness", "[judge]")
     CHECK(one.clicks == two.clicks);
     CHECK(number(one.noise) == Catch::Approx(number(two.noise)).margin(0.01));
     CHECK(one.brightness == Catch::Approx(two.brightness).epsilon(1e-3));
+}
+
+TEST_CASE("A very short sound is not silent", "[judge]") {
+    for (const double seconds : {0.05, 0.35, 0.45}) CHECK(measured(test::sine(440, kRate, seconds)).loudness);
 }
 
 TEST_CASE("Silence, broken numbers and one channel", "[judge]") {

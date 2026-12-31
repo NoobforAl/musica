@@ -8,10 +8,17 @@
 
 namespace musica::listen {
 
+// Opens the library. Nothing else of ONNX Runtime may exist before, not even something empty:
+// taking it away again would already need the library.
+struct Library {
+    explicit Library(const std::filesystem::path& folder);
+};
+
 // A model that is ready to answer.
 struct Runtime {
-    Ort::Env env{nullptr};
-    Ort::Session session{nullptr};
+    Library library; // stays the first
+    Ort::Env env;
+    Ort::Session session;
 
     // The folder has ONNX Runtime. Throws std::runtime_error if it is missing or does not start.
     Runtime(const std::filesystem::path& folder, const std::filesystem::path& model, unsigned mostThreads);

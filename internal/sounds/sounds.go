@@ -186,6 +186,9 @@ func (c *Catalog) Get(ctx context.Context, folder, name string, files []File, do
 // errBusy is a failure that can go away by itself: a lost connection, or a server with too much to do.
 var errBusy = errors.New("the download failed")
 
+// errWrong is for a file that came, but is another one.
+var errWrong = errors.New("is not the file that was expected, so it was thrown away")
+
 // pause is how long the first rest is before a file is tried again.
 var pause = time.Second
 
@@ -251,7 +254,8 @@ func ask(ctx context.Context, base string, f File, from int64) (*http.Response, 
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", errBusy, err)
 	}
-	if resp.StatusCode == expected {
+	// A server that cannot go on may send all of it again.
+	if resp.StatusCode == expected || from > 0 && resp.StatusCode == http.StatusOK && resp.ContentLength == f.Size {
 		return resp, nil
 	}
 	_ = resp.Body.Close()
@@ -264,7 +268,7 @@ func ask(ctx context.Context, base string, f File, from int64) (*http.Response, 
 // is reports whether the bytes that came are the file that was tested.
 func (f File) is(size int64, sum hash.Hash) error {
 	if size != f.Size || hex.EncodeToString(sum.Sum(nil)) != f.SHA256 {
-		return fmt.Errorf("%s is not the file that was expected, so it was thrown away", f.Path)
+		return fmt.Errorf("%s %w", f.Path, errWrong)
 	}
 	return nil
 }

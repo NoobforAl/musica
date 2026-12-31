@@ -106,7 +106,10 @@ func getModel(m *models.Model, folder string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	if err != nil {
-		fmt.Fprintf(stderr, "%s\nRun the same command to go on from here.\n", diag.Clean(err.Error()))
+		fmt.Fprintln(stderr, diag.Clean(err.Error()))
+		if m.State(folder) == models.Begun {
+			fmt.Fprintln(stderr, "What came until now is kept. Run the same command to go on from there.")
+		}
 		return 1
 	}
 	fmt.Fprintf(stdout, "%s: ready\n", m.Name)

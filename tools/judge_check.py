@@ -2,7 +2,8 @@
 
 It plays every example, spoils the sound on purpose, and counts how often musica-judge
 gives the clean version the higher score. A scale that is right in fewer than 80 of 100 pairs is
-not shown to people (the rule was fixed before the first run). Write the result to docs/judge.md.
+not shown to people. The rule was fixed before the first run, with four kinds of damage: noise, tuning,
+clipping and dull sound. Clicks are counted apart. Write the result to docs/judge.md.
 
     python -I tools/judge_check.py <musica> <musica-judge> <model.onnx> <folder for sounds> [pieces]
 
@@ -111,10 +112,11 @@ def render(musica, piece, folder):
 
 def main():
     musica, judge, model, folder = sys.argv[1:5]
-    folder = Path(folder).resolve()
+    musica, judge, model, folder = (Path(p).resolve() for p in (musica, judge, model, folder))
     pieces = [Path(p) for p in sys.argv[5:]] or sorted(Path("examples").glob("*.muse"))
-    runtime = Path(judge).resolve().parent
+    runtime = judge.parent
     kept = folder / "results.json"
+    assert len({p.stem for p in pieces}) == len(pieces), "two pieces have the same name"
     results = {}
 
     def prepare(piece):
@@ -134,7 +136,7 @@ def main():
         kept.write_text(json.dumps(results, indent=1))
         print(piece.stem, " ".join(f"{k}:{r['scores']['quality']:.1f}" for k, r in results[piece.stem].items()), flush=True)
 
-    kinds = [k for k in next(iter(results.values())) if k not in ("clean-0", "clicks-1")]
+    kinds = [k for k in next(iter(results.values())) if k != "clean-0"]
     print("\nHow often the clean version gets the higher score:\n")
     print("| Spoiled by | " + " | ".join(SCALES) + " |\n|---|" + "---|" * len(SCALES))
     total = dict.fromkeys(SCALES, 0)
@@ -142,11 +144,11 @@ def main():
         row = []
         for scale in SCALES:
             right = sum(r["clean-0"]["scores"][scale] > r[kind]["scores"][scale] for r in results.values())
-            total[scale] += right
+            total[scale] += right if kind != "clicks-1" else 0
             row.append(f"{right}/{len(results)}")
         print(f"| {kind} | " + " | ".join(row) + " |")
-    pairs = len(kinds) * len(results)
-    print("| **all** | " + " | ".join(f"**{100 * total[s] / pairs:.0f}%**" for s in SCALES) + " |")
+    pairs = (len(kinds) - 1) * len(results)
+    print("| **all without clicks** | " + " | ".join(f"**{100 * total[s] / pairs:.0f}%**" for s in SCALES) + " |")
     print("\nshown:", [s for s in SCALES if total[s] >= LEAST * pairs])
 
     def seen(kind, better):

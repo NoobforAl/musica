@@ -19,7 +19,7 @@ func TestMain(m *testing.M) {
 		if len(os.Args) == 5 && os.Args[2] == "-" && filepath.IsAbs(os.Args[3]) && filepath.IsAbs(os.Args[4]) {
 			seconds = 2
 		}
-		fmt.Printf(`{"files":[{"seconds":%d,"loudness":-14.2,"noise":null},{"seconds":3,"loudness":null,"scores":{"quality":7.5}}]}`, seconds)
+		fmt.Printf(`{"files":[{"seconds":%d,"loudness":-14.2,"noise":null},{"seconds":3,"loudness":null,"scores":{"quality":7.5,"enjoyment":9}}]}`, seconds)
 	case "one":
 		fmt.Println(`{"files":[{"seconds":4}]}`)
 	case "strange":
@@ -56,7 +56,7 @@ func TestMeasure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if h[0].Seconds != 2 || *h[0].Loudness != -14.2 || h[0].Noise != nil || h[0].Scores != nil || h[1].Loudness != nil || h[1].Scores["quality"] != 7.5 {
+	if h[0].Seconds != 2 || *h[0].Loudness != -14.2 || h[0].Noise != nil || h[0].Scores != nil || h[1].Loudness != nil || h[1].Scores["quality"] != 7.5 || len(h[1].Scores) != 1 {
 		t.Errorf("%+v", h)
 	}
 	if h, err = Measure(context.Background(), "model.onnx", one, two); err != nil || h[0].Seconds != 1 {

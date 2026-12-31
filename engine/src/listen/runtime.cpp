@@ -42,15 +42,23 @@ const OrtApi* openRuntime(const std::filesystem::path& folder) {
     return api;
 }
 
+Ort::Env quietEnv() {
+    Ort::Env env(ORT_LOGGING_LEVEL_FATAL, "musica");
+    env.DisableTelemetryEvents(); // on Windows it would report to Microsoft
+    return env;
+}
+
+Ort::SessionOptions options(unsigned mostThreads) {
+    Ort::SessionOptions o;
+    o.SetIntraOpNumThreads(int(std::clamp(std::thread::hardware_concurrency(), 1U, mostThreads)));
+    return o;
+}
+
 } // namespace
 
-Runtime::Runtime(const std::filesystem::path& folder, const std::filesystem::path& model, unsigned mostThreads) {
-    Ort::InitApi(openRuntime(folder));
-    env = Ort::Env(ORT_LOGGING_LEVEL_FATAL, "musica");
-    env.DisableTelemetryEvents(); // on Windows it would report to Microsoft
-    Ort::SessionOptions options;
-    options.SetIntraOpNumThreads(int(std::clamp(std::thread::hardware_concurrency(), 1U, mostThreads)));
-    session = Ort::Session(env, model.c_str(), options);
-}
+Library::Library(const std::filesystem::path& folder) { Ort::InitApi(openRuntime(folder)); }
+
+Runtime::Runtime(const std::filesystem::path& folder, const std::filesystem::path& model, unsigned mostThreads)
+    : library(folder), env(quietEnv()), session(env, model.c_str(), options(mostThreads)) {}
 
 } // namespace musica::listen

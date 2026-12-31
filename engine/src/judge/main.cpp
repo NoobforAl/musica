@@ -8,6 +8,7 @@
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 #include "judge/measure.h"
@@ -46,7 +47,10 @@ int run(const std::vector<path>& args) {
     auto files = json::array();
     for (size_t i = 2; i < args.size(); ++i) {
         Audio sound = musica::media::readAudio(args[i], musica::judge::kRate, kLongest);
-        if (sound.frames() == 0) throw std::runtime_error("there is no sound in this file");
+        if (sound.frames() == 0) {
+            const auto name = args[i].filename().u8string();
+            throw std::runtime_error("there is no sound in " + std::string(name.begin(), name.end()));
+        }
         const auto m = musica::judge::measure(sound);
         json file = {{"seconds", double(sound.frames()) / sound.rate},
                      {"loudness", orNull(m.loudness)},

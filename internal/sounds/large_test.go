@@ -112,6 +112,37 @@ func TestLargeStopped(t *testing.T) {
 	}
 }
 
+// A server that refuses, or that cannot go on, must not cost what is already here.
+func TestLargeRefused(t *testing.T) {
+	folder := folderFor(t)
+	for name, c := range map[string]struct {
+		answer http.HandlerFunc
+		works  bool
+	}{
+		"forbidden":    {func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusForbidden) }, false},
+		"a login page": {func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("Who are you?")) }, false},
+		"all again":    {func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("abcdef")) }, true},
+	} {
+		to := filepath.Join(folder, name)
+		if err := os.WriteFile(Part(to), []byte("abc"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		s := httptest.NewServer(c.answer)
+		err := Large(context.Background(), s.URL+"/", bigFile("abcdef"), to, func(int64) {})
+		s.Close()
+		if (err == nil) != c.works {
+			t.Errorf("%s: %v", name, err)
+		}
+		place, text := Part(to), "abc"
+		if c.works {
+			place, text = to, "abcdef"
+		}
+		if got, err := os.ReadFile(place); err != nil || string(got) != text {
+			t.Errorf("%s: %q is there, %v", name, got, err)
+		}
+	}
+}
+
 func TestLargeWrong(t *testing.T) {
 	folder := folderFor(t)
 	for name, c := range map[string]struct{ sent, part string }{

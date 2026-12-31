@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <string>
 
 #include "listen/runtime.h"
 
@@ -11,8 +12,9 @@ namespace musica::judge {
 Judge::Judge(const std::filesystem::path& folder, const std::filesystem::path& model) {
     try {
         runtime_ = std::make_unique<listen::Runtime>(folder, model, 6);
-    } catch (const Ort::Exception&) {
-        throw std::runtime_error("the model of the judge is damaged. Remove it and get it again");
+    } catch (const Ort::Exception& error) {
+        throw std::runtime_error("the model of the judge does not start. It may be damaged: get it again (" +
+                                 std::string(error.what()) + ")");
     }
 }
 

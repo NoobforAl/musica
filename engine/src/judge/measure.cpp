@@ -50,32 +50,50 @@ private:
     std::array<Complex, kBlock / 2> turns_;
 };
 
+// One side of the sound. With one channel, both sides are the same.
+struct Side {
+    const media::Audio& sound;
+    size_t channel;
+
+    Side(const media::Audio& from, size_t side) : sound(from), channel(std::min(side, size_t(from.channels) - 1)) {}
+    double operator[](size_t i) const { return sound.samples[(i * size_t(sound.channels)) + channel]; }
+};
+
 // Counts waves that jump. The start of a drum jumps too, but then the sound goes on to be rough.
-// A click is alone: both before and after it the wave is much smoother.
-int clicks(const std::vector<float>& x) {
+// A click is alone: both before and after it the wave is much smoother, and there is no other jump
+// nearby. Low notes of a synthesizer jump again and again, and that is their sound.
+int clicks(const Side& x) {
     constexpr size_t kNear = 16;           // samples that the click itself may take
     constexpr size_t kAround = 144;        // 3 ms
     constexpr double kAlone = 14;          // times rougher than what is around it
     constexpr double kAudible = 0.04;      // smaller jumps are hidden by the music, and a hard start of a note is one
-    constexpr size_t kApart = kRate / 100; // two jumps nearer than this are one click
-    if (x.size() < 2 * (kNear + kAround) + 4) return 0;
-    std::vector<double> rough(x.size()); // what a smooth wave has almost nothing of
-    std::vector<double> sum(x.size() + 1);
-    for (size_t i = 0; i < x.size(); ++i) {
-        if (i >= 3) rough[i] = double(x[i]) - 3.0 * x[i - 1] + 3.0 * x[i - 2] - x[i - 3];
-        sum[i + 1] = sum[i] + rough[i] * rough[i];
+    constexpr size_t kSame = kRate / 1000; // jumps nearer than this are one
+    constexpr size_t kApart = kRate / 20;  // the lowest notes jump 20 times a second
+    const size_t frames = x.sound.frames();
+    if (frames < 2 * (kNear + kAround) + 4) return 0;
+    const auto rough = [&](size_t i) { // what a smooth wave has almost nothing of
+        return i < 3 ? 0.0 : x[i] - (3 * x[i - 1]) + (3 * x[i - 2]) - x[i - 3];
+    };
+    const auto power = [&](size_t i) { return rough(i) * rough(i); };
+    double before = 0, after = 0;
+    for (size_t i = 0; i < kAround; ++i) {
+        before += power(i);
+        after += power(i + kAround + (2 * kNear) + 1);
+    }
+    std::vector<size_t> jumps;
+    for (size_t i = kNear + kAround; i + kNear + kAround + 1 < frames; ++i) {
+        const double jump = std::abs(rough(i));
+        if (jump > kAudible && jump > kAlone * std::sqrt(std::max({before, after, 0.0}) / double(kAround)) &&
+            (jumps.empty() || i - jumps.back() > kSame))
+            jumps.push_back(i);
+        before += power(i - kNear) - power(i - kNear - kAround);
+        after += power(i + kNear + kAround + 1) - power(i + kNear + 1);
     }
     int found = 0;
-    size_t free = 0;
-    for (size_t i = kNear + kAround; i + kNear + kAround < x.size(); ++i) {
-        const double jump = std::abs(rough[i]);
-        if (jump < kAudible || i < free) continue;
-        const double before = sum[i - kNear] - sum[i - kNear - kAround];
-        const double after = sum[i + kNear + kAround] - sum[i + kNear];
-        if (jump > kAlone * std::sqrt(std::max(std::max(before, after), 0.0) / double(kAround))) {
-            ++found;
-            free = i + kApart;
-        }
+    for (size_t k = 0; k < jumps.size(); ++k) {
+        const bool repeats =
+            (k > 0 && jumps[k] - jumps[k - 1] < kApart) || (k + 1 < jumps.size() && jumps[k + 1] - jumps[k] < kApart);
+        if (!repeats) ++found;
     }
     return found;
 }
@@ -85,24 +103,28 @@ struct Spectrum {
     std::vector<std::vector<float>> times; // and of each block, without those that are silent
 };
 
-Spectrum spectrum(const std::vector<float>& x) {
+// The mean of both sides.
+Spectrum spectrum(const Side& left, const Side& right) {
     static const Fourier fourier;
     Spectrum s{std::vector<double>(kBlock / 2), {}};
     std::vector<Complex> block(kBlock);
+    const size_t frames = left.sound.frames();
     // A long piece is only looked at here and there: 6,000 blocks are enough for every number.
-    const size_t step = std::max(kBlock / 2, x.size() / 6000);
-    for (size_t from = 0; from + kBlock <= x.size(); from += step) {
+    const size_t step = std::max(kBlock / 2, frames / 6000);
+    for (size_t from = 0; from + kBlock <= frames; from += step) {
         double power = 0;
         for (size_t i = 0; i < kBlock; ++i) {
-            const double v = x[from + i];
-            power += v * v;
+            const Complex v{left[from + i], right[from + i]}; // both at once
+            power += std::norm(v) / 2;
             block[i] = v * (0.5 - 0.5 * std::cos(2 * std::numbers::pi * double(i) / double(kBlock)));
         }
         if (power / double(kBlock) < kNothing) continue;
         fourier.run(block);
         auto& now = s.times.emplace_back(kBlock / 2);
         for (size_t k = 0; k < now.size(); ++k) {
-            now[k] = float(std::norm(block[k]) / (0.375 * double(kBlock) * double(kBlock) / 2)); // 0.375: the window
+            // The frequency and its mirror together have the power of both sides, twice.
+            const double both = (std::norm(block[k]) + std::norm(block[(kBlock - k) % kBlock])) / 4;
+            now[k] = float(both / (0.375 * double(kBlock) * double(kBlock) / 2)); // 0.375: the window
             s.mean[k] += now[k];
         }
     }
@@ -118,7 +140,7 @@ template <class T> T part(std::vector<T>& x, double share) { // the number that 
 
 // Noise is what never stops: music leaves every frequency alone now and then, noise does not
 // (Martin, 2001). Tones that are held the whole time stand out from their neighbours, so the
-// middle one of the neighbours counts.
+// middle one of the neighbours counts. So hum and whistles are not noticed, only hiss.
 std::optional<double> noise(const Spectrum& s, double music) {
     constexpr size_t kLeast = 40; // blocks: about a second
     constexpr size_t kNeighbours = 32;
@@ -133,7 +155,7 @@ std::optional<double> noise(const Spectrum& s, double music) {
         }
         power += double(part(least, 0.5)) * double(kNeighbours);
     }
-    // The least tenth of steady noise is this much below its middle.
+    // The least tenth of steady noise is this much below its mean.
     const double steady = -std::log(0.9);
     return 10 * std::log10(std::max(power / steady, 1e-12) / std::max(music, 1e-12));
 }
@@ -152,18 +174,21 @@ double brightness(const Spectrum& s) {
 
 Measured measure(media::Audio& sound) {
     if (sound.channels < 1 || sound.rate != kRate) throw std::runtime_error("this sound cannot be measured");
-    const size_t frames = sound.frames(), channels = size_t(sound.channels);
-    std::vector<float> both(frames * 2);
-    for (size_t i = 0; i < frames; ++i) {
-        for (size_t c = 0; c < channels; ++c) { // broken numbers would spoil everything
-            float& x = sound.samples[i * channels + c];
-            x = std::isfinite(x) ? std::clamp(x, -8.0F, 8.0F) : 0.0F;
-        }
-        both[i * 2] = sound.samples[i * channels];
-        both[i * 2 + 1] = sound.samples[i * channels + std::min<size_t>(1, channels - 1)];
-    }
+    for (float& x : sound.samples) x = std::isfinite(x) ? std::clamp(x, -8.0F, 8.0F) : 0.0F; // or all is spoiled
+    const Side left(sound, 0), right(sound, 1);
+    const size_t frames = sound.frames();
     effects::Loudness meter(kRate);
-    for (size_t at = 0; at < frames; at += kRate) meter.hear(&both[at * 2], int(std::min<size_t>(kRate, frames - at)));
+    std::vector<float> both;
+    // The meter needs 0.4 seconds, so silence follows a shorter sound.
+    for (size_t at = 0; at < std::max(frames, size_t{kRate} * 2 / 5); at += kRate / 10) {
+        both.assign(size_t{kRate} / 10 * 2, 0.0F);
+        const size_t size = at < frames ? std::min(size_t{kRate} / 10, frames - at) : 0;
+        for (size_t i = 0; i < size; ++i) {
+            both[i * 2] = float(left[at + i]);
+            both[(i * 2) + 1] = float(right[at + i]);
+        }
+        meter.hear(both.data(), int(at + kRate / 10 > frames && frames >= size_t{kRate} * 2 / 5 ? size : kRate / 10));
+    }
     Measured m;
     m.peak = meter.peak();
     const double loud = meter.whole();
@@ -172,19 +197,15 @@ Measured measure(media::Audio& sound) {
 
     const auto gain = float(std::pow(10, (kEqual - loud) / 20));
     for (float& x : sound.samples) x *= gain;
-    std::vector<float> middle(frames), left(frames), right(frames);
     double same = 0, differs = 0;
     for (size_t i = 0; i < frames; ++i) {
-        left[i] = both[i * 2] * gain;
-        right[i] = both[i * 2 + 1] * gain;
-        middle[i] = (left[i] + right[i]) / 2;
-        const double side = (left[i] - right[i]) / 2;
-        same += double(middle[i]) * middle[i];
+        const double middle = (left[i] + right[i]) / 2, side = (left[i] - right[i]) / 2;
+        same += middle * middle;
         differs += side * side;
     }
     m.width = differs / std::max(same + differs, 1e-12);
     m.clicks = std::max(clicks(left), clicks(right));
-    const Spectrum s = spectrum(left); // not the middle: there, sounds of both sides can disappear
+    const Spectrum s = spectrum(left, right);
     double music = 0;
     for (const double p : s.mean) music += p;
     m.noise = noise(s, music);
