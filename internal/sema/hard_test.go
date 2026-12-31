@@ -2,6 +2,7 @@ package sema
 
 import (
 	"fmt"
+	"math"
 	"math/rand/v2"
 	"strings"
 	"testing"
@@ -106,5 +107,146 @@ func TestChangesOfAnyPattern(t *testing.T) {
 		if got := changed(t, text, "stretched 3").End(); got != total.Times(3) {
 			t.Errorf("%s\nstretched 3 lasts %v, want %v", text, got, total.Times(3))
 		}
+	}
+}
+
+// tempos writes the tempo at the start of every measure, and how fast it is at its end.
+func tempos(p *ir.Piece) string {
+	var out []string
+	for _, x := range p.Timeline.Tempos {
+		s := fmt.Sprintf("%d:%v", p.Timeline.Measures[p.At(x.At)].Number, x.From)
+		if x.From != x.To {
+			s += fmt.Sprintf("-%v/%v", x.To, x.Length)
+		}
+		out = append(out, s)
+	}
+	return strings.Join(out, " ")
+}
+
+const eight = "measure 1 { vi.C4 whole }\nmeasure 8 { vi.C4 whole }\n"
+
+// "to" is the last measure, for the tempo as for the volume.
+func TestTempoInSomeMeasures(t *testing.T) {
+	for _, c := range [][2]string{
+		{"at measure 1 to 3 tempo 90 to 60", "1:90-60/3"},
+		{"at measure 3 tempo 90 to 60", "3:90-60/1"},
+		{"tempo 90\nat measure 5 to 6 tempo 60", "1:90 5:60 7:90"},
+		{"at measure 5 to 6 tempo 60", "5:60 7:120"},
+		{"at measure 5 to 8 tempo 60", "5:60"},
+		{"at measure 5 to 5 tempo 60", "5:60 6:120"},
+		{"tempo 90\nat measure 2 to 6 tempo 60\nat measure 4 to 5 tempo 70", "1:90 2:60 4:70 6:60 7:90"},
+		{"tempo 90\nat measure 2 to 4 tempo 60\nat measure 4 to 5 tempo 70", "1:90 2:60 4:70 6:90"},
+		{"tempo 90\nat measure 2 to 4 tempo 60\nat measure 2 to 3 tempo 70", "1:90 2:70 4:60 5:90"},
+		{"tempo 90\nat measure 2 to 4 tempo 60\nat measure 3 tempo 80", "1:90 2:60 5:80"},
+		{"at measure 1 to 3 tempo 90 to 60\ntempo 90", "1:90-60/3"},
+		{"tempo 90\nat measure 1 to 3 tempo 90 to 60\nat measure 4 tempo 90", "1:90-60/3 4:90"},
+		{"at measure 1 to 2 tempo 90 to 60\nat measure 3 to 4 tempo 60 to 90", "1:90-60/2 3:60-90/2"},
+		{"at measure 2 tempo 60\nat measure 2 tempo 70", "2:70"},
+	} {
+		if got := tempos(piece(t, c[0]+"\n"+eight)); got != c[1] {
+			t.Errorf("%s\ngot  %s\nwant %s", c[0], got, c[1])
+		}
+	}
+}
+
+func TestTemposThatCross(t *testing.T) {
+	for _, body := range []string{
+		"at measure 1 to 3 tempo 90 to 60\nat measure 2 tempo 100",
+		"at measure 1 to 3 tempo 90 to 60\nat measure 3 to 5 tempo 100",
+		"at measure 1 to 3 tempo 90 to 60\nat measure 3 to 5 tempo 60 to 90",
+		"at measure 1 to 5 tempo 90\nat measure 2 to 3 tempo 90 to 60",
+		"at measure 1 to 5 tempo 90\nat measure 2 tempo 90 to 60",
+	} {
+		_, l := compile("test.muse", "use Violin as vi\ncomposition T {\n"+body+"\n"+eight+"}\n")
+		if ds := l.Sorted(); len(ds) != 1 || ds[0].Code != "E709" {
+			t.Errorf("%s\n%s", body, show(l))
+		}
+	}
+}
+
+// A slow change over many measures is as long as the formula in docs/spec/meaning.md says, and a
+// repeat plays its own part of it again.
+func TestSlowChangeOverMeasures(t *testing.T) {
+	seconds := func(quarters, from, to float64) float64 {
+		return 60 * quarters / (to - from) * math.Log(to/from)
+	}
+	for _, c := range []struct {
+		body string
+		want []float64 // where each played measure begins
+	}{
+		{"at measure 1 to 5 tempo 90 to 60\n" + eight, []float64{0, seconds(4, 90, 84), seconds(8, 90, 78), seconds(12, 90, 72), seconds(16, 90, 66), seconds(20, 90, 60), seconds(20, 90, 60) + 4}},
+		{"at measure 1 to 2 tempo 90 to 60\nrepeat 2 { measure 1 { vi.C4 whole } }\nmeasure 2 { vi.C4 whole }", []float64{0, seconds(4, 90, 75), 2 * seconds(4, 90, 75)}},
+		{"at measure 1 to 2 tempo 90 to 60\nmeasure 1 { vi.C4 whole }\nrepeat 2 { measure 2 { vi.C4 whole } }\nmeasure 3 { vi.C4 whole }", []float64{0, seconds(4, 90, 75), seconds(8, 90, 60), seconds(8, 90, 60) + seconds(4, 75, 60)}},
+	} {
+		p := piece(t, c.body)
+		played, _ := p.Timeline.Play()
+		m := p.Timeline.TempoMap(played)
+		for i, want := range c.want {
+			if got := m.Time(played[i].Start).Seconds(); math.Abs(got-want) > 1e-8 {
+				t.Errorf("%s\nplayed measure %d starts at %v s, want %v", c.body, i, got, want)
+			}
+		}
+	}
+}
+
+// Time never goes back or stands still, however the tempos lie.
+func TestTimeGoesOn(t *testing.T) {
+	r := rand.New(rand.NewPCG(3, 4))
+	for range 200 {
+		body := ""
+		for m := 1; m < 8; m += 1 + r.IntN(3) {
+			end := m + r.IntN(2)
+			switch r.IntN(4) {
+			case 0:
+				body += fmt.Sprintf("at measure %d to %d tempo %d to %d\n", m, end, 40+r.IntN(100), 40+r.IntN(100))
+				m = end
+			case 1:
+				body += fmt.Sprintf("at measure %d to %d tempo %d\n", m, end, 40+r.IntN(100))
+				m = end
+			case 2:
+				body += fmt.Sprintf("at measure %d tempo %d\n", m, 40+r.IntN(100))
+			}
+		}
+		p := piece(t, body+"repeat 2 {\nmeasure 1 { vi.C4 whole }\nmeasure 3 { vi.C4 whole }\n}\nmeasure 9 { vi.C4 whole }")
+		played, _ := p.Timeline.Play()
+		m := p.Timeline.TempoMap(played)
+		last := timing.Flicks(-1)
+		for i := range int64(len(played) * 8) {
+			now := m.Time(timing.R(i, 8))
+			if now <= last {
+				t.Fatalf("%s\nthe time stops at %v", body, timing.R(i, 8))
+			}
+			last = now
+		}
+	}
+}
+
+func TestMeterAndKeyInSomeMeasures(t *testing.T) {
+	p := piece(t, `
+at measure 2 to 3 meter 3/4
+at measure 2 to 3 key G major
+measure 1 { vi.C4 whole }
+measure 2 { vi.C4 half. }
+measure 3 { vi.C4 half. }
+measure 4 { vi.C4 whole }`)
+	if got := notes(p, "vi", nil); got != "0:1:C4 1:3/4:C4 7/4:3/4:C4 5/2:1:C4" {
+		t.Error(got)
+	}
+	if got := fmt.Sprint(p.Timeline.Keys); got != "[{1 G major} {5/2 C major}]" {
+		t.Error(got)
+	}
+	// The same in parts, with a meter that goes on. The part was read before the last meter.
+	p = piece(t, `
+meter 2/4
+at measure 2 to 3 meter 3/4
+at measure 3 meter 4/4
+part vi { measure 1 { C4 half } measure 2 { C4 half. } measure 3 { C4 half. } measure 4 { C4 whole } }
+part vc { measure 1 { C3 half } measure 2 { C3 half. } measure 3 { C3 half. } measure 4 { C3 whole } }`)
+	if got := notes(p, "vc", nil); got != "0:1/2:C3 1/2:3/4:C3 5/4:3/4:C3 2:1:C3" {
+		t.Error(got)
+	}
+	m, l := compile("test.muse", "composition T {\ninstrument Piano\nat measure 1 to 2 meter 3/4\nmeasure 1 { C4 half. }\nmeasure 2 { C4 half. }\nmeasure 3 { C4 half. }\n}\n")
+	if ds := l.Sorted(); len(ds) != 1 || ds[0].Code != "E302" || ds[0].Line() != 6 {
+		t.Error(m, show(l))
 	}
 }

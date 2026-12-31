@@ -183,6 +183,7 @@ type player struct {
 	tempo                   rat
 	style                   map[string]string // plucked or bowed, muted or open
 	wedge                   bool              // one is open
+	dashes                  bool              // the line after "rit." is open
 }
 
 func (s *score) part(i int, x *ir.Player, first bool) (*part, error) {

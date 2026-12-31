@@ -211,20 +211,43 @@ func (t *player) shared(k int, m ir.Measure) (out []words) {
 		x.Add(xml.El("per-minute", shown.Decimal()))
 		out = append(out, words{at, true, 1, []*xml.Node{x}, xml.El("sound", attr("tempo", tempo.Decimal()))})
 	}
+	// A change over several measures has a dashed line after its word, up to where it ends.
+	jumps := k+1 == len(t.bars) || t.bars[k+1].measure != b.measure+1
+	stop := func(x *ir.Tempo) {
+		at := m.Length
+		if x.End().Less(m.End()) {
+			at = x.End().Sub(m.Start)
+		} else if m.End().Less(x.End()) && !jumps {
+			return
+		}
+		t.dashes = false
+		to := x.Value(m.Start.Add(at))
+		out = append(out, words{at, true, 1, []*xml.Node{xml.El("dashes", attr("type", "stop"))}, xml.El("sound", attr("tempo", to.Decimal()))})
+	}
 	start := func(x *ir.Tempo, at rat) {
-		mark(at, x.From, x.Unit)
+		mark(at, x.Value(m.Start.Add(at)), x.Unit)
 		if x.From.Cmp(x.To) != 0 {
 			word := "accel."
 			if x.To.Less(x.From) {
 				word = "rit."
 			}
-			out = append(out, words{at, true, 1, []*xml.Node{xml.El("words", word)}, nil})
+			what := []*xml.Node{xml.El("words", word)}
+			if long := m.End().Less(x.End()); long || x.At.Less(m.Start) {
+				what = append(what, xml.El("dashes", attr("type", "start")))
+				t.dashes = true
+			}
+			out = append(out, words{at, true, 1, what, nil})
+			if t.dashes {
+				stop(x)
+			}
 			t.tempo = rat{} // it moves, so the next tempo is printed, even the same as before
 		}
 	}
 	if before != nil {
-		if before.At.Cmp(m.Start) == 0 {
-			start(before, rat{})
+		if before.At.Cmp(m.Start) == 0 || m.Start.Less(before.End()) && !t.dashes {
+			start(before, rat{}) // or the music jumps into the middle of it
+		} else if t.dashes {
+			stop(before)
 		} else if !m.Start.Less(before.At.Add(before.Length)) {
 			mark(rat{}, before.To, before.Unit)
 		}

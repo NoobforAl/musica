@@ -83,11 +83,20 @@ See [the rules](../design/12-views-and-model.md#loudness). Without any, it is `m
 ## Time in seconds
 
 1. Without `tempo`, it is 120 quarter notes per minute. `tempo 90` always counts **quarter notes**, in every meter. Use `tempo quarter. = 50` to count others.
-2. `tempo 90 to 120` changes evenly over the next measure, measured along the written music, not the clock. From position 0 to *L* (in quarter notes) and tempo *a* to *b*, position *q* sounds after
+2. Where a `tempo`, `meter` or `key` counts:
+
+   | Write | Counts |
+   |---|---|
+   | `at measure 5 tempo 60` | From measure 5 on |
+   | `at measure 5 to 6 tempo 60` | Only in measures 5 and 6. Then what counted without it |
+   | `at measure 5 to 8 tempo 90 to 60` | Slowly, over these measures. Then it stays at 60 |
+
+   A few measures win over what goes on. Of two for a few measures, the later start wins, then the one written later. While the tempo changes slowly, no other tempo may count ([E709](messages.md)).
+3. `tempo 90 to 120` changes evenly over the next measure, and `at measure 5 to 8 tempo 90 to 120` over all these measures. It is measured along the written music, not the clock. From position 0 to *L* (in quarter notes) and tempo *a* to *b*, position *q* sounds after
 
    `60 · L / (b − a) · ln(1 + (b − a) · q / (a · L))` seconds.
-3. Seconds are calculated from the exact position each time. Lengths in seconds are never added up, because small errors would add up too. For comparison, a common shortcut ended 1,333 samples late in the [time experiment](../phase1/experiments.md#s4-exact-time).
-4. Results are rounded to flicks (1/705,600,000 s). A note lasts from its rounded start to its rounded end, so joined notes never leave a gap.
+4. Seconds are calculated from the exact position each time. Lengths in seconds are never added up, because small errors would add up too. For comparison, a common shortcut ended 1,333 samples late in the [time experiment](../phase1/experiments.md#s4-exact-time).
+5. Results are rounded to flicks (1/705,600,000 s). A note lasts from its rounded start to its rounded end, so joined notes never leave a gap.
 
 ### Limits
 

@@ -59,7 +59,7 @@ They stand at the top of a file. First the kind, then the name, then `=`. They n
 |---|---|---|---|
 | `instrument` | Who plays, if there is only one | `instrument Piano` | 2 |
 | `tempo` | Quarter notes per minute, or another length | `tempo 90`, `tempo half = 90` | 2 |
-| `to` | Gradual change over the next measure | `tempo 90 to 120` | 2 |
+| `to` | Gradual change over the next measure, or over the measures of `at measure` | `tempo 90 to 120` | 2 |
 | `meter` | Beats in a measure | `meter 3/4` | 2 |
 | `key` | `major` or `minor`, for the printed page. It never changes a note | `key D minor` | 2 |
 | `pickup` | A short first measure | `pickup quarter` | 2 |
@@ -69,7 +69,7 @@ They stand at the top of a file. First the kind, then the name, then `=`. They n
 | `feel` | `natural`: played like a person. `swing`: eighth notes long and short, as in jazz | `feel natural` | 10 |
 | `by` | Composer | `by "W. A. Mozart"` | 2 |
 | `language` | Language of the words | `language Latin` | 2 |
-| `at measure` | A setting or loudness from outside the measure | `at measure 9 tempo 120` | 2 |
+| `at measure` | A setting or loudness from outside the measure. With `to`, only in these measures | `at measure 9 tempo 120`, `at measure 5 to 6 key G major` | 2 |
 | `order` | Order of the sections | `order Verse, Chorus, Verse` | 4 |
 
 ## Lines in a measure

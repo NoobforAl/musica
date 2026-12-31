@@ -357,11 +357,17 @@ func (t *Timeline) TempoMap(played []Played) *timing.TempoMap {
 		// The tempo in force at the start of the measure, then those inside it.
 		now := timing.R(120, 1)
 		if i >= 0 {
-			now = t.Tempos[i].To
-			if t.Tempos[i].At.Cmp(w.Start) == 0 {
-				x := t.Tempos[i]
-				m.Add(p.Start, x.Length, x.From, x.To)
-				last = x.To
+			x := &t.Tempos[i]
+			now = x.To
+			if x.At.Cmp(w.Start) == 0 || w.Start.Less(x.End()) {
+				// A gradual change may last many measures, and a repeat may begin inside it.
+				// So each measure plays its own part of it.
+				end := x.End()
+				if w.End().Less(end) {
+					end = w.End()
+				}
+				last = x.Value(end)
+				m.Add(p.Start, end.Sub(w.Start), x.Value(w.Start), last)
 				continue
 			}
 		}

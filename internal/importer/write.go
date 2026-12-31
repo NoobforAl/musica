@@ -245,7 +245,11 @@ func (w *writer) measure(i, first int) {
 		w.line("key " + m.key)
 	}
 	if m.tempo.Sign() > 0 {
-		w.line("tempo " + w.tempo(i))
+		if m.lasts > 1 {
+			w.line(fmt.Sprintf("at measure %d to %d tempo %s", i+first, i+first+m.lasts-1, w.tempo(i)))
+		} else {
+			w.line("tempo " + w.tempo(i))
+		}
 	}
 	w.line(fmt.Sprintf("measure %d {", i+first))
 	defer w.line("}")
@@ -281,6 +285,9 @@ func (w *writer) tempo(i int) string {
 		text = func(t rat) string { return t.Div(m.unit.Times(4)).Decimal() }
 	}
 	out += text(m.tempo)
+	if m.lasts > 1 {
+		return out + " to " + text(m.to)
+	}
 	if m.gradual && i+1 < len(w.s.measures) {
 		if next := w.s.measures[i+1].tempo; next.Sign() > 0 {
 			out += " to " + text(next)

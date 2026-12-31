@@ -38,6 +38,8 @@ type measure struct {
 	tempo   rat          // quarter notes per minute, if it changes here
 	unit    rat          // the note that was counted
 	gradual bool         // it slows down or speeds up until the next tempo
+	lasts   int          // for so many measures, if a dashed line says it
+	to      rat          // up to this tempo, if the file says it at the end of the line
 	section string
 	forward bool  // a repeat begins
 	back    int   // a repeat ends, after so many times

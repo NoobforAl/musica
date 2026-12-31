@@ -135,6 +135,36 @@ composition Song {
         also dr. kick quarter  snare quarter  kick x2 each eighth  snare quarter
     }
 }`,
+	"slow changes": `
+use Violin as vi
+composition Song {
+    meter 4/4
+    tempo 90
+    measure 1 { vi.C5 whole }
+    at measure 2 to 4 tempo 90 to 60
+    measure 2 { vi.D5 whole }
+    measure 3 { vi.E5 whole }
+    measure 4 { vi.F5 whole }
+    measure 5 { vi.G5 whole }
+    tempo 90
+    measure 6 { vi.A5 whole }
+    at measure 7 to 8 tempo 90 to 120
+    measure 7 { vi.B5 whole }
+    measure 8 { vi.C6 whole }
+}`,
+	"a few measures": `
+use Violin as vi
+composition Song {
+    meter 4/4
+    tempo 90
+    at measure 2 to 3 tempo 60
+    at measure 2 to 3 key G major
+    at measure 3 to 3 meter 3/4
+    measure 1 { vi.C5 whole }
+    measure 2 { vi.D5 whole }
+    measure 3 { vi.E5 half. }
+    measure 4 { vi.F5 whole }
+}`,
 	"signs": `
 use Violin as vi
 composition Song {

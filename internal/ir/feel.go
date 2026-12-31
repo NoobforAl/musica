@@ -158,7 +158,7 @@ func (p *Piece) ending(played []Played) (out []slower) {
 		return nil
 	}
 	near := t.Measures[played[len(played)-4].Measure].Start
-	if n := len(t.Tempos); n > 0 && t.Tempos[n-1].At.Sign() > 0 && !t.Tempos[n-1].At.Less(near) {
+	if n := len(t.Tempos); n > 0 && t.Tempos[n-1].At.Sign() > 0 && (!t.Tempos[n-1].At.Less(near) || near.Less(t.Tempos[n-1].End())) {
 		return nil
 	}
 	for i := len(played) - 1; i >= len(played)-4; i-- {

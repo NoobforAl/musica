@@ -135,7 +135,7 @@ func (r *mainReader) settings(x *syntax.Main) {
 		switch s.Word {
 		case "tempo":
 			b.tempos = nil
-			b.tempo(s, 0)
+			b.tempo(s, reach{0, 1, false})
 			if len(b.tempos) > 0 {
 				r.m.Tempo = &ir.Tempo{From: b.tempos[0].from, To: b.tempos[0].to}
 			}

@@ -36,6 +36,8 @@ type builder struct {
 	// Where the meters were written, for messages: now, later, and of each measure.
 	meterAt      source.Span
 	laterMeterAt map[int]source.Span
+	onlyMeters   []onlyIn[timing.Meter] // from "at measure 5 to 6 meter 3/4", as written
+	onlyKeys     []onlyIn[theory.Key]
 	meters       []source.Span
 	where        map[*ir.Cell]source.Span
 	lastMeasure  source.Span
@@ -61,14 +63,20 @@ type builder struct {
 // These wait until every measure has its position.
 type (
 	tempoAt struct {
-		measure  int
+		reach
 		from, to timing.Rat
 		unit     timing.Rat
 		at       source.Span
 	}
 	keyAt struct {
-		measure int
-		key     theory.Key
+		reach
+		key theory.Key
+	}
+	// onlyIn is a meter or key for a few measures, by their numbers. The last is one of them.
+	onlyIn[T any] struct {
+		from, last int
+		is         T
+		at         source.Span
 	}
 	wantedMeasure struct {
 		number, index int
@@ -144,12 +152,16 @@ func (b *builder) before(body []syntax.Stmt) {
 			}
 			switch x.Word {
 			case "meter":
-				if m, ok := b.readMeter(x); ok {
+				if m, ok := b.readMeter(x); ok && s.Ranged {
+					b.onlyMeters = append(b.onlyMeters, onlyIn[timing.Meter]{s.From, s.To, m, x.Span})
+				} else if ok {
 					b.laterMeter[s.From] = m
 					b.laterMeterAt[s.From] = x.Span
 				}
 			case "key":
-				if k, ok := b.readKey(x); ok {
+				if k, ok := b.readKey(x); ok && s.Ranged {
+					b.onlyKeys = append(b.onlyKeys, onlyIn[theory.Key]{s.From, s.To, k, x.Span})
+				} else if ok {
 					b.laterKey[s.From] = k
 				}
 			}
@@ -162,6 +174,18 @@ func (b *builder) before(body []syntax.Stmt) {
 			}
 		}
 	}
+}
+
+// only finds what counts for a few measures around this one: the latest start wins, then the
+// one written later.
+func only[T any](list []onlyIn[T], number int) *onlyIn[T] {
+	var now *onlyIn[T]
+	for i := range list {
+		if x := &list[i]; x.from <= number && number <= x.last && (now == nil || now.from <= x.from) {
+			now = x
+		}
+	}
+	return now
 }
 
 // ---- Measures ----
@@ -201,13 +225,20 @@ func (b *builder) ensure(i int, at source.Span) bool {
 		if k, ok := b.laterKey[b.number(n)]; ok {
 			b.newKey = k
 		}
-		b.measureKeys = append(b.measureKeys, b.newKey)
-		m := ir.Measure{Number: b.number(n), Meter: b.newMeter, Length: b.newMeter.Length()}
+		meter, at, key := b.newMeter, b.meterAt, b.newKey
+		if x := only(b.onlyMeters, b.number(n)); x != nil {
+			meter, at = x.is, x.at
+		}
+		if x := only(b.onlyKeys, b.number(n)); x != nil {
+			key = x.is
+		}
+		b.measureKeys = append(b.measureKeys, key)
+		m := ir.Measure{Number: b.number(n), Meter: meter, Length: meter.Length()}
 		if n == 0 && !b.pickup.IsZero() {
 			m.Length = b.pickup
 		}
 		t.Measures = append(t.Measures, m)
-		b.meters = append(b.meters, b.meterAt)
+		b.meters = append(b.meters, at)
 	}
 	return true
 }
@@ -696,10 +727,10 @@ func (b *builder) at(s *syntax.At) {
 		}
 		switch x.Word {
 		case "tempo":
-			b.tempo(x, from)
+			b.tempo(x, reach{from, to + 1, s.Ranged})
 		case "key": // before has read it, and any mistake in it
 			if k, ok := b.readKey(x); ok {
-				b.keys = append(b.keys, keyAt{from, k})
+				b.keys = append(b.keys, keyAt{reach{from, to + 1, s.Ranged}, k})
 			}
 		}
 	}
@@ -757,7 +788,7 @@ func (b *builder) setting(s *syntax.Setting, pos int) {
 		}
 		b.meter, b.newMeter, b.meterAt = m, m, s.Span
 		for i := pos; i < len(t.Measures); i++ {
-			if i > 0 || b.pickup.IsZero() {
+			if (i > 0 || b.pickup.IsZero()) && only(b.onlyMeters, b.number(i)) == nil {
 				t.Measures[i].Meter, t.Measures[i].Length = m, m.Length()
 			}
 		}
@@ -768,9 +799,11 @@ func (b *builder) setting(s *syntax.Setting, pos int) {
 		}
 		b.key, b.newKey = k, k
 		for i := pos; i < len(b.measureKeys); i++ {
-			b.measureKeys[i] = k
+			if only(b.onlyKeys, b.number(i)) == nil {
+				b.measureKeys[i] = k
+			}
 		}
-		b.keys = append(b.keys, keyAt{pos, k})
+		b.keys = append(b.keys, keyAt{reach{pos, pos + 1, false}, k})
 	case "pickup":
 		if len(t.Measures) > 0 || pos > 0 {
 			b.fail(s.Span, "E706", "pickup must come before the first measure.", "Move it to the top of the composition.")
@@ -782,7 +815,7 @@ func (b *builder) setting(s *syntax.Setting, pos int) {
 			b.fail(s.Span, "E109", "pickup needs a length.", "Write pickup quarter")
 		}
 	case "tempo":
-		b.tempo(s, pos)
+		b.tempo(s, reach{pos, pos + 1, false})
 	case "volume", "pan":
 		b.change(s, pos, pos+1, false)
 	case "room", "fade":
@@ -790,7 +823,7 @@ func (b *builder) setting(s *syntax.Setting, pos int) {
 	}
 }
 
-func (b *builder) tempo(s *syntax.Setting, pos int) {
+func (b *builder) tempo(s *syntax.Setting, where reach) {
 	v, unit := b.numbers(b.s, s.Values), timing.R(1, 4)
 	if len(v) > 1 && v[1].Is("=") {
 		unit, _ = b.length(&syntax.Length{Text: v[0].Text, Number: v[0].Kind == syntax.Number})
@@ -826,7 +859,7 @@ func (b *builder) tempo(s *syntax.Setting, pos int) {
 		to, ok = read(v[2])
 	}
 	if ok {
-		b.tempos = append(b.tempos, tempoAt{pos, from, to, unit, s.Span})
+		b.tempos = append(b.tempos, tempoAt{where, from, to, unit, s.Span})
 	}
 }
 
@@ -996,23 +1029,13 @@ func (b *builder) finish(x *syntax.Composition) {
 			b.fail(w.at, "E312", fmt.Sprintf("There is no measure %d.", w.number), fmt.Sprintf("The last one is measure %d.", b.number(len(t.Measures)-1)))
 		}
 	}
-	for _, x := range b.tempos {
-		if x.measure >= len(t.Measures) {
-			continue
+	b.placeTempos(start)
+	for _, c := range counts(len(t.Measures), b.keys, func(x keyAt) (reach, bool) { return x.reach, x.only }) {
+		x := ir.KeyAt{At: start(c.measure)}
+		if c.which >= 0 {
+			x.Key = b.keys[c.which].key
 		}
-		n := ir.Tempo{At: start(x.measure), From: x.from, To: x.to}
-		if x.unit.Cmp(timing.R(1, 4)) != 0 {
-			n.Unit = x.unit
-		}
-		if x.from.Cmp(x.to) != 0 {
-			n.Length = t.Measures[x.measure].Length
-		}
-		t.Tempos = insert(t.Tempos, n, func(a ir.Tempo) timing.Rat { return a.At })
-	}
-	for _, x := range b.keys {
-		if x.measure < len(t.Measures) {
-			t.Keys = insert(t.Keys, ir.KeyAt{At: start(x.measure), Key: x.key}, func(a ir.KeyAt) timing.Rat { return a.At })
-		}
+		t.Keys = append(t.Keys, x)
 	}
 	b.placeChanges(start)
 	b.p.Seal()
@@ -1037,17 +1060,28 @@ func (b *builder) finish(x *syntax.Composition) {
 	}
 }
 
-// insert keeps a list in order of position. A later entry replaces one at the same place.
-func insert[T any](list []T, x T, at func(T) timing.Rat) []T {
-	for i := range list {
-		if c := at(x).Cmp(at(list[i])); c == 0 {
-			list[i] = x
-			return list
-		} else if c < 0 {
-			return append(list[:i], append([]T{x}, list[i:]...)...)
+// placeTempos gives every tempo its position, and goes back after one that is only for a few
+// measures. A gradual change stays one change, however many measures it lasts.
+func (b *builder) placeTempos(start func(int) timing.Rat) {
+	t := &b.p.Timeline
+	b.crossing()
+	for _, c := range counts(len(t.Measures), b.tempos, func(x tempoAt) (reach, bool) { return x.reach, x.only && !x.gradual() }) {
+		n := ir.Tempo{At: start(c.measure), From: timing.R(120, 1), To: timing.R(120, 1)}
+		if c.which >= 0 {
+			x := b.tempos[c.which]
+			n.From, n.To = x.to, x.to
+			if x.unit.Cmp(timing.R(1, 4)) != 0 {
+				n.Unit = x.unit
+			}
+			if x.gradual() && c.measure == x.first {
+				n.From, n.Length = x.from, start(x.end).Sub(n.At)
+				for i := x.first; i < min(x.end, len(t.Measures)); i++ {
+					n.Value(start(i)) // too complicated to calculate is a mistake here, not while playing
+				}
+			}
 		}
+		t.Tempos = append(t.Tempos, n)
 	}
-	return append(list, x)
 }
 
 // ties checks that every tie leads to the same note. Lines inside a pattern are read one after

@@ -1388,6 +1388,30 @@ main {
 '''
 
 [[case]]
+code = "E709"
+line = 4
+message = "The tempo already changes slowly from measure 1 to 3."
+help = "Write only one tempo for these measures, or start this one at measure 4."
+source = '''
+composition Song {
+    instrument Piano
+    at measure 1 to 3 tempo 90 to 60
+    at measure 3 tempo 100
+    measure 1 { C4 whole }
+    measure 4 { C4 whole }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    at measure 1 to 3 tempo 90 to 60
+    at measure 4 tempo 100
+    measure 1 { C4 whole }
+    measure 4 { C4 whole }
+}
+'''
+
+[[case]]
 code = "E215"
 line = 2
 message = 'Musica does not understand range A7 to G3.'

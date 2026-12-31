@@ -203,7 +203,7 @@ func signsOf(t *testing.T, text string) string {
 			for _, d := range x.All("direction-type") {
 				for _, k := range d.Kids {
 					switch k.Name {
-					case "wedge":
+					case "wedge", "dashes":
 						row = append(row, k.Is("type"))
 					case "dynamics":
 						row = append(row, k.Kids[0].Name)
@@ -238,6 +238,8 @@ func TestSigns(t *testing.T) {
 			"p crescendo 1C stop diminuendo 1D stop / crescendo 1E stop diminuendo 1F stop"},
 		{"the first tempo comes back", "composition A {\ninstrument Flute\ntempo 100\nmeasure 1 { C4 whole }\nat measure 2 tempo 100 to 60\nat measure 3 tempo 100\nmeasure 2 { D4 whole }\nmeasure 3 { E4 whole }\n}",
 			"100 1C / rit. 1D / 100 1E"},
+		{"one rit. over several measures", "composition A {\ninstrument Flute\ntempo 90\nat measure 1 to 3 tempo 90 to 60\nmeasure 1 { C4 whole }\nmeasure 2 { D4 whole }\nmeasure 3 { E4 whole }\nmeasure 4 { F4 whole }\n}",
+			"90 rit. start 1C / 1D / 1E stop / 60 1F"},
 		{"lines inside a pattern", "pattern Two {\nmeasure {\nE5 half F5 half\nalso C5 whole\n}\n}\ncomposition A {\ninstrument Flute\nmeasure 1 { Two }\n}",
 			"1E 1F 2C"},
 		{"a short slur crosses bar lines", five + "measure 1 { Run }\nmeasure 2 { Run }\nmeasure 3 { E4 whole }\n}", "1C( 1D / 1C 1D / 1E)"},

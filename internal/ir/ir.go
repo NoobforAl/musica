@@ -78,6 +78,18 @@ type Tempo struct {
 	Unit   Rat `json:"unit,omitzero"` // the note that was counted, if not a quarter; only for printing
 }
 
+// Value is the tempo at a position from At on, exactly.
+func (x *Tempo) Value(at Rat) Rat {
+	past := at.Sub(x.At)
+	if !past.Less(x.Length) {
+		return x.To
+	}
+	return x.From.Add(x.To.Sub(x.From).Mul(past.Div(x.Length)))
+}
+
+// End is where a gradual change is over. Without one it is At.
+func (x *Tempo) End() Rat { return x.At.Add(x.Length) }
+
 // KeyAt is a key signature from a position on.
 type KeyAt struct {
 	At  Rat        `json:"at"`

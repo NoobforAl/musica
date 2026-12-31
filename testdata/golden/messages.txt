@@ -754,6 +754,18 @@ help: Write for 1 second cut, or allow more time.
   = more: musica explain E708
 
 
+error[E709]: The tempo already changes slowly from measure 1 to 3.
+ --> test.muse:4:18
+  |
+3 |     at measure 1 to 3 tempo 90 to 60
+  |                       -------------- the slow change
+4 |     at measure 3 tempo 100
+  |                  ^^^^^^^^^
+  |
+help: Write only one tempo for these measures, or start this one at measure 4.
+  = more: musica explain E709
+
+
 error[E215]: Musica does not understand range A7 to G3.
  --> test.muse:2:5
   |

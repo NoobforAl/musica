@@ -168,6 +168,7 @@ help: Remove 1 beat.
 | E706 | pickup must come before the first measure. | Move it to the top of the composition. |
 | E707 | Some measures are in no section, so this order would leave them out. | Put every measure in a section. |
 | E708 | One is longer than 1 second, so it does not fit once. | Write for 1 second cut, or allow more time. |
+| E709 | The tempo already changes slowly from measure 1 to 3. | Write only one tempo for these measures, or start this one at measure 4. |
 | E801 | The lengths here are too complicated to calculate exactly. | Use smaller repeats, or fewer different tuplets in one line. |
 | E802 | This composition has too many measures. | Musica allows 100000. Check the numbers and repeats. |
 | E901 | A setting in `muse.toml` is wrong. | See the line that is marked. |

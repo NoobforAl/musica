@@ -82,7 +82,11 @@ type reader struct {
 	root   *xml.Node
 	keyed  bool // the keys come from a part that is not transposed
 	jumped bool
-	most   int // measures in the longest part
+	// The dashed line after "rit." that is open: its measure and its number.
+	slow     bool
+	slowFrom int
+	slowLine string
+	most     int // measures in the longest part
 }
 
 func (r *reader) credits() {
@@ -207,7 +211,20 @@ func (r *reader) tempos() {
 		if !m.gradual {
 			continue
 		}
-		if i+1 < len(list) && list[i+1].tempo.Sign() > 0 && list[i+1].tempo.Cmp(now) != 0 {
+		end := min(i+max(m.lasts, 1), len(list))
+		if m.to.IsZero() && end < len(list) {
+			m.to = list[end].tempo
+		}
+		if m.lasts > 1 && m.to.Sign() > 0 && m.to.Cmp(now) != 0 {
+			m.tempo, m.unit = now, unit
+			for _, x := range list[i+1 : end] { // steps on the way
+				x.tempo, x.unit, x.gradual = rat{}, rat{}, false
+			}
+			if end < len(list) && list[end].tempo.Cmp(m.to) == 0 {
+				list[end].tempo, list[end].unit = rat{}, rat{} // it stays there anyway
+			}
+			now = m.to
+		} else if m.lasts = 0; i+1 < len(list) && list[i+1].tempo.Sign() > 0 && list[i+1].tempo.Cmp(now) != 0 {
 			m.tempo, m.unit = now, unit
 			if list[i+1].unit.Cmp(unit) != 0 {
 				list[i+1].unit = unit
@@ -810,6 +827,7 @@ func (p *partReader) direction(i int, k *xml.Node, at rat) {
 		sound = k
 	}
 	var tempo, unit rat
+	slow := false // it says rit. or accel.
 	for _, t := range k.All("direction-type") {
 		for _, d := range t.Kids {
 			switch d.Name {
@@ -829,7 +847,22 @@ func (p *partReader) direction(i int, k *xml.Node, at rat) {
 			case "metronome":
 				tempo, unit = metronome(d)
 			case "words":
-				p.said(i, at, strings.ToLower(strings.TrimSpace(d.Text)))
+				slow = p.said(i, at, strings.ToLower(strings.TrimSpace(d.Text))) || slow
+			case "dashes":
+				switch line := d.Is("number"); {
+				case d.Is("type") == "start" && slow:
+					p.slow, p.slowFrom, p.slowLine = true, i, line
+				case d.Is("type") == "stop" && p.slow && p.slowLine == line:
+					p.slow = false
+					m := p.measure(p.slowFrom)
+					if m.lasts = i - p.slowFrom; at.Sign() > 0 {
+						m.lasts++
+					}
+					if t, ok := timing.ParseDecimal(sound.Is("tempo")); ok && t.Sign() > 0 && t.Less(timing.R(1000, 1)) {
+						m.to = t
+					}
+					return
+				}
 			}
 		}
 	}
@@ -886,7 +919,8 @@ func (p *partReader) jump(i int) {
 }
 
 // said reads words above the staff that change how to play.
-func (p *partReader) said(i int, at rat, text string) {
+// It reports whether they are about a tempo that changes slowly.
+func (p *partReader) said(i int, at rat, text string) (slow bool) {
 	starts := func(list ...string) bool {
 		return slices.ContainsFunc(list, func(w string) bool { return strings.HasPrefix(text, w) })
 	}
@@ -901,6 +935,7 @@ func (p *partReader) said(i int, at rat, text string) {
 		p.muted = false
 	case starts("rit", "rall", "accel", "string"):
 		p.measure(i).gradual = true
+		return true
 	case starts("cresc"):
 		p.events = append(p.events, event{i, at, "cresc"})
 	case starts("dim", "decresc"):
@@ -908,6 +943,7 @@ func (p *partReader) said(i int, at rat, text string) {
 	case starts("d.c.", "d.s.", "da capo", "dal segno", "to coda", "al fine"):
 		p.jump(i)
 	}
+	return false
 }
 
 func metronome(d *xml.Node) (tempo, unit rat) {
