@@ -73,22 +73,6 @@ func changed(t *testing.T, pattern, changes string) *ir.Piece {
 	return m.Pieces[0]
 }
 
-// keys writes what sounds, without the names of the notes.
-func keys(p *ir.Piece) string {
-	var out strings.Builder
-	p.Events("Piano", timing.Rat{}, p.End(), func(e ir.Event) bool {
-		if e.Note != nil {
-			fmt.Fprint(&out, e.At, ":", e.Length)
-			for _, x := range e.Note.Pitches {
-				fmt.Fprint(&out, ":", x.MIDI())
-			}
-			out.WriteByte(' ')
-		}
-		return true
-	})
-	return out.String()
-}
-
 // What must be true of every pattern, whatever stands in it.
 func TestChangesOfAnyPattern(t *testing.T) {
 	r := rand.New(rand.NewPCG(1, 2))
@@ -101,7 +85,21 @@ func TestChangesOfAnyPattern(t *testing.T) {
 		if a, b := notes(plain, "Piano", nil), notes(changed(t, text, "reversed reversed"), "Piano", nil); a != b {
 			t.Errorf("reversed twice\ngot  %s\nwant %s", b, a)
 		}
-		if a, b := keys(plain), keys(changed(t, text, "mirrored E4 mirrored E4")); a != b {
+		// The same with loudness and slurs, if the first word stands before the first note.
+		rich := "mp"
+		for _, x := range strings.Split(text, "  ") {
+			if word := strings.Fields("- - - p f cresc dim")[r.IntN(7)]; word != "-" {
+				rich += " " + word
+			}
+			if rich += " " + x; !strings.HasPrefix(x, "rest") && r.IntN(3) == 0 {
+				rich += " legato"
+			}
+		}
+		one, two := changed(t, rich, ""), changed(t, rich, "reversed reversed")
+		if a, b := written(one, 0)+fmt.Sprint(one.Loudness), written(two, 0)+fmt.Sprint(two.Loudness); a != b {
+			t.Errorf("%s\nreversed twice\ngot  %s\nwant %s", rich, b, a)
+		}
+		if a, b := notes(plain, "Piano", nil), notes(changed(t, text, "mirrored E4 mirrored E4"), "Piano", nil); a != b {
 			t.Errorf("mirrored twice\ngot  %s\nwant %s", b, a)
 		}
 		if got := changed(t, text, "stretched 3").End(); got != total.Times(3) {
@@ -248,5 +246,123 @@ part vc { measure 1 { C3 half } measure 2 { C3 half. } measure 3 { C3 half. } me
 	m, l := compile("test.muse", "composition T {\ninstrument Piano\nat measure 1 to 2 meter 3/4\nmeasure 1 { C4 half. }\nmeasure 2 { C4 half. }\nmeasure 3 { C4 half. }\n}\n")
 	if ds := l.Sorted(); len(ds) != 1 || ds[0].Code != "E302" || ds[0].Line() != 6 {
 		t.Error(m, show(l))
+	}
+}
+
+// written gives a line the way it is written in Musica: words, notes, ties and slurs.
+func written(p *ir.Piece, voice int) string {
+	var out []string
+	p.Events("Piano", timing.Rat{}, p.End().Add(timing.R(1, 1)), func(e ir.Event) bool {
+		if e.Voice != voice {
+			return true
+		}
+		if e.Word != "" {
+			out = append(out, e.Word)
+		}
+		if e.Note == nil {
+			return true
+		}
+		out = append(out, e.Note.Pitches[0].Class())
+		if e.Note.Tie {
+			out = append(out, "tie")
+		}
+		out = append(out, e.Note.Marks...)
+		return true
+	})
+	return strings.Join(out, " ")
+}
+
+// Reversed music has the same loudness on the same notes, and what joins two notes still does.
+func TestReversed(t *testing.T) {
+	for _, c := range [][2]string{
+		{"p C4 D4 f E4 F4", "f F E p D C"},
+		{"p C4 cresc D4 E4 f F4", "f F dim E D p C"},
+		{"p cresc C4 D4 f E4 F4", "f F E dim D C"}, // then p, which dim leads to
+		{"C4 D4 f E4 F4", "f F E D C"},
+		{"C4 D4 E4 F4 p", "p F E D C"},
+		{"C4 D4 tie D4 E4", "E D tie D C"},
+		{"C4 legato D4 E4 F4", "F E D legato C"},
+		{"C4 legato D4 legato E4 F4", "F E legato D legato C"},
+		{"C4 accent D4 staccato E4 F4", "F E D staccato C accent"},
+	} {
+		for _, text := range []string{
+			"pattern Motif { " + c[0] + " each quarter }\ncomposition T {\ninstrument Piano\nmeasure 1 { Motif reversed }\n}\n",
+			"notes theme = " + c[0] + "\ncomposition T {\ninstrument Piano\nmeasure 1 { theme reversed }\n}\n",
+			"notes theme = " + c[0] + " each quarter\ncomposition T {\ninstrument Piano\nmeasure 1 { theme reversed }\n}\n",
+		} {
+			m, l := compile("test.muse", text)
+			if len(m.Pieces) == 0 || l.Errors() > 0 {
+				t.Errorf("%s\n%s", text, show(l))
+			} else if got := written(m.Pieces[0], 0); got != c[1] {
+				t.Errorf("%s\ngot  %s\nwant %s", text, got, c[1])
+			}
+		}
+	}
+}
+
+// Repeats, tuplets, patterns in patterns and more than one line are turned around as they sound.
+func TestReversedInside(t *testing.T) {
+	for _, c := range []struct{ name, pattern, want, second string }{
+		{"a tuplet", "p C4 quarter  { D4 tie D4 f E4 } quarter  F4 half", "f F E p D tie D C", ""},
+		{"a repeat", "p C4 quarter  repeat 2 { mf D4 eighth f E4 eighth }  F4 quarter", "f F E mf D f E mf D p C", ""},
+		{"a repeated tie", "C4 quarter  D4 quarter tie x2  D4 quarter", "D tie D tie D C", ""},
+		{"a pattern in a pattern", "p C4 quarter  Inner  f F4 half", "f F dim E D p C", ""},
+		{"two lines", "measure {\nC4 half D4 half tie\nalso p C3 whole tie\n}\nmeasure {\nD4 half E4 half\nalso C3 half f G2 half\n}", "E D tie D C", "f G p C tie C"},
+	} {
+		text := "pattern Inner { cresc D4 eighth E4 eighth }\npattern Outer {\n" + c.pattern + "\n}\ncomposition T {\ninstrument Piano\npart Piano { Outer reversed }\n}\n"
+		m, l := compile("test.muse", text)
+		if l.Errors() > 0 {
+			t.Errorf("%s\n%s", c.name, show(l))
+			continue
+		}
+		both := written(m.Pieces[0], 0)
+		if want := strings.TrimSpace(c.want + " " + c.second); c.second == "" && both != want {
+			t.Errorf("%s\ngot  %s\nwant %s", c.name, both, want)
+		} else if c.second != "" {
+			// Lines of a pattern come measure by measure, so compare them by their notes.
+			var top, low []string
+			m.Pieces[0].Events("Piano", timing.Rat{}, m.Pieces[0].End().Add(timing.R(1, 1)), func(e ir.Event) bool {
+				s := e.Word
+				if e.Note != nil {
+					s = e.Note.Pitches[0].Class()
+				}
+				if e.Note != nil && e.Note.Tie {
+					s += " tie"
+				}
+				if e.Note != nil && e.Note.Pitches[0].Octave >= 4 {
+					top = append(top, s)
+				} else {
+					low = append(low, s)
+				}
+				return true
+			})
+			if a, b := strings.Join(top, " "), strings.Join(low, " "); a != c.want || b != c.second {
+				t.Errorf("%s\ngot  %s | %s\nwant %s | %s", c.name, a, b, c.want, c.second)
+			}
+		}
+	}
+}
+
+// A tie that leads out of a pattern has no second note when the pattern is reversed.
+func TestReversedTieOutside(t *testing.T) {
+	const top = "pattern Open { C4 half D4 half tie }\ncomposition T {\ninstrument Piano\n"
+	if _, l := compile("test.muse", top+"measure 1 { Open reversed reversed }\nmeasure 2 { D4 whole }\n}\n"); len(l.Sorted()) > 0 {
+		t.Error(show(l))
+	}
+	_, l := compile("test.muse", top+"measure 1 { Open reversed }\nmeasure 2 { D4 whole }\n}\n")
+	if ds := l.Sorted(); len(ds) != 1 || ds[0].Code != "E310" || !strings.Contains(ds[0].Help, "reversed") {
+		t.Error(show(l))
+	}
+}
+
+// A word at the end of a measure counts from the next one.
+func TestLoudnessAtTheEnd(t *testing.T) {
+	p := piece(t, "measure 1 { vi.C4 D4 E4 F4 p }\nmeasure 2 { vi.G4 whole }")
+	if got := p.Level("vi")(timing.R(1, 1)); got != "p" {
+		t.Errorf("measure 2 is %q, want p", got)
+	}
+	m, _ := compile("test.muse", "pattern Swell { p cresc C4 half f D4 half }\ncomposition T {\ninstrument Piano\nmeasure 1 { Swell reversed }\nmeasure 2 { C4 whole }\n}\n")
+	if got := fmt.Sprint(m.Pieces[0].Loudness); got != "[{f Piano 0 2 4} {dim Piano 1/2 1 4} {p Piano 1 2 4}]" {
+		t.Error(got)
 	}
 }

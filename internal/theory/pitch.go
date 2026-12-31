@@ -117,6 +117,20 @@ func (p Pitch) Up(by Interval, down bool, key Key) Pitch {
 	return q
 }
 
+// Mirror turns a pitch upside down around an axis. It keeps the number of letters, so the third
+// above C becomes the third below it: Ab for E, not G#. A note that would need more than two
+// sharps or flats gets its name from the key.
+func (p Pitch) Mirror(axis Pitch, key Key) Pitch {
+	midi := 2*axis.MIDI() - p.MIDI()
+	step := 2*(7*axis.Octave+axis.Step) - (7*p.Octave + p.Step)
+	q := Pitch{Step: ((step % 7) + 7) % 7}
+	q.Octave = (step - q.Step) / 7
+	if q.Alter = midi - q.MIDI(); q.Alter < -2 || q.Alter > 2 {
+		return key.Spell(midi)
+	}
+	return q
+}
+
 // Key is a key signature.
 type Key struct {
 	Tonic  string

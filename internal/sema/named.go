@@ -381,7 +381,7 @@ func (pl *place) wrapped(it *syntax.Item, v *value, units []unit) ([]unit, bool)
 			pl.fail(c.Word.Span, "E253", fmt.Sprintf("The notes of %s have no length to stretch.", v.Name.Text), "Write lengths in "+v.Name.Text+", or here: "+v.Name.Text+" each quarter")
 			return nil, false
 		case "reversed":
-			slices.Reverse(units)
+			units = reversedUnits(units)
 			continue
 		}
 		for i, u := range units {

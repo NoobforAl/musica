@@ -329,7 +329,8 @@ func (b *builder) put(c *ir.Cell, at source.Span, long string) bool {
 	b.p.Cells = append(b.p.Cells, c)
 	b.where[c] = at
 	for _, v := range c.Voices {
-		ir.Walk(v, timing.Rat{}, timing.Rat{}, v.Length(), func(e ir.Event) bool {
+		// A word at the very end counts from the next measure.
+		ir.Walk(v, timing.Rat{}, timing.Rat{}, v.Length().Add(timing.R(1, 1)), func(e ir.Event) bool {
 			if e.Word != "" {
 				b.loud = append(b.loud, loud{e.Word, c.Player, c.Measure, -1, e.At, 4})
 			}
@@ -732,7 +733,7 @@ func mark(n ir.Node, marks []syntax.Name, with string) ir.Node {
 			x.With = with
 		}
 		return x
-	}, nil)
+	})
 }
 
 func (pl *place) origin(at source.Span) ir.Origin {
@@ -1519,7 +1520,7 @@ func (pl *place) change(n ir.Node, c syntax.Change) (ir.Node, bool) {
 			pl.fail(c.Word.Span, "E109", "mirrored needs a note with an octave.", "Write Motif mirrored D4")
 			return nil, false
 		}
-		return pl.move(n, c, func(p theory.Pitch) theory.Pitch { return pl.b.key.Spell(2*axis.MIDI() - p.MIDI()) })
+		return pl.move(n, c, func(p theory.Pitch) theory.Pitch { return p.Mirror(axis, pl.b.key) })
 	case "stretched":
 		r, ok := timing.ParseDecimal(text)
 		if !ok || r.Sign() <= 0 {
@@ -1528,13 +1529,7 @@ func (pl *place) change(n ir.Node, c syntax.Change) (ir.Node, bool) {
 		}
 		return ir.NewTuplet(r, n), true
 	}
-	return change(n, nil, func(items []ir.Node) []ir.Node {
-		out := make([]ir.Node, len(items))
-		for i, x := range items {
-			out[len(items)-1-i] = x
-		}
-		return out
-	}), true
+	return reversed(n), true
 }
 
 func (pl *place) move(n ir.Node, c syntax.Change, to func(theory.Pitch) theory.Pitch) (ir.Node, bool) {
@@ -1548,47 +1543,40 @@ func (pl *place) move(n ir.Node, c syntax.Change, to func(theory.Pitch) theory.P
 			}
 		}
 		return x
-	}, nil)
+	})
 	if !ok {
 		pl.fail(c.Word.Span, "E108", "This moves a note too high or too low to hear.", "Use a smaller distance.")
 	}
 	return out, ok
 }
 
-// change copies a node with other notes, or another order of items.
-func change(n ir.Node, note func(ir.Note) ir.Note, order func([]ir.Node) []ir.Node) ir.Node {
+// change copies a node with other notes.
+func change(n ir.Node, note func(ir.Note) ir.Note) ir.Node {
 	if n.Count() > maxNotes {
 		return n // copying would take too long, and using it is an error in any case
 	}
 	all := func(from []ir.Node) []ir.Node {
 		out := make([]ir.Node, len(from))
 		for i, x := range from {
-			out[i] = change(x, note, order)
+			out[i] = change(x, note)
 		}
 		return out
 	}
 	switch n := n.(type) {
 	case *ir.Note:
-		if note == nil {
-			return n
-		}
 		x := note(*n)
 		return &x
 	case *ir.Sequence:
-		items := all(n.Items)
-		if order != nil {
-			items = order(items)
-		}
-		return ir.NewSequence(items)
+		return ir.NewSequence(all(n.Items))
 	case *ir.Parallel:
 		return ir.NewParallel(all(n.Voices))
 	case *ir.Tuplet:
-		return ir.NewTuplet(n.Ratio, change(n.Child, note, order))
+		return ir.NewTuplet(n.Ratio, change(n.Child, note))
 	case *ir.Repeat:
-		return ir.NewRepeat(n.Times, change(n.Child, note, order))
+		return ir.NewRepeat(n.Times, change(n.Child, note))
 	case *ir.Instance:
 		x := *n
-		x.Body = change(n.Body, note, order)
+		x.Body = change(n.Body, note)
 		return &x
 	}
 	return n

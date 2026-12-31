@@ -144,7 +144,7 @@ Written after the length: `D5 quarter staccato`.
 |---|---|---|
 | `+` `-` | Higher or lower | `root + perfectFifth`, `root + 7` |
 | `up`, `down` | Move the whole pattern | `Motif up perfectFifth` |
-| `reversed` | Backwards | `Motif reversed` |
+| `reversed` | Backwards, with its ties and loudness | `Motif reversed` |
 | `mirrored` | Upside down around a note | `Motif mirrored D4` |
 | `stretched` | Longer | `Motif stretched 2` |
 

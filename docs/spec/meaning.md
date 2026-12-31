@@ -53,6 +53,23 @@ Rule 2 differs from printed music, so the musician test checks it.
 6. **Measure numbers follow the printed score.** A repeat for everyone is printed once, so its measures count once: after `repeat 2 { measure 3 { … } }` comes measure 4. Musica says "measure 3, second time" when it matters.
 7. A repeat inside one part cannot be printed with repeat signs while others play on, so its measures count every time: after `repeat 2 { measure 1 { … } }` in a part comes measure 3. A number inside it means the first time.
 
+## Changes of a pattern
+
+The same holds for notes with a name. Changes are made one after the other, from left to right.
+
+| Write | What happens |
+|---|---|
+| `Motif up P5`, `Motif down 2` | Every note moves by the same distance, also away from the key |
+| `Motif mirrored C4` | Upside down around C4. What was a third above is a third below: E4 becomes Ab3. Musicians call it inversion |
+| `Motif reversed` | The last note comes first |
+| `Motif stretched 2` | Every length is multiplied, exactly |
+
+Lengths and marks stay with their notes. For `reversed`:
+
+1. A `tie` or `legato` still joins the same two notes: `C4 legato D4` becomes `D4 legato C4`. A tie that leads out of the pattern then has no second note ([E310](messages.md)).
+2. Loudness stays with its notes, and `cresc` and `dim` change places: `p C4 cresc D4 E4 f F4` becomes `f F4 dim E4 D4 p C4`.
+3. Notes before the first loudness word have no loudness of their own. In reversed music they follow the word that now stands before them.
+
 ## Together or in order
 
 | Written | Meaning |

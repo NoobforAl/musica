@@ -1125,7 +1125,11 @@ func (b *builder) ties(p *ir.Player) {
 			continue
 		}
 		from := e.Note.Origin // perhaps in another file, inside a pattern
-		d := b.report(diag.Error, b.sources[from.File], from.Span, "E310", what, "A tie joins two notes of the same pitch. For a smooth change, write legato.").Mark(label)
+		help := "A tie joins two notes of the same pitch. For a smooth change, write legato."
+		if e.Call != nil && slices.Contains(e.Call.Changes, "reversed") {
+			help = "In reversed music, a tie needs both of its notes inside " + e.Call.Pattern + "."
+		}
+		d := b.report(diag.Error, b.sources[from.File], from.Span, "E310", what, help).Mark(label)
 		if len(list) > 0 {
 			d.See(b.sources[list[0].Origin.File], list[0].Origin.Span, "this comes next")
 		}
