@@ -307,6 +307,23 @@ exports.run = async () => {
 				const id = new RegExp(`id="m${place}-\\d+-${heard.measure}-`);
 				assert.match(shown('score').pages[0], id);
 			}
+			const { length } = musica.player.now;
+			await vscode.commands.executeCommand('musica.forward');
+			assert.ok(musica.player.now.seconds >= Math.min(5, length));
+			musica.player.seek(0.5); // back, as from 0:23 to 0:10
+			await until('the music from before', () => {
+				const { seconds } = shown('playing').now ?? {};
+				return seconds > 0.3 && seconds < 3;
+			});
+			const { text } = musica.ask;
+			try {
+				musica.ask.text = async () => '0:03';
+				await vscode.commands.executeCommand('musica.stop');
+				await vscode.commands.executeCommand('musica.goToTime');
+			} finally {
+				musica.ask.text = text;
+			}
+			await until('the music from a time', () => musica.player.now?.seconds >= 3);
 			await vscode.commands.executeCommand('musica.stop');
 			assert.equal(musica.player.now, undefined);
 		},

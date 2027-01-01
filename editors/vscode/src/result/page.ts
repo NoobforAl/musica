@@ -9,6 +9,8 @@ const icons = {
 		'<path class="solid" d="M4.5 2.8v10.4a.5.5 0 0 0 .77.42l8-5.2a.5.5 0 0 0 0-.84l-8-5.2a.5.5 0 0 0-.77.42Z"/>'
 	),
 	stop: icon('<rect class="solid" x="3.5" y="3.5" width="9" height="9" rx="1.5"/>'),
+	backward: icon('<path d="M7.5 4 3.5 8l4 4M12.5 4l-4 4 4 4"/>'),
+	forward: icon('<path d="M8.5 4l4 4-4 4M3.5 4l4 4-4 4"/>'),
 	sound: icon(
 		'<path class="solid" d="M2.5 6v4H5l3.5 3V3L5 6Z"/><g class="on"><path d="M10.5 6a2.8 2.8 0 0 1 0 4M12.3 4.2a5.4 5.4 0 0 1 0 7.6"/></g><path class="off" d="m10.8 6.2 3.6 3.6M14.4 6.2l-3.6 3.6"/>'
 	),
@@ -66,6 +68,10 @@ ${styles.map((s) => `<link rel="stylesheet" href="${s}">`).join('\n')}
 <header>
 <div class="bar">
 <button id="play" class="plain" title="Play (F5)" aria-label="Play">${icons.play}${icons.stop}</button>
+<span id="jump" class="group" role="group" aria-label="Go back or forward" hidden>
+<button id="backward" title="5 seconds back" aria-label="5 seconds back">${icons.backward}</button>
+<button id="forward" title="5 seconds forward" aria-label="5 seconds forward">${icons.forward}</button>
+</span>
 <span class="volume">
 <button id="mute" class="plain" title="Sound off" aria-label="Sound off" aria-pressed="false">${icons.sound}</button>
 <input id="volume" type="range" min="0" max="100" step="5" value="100" aria-label="How loud you hear the music">
@@ -97,7 +103,8 @@ ${layout('paper', icons.paper, 'Paper', 'Only the paper')}
 </span>
 <button id="export" class="main" title="Export as picture, PDF or sound">${icons.export}<span>Export</span></button>
 </div>
-<div id="progress"><i></i></div>
+<div id="line"><div id="progress"><i></i></div>
+<input id="where" type="range" min="0" max="1" step="0.1" value="0" aria-label="Place in the music" hidden></div>
 <ul id="problems" hidden></ul>
 <div id="problem" role="alert" hidden><i class="sign error"></i><span></span></div>
 </header>

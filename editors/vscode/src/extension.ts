@@ -19,6 +19,7 @@ import { Queue } from './queue.ts';
 import type { Layout } from './result/messages.ts';
 import { type Compiled, type Compiler, ResultPanel } from './result/panel.ts';
 import { Server } from './server.ts';
+import { readTime } from './time.ts';
 
 /** The commands that change the selected notes, as in package.json. */
 const noteCommands: Record<string, NoteAction> = {
@@ -75,6 +76,7 @@ class Musica implements vscode.Disposable, Compiler {
 		};
 		hear();
 		this.panel.onVolume(hear);
+		this.panel.onSeek((seconds) => this.player.seek(seconds));
 		this.panel.onChange((action) => void this.changeChosen(action));
 		this.changer.onDidChange(({ document, before, from, to }) =>
 			this.panel.moveChosen(document, before, [from, to])
@@ -189,6 +191,32 @@ class Musica implements vscode.Disposable, Compiler {
 			const editor = vscode.window.visibleTextEditors.find((e) => e.document === document);
 			const at = editor?.selection.active ?? new vscode.Position(0, 0);
 			await this.player.play(document, at, fromCursor);
+		}
+	}
+
+	/** Asks for a time, and plays from there. */
+	async goToTime(): Promise<void> {
+		const answer = await ask.text(
+			'Play from which time?',
+			'Minutes and seconds, such as 0:10, or only seconds, such as 75.',
+			(text) => {
+				if (readTime(text) === undefined) {
+					return 'Write a time such as 0:10 or 75.';
+				}
+				return;
+			}
+		);
+		const seconds = readTime(answer ?? '');
+		if (seconds === undefined) {
+			return;
+		}
+		if (this.player.now) {
+			this.player.seek(seconds);
+			return;
+		}
+		const document = this.#current();
+		if (document) {
+			await this.player.play(document, new vscode.Position(0, 0), false, { seconds });
 		}
 	}
 
@@ -403,6 +431,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<Musica
 		vscode.commands.registerCommand('musica.importMusic', () => musica.importMusic()),
 		vscode.commands.registerCommand('musica.newProject', () => musica.newProject()),
 		vscode.commands.registerCommand('musica.stop', () => musica.player.stop()),
+		vscode.commands.registerCommand('musica.back', () => musica.player.skip(-5)),
+		vscode.commands.registerCommand('musica.forward', () => musica.player.skip(5)),
+		vscode.commands.registerCommand('musica.goToTime', () => musica.goToTime()),
 		vscode.commands.registerCommand('musica.getInstruments', (tab?: unknown) => {
 			// A menu gives the address of the file here.
 			let wanted: Tab | undefined;

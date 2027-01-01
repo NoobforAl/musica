@@ -115,6 +115,8 @@ export type FromPage =
 	| { type: 'export' }
 	| { type: 'play' }
 	| { type: 'stop' }
+	/** Goes to another time in the music that is heard. */
+	| { type: 'seek'; seconds: number }
 	| ({ type: 'volume' } & Volume)
 	/** Runs the deep check again, in this style. */
 	| { type: 'check'; style: string }

@@ -69,6 +69,9 @@ export class ResultPanel implements vscode.Disposable {
 	readonly #pressed = new vscode.EventEmitter<'export' | 'play' | 'stop'>();
 	/** Someone pressed a button in the panel whose work is done elsewhere. */
 	readonly onPress = this.#pressed.event;
+	readonly #jump = new vscode.EventEmitter<number>();
+	/** The user wants to hear the music from this second. */
+	readonly onSeek = this.#jump.event;
 	readonly #loudness = new vscode.EventEmitter<Volume>();
 	/** The user made the music that is heard louder or softer. */
 	readonly onVolume = this.#loudness.event;
@@ -739,6 +742,9 @@ export class ResultPanel implements vscode.Disposable {
 				case 'play':
 				case 'stop':
 					this.#pressed.fire(message.type);
+					break;
+				case 'seek':
+					this.#jump.fire(message.seconds);
 					break;
 				case 'volume':
 					this.#setVolume(message);

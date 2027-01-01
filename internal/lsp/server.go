@@ -264,6 +264,13 @@ func (s *server) notification(m *message, p params) {
 		if json.Unmarshal(m.Params, &v) == nil && v.Volume != nil {
 			s.setVolume(*v.Volume)
 		}
+	case "musica/seek":
+		var to struct {
+			Seconds *float64 `json:"seconds"`
+		}
+		if json.Unmarshal(m.Params, &to) == nil && to.Seconds != nil {
+			s.seek(*to.Seconds)
+		}
 	case "$/cancelRequest":
 		if stop := s.stops[string(encode(p.ID))]; stop != nil {
 			stop()

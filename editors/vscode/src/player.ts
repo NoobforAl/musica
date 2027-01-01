@@ -6,12 +6,10 @@ import { plain } from './plain.ts';
 import type { Missing, Playback, PlayParams } from './protocol.ts';
 import { cancelled, type Queue } from './queue.ts';
 import type { Server } from './server.ts';
+import { clock } from './time.ts';
 
 /** Musica writes these answers for the user. Others are for the log. */
 const forUser = -32803;
-
-const clock = (seconds: number) =>
-	`${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
 export class Player implements vscode.Disposable {
 	readonly #server: Server;
@@ -62,7 +60,7 @@ export class Player implements vscode.Disposable {
 		document: vscode.TextDocument,
 		at: vscode.Position,
 		fromCursor: boolean,
-		only?: Pick<PlayParams, 'piece' | 'pattern'>
+		only?: Pick<PlayParams, 'piece' | 'pattern' | 'seconds'>
 	): Promise<void> {
 		const loading = new Set<string>();
 		this.#loading = loading;
@@ -91,6 +89,20 @@ export class Player implements vscode.Disposable {
 				this.#loading = undefined;
 			}
 		}
+	}
+
+	/** Goes to another time in the music that is heard. */
+	seek(seconds: number): void {
+		if (this.now) {
+			const to = Math.min(Math.max(seconds, 0), this.now.length ?? 0);
+			this.now = { ...this.now, seconds: to }; // so that two quick steps add up
+			this.#server.seek(to);
+		}
+	}
+
+	/** Goes some seconds back, or forward. */
+	skip(by: number): void {
+		this.seek((this.now?.seconds ?? 0) + by);
 	}
 
 	async stop(): Promise<void> {

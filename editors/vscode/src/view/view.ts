@@ -4,6 +4,7 @@ import type { PlayerName } from '../protocol.ts';
 import { describe, drawInstrument, stepAt, stepFromElsewhere } from '../result/instrument.ts';
 import type { FromPage, Layout, Mark, Problem, ToPage, View } from '../result/messages.ts';
 import type { Part } from '../result/part.ts';
+import { clock } from '../time.ts';
 import { ChangeBar } from './change.ts';
 import { type DeepActions, listenToDeep, showDeep } from './deep.ts';
 
@@ -449,8 +450,27 @@ function showProblem(text: string, again: boolean): void {
 	}
 }
 
-const clock = (seconds: number) =>
-	`${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+/** The place in the music. The user can drag it. */
+const where = element('where') as HTMLInputElement;
+/** Until then, old news about the place is not shown: the user is moving it, or it just moved. */
+let held = 0;
+
+/** Goes to another time. */
+function jump(to: number): void {
+	const seconds = Math.min(Math.max(to, 0), Number(where.max));
+	held = Date.now() + 250;
+	where.value = String(seconds);
+	showPlace();
+	send({ type: 'seek', seconds });
+}
+
+/** Shows the time that the user is dragging to. */
+function showPlace(): void {
+	const [now, length] = [Number(where.value), Number(where.max)];
+	element('now').textContent = `${clock(now)} / ${clock(length)}`;
+	const line = element('progress').firstElementChild as HTMLElement;
+	line.style.transform = `scaleX(${Math.min(1, now / Math.max(length, 0.1))})`;
+}
 
 function showPlaying(now?: { measure: number; seconds: number; length: number }): void {
 	const playing = now !== undefined;
@@ -465,8 +485,15 @@ function showPlaying(now?: { measure: number; seconds: number; length: number })
 	const text = element('now');
 	text.hidden = !playing;
 	const line = element('progress').firstElementChild as HTMLElement;
-	line.style.transform = '';
-	if (now) {
+	if (!playing) {
+		line.style.transform = '';
+	}
+	element('jump').hidden = !playing;
+	where.hidden = !playing;
+	if (now && Date.now() > held) {
+		where.max = String(now.length);
+		where.value = String(now.seconds);
+		where.setAttribute('aria-valuetext', `${clock(now.seconds)} of ${clock(now.length)}`);
 		text.textContent = `Measure ${now.measure}  ·  ${clock(now.seconds)} / ${clock(now.length)}`;
 		line.style.transform = `scaleX(${Math.min(1, now.seconds / Math.max(now.length, 0.1))})`;
 	}
@@ -635,6 +662,20 @@ element('play').addEventListener('click', () => {
 		send({ type: 'play' });
 	}
 });
+where.addEventListener('input', () => {
+	held = Number.POSITIVE_INFINITY;
+	showPlace();
+});
+where.addEventListener('change', () => jump(Number(where.value)));
+where.addEventListener('keydown', (event) => {
+	const by = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[event.key];
+	if (by) {
+		event.preventDefault();
+		jump(Number(where.value) + by);
+	}
+});
+element('backward').addEventListener('click', () => jump(Number(where.value) - 5));
+element('forward').addEventListener('click', () => jump(Number(where.value) + 5));
 slider.addEventListener('input', () => {
 	muted = false;
 	changeVolume();

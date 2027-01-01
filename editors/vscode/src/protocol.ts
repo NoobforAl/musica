@@ -28,6 +28,8 @@ export const importRequest = 'musica/import';
 export const stopRequest = 'musica/stop';
 /** How loud the music is heard, from 0 to 1. Files stay as they are. */
 export const volumeNote = 'musica/volume';
+/** Goes to another time in the music that is heard. */
+export const seekNote = 'musica/seek';
 /** Downloads the recordings that a file uses. */
 export const getSoundsRequest = 'musica/getSounds';
 /** Lists the recorded instruments, to choose from. */
@@ -219,6 +221,8 @@ export interface PlayParams {
 	piece?: string;
 	/** Or only this pattern. */
 	pattern?: string;
+	/** Where to begin. */
+	seconds?: number;
 }
 
 /** Besides these, each mark of a note is an action: it goes on or off. */

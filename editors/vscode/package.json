@@ -154,6 +154,21 @@
 				"icon": "$(debug-stop)"
 			},
 			{
+				"command": "musica.back",
+				"title": "5 Seconds Back",
+				"category": "Musica"
+			},
+			{
+				"command": "musica.forward",
+				"title": "5 Seconds Forward",
+				"category": "Musica"
+			},
+			{
+				"command": "musica.goToTime",
+				"title": "Play from a Time",
+				"category": "Musica"
+			},
+			{
 				"command": "musica.preview",
 				"title": "Preview the Notes Beside the Code",
 				"shortTitle": "Preview",
@@ -339,6 +354,18 @@
 					"when": "musica.playing"
 				},
 				{
+					"command": "musica.back",
+					"when": "musica.playing"
+				},
+				{
+					"command": "musica.forward",
+					"when": "musica.playing"
+				},
+				{
+					"command": "musica.goToTime",
+					"when": "editorLangId == musica || activeWebviewPanelId == musica.result"
+				},
+				{
 					"command": "musica.preview",
 					"when": "editorLangId == musica || activeWebviewPanelId == musica.result"
 				},
@@ -485,6 +512,16 @@
 				"command": "musica.stop",
 				"key": "shift+f5",
 				"when": "(editorLangId == musica || activeWebviewPanelId == musica.result) && !inDebugMode && musica.playing"
+			},
+			{
+				"command": "musica.back",
+				"key": "ctrl+alt+,",
+				"when": "(editorLangId == musica || activeWebviewPanelId == musica.result) && musica.playing"
+			},
+			{
+				"command": "musica.forward",
+				"key": "ctrl+alt+.",
+				"when": "(editorLangId == musica || activeWebviewPanelId == musica.result) && musica.playing"
 			}
 		],
 		"walkthroughs": [

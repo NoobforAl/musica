@@ -18,6 +18,7 @@ type playing struct {
 	engine *engine.Engine
 	volume float64 // for the ears only, from 0 to 1
 	uri    string
+	length timing.Flicks
 	turn   int           // counts requests, so that late answers of older ones are ignored
 	gone   chan struct{} // closed when the server ends
 }
@@ -52,6 +53,7 @@ func (s *server) play(f *file, m *message) error {
 		FromCursor bool     `json:"fromCursor"`
 		Piece      string   `json:"piece"`   // only this one
 		Pattern    string   `json:"pattern"` // or only this one
+		Seconds    float64  `json:"seconds"` // begin here
 	}
 	if err := json.Unmarshal(m.Params, &p); err != nil {
 		return &problem{badParams, err.Error()}
@@ -79,7 +81,7 @@ func (s *server) play(f *file, m *message) error {
 	if err != nil {
 		return refuse("%s", diag.Clean(err.Error()))
 	}
-	from := timing.Flicks(0)
+	from := flicks(p.Seconds, music.Length)
 	if p.FromCursor {
 		from = startAt(music, src, src.Line(at))
 	}
@@ -109,7 +111,7 @@ func (s *server) play(f *file, m *message) error {
 				s.answer(m.ID, nil, refuse("%s", diag.Clean(err.Error())))
 				return
 			}
-			s.player.engine, s.player.uri = e, uri
+			s.player.engine, s.player.uri, s.player.length = e, uri, music.Length
 			if s.player.volume != volume { // changed while the sounds were loading
 				e.Volume(s.player.volume)
 			}
@@ -154,6 +156,18 @@ func (s *server) setVolume(v float64) {
 	if e := s.player.engine; e != nil {
 		e.Volume(s.player.volume)
 	}
+}
+
+// seek goes to another time in the music that is heard now.
+func (s *server) seek(seconds float64) {
+	if e := s.player.engine; e != nil {
+		e.Seek(flicks(seconds, s.player.length))
+	}
+}
+
+// flicks is a time that lies inside the music.
+func flicks(seconds float64, length timing.Flicks) timing.Flicks {
+	return timing.Flicks(min(max(seconds/max(length.Seconds(), 1e-9), 0), 1) * float64(length))
 }
 
 // stopMusic ends the music, also when it is still loading.

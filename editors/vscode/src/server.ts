@@ -54,6 +54,7 @@ import {
 	type StylesResult,
 	saveSoundRequest,
 	scoreRequest,
+	seekNote,
 	setRequest,
 	settingsRequest,
 	soundReadyRequest,
@@ -184,7 +185,7 @@ export class Server implements vscode.Disposable {
 		document: vscode.TextDocument,
 		at: vscode.Position,
 		fromCursor: boolean,
-		only: Pick<PlayParams, 'piece' | 'pattern'> = {}
+		only: Pick<PlayParams, 'piece' | 'pattern' | 'seconds'> = {}
 	): Promise<PlayResult> {
 		const rest: Omit<PlayParams, 'textDocument'> = {
 			position: { line: at.line, character: at.character },
@@ -239,6 +240,13 @@ export class Server implements vscode.Disposable {
 	#tellVolume(): void {
 		if (this.running) {
 			void this.#client?.sendNotification(volumeNote, { volume: this.#volume });
+		}
+	}
+
+	/** Goes to another time in the music that is heard. */
+	seek(seconds: number): void {
+		if (this.running) {
+			void this.#client?.sendNotification(seekNote, { seconds });
 		}
 	}
 

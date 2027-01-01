@@ -661,7 +661,24 @@ func TestPlaying(t *testing.T) {
 	if p.Measure != 3 || p.In < 0 || p.In > 0.5 || p.Notes[0].URI != song || p.Notes[0].Range != rangeOf(source.New("", pieceText), spanOf("kick quarter")) {
 		t.Errorf("%+v", p)
 	}
-	e.ask("musica/play", e.spotOf(song, "^composition"), &started) // instead of the first
+	e.c.notify("musica/seek", object{"seconds": "soon"})
+	e.c.notify("musica/seek", object{"seconds": 1.2}) // back, while it plays
+	for p = wait(); p.Seconds >= 4; p = wait() {
+	}
+	if p.Measure != 1 || p.Seconds < 1.1 || p.Seconds > 2.5 {
+		t.Errorf("after going back: %+v", p)
+	}
+	late := e.spotOf(song, "^composition")
+	late["seconds"] = 9.5
+	e.ask("musica/play", late, &started) // instead of the first
+	for p = wait(); p.State != "playing" || p.Seconds < 4; p = wait() {
+	}
+	if p.Seconds < 9.4 || p.Seconds > 11 {
+		t.Errorf("it should begin later: %+v", p)
+	}
+	e.c.notify("musica/seek", object{"seconds": -3})
+	for p = wait(); p.Seconds > 4; p = wait() {
+	}
 	e.ask("musica/stop", object{}, nil)
 	for deadline := time.Now().Add(10 * time.Second); wait().State != "stopped"; {
 		if time.Now().After(deadline) {
