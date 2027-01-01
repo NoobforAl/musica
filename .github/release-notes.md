@@ -1,11 +1,10 @@
 ## What is new
 
-- **The pedal of the piano:** write `pedal C3`, and `pedal up` to end it.
-- **Loudness for each line:** the left and the right hand can have their own. Older pieces with an `also` line can sound a little different.
-- **Packages from GitHub:** `musica package add github.com/anna/oud` brings instruments and patterns from other people.
-- **Compare two sounds:** `musica compare before.wav after.wav`.
-- **One folder for downloads:** sounds, models and packages are in `musica` in your home folder. Sounds that you already have in the old folder still work.
-- **VS Code:** one Preview button with the code left and the notes right, pages for downloads and for settings, changing notes with keys or on the paper, the next measure with Alt+Enter, a counter of beats, and import from the menu.
+- **Go to any second of the music in VS Code:** drag the line above the paper, or go 5 seconds back or forward with the arrows, or with `Ctrl+Alt+,` and `Ctrl+Alt+.` on the keyboard. The command *Musica: Play from a Time* starts at a time that you write, such as `0:10`.
+- **A new logo:** a gold clef over piano keys.
+- **Try it without installing:** the website has an [editor](https://noobforal.github.io/musica/editor.html) that runs Musica in your browser. It plays simple sounds. The audio engine and the recorded instruments are in the downloads below.
+
+The language did not change. Your pieces sound as in 0.4.0.
 
 ## Install
 
