@@ -19,7 +19,7 @@ track 1
 2880 MetaLyric text: "o"
 2880 NoteOn channel: 0 key: 71 velocity: 76
 3792 NoteOff channel: 0 key: 71
-3840 MetaLyric text: "Haaa"
+3840 MetaLyric text: "Hoooo"
 3840 NoteOn channel: 0 key: 69 velocity: 76
 6576 NoteOff channel: 0 key: 69
 7680 MetaEndOfTrack

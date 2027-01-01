@@ -7,7 +7,7 @@ composition Chant {
     // A high woman's voice.
     part human(woman, high) {
         A4 "Haaa" 2  C5 "Mi-" 1  B4 "o" 1
-        A4 "Haaa" 3  rest 1
+        A4 "Hoooo" 3  rest 1
     }
 
     // A low man's voice. No notes given, so Musica picks a comfortable one.
