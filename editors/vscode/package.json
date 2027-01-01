@@ -2,7 +2,7 @@
 	"name": "musica-language",
 	"displayName": "Musica",
 	"description": "Write music as text: help while you type, and a play button. For Musica, a text language for composing music.",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"publisher": "musicalang",
 	"license": "Apache-2.0",
 	"repository": {
