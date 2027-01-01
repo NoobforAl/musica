@@ -61,6 +61,7 @@ track 1
 0 ControlChange channel: 0 controller: 10 value: 64
 0 NoteOn channel: 0 key: 68 velocity: 92
 456 NoteOff channel: 0 key: 68
+480 ControlChange channel: 0 controller: 64 value: 127
 480 NoteOn channel: 0 key: 80 velocity: 92
 480 NoteOn channel: 0 key: 37 velocity: 48
 936 NoteOff channel: 0 key: 37
@@ -74,7 +75,9 @@ track 1
 2856 NoteOff channel: 0 key: 52
 2880 NoteOn channel: 0 key: 44 velocity: 48
 3336 NoteOff channel: 0 key: 44
+3360 ControlChange channel: 0 controller: 64 value: 0
 3360 NoteOff channel: 0 key: 80
+3360 ControlChange channel: 0 controller: 64 value: 127
 3360 NoteOn channel: 0 key: 78 velocity: 92
 3360 NoteOn channel: 0 key: 37 velocity: 48
 3816 NoteOff channel: 0 key: 37
@@ -95,6 +98,8 @@ track 1
 5760 NoteOn channel: 0 key: 44 velocity: 48
 6216 NoteOff channel: 0 key: 76
 6216 NoteOff channel: 0 key: 44
+6240 ControlChange channel: 0 controller: 64 value: 0
+6240 ControlChange channel: 0 controller: 64 value: 127
 6240 NoteOn channel: 0 key: 78 velocity: 92
 6240 NoteOn channel: 0 key: 42 velocity: 48
 6696 NoteOff channel: 0 key: 42
@@ -108,7 +113,9 @@ track 1
 8616 NoteOff channel: 0 key: 57
 8640 NoteOn channel: 0 key: 49 velocity: 48
 9096 NoteOff channel: 0 key: 49
+9120 ControlChange channel: 0 controller: 64 value: 0
 9120 NoteOff channel: 0 key: 78
+9120 ControlChange channel: 0 controller: 64 value: 127
 9120 NoteOn channel: 0 key: 75 velocity: 92
 9120 NoteOn channel: 0 key: 44 velocity: 48
 9576 NoteOff channel: 0 key: 44
@@ -125,6 +132,8 @@ track 1
 11520 NoteOn channel: 0 key: 51 velocity: 48
 11976 NoteOff channel: 0 key: 68
 11976 NoteOff channel: 0 key: 51
+12000 ControlChange channel: 0 controller: 64 value: 0
+12000 ControlChange channel: 0 controller: 64 value: 127
 12000 NoteOn channel: 0 key: 76 velocity: 92
 12000 NoteOn channel: 0 key: 37 velocity: 48
 12456 NoteOff channel: 0 key: 37
@@ -138,7 +147,9 @@ track 1
 14376 NoteOff channel: 0 key: 52
 14400 NoteOn channel: 0 key: 44 velocity: 48
 14856 NoteOff channel: 0 key: 44
+14880 ControlChange channel: 0 controller: 64 value: 0
 14880 NoteOff channel: 0 key: 76
+14880 ControlChange channel: 0 controller: 64 value: 127
 14880 NoteOn channel: 0 key: 73 velocity: 92
 14880 NoteOn channel: 0 key: 33 velocity: 48
 15129 NoteOff channel: 0 key: 73
@@ -173,6 +184,8 @@ track 1
 17498 NoteOn channel: 0 key: 73 velocity: 92
 17736 NoteOff channel: 0 key: 40
 17747 NoteOff channel: 0 key: 73
+17760 ControlChange channel: 0 controller: 64 value: 0
+17760 ControlChange channel: 0 controller: 64 value: 127
 17760 NoteOn channel: 0 key: 69 velocity: 92
 17760 NoteOn channel: 0 key: 42 velocity: 48
 18216 NoteOff channel: 0 key: 42
@@ -186,7 +199,9 @@ track 1
 20136 NoteOff channel: 0 key: 57
 20160 NoteOn channel: 0 key: 49 velocity: 48
 20616 NoteOff channel: 0 key: 49
+20640 ControlChange channel: 0 controller: 64 value: 0
 20640 NoteOff channel: 0 key: 69
+20640 ControlChange channel: 0 controller: 64 value: 127
 20640 NoteOn channel: 0 key: 72 velocity: 92
 20640 NoteOn channel: 0 key: 44 velocity: 48
 21096 NoteOff channel: 0 key: 44
@@ -205,6 +220,8 @@ track 1
 23040 NoteOn channel: 0 key: 51 velocity: 48
 23496 NoteOff channel: 0 key: 80
 23496 NoteOff channel: 0 key: 51
+23520 ControlChange channel: 0 controller: 64 value: 0
+23520 ControlChange channel: 0 controller: 64 value: 127
 23520 NoteOn channel: 0 key: 81 velocity: 92
 23520 NoteOn channel: 0 key: 33 velocity: 48
 23976 NoteOff channel: 0 key: 33
@@ -222,7 +239,9 @@ track 1
 25920 NoteOn channel: 0 key: 76 velocity: 92
 25920 NoteOn channel: 0 key: 40 velocity: 48
 26376 NoteOff channel: 0 key: 40
+26400 ControlChange channel: 0 controller: 64 value: 0
 26400 NoteOff channel: 0 key: 76
+26400 ControlChange channel: 0 controller: 64 value: 127
 26400 NoteOn channel: 0 key: 80 velocity: 92
 26400 NoteOn channel: 0 key: 40 velocity: 48
 26856 NoteOff channel: 0 key: 40
@@ -241,6 +260,8 @@ track 1
 28800 NoteOn channel: 0 key: 47 velocity: 48
 29256 NoteOff channel: 0 key: 80
 29256 NoteOff channel: 0 key: 47
+29280 ControlChange channel: 0 controller: 64 value: 0
+29280 ControlChange channel: 0 controller: 64 value: 127
 29280 NoteOn channel: 0 key: 78 velocity: 76
 29280 NoteOn channel: 0 key: 42 velocity: 48
 29736 NoteOff channel: 0 key: 42
@@ -258,7 +279,9 @@ track 1
 31680 NoteOn channel: 0 key: 73 velocity: 89
 31680 NoteOn channel: 0 key: 49 velocity: 59
 32136 NoteOff channel: 0 key: 49
+32160 ControlChange channel: 0 controller: 64 value: 0
 32160 NoteOff channel: 0 key: 73
+32160 ControlChange channel: 0 controller: 64 value: 127
 32160 NoteOn channel: 0 key: 76 velocity: 92
 32160 NoteOn channel: 0 key: 37 velocity: 62
 32616 NoteOff channel: 0 key: 37
@@ -273,6 +296,8 @@ track 1
 34560 NoteOn channel: 0 key: 44 velocity: 73
 34896 NoteOff channel: 0 key: 76
 35016 NoteOff channel: 0 key: 44
+35040 ControlChange channel: 0 controller: 64 value: 0
+35040 ControlChange channel: 0 controller: 64 value: 127
 35040 NoteOn channel: 0 key: 78 velocity: 108
 35040 NoteOn channel: 0 key: 38 velocity: 76
 35496 NoteOff channel: 0 key: 38
@@ -290,7 +315,9 @@ track 1
 37416 NoteOff channel: 0 key: 54
 37440 NoteOn channel: 0 key: 45 velocity: 76
 37896 NoteOff channel: 0 key: 45
+37920 ControlChange channel: 0 controller: 64 value: 0
 37920 NoteOff channel: 0 key: 86
+37920 ControlChange channel: 0 controller: 64 value: 127
 37920 NoteOn channel: 0 key: 85 velocity: 108
 37920 NoteOn channel: 0 key: 38 velocity: 76
 38376 NoteOff channel: 0 key: 38
@@ -309,6 +336,8 @@ track 1
 40320 NoteOn channel: 0 key: 45 velocity: 76
 40776 NoteOff channel: 0 key: 78
 40776 NoteOff channel: 0 key: 45
+40800 ControlChange channel: 0 controller: 64 value: 0
+40800 ControlChange channel: 0 controller: 64 value: 127
 40800 NoteOn channel: 0 key: 80 velocity: 108
 40800 NoteOn channel: 0 key: 44 velocity: 76
 41256 NoteOff channel: 0 key: 44
@@ -326,7 +355,9 @@ track 1
 43200 NoteOn channel: 0 key: 75 velocity: 94
 43200 NoteOn channel: 0 key: 51 velocity: 64
 43656 NoteOff channel: 0 key: 51
+43680 ControlChange channel: 0 controller: 64 value: 0
 43680 NoteOff channel: 0 key: 75
+43680 ControlChange channel: 0 controller: 64 value: 127
 43680 NoteOn channel: 0 key: 72 velocity: 92
 43680 NoteOn channel: 0 key: 44 velocity: 62
 44136 NoteOff channel: 0 key: 44
@@ -341,6 +372,8 @@ track 1
 46080 NoteOn channel: 0 key: 51 velocity: 50
 46416 NoteOff channel: 0 key: 72
 46536 NoteOff channel: 0 key: 51
+46560 ControlChange channel: 0 controller: 64 value: 0
+46560 ControlChange channel: 0 controller: 64 value: 127
 46560 NoteOn channel: 0 key: 80 velocity: 76
 46560 NoteOn channel: 0 key: 37 velocity: 48
 47016 NoteOff channel: 0 key: 37
@@ -354,7 +387,9 @@ track 1
 48936 NoteOff channel: 0 key: 52
 48960 NoteOn channel: 0 key: 44 velocity: 48
 49416 NoteOff channel: 0 key: 44
+49440 ControlChange channel: 0 controller: 64 value: 0
 49440 NoteOff channel: 0 key: 80
+49440 ControlChange channel: 0 controller: 64 value: 127
 49440 NoteOn channel: 0 key: 78 velocity: 76
 49440 NoteOn channel: 0 key: 37 velocity: 48
 49896 NoteOff channel: 0 key: 37
@@ -371,6 +406,8 @@ track 1
 51840 NoteOn channel: 0 key: 44 velocity: 48
 52248 NoteOff channel: 0 key: 76
 52296 NoteOff channel: 0 key: 44
+52320 ControlChange channel: 0 controller: 64 value: 0
+52320 ControlChange channel: 0 controller: 64 value: 127
 52320 NoteOn channel: 0 key: 81 velocity: 76
 52320 NoteOn channel: 0 key: 42 velocity: 48
 52776 NoteOff channel: 0 key: 42
@@ -384,7 +421,9 @@ track 1
 54696 NoteOff channel: 0 key: 57
 54720 NoteOn channel: 0 key: 49 velocity: 48
 55176 NoteOff channel: 0 key: 49
+55200 ControlChange channel: 0 controller: 64 value: 0
 55200 NoteOff channel: 0 key: 81
+55200 ControlChange channel: 0 controller: 64 value: 127
 55200 NoteOn channel: 0 key: 80 velocity: 76
 55200 NoteOn channel: 0 key: 44 velocity: 48
 55656 NoteOff channel: 0 key: 44
@@ -401,6 +440,8 @@ track 1
 57600 NoteOn channel: 0 key: 51 velocity: 48
 58008 NoteOff channel: 0 key: 75
 58056 NoteOff channel: 0 key: 51
+58080 ControlChange channel: 0 controller: 64 value: 0
+58080 ControlChange channel: 0 controller: 64 value: 127
 58080 NoteOn channel: 0 key: 76 velocity: 76
 58080 NoteOn channel: 0 key: 37 velocity: 34
 58536 NoteOff channel: 0 key: 37
@@ -414,7 +455,9 @@ track 1
 60456 NoteOff channel: 0 key: 52
 60480 NoteOn channel: 0 key: 44 velocity: 21
 60936 NoteOff channel: 0 key: 44
+60960 ControlChange channel: 0 controller: 64 value: 0
 60960 NoteOff channel: 0 key: 76
+60960 ControlChange channel: 0 controller: 64 value: 127
 60960 NoteOn channel: 0 key: 73 velocity: 55
 60960 NoteOn channel: 0 key: 42 velocity: 19
 61416 NoteOff channel: 0 key: 42
@@ -431,6 +474,8 @@ track 1
 63360 NoteOn channel: 0 key: 49 velocity: 6
 63768 NoteOff channel: 0 key: 69
 63816 NoteOff channel: 0 key: 49
+63840 ControlChange channel: 0 controller: 64 value: 0
+63840 ControlChange channel: 0 controller: 64 value: 127
 63840 NoteOn channel: 0 key: 64 velocity: 34
 63840 NoteOn channel: 0 key: 68 velocity: 34
 63840 NoteOn channel: 0 key: 73 velocity: 34
@@ -441,4 +486,5 @@ track 1
 68856 NoteOff channel: 0 key: 73
 68856 NoteOff channel: 0 key: 37
 68856 NoteOff channel: 0 key: 44
+69120 ControlChange channel: 0 controller: 64 value: 0
 69120 MetaEndOfTrack

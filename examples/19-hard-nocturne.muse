@@ -2,9 +2,9 @@
 // Also here: a pickup, 11 notes in half a measure, and a slowing over three measures.
 use Piano as pf
 
-// Six notes of the left hand, up and down again. The pedal is not written.
+// Six notes of the left hand, up and down again. The pedal goes down with each one.
 pattern Wave(low, fifth, third) {
-    low  fifth  third  fifth + octave  third  fifth  each eighth
+    pedal low  fifth  third  fifth + octave  third  fifth  each eighth
 }
 
 composition "Hard Nocturne" {
@@ -65,6 +65,6 @@ composition "Hard Nocturne" {
     // One eighth is missing here. It is the one of the pickup.
     measure 12 {
         pf. pp chord E4 G#4 C#5 whole tie  chord E4 G#4 C#5 quarter.
-        also pf. chord C#2 G#2 whole tie  chord C#2 G#2 quarter.
+        also pf. pedal chord C#2 G#2 whole tie  chord C#2 G#2 quarter.
     }
 }

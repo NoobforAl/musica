@@ -246,6 +246,10 @@
             "kind": "sequence",
             "items": [
              {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
+             {
               "kind": "note",
               "pitches": [
                "C#2"
@@ -334,6 +338,10 @@
            {
             "kind": "sequence",
             "items": [
+             {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
              {
               "kind": "note",
               "pitches": [
@@ -482,6 +490,10 @@
             "kind": "sequence",
             "items": [
              {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
+             {
               "kind": "note",
               "pitches": [
                "F#2"
@@ -570,6 +582,10 @@
            {
             "kind": "sequence",
             "items": [
+             {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
              {
               "kind": "note",
               "pitches": [
@@ -822,6 +838,10 @@
             "kind": "sequence",
             "items": [
              {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
+             {
               "kind": "note",
               "pitches": [
                "C#2"
@@ -910,6 +930,10 @@
            {
             "kind": "sequence",
             "items": [
+             {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
              {
               "kind": "note",
               "pitches": [
@@ -1071,6 +1095,10 @@
             "kind": "sequence",
             "items": [
              {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
+             {
               "kind": "note",
               "pitches": [
                "F#2"
@@ -1159,6 +1187,10 @@
            {
             "kind": "sequence",
             "items": [
+             {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
              {
               "kind": "note",
               "pitches": [
@@ -1348,6 +1380,10 @@
             "kind": "sequence",
             "items": [
              {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
+             {
               "kind": "note",
               "pitches": [
                "A1"
@@ -1436,6 +1472,10 @@
            {
             "kind": "sequence",
             "items": [
+             {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
              {
               "kind": "note",
               "pitches": [
@@ -1613,6 +1653,10 @@
             "kind": "sequence",
             "items": [
              {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
+             {
               "kind": "note",
               "pitches": [
                "F#2"
@@ -1701,6 +1745,10 @@
            {
             "kind": "sequence",
             "items": [
+             {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
              {
               "kind": "note",
               "pitches": [
@@ -1898,6 +1946,10 @@
             "kind": "sequence",
             "items": [
              {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
+             {
               "kind": "note",
               "pitches": [
                "D2"
@@ -1986,6 +2038,10 @@
            {
             "kind": "sequence",
             "items": [
+             {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
              {
               "kind": "note",
               "pitches": [
@@ -2155,6 +2211,10 @@
             "kind": "sequence",
             "items": [
              {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
+             {
               "kind": "note",
               "pitches": [
                "G#2"
@@ -2243,6 +2303,10 @@
            {
             "kind": "sequence",
             "items": [
+             {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
              {
               "kind": "note",
               "pitches": [
@@ -2398,6 +2462,10 @@
             "kind": "sequence",
             "items": [
              {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
+             {
               "kind": "note",
               "pitches": [
                "C#2"
@@ -2486,6 +2554,10 @@
            {
             "kind": "sequence",
             "items": [
+             {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
              {
               "kind": "note",
               "pitches": [
@@ -2633,6 +2705,10 @@
             "kind": "sequence",
             "items": [
              {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
+             {
               "kind": "note",
               "pitches": [
                "F#2"
@@ -2721,6 +2797,10 @@
            {
             "kind": "sequence",
             "items": [
+             {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
              {
               "kind": "note",
               "pitches": [
@@ -2873,6 +2953,10 @@
             "kind": "sequence",
             "items": [
              {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
+             {
               "kind": "note",
               "pitches": [
                "C#2"
@@ -2961,6 +3045,10 @@
            {
             "kind": "sequence",
             "items": [
+             {
+              "kind": "dynamic",
+              "word": "pedal"
+             },
              {
               "kind": "note",
               "pitches": [
@@ -3085,6 +3173,10 @@
       {
        "kind": "sequence",
        "items": [
+        {
+         "kind": "dynamic",
+         "word": "pedal"
+        },
         {
          "kind": "note",
          "pitches": [
