@@ -18,7 +18,7 @@ func steps(length float64, all ...string) *Part {
 	p := &Part{}
 	for i, text := range all {
 		s := Step{At: float64(i) * length, Seconds: float64(i) * length * 2, Length: length}
-		for _, name := range strings.Fields(text) {
+		for name := range strings.FieldsSeq(text) {
 			x, _, _ := theory.ParsePitch(name)
 			s.Touches = append(s.Touches, Touch{Name: name, Key: x.MIDI(), Length: length})
 		}

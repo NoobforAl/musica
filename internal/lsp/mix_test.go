@@ -35,7 +35,7 @@ func TestMixing(t *testing.T) {
 		"composition A {\n    measure 1 { C4 whole }\n}\nmain {\n    @\n}":                          "play room fade",
 	} {
 		got := offered(text)
-		for _, w := range strings.Fields(want) {
+		for w := range strings.FieldsSeq(want) {
 			if !slices.Contains(got, w) {
 				t.Errorf("%q is not offered in %s: %v", w, text, got)
 			}

@@ -202,7 +202,7 @@ func (s *server) complete(f *file, p position) any {
 	case x.before(2).Is("key"):
 		l.words("1", []string{"major", "minor"})
 	case before.Is("key"):
-		for _, k := range strings.Fields("C G D A E B F Bb Eb Ab Db F# C#") {
+		for k := range strings.FieldsSeq("C G D A E B F Bb Eb Ab Db F# C#") {
 			l.add("1", kindValue, k, "", "")
 		}
 	case before.Is("pan"):

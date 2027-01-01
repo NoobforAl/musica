@@ -590,8 +590,7 @@ func (s *server) mistakes(f *file) []diagnostic {
 		set, err := project.Find(filepath.Dir(f.name))
 		if err != nil {
 			x := diagnostic{Severity: 1, Source: "musica", Message: diag.Clean(err.Error())}
-			var bad *project.Mistake
-			if errors.As(err, &bad) {
+			if bad, ok := errors.AsType[*project.Mistake](err); ok {
 				x.Code = bad.Code
 				x.Related = []related{{s.location(bad.File, bad.Span), diag.Clean(bad.Message)}}
 			}

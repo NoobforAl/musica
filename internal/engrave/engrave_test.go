@@ -13,7 +13,6 @@ import (
 
 	"musicalang/internal/diag"
 	"musicalang/internal/engine"
-	"musicalang/internal/export/musicxml"
 	"musicalang/internal/ir"
 	"musicalang/internal/sema"
 	"musicalang/internal/source"
@@ -62,7 +61,7 @@ composition "Tom & <b>Jerry</b>" {
 // Each note keeps its place in the text, so that a click can find it.
 func TestDraw(t *testing.T) {
 	needVerovio(t)
-	s, err := Draw(context.Background(), piece(t, song), Options{Options: musicxml.Options{Places: "song.muse"}})
+	s, err := Draw(context.Background(), piece(t, song), Options{Places: "song.muse"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +107,7 @@ func TestStops(t *testing.T) {
 func TestByHand(t *testing.T) {
 	needVerovio(t)
 	hand := func(text string) string {
-		s, err := Draw(context.Background(), piece(t, text), Options{Options: musicxml.Options{Places: "song.muse"}, Hand: true})
+		s, err := Draw(context.Background(), piece(t, text), Options{Places: "song.muse", Hand: true})
 		if err != nil {
 			t.Fatal(err)
 		}

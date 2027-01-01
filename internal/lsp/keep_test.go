@@ -3,6 +3,7 @@ package lsp
 import (
 	"io"
 	"log"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -33,9 +34,7 @@ func (d *desk) write(file, text string) {
 
 func (d *desk) tell(method, file string, more object) {
 	document := object{"uri": uriOf(d.name(file)), "version": 1}
-	for k, v := range more {
-		document[k] = v
-	}
+	maps.Copy(document, more)
 	d.s.handle(&message{Method: method, Params: encode(object{"textDocument": document, "contentChanges": []object{{"text": more["text"]}}})})
 }
 

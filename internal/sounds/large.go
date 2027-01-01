@@ -92,8 +92,7 @@ func more(ctx context.Context, base string, f File, name string, told func(int64
 		in := io.LimitReader(listener{resp.Body, silent}, f.Size-have+1)
 		n, err := io.Copy(io.MultiWriter(part, sum, &counter{have, told}), in)
 		have += n
-		var disk *fs.PathError
-		if errors.As(err, &disk) { // the disk is full, and trying again does not help
+		if _, ok := errors.AsType[*fs.PathError](err); ok { // the disk is full, and trying again does not help
 			return err
 		}
 		if err == nil && have < f.Size {

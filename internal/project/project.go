@@ -119,8 +119,7 @@ func read(name, text string) (*Project, error) {
 	f := source.New(name, text)
 	p.source = f
 	data, err := toml.Decode(f.Text, p)
-	var bad toml.ParseError
-	if errors.As(err, &bad) {
+	if bad, ok := errors.AsType[toml.ParseError](err); ok {
 		return nil, damaged(f, bad)
 	}
 	if err != nil {

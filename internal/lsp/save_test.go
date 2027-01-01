@@ -127,7 +127,7 @@ func TestSaveSound(t *testing.T) {
 func numbered(text string) string {
 	n := 0
 	var out []string
-	for _, line := range strings.Split(text, "\n") {
+	for line := range strings.SplitSeq(text, "\n") {
 		if rest, ok := strings.CutPrefix(line, "    measure "); ok {
 			n++
 			line = fmt.Sprintf("    measure %d %s", n, rest)

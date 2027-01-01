@@ -1,6 +1,7 @@
 package lsp
 
 import (
+	"maps"
 	"path"
 	"slices"
 	"strings"
@@ -400,9 +401,7 @@ func (n *names) membersIn(c *syntax.Composition) map[string]player {
 	for _, s := range c.Body {
 		if s, ok := s.(*syntax.Setting); ok && s != nil && s.Word == "players" && len(s.Values) > 0 {
 			e, _ := n.group(s.Values[0].Text)
-			for k, v := range e.members {
-				out[k] = v
-			}
+			maps.Copy(out, e.members)
 		}
 	}
 	return out

@@ -12,9 +12,12 @@ constexpr std::uint32_t kLayout = 1; // changes when this file does
 constexpr int kFrames = 256;
 constexpr size_t kMostEvents = 1024;
 
+// Two programs read these, so their size is part of the layout.
+// NOLINTBEGIN(performance-enum-size)
 enum class Command : std::uint32_t { process, reset, quit };
 enum class State : std::uint32_t { loading, ready, failed };
 enum class What : std::uint32_t { noteOff, noteOn, param };
+// NOLINTEND(performance-enum-size)
 
 struct Event {
     std::int32_t at; // in samples from the start of the block

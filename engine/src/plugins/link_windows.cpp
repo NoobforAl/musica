@@ -81,8 +81,8 @@ Child::Child(void (*fill)(Shared&, const void*), const void* from) : system_(std
     std::vector<char> room(size);
     auto* list = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(room.data());
     need(InitializeProcThreadAttributeList(list, 1, 0, &size) != 0);
-    need(UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, given.data(), sizeof(given), nullptr,
-                                   nullptr) != 0);
+    need(UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, static_cast<void*>(given.data()),
+                                   sizeof(given), nullptr, nullptr) != 0);
 
     const std::wstring program = host();
     std::wstring line = L"\"" + program + L"\" run " + number(s.map) + L" " + number(s.go) + L" " + number(s.done);

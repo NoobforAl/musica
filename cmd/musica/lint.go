@@ -22,8 +22,7 @@ import (
 // settings reads the muse.toml that belongs to a piece.
 func settings(song string, stderr io.Writer) (*project.Project, bool) {
 	p, err := project.Find(filepath.Dir(song))
-	var bad *project.Mistake
-	if errors.As(err, &bad) {
+	if bad, ok := errors.AsType[*project.Mistake](err); ok {
 		bad.File = near(bad.File)
 		style.Print(stderr, bad.Diagnostic)
 	} else if err != nil {

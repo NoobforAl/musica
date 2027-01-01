@@ -5,7 +5,10 @@ ENGINE_BUILD := engine/build/release
 CPP_SOURCES  := $(wildcard engine/src/*.cpp engine/src/*/*.cpp engine/tests/*.cpp)
 CPP_FILES    := $(CPP_SOURCES) $(wildcard engine/src/*.h engine/src/*/*.h engine/tests/*.h)
 
-TIDY         := $(addprefix tidy/,$(CPP_SOURCES))
+# Each system has its own way to talk to the host of plugins, and cannot check the other one.
+OTHER_SYSTEM := engine/src/plugins/link_$(if $(filter Windows_NT,$(OS)),posix,windows).cpp
+TIDIED       := $(filter-out $(OTHER_SYSTEM),$(CPP_SOURCES))
+TIDY         := $(addprefix tidy/,$(TIDIED))
 
 # Extra settings for the first CMake run, such as -DMUSICA_FFMPEG_ROOT=... on macOS.
 CMAKE_FLAGS ?=
@@ -78,7 +81,7 @@ $(TIDY): tidy/%:
 
 # Not in parallel: two files could change the same header.
 fix-cpp: cpp-commands
-	clang-tidy --quiet --fix --warnings-as-errors=-* -p $(ENGINE_BUILD) $(CPP_SOURCES)
+	clang-tidy --quiet --fix --warnings-as-errors=-* -p $(ENGINE_BUILD) $(TIDIED)
 	clang-format -i $(CPP_FILES)
 
 # VS Code extension

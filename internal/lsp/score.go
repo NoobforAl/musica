@@ -7,7 +7,6 @@ import (
 
 	"musicalang/internal/diag"
 	"musicalang/internal/engrave"
-	"musicalang/internal/export/musicxml"
 	"musicalang/internal/hands"
 	"musicalang/internal/ir"
 	"musicalang/internal/studio"
@@ -67,7 +66,7 @@ func (s *server) score(f *file, m *message) error {
 	if len(c.Music.Pieces) == 0 {
 		return refuse("There is no composition in this file, so there is no sheet music.")
 	}
-	o := engrave.Options{Options: musicxml.Options{Places: c.File.Source.Name}, Hand: p.Hand}
+	o := engrave.Options{Places: c.File.Source.Name, Hand: p.Hand}
 	if p.Print {
 		o.Places = ""
 	}

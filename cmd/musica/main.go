@@ -394,8 +394,7 @@ func checkSettings(files []string, machine bool, stdout, stderr io.Writer) (code
 				}
 			}
 		}
-		var bad *project.Mistake
-		if errors.As(err, &bad) {
+		if bad, ok := errors.AsType[*project.Mistake](err); ok {
 			if seen[bad.File.Name] {
 				continue
 			}

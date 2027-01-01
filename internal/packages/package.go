@@ -284,8 +284,7 @@ func (c *Contents) about(f file) error {
 	}
 	data, err := toml.Decode(string(text), &c.About)
 	if err != nil {
-		var wrong toml.ParseError
-		if errors.As(err, &wrong) {
+		if wrong, ok := errors.AsType[toml.ParseError](err); ok {
 			return fmt.Errorf("package.toml, line %d: %s", wrong.Position.Line, wrong.Message)
 		}
 		return fmt.Errorf("package.toml: %w", err)

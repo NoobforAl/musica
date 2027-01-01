@@ -364,11 +364,12 @@ func head(n *note) string {
 	case len(n.pitches) == 1:
 		return n.pitches[0].String()
 	}
-	out := "chord"
+	var out strings.Builder
+	out.WriteString("chord")
 	for _, p := range n.pitches {
-		out += " " + p.String()
+		out.WriteString(" " + p.String())
 	}
-	return out
+	return out.String()
 }
 
 func tail(n *note) (out string) {
@@ -414,22 +415,23 @@ func (w *writer) items(list []*note, beat int64) (out []string) {
 			i = end
 			continue
 		}
-		text := before(n)
+		var text strings.Builder
+		text.WriteString(before(n))
 		for k := i; k < end; {
 			same := k + 1
 			for same < end && head(list[same]) == head(list[k]) {
 				same++
 			}
 			if same-k > 2 {
-				text += head(list[k]) + " x" + strconv.Itoa(same-k) + " "
+				text.WriteString(head(list[k]) + " x" + strconv.Itoa(same-k) + " ")
 			} else {
 				for ; k < same; k++ {
-					text += head(list[k]) + " "
+					text.WriteString(head(list[k]) + " ")
 				}
 			}
 			k = same
 		}
-		out = append(out, text+"each "+long+tail(n))
+		out = append(out, text.String()+"each "+long+tail(n))
 		i = end
 	}
 	return out
@@ -485,16 +487,17 @@ func (w *writer) group(list []*note, beat int64) string {
 			inside = func(n *note) string { return " " + n.length.Div(sum).Times(many).Decimal() }
 		}
 	}
-	text := "{ "
+	var text strings.Builder
+	text.WriteString("{ ")
 	for _, n := range list {
-		text += before(n) + head(n) + inside(n) + tail(n) + " "
+		text.WriteString(before(n) + head(n) + inside(n) + tail(n) + " ")
 	}
 	long := say(sum, beat)
 	if long == "" {
 		w.s.tell("a tuplet is not complete, so its rhythm may be wrong.", 0)
 		long = "quarter"
 	}
-	return text + "} " + long
+	return text.String() + "} " + long
 }
 
 func gcd(a, b int64) int64 {

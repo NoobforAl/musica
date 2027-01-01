@@ -199,7 +199,7 @@ func spoken(list []*leaf) {
 			kind = "begin"
 		}
 		open = more
-		l.words = []*syllable{{verse: 1, Syllable: ir.Syllable{Text: text, Kind: kind}}}
+		l.words = []*syllable{{verse: 1, Text: text, Kind: kind}}
 	}
 }
 

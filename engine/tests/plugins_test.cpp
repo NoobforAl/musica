@@ -160,7 +160,7 @@ TEST_CASE("a bad plugin never stops the music", "[plugins]") {
         CHECK(troubles[0].find(word) != std::string::npos);
     }
     auto missing = effect("musica.gain");
-    missing.plugin->file += ".gone";
+    if (missing.plugin) missing.plugin->file += ".gone";
     std::vector<std::string> troubles;
     CHECK(apart(through(missing, in, &troubles), in) < 1e-6);
     CHECK(troubles.size() == 1);

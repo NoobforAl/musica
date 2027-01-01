@@ -454,12 +454,12 @@ func TestCompletion(t *testing.T) {
 		for _, i := range items {
 			has[i.Label] = true
 		}
-		for _, w := range strings.Fields(c.want) {
+		for w := range strings.FieldsSeq(c.want) {
 			if !has[w] {
 				t.Errorf("after %q: no %s", c.before, w)
 			}
 		}
-		for _, w := range strings.Fields(c.never) {
+		for w := range strings.FieldsSeq(c.never) {
 			if has[w] {
 				t.Errorf("after %q: %s", c.before, w)
 			}

@@ -5,6 +5,9 @@
 #   exception-escape                Microsoft's std::map may throw when moved
 #   throwing-static-initialization  reports plain C calls into FFmpeg
 #   easily-swappable-parameters     reports most functions that take two numbers
+#   EnumCastOutOfRange              reports the flags of Catch2
+#   no-int-to-ptr                   Windows gives its handles as numbers
+#   trivially-destructible          reports classes whose content is only known in another file
 Checks: >
   -*,
   bugprone-*,
@@ -13,7 +16,10 @@ Checks: >
   -bugprone-signed-bitwise,
   -bugprone-throwing-static-initialization,
   clang-analyzer-*,
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
   performance-*,
+  -performance-no-int-to-ptr,
+  -performance-trivially-destructible,
   modernize-use-nullptr,
   modernize-use-override,
   misc-unused-using-decls

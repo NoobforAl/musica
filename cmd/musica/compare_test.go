@@ -12,11 +12,9 @@ import (
 	"musicalang/internal/models"
 )
 
-func f(x float64) *float64 { return &x }
-
 func TestShowCompared(t *testing.T) {
-	before := judging.Heard{Seconds: 12.34, Loudness: f(-14.2), Peak: 1, Clicks: 3, Noise: f(-71.5), Brightness: 2100, Width: 0.31, Scores: map[string]float64{"enjoyment": 7.1, "quality": 7.8, "complexity": 5}}
-	after := judging.Heard{Seconds: 12.34, Loudness: f(-13), Peak: 0.5, Brightness: 2350.4, Width: 0.3, Scores: map[string]float64{"enjoyment": 7.5, "quality": 7.4}}
+	before := judging.Heard{Seconds: 12.34, Loudness: new(-14.2), Peak: 1, Clicks: 3, Noise: new(-71.5), Brightness: 2100, Width: 0.31, Scores: map[string]float64{"enjoyment": 7.1, "quality": 7.8, "complexity": 5}}
+	after := judging.Heard{Seconds: 12.34, Loudness: new(-13.0), Peak: 0.5, Brightness: 2350.4, Width: 0.3, Scores: map[string]float64{"enjoyment": 7.5, "quality": 7.4}}
 	var out bytes.Buffer
 	showCompared(&out, before, after, "ready")
 	want := `                               Before        After   Difference
@@ -41,7 +39,7 @@ nothing above 8000 Hz. A difference below 0.2 says nothing. It is only a hint: y
 	}
 	for state, text := range map[string]string{"missing": "musica models get judge", "damaged": "is damaged", "ready": "no scores"} {
 		out.Reset()
-		if showCompared(&out, judging.Heard{Loudness: f(-9)}, after, state); !strings.Contains(out.String(), text) || strings.Contains(out.String(), "thinks") {
+		if showCompared(&out, judging.Heard{Loudness: new(-9.0)}, after, state); !strings.Contains(out.String(), text) || strings.Contains(out.String(), "thinks") {
 			t.Errorf("%s:\n%s", state, out.String())
 		}
 	}
@@ -93,7 +91,7 @@ func TestJudgeModel(t *testing.T) {
 
 // Files that other programs read keep their names.
 func TestComparedJSON(t *testing.T) {
-	text, err := json.Marshal(compared{"a.wav", judging.Heard{Seconds: 1, Loudness: f(-14)}})
+	text, err := json.Marshal(compared{"a.wav", judging.Heard{Seconds: 1, Loudness: new(-14.0)}})
 	if want := `{"file":"a.wav","seconds":1,"loudness":-14,"peak":0,"clicks":0,"noise":null,"brightness":0,"width":0}`; err != nil || string(text) != want {
 		t.Error(string(text), err)
 	}

@@ -90,7 +90,7 @@ TEST_CASE("the waves have the right partials and no false tones", "[designed]") 
     for (int k = 2; k <= 5 && k * hertz < 18000; ++k)
         CHECK_THAT(at(x, k * hertz, rate) - first, WithinAbs(-20 * std::log10(k), 0.1));
     // Between the partials, where tones above half the sample rate would come back.
-    for (int k = int(rate / 2 / hertz) + 1; k < int(rate / 2 / hertz) + 20; ++k) {
+    for (int k = int(rate / 2.0 / hertz) + 1; k < int(rate / 2.0 / hertz) + 20; ++k) {
         const double back = std::abs((k * hertz) - (std::round(k * hertz / rate) * rate));
         const double away = std::abs(back - (std::round(back / hertz) * hertz));
         if (back > 30 && away > 8) CHECK(at(x, back, rate) - first < -85);
