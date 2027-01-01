@@ -100,9 +100,11 @@
 				"icon": "$(debug-stop)"
 			},
 			{
-				"command": "musica.showResult",
-				"title": "Show Result",
-				"category": "Musica"
+				"command": "musica.preview",
+				"title": "Preview the Notes Beside the Code",
+				"shortTitle": "Preview",
+				"category": "Musica",
+				"icon": "$(open-preview)"
 			},
 			{
 				"command": "musica.viewCode",
@@ -175,24 +177,29 @@
 					"group": "navigation@1"
 				},
 				{
+					"command": "musica.preview",
+					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result)",
+					"group": "navigation@2"
+				},
+				{
 					"command": "musica.viewCode",
 					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result) && musica.layout != code",
-					"group": "navigation@2"
+					"group": "2_layout@1"
 				},
 				{
 					"command": "musica.viewBoth",
 					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result) && musica.layout != both",
-					"group": "navigation@3"
+					"group": "2_layout@2"
 				},
 				{
 					"command": "musica.viewPaper",
 					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result) && musica.layout != paper",
-					"group": "navigation@4"
+					"group": "2_layout@3"
 				},
 				{
 					"command": "musica.export",
 					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result)",
-					"group": "navigation@5"
+					"group": "navigation@3"
 				},
 				{
 					"command": "musica.deepCheck",
@@ -214,8 +221,8 @@
 					"when": "musica.playing"
 				},
 				{
-					"command": "musica.showResult",
-					"when": "editorLangId == musica"
+					"command": "musica.preview",
+					"when": "editorLangId == musica || activeWebviewPanelId == musica.result"
 				},
 				{
 					"command": "musica.viewCode",
@@ -290,6 +297,12 @@
 				"when": "editorLangId == musica && !inDebugMode"
 			},
 			{
+				"command": "musica.preview",
+				"key": "ctrl+shift+v",
+				"mac": "cmd+shift+v",
+				"when": "editorLangId == musica || activeWebviewPanelId == musica.result"
+			},
+			{
 				"command": "musica.stop",
 				"key": "shift+f5",
 				"when": "(editorLangId == musica || activeWebviewPanelId == musica.result) && !inDebugMode && musica.playing"
@@ -327,13 +340,13 @@
 					{
 						"id": "paper",
 						"title": "See it on paper",
-						"description": "Choose Code, Both or Paper. Click a note on the paper to go to its place in the code.\n[Show the Paper](command:musica.viewPaper)",
+						"description": "Press Preview at the top right: the code stays on the left, and the notes are on the right. Click a note to go to its place in the code.\n[Preview](command:musica.preview)",
 						"media": {
 							"image": "media/start/paper.png",
 							"altText": "A page of music that looks handwritten"
 						},
 						"completionEvents": [
-							"onCommand:musica.viewPaper"
+							"onCommand:musica.preview"
 						]
 					},
 					{

@@ -9,7 +9,7 @@ For writing `.muse` files. Musica is a text language for composing music.
 - **Suggestions** appear while you type, or press Ctrl+Space. They also have instruments and patterns from your other files and packages, and players you do not have yet. Choose one, and Musica adds the `use` line for you.
 - **Rename** a player or a pattern everywhere with F2. Go to where it is made with F12.
 - **Snippets:** type `composition`, `measure`, `part` or `pattern` and press Tab.
-- **Code, Both, Paper:** three buttons at the top right show only the code, only the music on paper, or both side by side. The paper changes while you type. Click a note to go to its place in the code.
+- **Preview:** the button at the top right, or Ctrl+Shift+V, opens the notes on the right and keeps the code on the left. Press it again to close them. The paper changes while you type. Click a note to go to its place in the code. To see only the code or only the paper, use the buttons above the paper, or the `...` menu.
 - **How the paper looks:** at the top of the paper, choose **Handwritten**, like a page someone wrote with a pen, **Printed**, or **Blocks**, notes over time. Ctrl and the mouse wheel change the size.
 - **How to play it:** above the paper, choose one player. Its music stands alone, a guitar also gets tablature, and below you see the instrument: strings and frets, piano keys, valves, the slide, finger holes or drums, with the fingers for each note. It follows the music, the cursor and your clicks; the arrows beside it go note by note.
 - **Mistakes on the paper:** a note with a mistake has a full ring, one with a warning a dashed ring. Hold the mouse over it to read why. The list at the top says how to correct each one; click a line to go there.

@@ -678,6 +678,9 @@ export class ResultPanel implements vscode.Disposable {
 	async #select(from: number, to: number): Promise<void> {
 		const document = this.#document;
 		if (document) {
+			if (this.#layout === 'paper') {
+				await this.arrange('both'); // the text would cover the paper that was clicked
+			}
 			await vscode.window.showTextDocument(document, {
 				viewColumn: this.#columnOf(document),
 				selection: new vscode.Range(document.positionAt(from), document.positionAt(to)),

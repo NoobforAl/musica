@@ -139,6 +139,15 @@ class Musica implements vscode.Disposable, Compiler {
 		}
 	}
 
+	/** Opens the music to the right of the code, or closes it again. */
+	async preview(): Promise<void> {
+		let next: Layout = 'both';
+		if (this.panel.layout === 'both') {
+			next = 'code';
+		}
+		await this.show(next);
+	}
+
 	async play(fromCursor: boolean): Promise<void> {
 		const document = this.#current();
 		if (document) {
@@ -218,6 +227,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<Musica
 	context.subscriptions.push(
 		musica,
 		vscode.commands.registerCommand('musica.newPiece', () => musica.newPiece()),
+		vscode.commands.registerCommand('musica.preview', () => musica.preview()),
+		// The name from before there was one button for it.
 		vscode.commands.registerCommand('musica.showResult', () => musica.show()),
 		vscode.commands.registerCommand('musica.viewCode', () => musica.show('code')),
 		vscode.commands.registerCommand('musica.viewBoth', () => musica.show('both')),

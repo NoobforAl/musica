@@ -88,8 +88,9 @@ exports.run = async () => {
 			assert.equal(vscode.window.visibleTextEditors.length, 0);
 			const { pages } = await until('the page', () => shown('score'));
 			const [, from, to] = /id="m(?<from>\d+)-(?<to>\d+)-1-\d+"/.exec(pages[0]);
-			await musica.panel.openNote(Number(from), Number(to)); // the code covers the page
-			await until('the code', () => musica.panel.layout === 'code');
+			await musica.panel.openNote(Number(from), Number(to)); // the code comes beside the page
+			await until('both', () => musica.panel.layout === 'both');
+			assert.equal(vscode.window.activeTextEditor.viewColumn, vscode.ViewColumn.One);
 			assert.match(
 				vscode.window.activeTextEditor.document.getText(vscode.window.activeTextEditor.selection),
 				/^[A-G]/
@@ -106,6 +107,25 @@ exports.run = async () => {
 			await until('the paper', () => musica.panel.layout === 'paper');
 			assert.equal(document.isClosed, false); // the text stays open behind it
 			await sees('both');
+		},
+		'the preview has the code on the left and the notes on the right': async () => {
+			const columnOfPaper = () =>
+				vscode.window.tabGroups.all.find((g) =>
+					g.tabs.some((t) => t.input instanceof vscode.TabInputWebview)
+				)?.viewColumn;
+			await musica.show('code');
+			assert.equal(columnOfPaper(), undefined);
+			await vscode.commands.executeCommand('musica.preview');
+			await until('both', () => musica.panel.layout === 'both' && shown('score'));
+			assert.equal(vscode.window.activeTextEditor.viewColumn, vscode.ViewColumn.One);
+			assert.equal(columnOfPaper(), vscode.ViewColumn.Two);
+			await vscode.commands.executeCommand('musica.preview');
+			await until('only the code', () => musica.panel.layout === 'code');
+			assert.equal(columnOfPaper(), undefined);
+			await musica.show('paper');
+			await vscode.commands.executeCommand('musica.preview'); // also when the paper hides the code
+			await until('both again', () => musica.panel.layout === 'both');
+			assert.equal(columnOfPaper(), vscode.ViewColumn.Two);
 		},
 		'one player alone, with how the music is played': async () => {
 			musica.panel.setView('score');
