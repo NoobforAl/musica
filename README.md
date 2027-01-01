@@ -15,7 +15,7 @@
   <a href="docs/README.md">Documents</a>
 </p>
 
-Musica is a language for musicians, not for programmers. It uses the words you already know: `quarter`, `crescendo`, `staccato`, `D minor`.
+Musica is a language for musicians, not for programmers. It uses the words you already know: `quarter`, `cresc`, `staccato`, `D minor`.
 
 ```text
 use Violin as vi

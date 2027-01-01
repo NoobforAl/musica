@@ -2311,3 +2311,192 @@ composition Song {
     measure 1 { C4 D4 E4 F4 }
 }
 '''
+
+[[case]]
+code = "E110"
+line = 3
+message = '"staccato" comes after its note.'
+help = "Write C4 staccato"
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { staccato C4 whole }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole staccato }
+}
+'''
+
+[[case]]
+code = "E311"
+line = 3
+message = 'The length quarter comes before staccato.'
+help = "Write C4 quarter staccato"
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 staccato quarter  D4 half. }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 quarter staccato  D4 half. }
+}
+'''
+
+[[case]]
+code = "E110"
+line = 3
+message = '"up" changes a pattern, or notes that have a name.'
+help = "At the top of the file, write notes tune = C4 quarter D4 quarter. Here, write tune up octave"
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 D4 up octave }
+}
+'''
+right = '''
+notes tune = C4 quarter D4 quarter
+composition Song {
+    instrument Piano
+    measure 1 { tune up octave  rest half }
+}
+'''
+
+[[case]]
+code = "E107"
+line = 3
+message = 'Musica does not know the length "sixtyfourth".'
+help = "The shortest word is thirtysecond. In 4/4, write each 0.0625"
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 x64 each sixtyfourth }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 x64 each 0.0625 }
+}
+'''
+
+[[case]]
+code = "E105"
+line = 3
+message = 'Musica has no sfz yet.'
+help = "Write accent after the note: C4 quarter accent"
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { sfz C4 whole }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 whole accent }
+}
+'''
+
+[[case]]
+code = "E105"
+line = 3
+message = 'Musica has no grace notes yet.'
+help = "Leave it out for now."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { grace C4 D4 whole }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { D4 whole }
+}
+'''
+
+[[case]]
+code = "E105"
+line = 3
+message = 'In Musica, a chord that is played note after note is called strum.'
+help = "Write strum after the chord: chord C4 E4 G4 half strum"
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { chord C4 E4 G4 whole arpeggio }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { chord C4 E4 G4 whole strum }
+}
+'''
+
+[[case]]
+code = "E109"
+line = 3
+message = 'A meter has no groups in Musica yet.'
+help = "Write meter 5/8"
+source = '''
+composition Song {
+    instrument Piano
+    meter 2+3/8
+    measure 1 { C4 D4 E4 F4 G4 each eighth }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    meter 5/8
+    measure 1 { C4 D4 E4 F4 G4 each eighth }
+}
+'''
+
+[[case]]
+code = "E405"
+line = 5
+message = 'meter is for everyone, so it cannot be inside a part.'
+help = "Move it out of part vi. For notes that do not fit the bar lines, write them in the part without measure { }."
+source = '''
+use Violin as vi
+composition Song {
+    meter 4/4
+    part vi {
+        meter 3/4
+        measure 1 { C4 half. }
+        measure 2 { D4 half. }
+    }
+}
+'''
+right = '''
+use Violin as vi
+composition Song {
+    meter 4/4
+    part vi { C4 half.  D4 half.  E4 half }
+}
+'''
+
+[[case]]
+code = "E302"
+line = 3
+message = 'Measure 1 has 1 beat for the piano, but 4/4 has 4.'
+help = "Add 3 beats, such as rest half. (with the dot)."
+source = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 quarter }
+}
+'''
+right = '''
+composition Song {
+    instrument Piano
+    measure 1 { C4 quarter  rest half. }
+}
+'''

@@ -1371,3 +1371,115 @@ help: Write the code of the message that you accept, such as P201.
   = more: musica explain E231
 
 
+error[E110]: "staccato" comes after its note.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { staccato C4 whole }
+  |                 ^^^^^^^^
+  |
+help: Write C4 staccato
+  = more: musica explain E110
+
+
+error[E311]: The length quarter comes before staccato.
+ --> test.muse:3:29
+  |
+3 |     measure 1 { C4 staccato quarter  D4 half. }
+  |                             ^^^^^^^
+  |
+help: Write C4 quarter staccato
+  |
+3 |     measure 1 { C4 quarter staccato  D4 half. }
+  |                    ++++++++++++++++
+  |
+  = more: musica explain E311
+
+
+error[E110]: "up" changes a pattern, or notes that have a name.
+ --> test.muse:3:23
+  |
+3 |     measure 1 { C4 D4 up octave }
+  |                       ^^
+  |
+help: At the top of the file, write notes tune = C4 quarter D4 quarter. Here, write tune up octave
+  = more: musica explain E110
+
+
+error[E107]: Musica does not know the length "sixtyfourth".
+ --> test.muse:3:29
+  |
+3 |     measure 1 { C4 x64 each sixtyfourth }
+  |                             ^^^^^^^^^^^
+  |
+help: The shortest word is thirtysecond. In 4/4, write each 0.0625
+  = more: musica explain E107
+
+
+error[E105]: Musica has no sfz yet.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { sfz C4 whole }
+  |                 ^^^
+  |
+help: Write accent after the note: C4 quarter accent
+  = more: musica explain E105
+
+
+error[E105]: Musica has no grace notes yet.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { grace C4 D4 whole }
+  |                 ^^^^^
+  |
+help: Leave it out for now.
+  = more: musica explain E105
+
+
+error[E105]: In Musica, a chord that is played note after note is called strum.
+ --> test.muse:3:38
+  |
+3 |     measure 1 { chord C4 E4 G4 whole arpeggio }
+  |                                      ^^^^^^^^
+  |
+help: Write strum after the chord: chord C4 E4 G4 half strum
+  = more: musica explain E105
+
+
+error[E109]: A meter has no groups in Musica yet.
+ --> test.muse:3:11
+  |
+3 |     meter 2+3/8
+  |           ^^^^^
+  |
+help: Write meter 5/8
+  |
+3 |     meter 5/8
+  |           +++
+  |
+  = more: musica explain E109
+
+
+error[E405]: meter is for everyone, so it cannot be inside a part.
+ --> test.muse:5:9
+  |
+5 |         meter 3/4
+  |         ^^^^^^^^^
+  |
+help: Move it out of part vi. For notes that do not fit the bar lines, write them in the part without measure { }.
+  = more: musica explain E405
+
+
+error[E302]: Measure 1 has 1 beat for the piano, but 4/4 has 4.
+ --> test.muse:3:17
+  |
+3 |     measure 1 { C4 quarter }
+  |                 ^^^^^^^^^^ 3 beats missing after this
+  |
+help: Add 3 beats, such as rest half. (with the dot).
+  |
+3 |     measure 1 { C4 quarter  rest half. }
+  |                           ++++++++++++
+  |
+  = more: musica explain E302
+
+

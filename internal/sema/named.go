@@ -580,7 +580,9 @@ func (pl *place) rhythm(it *syntax.Item) (out []step, ok bool) {
 			}
 		}
 		help := "Write a length, such as each eighth, or make it at the top of the file: rhythm " + name.Text + " = 1 1 1 1"
-		if c := syntax.Closest(name.Text, known); c != "" {
+		if shorter(name.Text) {
+			help = fmt.Sprintf("The shortest word is thirtysecond. In %s, write each %s", pl.b.meter, timing.R(pl.b.meter.Unit, 64).Decimal())
+		} else if c := syntax.Closest(name.Text, known); c != "" {
 			help = "Did you mean " + c + "?"
 		}
 		pl.fail(name.Span, "E107", fmt.Sprintf("Musica does not know the length %q.", name.Text), help)
@@ -656,6 +658,15 @@ func (pl *place) give(units []unit, steps []step, it *syntax.Item) (out []unit, 
 // maxCopied is how many notes and rests the names of values may stand for in one piece. A short
 // file could otherwise ask for more than the computer can hold.
 const maxCopied = 1_000_000
+
+// shorter reports a name for a 64th note.
+func shorter(word string) bool {
+	switch strings.ToLower(word) {
+	case "sixtyfourth", "sixtyfourths", "hemidemisemiquaver":
+		return true
+	}
+	return false
+}
 
 // room counts notes before they are made, and reports when there are too many.
 func (pl *place) room(more int, at source.Span, name string) bool {

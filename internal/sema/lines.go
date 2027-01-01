@@ -1101,6 +1101,10 @@ func (pl *place) unknownWord(name syntax.Name) {
 	for w := range strings.FieldsSeq("rest chord each pluck same repeat staccato accent tenuto legato tremolo trill pizzicato tie bowed hold cresc dim ppp pp p mp mf f ff fff") {
 		known[w] = true
 	}
+	if message, help := syntax.Missing(text); message != "" {
+		pl.fail(name.Span, "E105", message, help)
+		return
+	}
 	help := "Check the spelling."
 	if note := syntax.NoteFor(text); note != "" && !pl.inst.Unpitched() {
 		help = "Did you mean " + note + "?"
@@ -1876,8 +1880,12 @@ func (b *builder) sayMeter(d *diag.Diagnostic, i int) *diag.Diagnostic {
 }
 
 func suggestRest(r timing.Rat) string {
-	if n := lengthName(r); n != "" {
-		return ", such as rest " + n
+	n := lengthName(r)
+	switch {
+	case n == "":
+		return ""
+	case strings.HasSuffix(n, "."):
+		return ", such as rest " + n + " (with the dot)" // the one at the end of the sentence is another
 	}
-	return ""
+	return ", such as rest " + n
 }

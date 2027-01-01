@@ -50,11 +50,18 @@ help: Remove 1 beat.
 | E103 | This text has no closing quote. | Write "Di-es". |
 | E104 | Musica does not use the sign \|. | Give each measure its own { }. |
 | E105 | Musica does not know the word "mesure". | Did you mean measure? |
+| E105 | Musica has no sfz yet. | Write accent after the note: C4 quarter accent |
+| E105 | Musica has no grace notes yet. | Leave it out for now. |
+| E105 | In Musica, a chord that is played note after note is called strum. | Write strum after the chord: chord C4 E4 G4 half strum |
 | E106 | There is no note H. | Notes are A to G. The German H is B, and the German B is Bb. |
 | E107 | Musica does not know the length "quater". | Did you mean quarter? |
+| E107 | Musica does not know the length "sixtyfourth". | The shortest word is thirtysecond. In 4/4, write each 0.0625 |
 | E108 | C12 is too high to exist. | The number after a note is the octave, 0 to 9. For a length, leave a space: C4 2. |
 | E109 | tempo needs a number. | Write tempo 90 |
+| E109 | A meter has no groups in Musica yet. | Write meter 5/8 |
 | E110 | "tempo" does not belong in a line of notes. | Put it on its own line, outside the measure. |
+| E110 | "staccato" comes after its note. | Write C4 staccato |
+| E110 | "up" changes a pattern, or notes that have a name. | At the top of the file, write notes tune = C4 quarter D4 quarter. Here, write tune up octave |
 
 ## Names
 
@@ -114,6 +121,7 @@ help: Remove 1 beat.
 |---|---|---|
 | E301 | Measure 1 has 5 beats for the piano, but 4/4 has 4. | Remove 1 beat, or move the last note to measure 2. |
 | E302 | Measure 1 has 3 beats for the piano, but 4/4 has 4. | Add 1 beat, such as rest quarter. |
+| E302 | Measure 1 has 1 beat for the piano, but 4/4 has 4. | Add 3 beats, such as rest half. (with the dot). |
 | E303 | 3 notes cannot share 4 beats evenly. | Add a note, write the lengths, or write { C4 D4 E4 } whole for a triplet. |
 | E304 | D4 has no length, and measure 1 is already full. | Shorten C4, or move D4 to measure 2. |
 | E305 | Measure 1 comes after measure 2. | Put the measures in order. |
@@ -123,6 +131,7 @@ help: Remove 1 beat.
 | E309 | "each" has no notes before it. | Write the notes first: C4 D4 E4 F4 each quarter |
 | E310 | This tie leads to a different note. | A tie joins two notes of the same pitch. For a smooth change, write legato. |
 | E311 | The length quarter has no note before it. | Write the note first: C4 quarter |
+| E311 | The length quarter comes before staccato. | Write C4 quarter staccato |
 | E312 | There is no measure 5. | The last one is measure 1. |
 | E313 | Only some of these notes have a length. | Write a length for every note in { }, or for none. |
 
@@ -135,6 +144,7 @@ help: Remove 1 beat.
 | E403 | "then" has nothing before it. | Remove "then". |
 | E404 | Who plays this? | Add instrument Piano to the composition, or start the line with a short name. |
 | E405 | tempo is for everyone, so it cannot be inside a part. | Move it out of part vi. |
+| E405 | meter is for everyone, so it cannot be inside a part. | Move it out of part vi. For notes that do not fit the bar lines, write them in the part without measure { }. |
 | E406 | Loudness for the whole measure must come before the notes. | Move ff to the first line, or write it before a note: vi. ff D5 |
 | E407 | The violin plays nothing in measure 1, so there is nothing to copy. | Check the measure number. |
 | E408 | The piano is still playing Long from measure 1. | Long lasts 2 measures. Start this in measure 3. |

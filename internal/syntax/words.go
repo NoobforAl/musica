@@ -91,6 +91,37 @@ var saidAs = map[string]string{
 	"loop": "repeat", "verse": "section", "chorus": "section", "bpm": "tempo", "signature": "meter",
 }
 
+// notYet has signs of music that Musica does not know yet, and what to do instead. The spelling is
+// right, so it would be wrong to ask for another one.
+var notYet = map[string][2]string{
+	"grace": {"grace notes", ""}, "acciaccatura": {"grace notes", ""}, "appoggiatura": {"grace notes", ""},
+	"sfz": {"sfz", "Write accent after the note: C4 quarter accent"}, "sf": {"sf", "Write accent after the note: C4 quarter accent"},
+	"rfz": {"rfz", "Write accent after the note: C4 quarter accent"}, "marcato": {"marcato", "Write accent after the note: C4 quarter accent"},
+	"fp": {"fp", "For a loud note and then soft ones, write p C4 half with f  D4 half"}, "staccatissimo": {"staccatissimo", "Write staccato after the note: C4 quarter staccato"},
+	"glissando": {"glissando", ""}, "gliss": {"glissando", ""}, "portamento": {"portamento", ""},
+	"pedal": {"pedal", "Write longer notes, or legato."}, "ped": {"pedal", "Write longer notes, or legato."},
+	"harmonic": {"harmonics", ""}, "harmonics": {"harmonics", ""}, "flageolet": {"harmonics", ""},
+	"mordent": {"mordents", "Write the small notes: { C4 D4 C4 } eighth"}, "turn": {"turns", "Write the small notes: { D4 C4 B3 C4 } quarter"},
+}
+
+// Missing tells about a word that is right in music, but not in Musica: it has another word for
+// it, or none yet. The message is "" for all other words.
+func Missing(word string) (message, help string) {
+	word = strings.ToLower(word)
+	switch word {
+	case "arpeggio", "arpeggiate", "arpeggiated", "rolled":
+		return "In Musica, a chord that is played note after note is called strum.", "Write strum after the chord: chord C4 E4 G4 half strum"
+	}
+	x, ok := notYet[word]
+	if !ok {
+		return "", ""
+	}
+	if x[1] == "" {
+		x[1] = "Leave it out for now."
+	}
+	return "Musica has no " + x[0] + " yet.", x[1]
+}
+
 // Closest returns the candidate that means the same as an unknown word or is most like it, or "".
 func Closest(word string, candidates map[string]bool) string {
 	if same := saidAs[strings.ToLower(word)]; candidates[same] {

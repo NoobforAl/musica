@@ -171,6 +171,11 @@ func (p *parser) missing(after Token, what, example string) {
 }
 
 func (p *parser) unknownWord(t Token, known ...map[string]bool) {
+	if message, help := Missing(t.Text); message != "" {
+		p.fail(t.Span, "E105", message, help)
+		p.skipLine()
+		return
+	}
 	all := map[string]bool{}
 	for _, m := range known {
 		for w := range m {
@@ -908,6 +913,9 @@ func (p *parser) setting() Stmt {
 		"players": "the name of an ensemble", "language": "the name of a language", "feel": "natural or swing", "by": "a text",
 		"meter": "two numbers", "key": "a note and major or minor", "pickup": "a length",
 	}[t.Text]
+	if t.Text == "meter" && p.grouped(s, t) {
+		return s
+	}
 	for range fits {
 		s.Values = append(s.Values, p.next())
 	}
@@ -921,6 +929,33 @@ func (p *parser) setting() Stmt {
 	}
 	s.Span = t.Span.To(v[len(v)-1].Span)
 	return s
+}
+
+// grouped reads a meter such as 2+3/8. Musica does not know groups yet, so it reports that and
+// goes on with 5/8, which is as long.
+func (p *parser) grouped(s *Setting, t Token) bool {
+	n, sum := 0, 0
+	for ; p.peek(n).Kind == Number; n += 2 {
+		k, err := strconv.Atoi(p.peek(n).Text)
+		if err != nil || k < 1 || k > 64 || sum > 64 {
+			return false
+		}
+		if sum += k; !p.peek(n + 1).Is("+") {
+			break
+		}
+	}
+	unit := p.peek(n + 2)
+	if n == 0 || !p.peek(n+1).Is("/") || unit.Kind != Number {
+		return false
+	}
+	first, slash := p.tok(), p.peek(n+1)
+	all := first.Span.To(unit.Span)
+	right := fmt.Sprintf("%d/%s", sum, unit.Text)
+	p.fail(all, "E109", "A meter has no groups in Musica yet.", "Write meter "+right).Correct("Write "+right, all, right)
+	first.Text = strconv.Itoa(sum)
+	s.Values, s.Span = []Token{first, slash, unit}, t.Span.To(unit.Span)
+	p.i += n + 3
+	return true
 }
 
 // tempo reads tempo 90, tempo half = 90 and tempo 90 to 60. A number can be the name of one.
@@ -1156,7 +1191,9 @@ func (p *parser) item() (it Item, ok bool) {
 		if p.short[t.Text] {
 			return it, false // the short name was reported
 		}
-		p.fail(t.Span, "E311", fmt.Sprintf("The length %s has no note before it.", t.Text), "Write the note first: C4 "+t.Text)
+		if !p.afterMark(t) {
+			p.fail(t.Span, "E311", fmt.Sprintf("The length %s has no note before it.", t.Text), "Write the note first: C4 "+t.Text)
+		}
 		return it, false
 	case t.Kind == Bad:
 		return it, false
@@ -1288,6 +1325,20 @@ func (p *parser) item() (it Item, ok bool) {
 			p.i++
 			it.Text = &Name{s.Text, s.Span}
 		}
+	case markWords[t.Text]:
+		note := "C4"
+		if n := p.tok(); n.Kind == Word && p.isPitch(n) {
+			note = n.Text
+		}
+		p.fail(t.Span, "E110", fmt.Sprintf("%q comes after its note.", t.Text), fmt.Sprintf("Write %s %s", note, t.Text))
+		return it, false
+	case changeWords[t.Text]:
+		how := map[string]string{"up": "up octave", "down": "down octave", "mirrored": "mirrored C4", "stretched": "stretched 2"}[t.Text]
+		if how == "" {
+			how = t.Text
+		}
+		p.fail(t.Span, "E110", fmt.Sprintf("%q changes a pattern, or notes that have a name.", t.Text), "At the top of the file, write notes tune = C4 quarter D4 quarter. Here, write tune "+how)
+		return it, false
 	case Taken(t.Text) != "":
 		p.fail(t.Span, "E110", fmt.Sprintf("%q does not belong in a line of notes.", t.Text), "Put it on its own line, outside the measure.")
 		return it, false
@@ -1335,6 +1386,30 @@ func (p *parser) item() (it Item, ok bool) {
 		it.Times = n
 	}
 	return it, true
+}
+
+// afterMark reports a length that stands after a mark, such as C4 staccato quarter.
+func (p *parser) afterMark(length Token) bool {
+	last := p.i - 2 // the word before the length
+	first := last
+	for first >= 0 && markWords[p.toks[first].Text] {
+		first--
+	}
+	if first < 0 || first == last {
+		return false
+	}
+	note := p.toks[first]
+	if note.Kind != Word || !p.isPitch(note) {
+		return false
+	}
+	var marks []string
+	for _, m := range p.toks[first+1 : last+1] {
+		marks = append(marks, m.Text)
+	}
+	right := length.Text + " " + strings.Join(marks, " ")
+	p.fail(length.Span, "E311", fmt.Sprintf("The length %s comes before %s.", length.Text, marks[0]), fmt.Sprintf("Write %s %s", note.Text, right)).
+		Correct("Put the length first", p.toks[first+1].Span.To(length.Span), right)
+	return true
 }
 
 // numberLength reports a length written as on paper or as spoken: 1/4 or 8th.

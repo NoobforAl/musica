@@ -31,6 +31,7 @@ type builder struct {
 	measureKeys     []theory.Key
 	pickup          timing.Rat
 	short           []short
+	otherMeter      bool // a part has a wrong meter, so its measures have other lengths
 	// From "at measure 9 meter 3/4", by measure number.
 	laterMeter map[int]timing.Meter
 	laterKey   map[int]theory.Key
@@ -111,6 +112,9 @@ const maxNotes = 1_000_000
 const maxLoud = 1_000_000
 
 func (b *builder) fail(at source.Span, code, message, help string) *diag.Diagnostic {
+	if b.otherMeter && slices.Contains([]string{"E301", "E302", "E303", "E304", "E306"}, code) {
+		return &diag.Diagnostic{File: b.s.file} // one mistake is enough
+	}
 	return b.s.fail(b.compiler, at, code, message, help)
 }
 
@@ -468,6 +472,7 @@ func (b *builder) part(x *syntax.Part, start int) int {
 	r := &partReader{b: b, p: p, name: x.Name.Text}
 	end := r.walk(x.Body, start, 0)
 	end = r.flush(end)
+	b.otherMeter = false
 	for i := first; i < len(b.loud); i++ {
 		if l := &b.loud[i]; l.to < 0 && l.narrow == 2 {
 			l.to = end
@@ -511,7 +516,12 @@ func (r *partReader) walk(body []syntax.Stmt, pos, shift int) int {
 				b.fail(s.Span, "E405", s.Word+" cannot be inside a part.", fmt.Sprintf("Write it outside of part %s: at measure %d %s. %s", r.name, b.number(pos), r.name, examples[s.Word][1]))
 				continue
 			}
-			b.fail(s.Span, "E405", s.Word+" is for everyone, so it cannot be inside a part.", "Move it out of part "+r.name+".")
+			help := "Move it out of part " + r.name + "."
+			if s.Word == "meter" {
+				help += " For notes that do not fit the bar lines, write them in the part without measure { }."
+			}
+			b.fail(s.Span, "E405", s.Word+" is for everyone, so it cannot be inside a part.", help)
+			b.otherMeter = b.otherMeter || s.Word == "meter" // the notes were written for it
 		case *syntax.At:
 			b.fail(s.Span, "E405", "at measure is for everyone, so it cannot be inside a part.", "Move it out of part "+r.name+".")
 		case *syntax.Loud:

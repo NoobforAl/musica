@@ -496,3 +496,25 @@ func TestShortLastMeasure(t *testing.T) {
 		t.Errorf("%s\n%s", m.Pieces[0].End(), show(l))
 	}
 }
+
+// The notes of a part with a meter of its own were written for that meter: one mistake is enough.
+func TestOneMistakeForAMeter(t *testing.T) {
+	for body, want := range map[string]string{
+		"part vi {\nmeter 3/4\nmeasure 1 { C4 half. }\nmeasure 2 { D4 half. }\n}":            "E405",
+		"part vi {\nmeter 3/4\nC4 half. D4 half.\n}":                                         "E405",
+		"part vi {\nmeter 3/4\nmeasure 1 { C4 half. }\n}\nmeasure 1 { ce. C3 half. }":        "E405 E302",
+		"part vi {\nmeter 3/4\nmeasure 1 { C4 half. }\n}\npart ce { measure 1 { C3 half } }": "E405 E302",
+		"meter 2+3+2/8\nmeasure 1 { vi. C4 x7 each eighth }":                                 "E109",
+		"meter 2+3\nmeasure 1 { vi. C4 whole }":                                              "E109",
+		"meter 99999999999999999999+1/8\nmeasure 1 { vi. C4 whole }":                         "E109",
+	} {
+		_, l := compile("test.muse", "use Violin as vi\nuse Cello as ce\ncomposition T {\n"+body+"\n}\n")
+		var got []string
+		for _, d := range l.Sorted() {
+			got = append(got, d.Code)
+		}
+		if s := strings.Join(got, " "); s != want {
+			t.Errorf("%s: %q, want %q\n%s", body, s, want, show(l))
+		}
+	}
+}
