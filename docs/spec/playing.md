@@ -181,6 +181,7 @@ A model can also judge both files: [Audiobox Aesthetics](https://huggingface.co/
 - Held notes last as long as you write: Musica repeats the steady part of the recording. Instruments that fade by themselves, such as a piano or a guitar, still fade.
 - The banjo has recordings up to A#4. Its higher notes are made from them.
 - The piano also has a large version with 16 strengths of touch in place of 5: `musica sounds get Piano --large`. Musica uses it as soon as all of it is there.
+- When a key of the piano goes up, you hear the strings ring on for a moment, and a small noise of the key. Who downloaded the piano before 2027 keeps the old sound until `musica sounds get Piano` (20 MB).
 
 | Command | What it does |
 |---|---|

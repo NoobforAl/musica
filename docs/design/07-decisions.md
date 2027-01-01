@@ -141,6 +141,7 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2027-01-01 | A pattern may be called M or V1 if the file has it. From another file, write `M()` | `main` accepted such names already |
 | 2027-01-01 | After a pickup, the last measure may lack what the pickup has, if all who play there end together | Every printed score does this |
 | 2027-01-01 | A `cresc` without an end sounds as before, but gets a note, I104 | It may be wanted, and is more often forgotten |
+| 2027-01-01 | The piano has the sounds of its keys and strings when a key goes up, as loud as in the original. Who has an older download keeps the old sound, and is told how to get the new ones | The owner listened and agreed. Nobody must download anything |
 
 ## Decisions the project owner must make
 

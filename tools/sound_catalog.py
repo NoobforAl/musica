@@ -37,7 +37,7 @@ SOURCES = {
     "salamander": ("sfzinstruments/SalamanderGrandPiano", "3382bf9496bba2486f5ab0de55a264d1dfc38404", {
         "name": "Salamander Grand Piano V3", "author": "Alexander Holm",
         "licence": "CC BY 3.0", "page": "https://github.com/sfzinstruments/SalamanderGrandPiano",
-        "changes": "5 of the 16 loudness layers (all of them in the large one), a simpler SFZ file, and no pedal or key noises"}),
+        "changes": "5 of the 16 loudness layers (all of them in the large one), no pedal noises, and a simpler SFZ file, derived from the one by kinwie on that page"}),
     "guitar": ("freepats/spanish-classical-guitar", "6f4eb1b092acc88f5448cea1a0001bd07b971af8", {
         "name": "Spanish Classical Guitar", "author": "Roberto, for the FreePats project",
         "licence": "CC0 1.0", "page": "https://github.com/freepats/spanish-classical-guitar"}),
@@ -299,7 +299,8 @@ def names(source):
 def piano(layers):
     """A plain SFZ file for the Salamander piano, made from its own lists."""
     keys = re.findall(r"lokey=(\d+) hikey=(\d+) pitch_keycenter=(\d+) sample=(\S+?)\$VEL", get("salamander", "Data/region.txt").decode())
-    out = ["// Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0. Shortened for Muse.",
+    out = ["// Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0. Changed for Musica.",
+           "// Made from the SFZ file by kinwie: https://github.com/sfzinstruments/SalamanderGrandPiano",
            "<global> ampeg_attack=0.001 amp_veltrack=73"]
     for layer, low, high in layers:
         silence = re.findall(r"\$OFF\d+ (\d+)", get("salamander", f"Data/vel_{layer:02}.txt").decode())
@@ -309,7 +310,24 @@ def piano(layers):
             release = 0.4 if int(center) < 90 else 4
             out.append(f"<region> sample=Samples/{name}v{layer}.flac lokey={lokey} hikey={hikey} "
                        f"pitch_keycenter={center} offset={skip} ampeg_release={release}")
-    return "\n".join(out) + "\n"
+    return "\n".join(out + released("str_res") + released("hammer")) + "\n"
+
+
+def released(name):
+    """What is heard when a key of the piano goes up: the strings ring on a little, and the key
+    makes a small noise. Loudness and keys are those of the original. A note that was held long
+    has faded, so this is softer then (rt_decay, dB for each second)."""
+    text = re.sub(r"//.*", "", get("salamander", f"Data/{name}.txt").decode()).replace("$EXT", "flac")
+    top = re.search(r"^group=\d+", text, re.M)[0]
+    out = [f"<global> trigger=release note_polyphony=1 off_time=0.5 {top}"]
+    for line in re.sub(r"(<group>)\s*", r"\1 ", text).splitlines():
+        if line.startswith("<group>"):
+            out.append(line)
+        elif line.startswith("<region>"):
+            out.append(line.replace("sample=", "sample=Samples/"))
+        elif out[-1].startswith("<group>") and line.strip():
+            out[-1] += " " + line.strip()
+    return [" ".join(re.sub(r"\b(group|region)_label=\S+", "", line).split()) for line in out]
 
 
 def load(source, path):

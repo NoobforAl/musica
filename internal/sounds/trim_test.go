@@ -3,6 +3,7 @@ package sounds
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"musicalang/internal/plan"
@@ -81,5 +82,69 @@ func TestNeeds(t *testing.T) {
 	p, names = use()
 	if len(names) != 0 || p.Texts[p.Tracks[0].SFZ] != "<region>\nsample=high.wav\nlokey=60\nlovel=61\n" {
 		t.Error(names, p.Texts)
+	}
+}
+
+// Who has a piano from before keeps it, without what is heard when a key goes up, and learns how
+// to get that. The large one stays the large one.
+func TestReleasedLater(t *testing.T) {
+	folder := t.TempDir()
+	version := func(name, held string) Instrument {
+		return Instrument{Source: "s", SFZ: name, Gain: 1, Files: []File{
+			{Path: name, Text: "<global>\n<region> sample=" + held + "\n<global> trigger=release\n<region> sample=up.wav"}, {Path: held, Size: 1}, {Path: "up.wav", Size: 1},
+		}}
+	}
+	piano, large := version("small.sfz", "a.wav"), version("large.sfz", "b.wav")
+	piano.Large = &large
+	c := &Catalog{Instruments: map[string]Instrument{"Piano": piano}}
+	if err := os.MkdirAll(filepath.Join(folder, "s"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, c2 := range []struct {
+		there           string // now too
+		held            string
+		up              bool
+		missing, warned int
+	}{
+		{"", "", false, 2, 0}, // everything that a new person needs
+		{"a.wav", "a.wav", false, 0, 1},
+		{"b.wav", "b.wav", false, 0, 1},
+		{"up.wav", "b.wav", true, 0, 0},
+	} {
+		if c2.there != "" {
+			if err := os.WriteFile(filepath.Join(folder, "s", c2.there), []byte("x"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		p := &plan.Plan{Tracks: []plan.Track{{Instrument: "Piano"}}, Notes: []plan.Note{{Key: 72, Velocity: 90, Length: timing.PerSecond}}}
+		missing := c.Use(p, folder)["Piano"]
+		text := p.Texts[p.Tracks[0].SFZ]
+		if len(missing) != c2.missing || len(p.Warnings) != c2.warned || !strings.Contains(text, c2.held) || strings.Contains(text, "up.wav") != c2.up {
+			t.Errorf("with %q: missing %v, warnings %q, plays %q", c2.there, missing, p.Warnings, text)
+		}
+	}
+}
+
+// Each key of both pianos has a sound for when it goes up, soft or loud.
+func TestPianoKeysGoUp(t *testing.T) {
+	piano := Load().Instruments["Piano"]
+	for _, i := range []Instrument{piano, *piano.Large} {
+		text, err := plain(i.Files[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		up, _ := cut(text, func(find finder) bool { return !struck(find) })
+		for key := 21; key <= 108; key++ {
+			for _, velocity := range []int{1, 44, 45, 127} {
+				one, ok := cut(up, func(find finder) bool { return plays(find, map[stroke]bool{{key, velocity}: true}, false) })
+				want := 3 // the key, and two of its strings
+				if key > 88 {
+					want = 1 // these strings have no dampers
+				}
+				if n := len(i.recordings(one)); !ok || n != want {
+					t.Errorf("key %d, strength %d: %d sounds, want %d", key, velocity, n, want)
+				}
+			}
+		}
 	}
 }

@@ -102,6 +102,10 @@ func (d *loader) credits() {
 		if s.Changes != "" {
 			fmt.Fprintf(d.stdout, "  Changed for Musica: %s\n", s.Changes)
 		}
+		// These ask that a credit leads to them too.
+		if version, by := strings.CutPrefix(s.Licence, "CC BY "); by {
+			fmt.Fprintf(d.stdout, "  The licence: https://creativecommons.org/licenses/by/%s/\n", version)
+		}
 	}
 }
 

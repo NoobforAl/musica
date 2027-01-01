@@ -104,11 +104,11 @@ func (c *Catalog) Lacks(folder, name string, large bool) []File {
 	return i.missing(folder, i.All(large))
 }
 
-// largest gives the instruments their large version if all of it is on this computer.
+// largest gives the instruments their large version if it is on this computer.
 func (c *Catalog) largest(folder string) *Catalog {
 	out := &Catalog{Sources: c.Sources, Instruments: maps.Clone(c.Instruments)}
 	for name, i := range c.Instruments {
-		if i.Large != nil && len(i.Large.missing(folder, i.Large.Files)) == 0 {
+		if i.Large != nil && i.Large.ready(folder) {
 			out.Instruments[name] = *i.Large
 		}
 	}

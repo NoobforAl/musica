@@ -68,7 +68,7 @@ func TestListening(t *testing.T) {
 		{false, "play two.muse x.wav --piece One", 2, "needs a .muse file"},
 		{false, "play bad.muse", 1, "error"},
 		{false, "sounds", 0, "To download"},
-		{false, "sounds credits", 0, ""},
+		{false, "sounds credits", 0, "derived from the one by kinwie on that page\n  The licence: https://creativecommons.org/licenses/by/3.0/"},
 		{false, "sounds", 0, "musica sounds get Piano --large"},
 		{false, "sounds update", 0, "no recordings on this computer yet"},
 		{false, "sounds get Violin --large", 2, "large version"},

@@ -227,7 +227,7 @@ Each string rings until it is plucked again or the chord changes. The printed le
 | [FreePats Spanish guitar](https://github.com/freepats/spanish-classical-guitar), [electric guitar](https://github.com/freepats/electric-guitar-FSBS-clean), [electric bass](https://github.com/freepats/electric-bass-YR), [ukulele](https://github.com/freepats/ukulele1), [accordion](https://github.com/freepats/button-accordion-HN) | CC0 |
 | [Karoryfer guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars), [Karoryfer basses](https://github.com/sfzinstruments/karoryfer.black-and-blue-basses), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) | CC0 |
 | [jlearman SteelDrum](https://github.com/sfzinstruments/jlearman.SteelDrum) | Unlicense |
-| [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) | CC BY 3.0: credit required |
+| [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) V3 by Alexander Holm, with values from the SFZ file by kinwie. Changed for Musica | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): credit required |
 | [epic-choir](https://github.com/thepok/epic-choir), made from [VocalSet](https://doi.org/10.5281/zenodo.1442513) | CC BY 4.0: credit required |
 | [MTG SoloSax](https://github.com/sfzinstruments/MTG.SoloSax) | CC BY 4.0: credit required |
 

@@ -47,11 +47,17 @@ func (c *Catalog) trim(p *plan.Plan, folder string, texts map[string]brought) ma
 			panic(err) // a test reads them all
 		}
 		all := trim(text, used[place], false)
-		p.Texts[place] = all
 		inst := c.Instruments[b.name]
 		if len(inst.missing(folder, inst.recordings(all))) > 0 {
-			short[b.name] = true
+			// What is heard when a key goes up came later. Who has the rest keeps that.
+			if less, kept := cut(all, struck); kept && len(inst.missing(folder, inst.recordings(less))) == 0 {
+				all = less
+				p.Warnings = append(p.Warnings, fmt.Sprintf("New sounds for %s are missing: what is heard when a key goes up. To get them, run: musica sounds get %s", b.name, b.name))
+			} else {
+				short[b.name] = true
+			}
 		}
+		p.Texts[place] = all
 		if needed[b.name] == nil {
 			needed[b.name] = map[string]bool{}
 		}
@@ -126,18 +132,49 @@ func silent(text string, strokes map[stroke]bool) (out []string) {
 // trim takes a text of ReadSFZ, in which each header and each setting has its own line. It
 // returns the whole text if nothing would be left. With anyKey, only the loudness counts.
 func trim(text string, strokes map[stroke]bool, anyKey bool) string {
-	if short, kept := cut(text, strokes, anyKey); kept {
+	if short, kept := cut(text, func(find finder) bool { return plays(find, strokes, anyKey) }); kept {
 		return short
 	}
 	return text
 }
 
 func reaches(text string, s stroke) bool {
-	_, kept := cut(text, map[stroke]bool{s: true}, false)
+	_, kept := cut(text, func(find finder) bool { return plays(find, map[stroke]bool{s: true}, false) })
 	return kept
 }
 
-func cut(text string, strokes map[stroke]bool, anyKey bool) (string, bool) {
+// finder gives the value of the first of these settings that a region has, or "".
+type finder func(names ...string) string
+
+// struck reports whether a region is heard when a key goes down, and not when it goes up.
+func struck(find finder) bool { return !strings.HasPrefix(find("trigger"), "release") }
+
+// ready reports whether an instrument can be played, perhaps without what is heard when a key
+// goes up: those recordings came later.
+func (i Instrument) ready(folder string) bool {
+	missing := i.missing(folder, i.Files)
+	if len(missing) == 0 {
+		return true
+	}
+	later := map[string]bool{}
+	for _, f := range i.Files {
+		if f.Text == "" {
+			continue
+		}
+		text, err := plain(f)
+		if err != nil {
+			return false
+		}
+		text, _ = cut(text, func(find finder) bool { return !struck(find) })
+		for _, r := range i.recordings(text) {
+			later[r.Path] = true
+		}
+	}
+	return !slices.ContainsFunc(missing, func(f File) bool { return !later[f.Path] })
+}
+
+// cut keeps only some of the regions. It reports whether any is left.
+func cut(text string, keep func(finder) bool) (string, bool) {
 	type block struct {
 		name string
 		body strings.Builder
@@ -180,7 +217,7 @@ func cut(text string, strokes map[stroke]bool, anyKey bool) (string, bool) {
 				}
 				return ""
 			}
-			if !plays(find, strokes, anyKey) {
+			if !keep(find) {
 				return
 			}
 			kept = true
@@ -205,7 +242,7 @@ func cut(text string, strokes map[stroke]bool, anyKey bool) (string, bool) {
 }
 
 // plays reports whether a note reaches a region. In doubt, it does.
-func plays(find func(...string) string, strokes map[stroke]bool, anyKey bool) bool {
+func plays(find finder, strokes map[stroke]bool, anyKey bool) bool {
 	number := func(normal int, names ...string) (int, bool) {
 		v := find(names...)
 		if v == "" {
