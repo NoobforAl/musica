@@ -27,6 +27,12 @@ const icons = {
 	curve: icon('<path d="M2 13.5h12M2.5 10.5l3-3 2.5 1.5 3-5 2.5 3"/>'),
 	close: icon('<path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/>'),
 	open: icon('<path d="m4.5 6.5 3.5 3.5 3.5-3.5"/>'),
+	up: icon('<path d="M8 13V3.5M4.5 7 8 3.5 11.5 7"/>'),
+	down: icon('<path d="M8 3v9.5M4.5 9 8 12.5 11.5 9"/>'),
+	octaveUp: icon('<path d="M4.5 8 8 4.5 11.5 8M4.5 12 8 8.5l3.5 3.5"/>'),
+	octaveDown: icon('<path d="M4.5 4 8 7.5 11.5 4M4.5 8 8 11.5 11.5 8"/>'),
+	longer: icon('<path d="M2 5v6M14 5v6M4 8h8M9.5 5.5 12 8l-2.5 2.5M6.5 5.5 4 8l2.5 2.5"/>'),
+	shorter: icon('<path d="M8 4v8M1.5 8H6M3.8 5.5 6 8l-2.2 2.5M14.5 8H10M12.2 5.5 10 8l2.2 2.5"/>'),
 	notes: icon(
 		'<path d="M6 11.5V4l7-1.5V10"/><circle class="solid" cx="4.5" cy="11.5" r="1.6"/><circle class="solid" cx="11.5" cy="10" r="1.6"/>'
 	),
@@ -43,6 +49,8 @@ export interface PageOptions {
 
 export function page({ styles, script, source, nonce }: PageOptions): string {
 	const allowed = `default-src 'none'; style-src ${source}; script-src 'nonce-${nonce}'; img-src blob:`;
+	const change = (action: string, picture: string, title: string, needs: string) =>
+		`<button data-change="${action}" data-needs="${needs}" title="${title}" aria-label="${title}">${picture}</button>`;
 	const layout = (name: string, picture: string, text: string, title: string) =>
 		`<button data-layout="${name}" title="${title}" aria-pressed="false">${picture}<span>${text}</span></button>`;
 	return `<!DOCTYPE html>
@@ -96,6 +104,35 @@ ${layout('paper', icons.paper, 'Paper', 'Only the paper')}
 <p id="note" role="status" hidden></p>
 <section id="empty" hidden>${icons.notes}<p></p><button id="again" class="main">Try Again</button></section>
 <main id="picture"></main>
+<div id="change" role="toolbar" aria-label="Change this note" hidden>
+<div class="top">
+<b></b>
+<span class="space"></span>
+<button id="unchoose" class="plain" title="Close (Escape)" aria-label="Close">${icons.close}</button>
+</div>
+<div class="tools">
+<span class="group">
+${change('up', icons.up, 'One step higher in the key', 'pitch')}
+${change('down', icons.down, 'One step lower in the key', 'pitch')}
+${change('octaveUp', icons.octaveUp, 'One octave higher', 'pitch')}
+${change('octaveDown', icons.octaveDown, 'One octave lower', 'pitch')}
+${change('halfUp', '♯', 'Half a step higher', 'pitch')}
+${change('halfDown', '♭', 'Half a step lower', 'pitch')}
+</span>
+<span class="group">
+${change('shorter', icons.shorter, 'Shorter', '')}
+${change('longer', icons.longer, 'Longer', '')}
+</span>
+<span class="group">
+${change('softer', icons.smaller, 'Softer', 'loud')}
+<span id="loud" title="Loudness of this note"></span>
+${change('louder', icons.larger, 'Louder', 'loud')}
+</span>
+${change('rest', 'Rest', 'Make it a rest', 'rest')}
+</div>
+<div id="marks" role="group" aria-label="Marks"></div>
+<p class="why"></p>
+</div>
 <section id="hands" aria-label="How it is played" hidden>
 <div id="instrument"></div>
 <div class="steps">

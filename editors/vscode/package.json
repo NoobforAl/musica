@@ -96,6 +96,41 @@
 				"icon": "$(cloud-upload)"
 			},
 			{
+				"command": "musica.changeNotes",
+				"title": "Change Notes",
+				"category": "Musica"
+			},
+			{
+				"command": "musica.note.stepUp",
+				"title": "Notes One Step Higher",
+				"category": "Musica"
+			},
+			{
+				"command": "musica.note.stepDown",
+				"title": "Notes One Step Lower",
+				"category": "Musica"
+			},
+			{
+				"command": "musica.note.octaveUp",
+				"title": "Notes One Octave Higher",
+				"category": "Musica"
+			},
+			{
+				"command": "musica.note.octaveDown",
+				"title": "Notes One Octave Lower",
+				"category": "Musica"
+			},
+			{
+				"command": "musica.note.longer",
+				"title": "Make Notes Longer",
+				"category": "Musica"
+			},
+			{
+				"command": "musica.note.shorter",
+				"title": "Make Notes Shorter",
+				"category": "Musica"
+			},
+			{
 				"command": "musica.nextMeasure",
 				"title": "Add the Next Measure",
 				"category": "Musica"
@@ -239,6 +274,34 @@
 			],
 			"commandPalette": [
 				{
+					"command": "musica.changeNotes",
+					"when": "editorLangId == musica"
+				},
+				{
+					"command": "musica.note.stepUp",
+					"when": "editorLangId == musica"
+				},
+				{
+					"command": "musica.note.stepDown",
+					"when": "editorLangId == musica"
+				},
+				{
+					"command": "musica.note.octaveUp",
+					"when": "editorLangId == musica"
+				},
+				{
+					"command": "musica.note.octaveDown",
+					"when": "editorLangId == musica"
+				},
+				{
+					"command": "musica.note.longer",
+					"when": "editorLangId == musica"
+				},
+				{
+					"command": "musica.note.shorter",
+					"when": "editorLangId == musica"
+				},
+				{
 					"command": "musica.nextMeasure",
 					"when": "editorLangId == musica"
 				},
@@ -280,6 +343,11 @@
 				}
 			],
 			"editor/context": [
+				{
+					"command": "musica.changeNotes",
+					"when": "editorLangId == musica",
+					"group": "1_modification@0"
+				},
 				{
 					"command": "musica.playFromCursor",
 					"when": "editorLangId == musica",
@@ -339,6 +407,38 @@
 			}
 		},
 		"keybindings": [
+			{
+				"command": "musica.note.stepUp",
+				"key": "shift+alt+pageup",
+				"when": "editorTextFocus && editorLangId == musica && !editorReadonly"
+			},
+			{
+				"command": "musica.note.stepDown",
+				"key": "shift+alt+pagedown",
+				"when": "editorTextFocus && editorLangId == musica && !editorReadonly"
+			},
+			{
+				"command": "musica.note.octaveUp",
+				"key": "ctrl+alt+pageup",
+				"mac": "cmd+alt+pageup",
+				"when": "editorTextFocus && editorLangId == musica && !editorReadonly"
+			},
+			{
+				"command": "musica.note.octaveDown",
+				"key": "ctrl+alt+pagedown",
+				"mac": "cmd+alt+pagedown",
+				"when": "editorTextFocus && editorLangId == musica && !editorReadonly"
+			},
+			{
+				"command": "musica.note.longer",
+				"key": "alt+.",
+				"when": "editorTextFocus && editorLangId == musica && !editorReadonly"
+			},
+			{
+				"command": "musica.note.shorter",
+				"key": "alt+,",
+				"when": "editorTextFocus && editorLangId == musica && !editorReadonly"
+			},
 			{
 				"command": "musica.nextMeasure",
 				"key": "alt+enter",

@@ -9,6 +9,16 @@ For writing `.muse` files. Musica is a text language for composing music.
 - **Next measure:** press Alt+Enter. Musica adds a measure with the next number and a line for each player. Press Tab to go from line to line.
 - **Beats:** at the end of the line that you are writing, you see how full the measure is: `3 of 4 beats`. The setting `musica.showBeats` turns it off.
 - **Play one part:** a small Play link stands above each composition and each pattern.
+- **Change notes:** put the cursor on a note, or select several. These keys change them, and no other note:
+
+  | Keys | What happens |
+  |---|---|
+  | Shift+Alt+Page Up, Page Down | One step higher or lower in the key |
+  | Ctrl+Alt+Page Up, Page Down | One octave higher or lower |
+  | Alt+. and Alt+, | Longer, shorter |
+
+  **Musica: Change Notes** and the right-click menu have more: half steps, louder and softer, marks such as staccato, and rests.
+- **Change notes on the paper:** click a printed note. A small bar with the same changes appears beside it.
 - **Import:** **Musica: Import** reads sheet music (MusicXML), MIDI and recordings, and writes a new piece. **Musica: New Project** makes a folder ready for you.
 - **Suggestions** appear while you type, or press Ctrl+Space. They also have instruments and patterns from your other files and packages, and players you do not have yet. Choose one, and Musica adds the `use` line for you.
 - **Rename** a player or a pattern everywhere with F2. Go to where it is made with F12.

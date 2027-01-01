@@ -324,6 +324,88 @@
 	color: var(--link);
 }
 
+/* ---- The bar beside a note that was clicked ---- */
+
+#change {
+	position: absolute;
+	z-index: 1;
+	width: min(404px, calc(100vw - 20px));
+	padding: 6px 8px 8px;
+	border: 1px solid var(--vscode-widget-border, var(--line));
+	border-radius: var(--round);
+	background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+	box-shadow: 0 3px 12px var(--vscode-widget-shadow, rgb(0 0 0 / 22%));
+}
+
+#change .top,
+#change .tools,
+#marks {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+}
+
+#change .top {
+	flex-wrap: nowrap;
+}
+
+#change b {
+	overflow: hidden;
+	font-family: var(--vscode-editor-font-family);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#change .tools {
+	margin: 4px 0 6px;
+}
+
+#change .tools button {
+	min-width: 26px;
+	padding: 0 5px;
+}
+
+#change .tools > button {
+	padding: 0 8px;
+	border-color: var(--line);
+}
+
+#loud {
+	align-self: center;
+	min-width: 24px;
+	font-style: italic;
+	font-weight: 600;
+	text-align: center;
+}
+
+#marks {
+	gap: 4px;
+}
+
+#marks button {
+	height: 22px;
+	padding: 0 7px;
+	border-color: var(--line);
+	border-radius: 11px;
+}
+
+#marks [aria-pressed="true"] {
+	border-color: var(--vscode-inputOption-activeBorder, var(--vscode-focusBorder));
+	color: var(--vscode-inputOption-activeForeground, var(--vscode-foreground));
+	background: var(--vscode-inputOption-activeBackground, var(--vscode-toolbar-activeBackground));
+}
+
+#change .why {
+	margin: 8px 0 0;
+	color: var(--quiet);
+}
+
+.score .note.chosen {
+	fill: currentColor;
+	color: var(--link);
+}
+
 /* ---- How it is played: the instrument at the bottom ---- */
 
 #hands {

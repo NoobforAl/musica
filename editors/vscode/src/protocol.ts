@@ -1,7 +1,7 @@
 // What this extension and `musica lsp` say to each other beyond the standard protocol.
 // Keep it the same as "What the server adds" in docs/spec/editor.md.
 
-import type { Diagnostic, Location, Position } from 'vscode-languageclient';
+import type { Diagnostic, Location, Position, Range, TextEdit } from 'vscode-languageclient';
 import type { Music } from './result/music.ts';
 import type { Part } from './result/part.ts';
 
@@ -19,6 +19,10 @@ export const playRequest = 'musica/play';
 export const beatsRequest = 'musica/beats';
 /** Gives the text of a new measure, as a snippet. */
 export const nextMeasureRequest = 'musica/nextMeasure';
+/** What the notes at a place are, and what can be done with them. */
+export const noteRequest = 'musica/note';
+/** Works out the text for higher, longer, louder notes and so on. */
+export const changeRequest = 'musica/change';
 /** Makes a new piece from sheet music, MIDI or a recording. */
 export const importRequest = 'musica/import';
 export const stopRequest = 'musica/stop';
@@ -211,6 +215,43 @@ export interface PlayParams {
 	piece?: string;
 	/** Or only this pattern. */
 	pattern?: string;
+}
+
+/** Besides these, each mark of a note is an action: it goes on or off. */
+export type NoteAction =
+	| 'up'
+	| 'down'
+	| 'octaveUp'
+	| 'octaveDown'
+	| 'halfUp'
+	| 'halfDown'
+	| 'longer'
+	| 'shorter'
+	| 'louder'
+	| 'softer'
+	| 'rest';
+
+export interface NoteInfo {
+	/** As it is written, or how many notes. */
+	title: string;
+	/** What else changes with it. */
+	hint: string;
+	/** Why it cannot become higher or lower, or empty. */
+	pitch: string;
+	/** Such as mf. Empty for a rest. */
+	loud: string;
+	marks: { mark: string; on: boolean }[];
+	/** It can become a rest. */
+	rest: boolean;
+	range: Range;
+}
+
+export interface Changed {
+	edits: TextEdit[];
+	/** Where the same notes are in the new text, in bytes. */
+	from: number;
+	to: number;
+	range: Range;
 }
 
 export interface Beats {

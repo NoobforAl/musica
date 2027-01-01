@@ -1,6 +1,6 @@
 // Messages between the extension and the page in the result panel.
 
-import type { JudgedPiece, PlayerName, StyleName, Tension } from '../protocol.ts';
+import type { JudgedPiece, NoteInfo, PlayerName, StyleName, Tension } from '../protocol.ts';
 import type { Part } from './part.ts';
 
 export type Severity = 'error' | 'warning';
@@ -49,6 +49,13 @@ export interface DeepView {
 	findings: DeepFinding[];
 }
 
+/** A note that the user clicked on the paper, and what can be done with it. */
+export interface ChosenNote {
+	from: number;
+	measure: number;
+	note: NoteInfo;
+}
+
 export type ToPage =
 	| { type: 'picture'; svg: string; note: string }
 	/** Sheet music, in place of the picture. */
@@ -78,6 +85,8 @@ export type ToPage =
 	| { type: 'view'; view: View }
 	/** The result of a deep check, or none. A new one comes into view. */
 	| { type: 'deep'; deep?: DeepView; fresh: boolean }
+	/** The note that the bar belongs to, or none, and why the last change was not possible. The place is in bytes of the drawn text. */
+	| { type: 'chosen'; chosen?: ChosenNote; why?: string }
 	/** New music is being drawn. */
 	| { type: 'busy'; busy: boolean }
 	/** Paints a picture as a PNG file of this size. */
@@ -118,5 +127,8 @@ export type FromPage =
 	/** A click on a problem. The place is in the text as it is now. */
 	| { type: 'place'; from: number; to: number }
 	/** A click on a printed note. The place is counted in bytes. */
-	| { type: 'note'; from: number; to: number }
+	| { type: 'note'; from: number; to: number; measure: number }
+	/** A button of the bar beside the chosen note. */
+	| { type: 'change'; action: string }
+	| { type: 'unchoose' }
 	| { type: 'painted'; id: number; png?: ArrayBuffer; problem?: string };

@@ -376,6 +376,12 @@ func (s *server) request(m *message, p params) (result any, waits bool, err erro
 	case "musica/nextMeasure":
 		r, err := s.nextMeasure(f, p.Position)
 		return r, false, err
+	case "musica/note":
+		r, err := s.note(f, m.Params)
+		return r, false, err
+	case "musica/change":
+		r, err := s.change(f, m.Params)
+		return r, false, err
 	case "musica/music":
 		c := s.check(f)
 		if !c.Fine() {

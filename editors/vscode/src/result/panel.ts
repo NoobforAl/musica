@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { plain } from '../plain.ts';
-import type { Playback, ScoreResult } from '../protocol.ts';
+import type { NoteInfo, Playback, ScoreResult } from '../protocol.ts';
 import { bytesBefore, placeOf } from './bytes.ts';
 import { type Deep, offsetIn } from './deep.ts';
 import { draw } from './draw.ts';
@@ -24,6 +24,17 @@ export interface Compiler {
 		hand: boolean,
 		player?: string
 	): Promise<ScoreResult | { problem: string }>;
+	/** What a note is, and what can be done with it. */
+	note(document: vscode.TextDocument, at: vscode.Range, measure: number): Promise<NoteInfo>;
+}
+
+/** A note that was clicked on the paper, with its place in the text of now. */
+export interface Chosen {
+	document: vscode.TextDocument;
+	from: number;
+	to: number;
+	measure: number;
+	version: number;
 }
 
 const typingPause = 250; // milliseconds
@@ -65,6 +76,10 @@ export class ResultPanel implements vscode.Disposable {
 	readonly #check = new vscode.EventEmitter<string | undefined>();
 	/** The user wants a deep check in this style, or, without one, no longer sees the result. */
 	readonly onCheck = this.#check.event;
+	readonly #change = new vscode.EventEmitter<string>();
+	/** A button in the bar beside the chosen note. */
+	readonly onChange = this.#change.event;
+	#chosen: Chosen | undefined;
 	/** What the page shows, sent again when the page is loaded again. */
 	#shown: ToPage[] = [];
 
@@ -95,6 +110,12 @@ export class ResultPanel implements vscode.Disposable {
 				if (e.textEditor.document.languageId === 'musica') {
 					this.#cursor(e.textEditor);
 				}
+				const byHand =
+					e.kind === vscode.TextEditorSelectionChangeKind.Mouse ||
+					e.kind === vscode.TextEditorSelectionChangeKind.Keyboard;
+				if (byHand && e.textEditor.document === this.#chosen?.document) {
+					this.unchoose(); // the user goes on in the text
+				}
 			}),
 			vscode.languages.onDidChangeDiagnostics((e) => {
 				if (e.uris.some((u) => u.toString() === this.#document?.uri.toString())) {
@@ -112,6 +133,63 @@ export class ResultPanel implements vscode.Disposable {
 
 	get document(): vscode.TextDocument | undefined {
 		return this.#document;
+	}
+
+	/** The note with the bar beside it, and where it is now. */
+	get chosen(): Chosen | undefined {
+		return this.#chosen;
+	}
+
+	/** The chosen note has a new text. The paper follows at once. */
+	moveChosen(document: vscode.TextDocument, range: [from: number, to: number]): void {
+		if (this.#chosen?.document === document) {
+			const [from, to] = placeOf(document.getText(), ...range);
+			this.#chosen = { ...this.#chosen, from, to, version: document.version };
+			void this.refresh();
+		}
+	}
+
+	/** Says in the bar why a change was not possible. */
+	explain(text: string): void {
+		const shown = this.#shown.find((m) => m.type === 'chosen');
+		if (text && shown?.chosen) {
+			void this.#panel?.webview.postMessage({
+				type: 'chosen',
+				chosen: shown.chosen,
+				why: text,
+			} satisfies ToPage);
+		}
+	}
+
+	unchoose(): void {
+		if (this.#chosen) {
+			this.#chosen = undefined;
+			this.#send({ type: 'chosen' });
+		}
+	}
+
+	/** Shows the bar beside the chosen note, if the paper shows the text of now. */
+	async #showChosen(): Promise<void> {
+		const chosen = this.#chosen;
+		if (!chosen) {
+			return;
+		}
+		const { document, from, to, measure, version } = chosen;
+		if (document !== this.#document || version !== document.version) {
+			this.unchoose(); // someone wrote in the text
+			return;
+		}
+		const text = document.getText();
+		const range = new vscode.Range(document.positionAt(from), document.positionAt(to));
+		try {
+			const note = await this.#compiler.note(document, range, measure);
+			if (chosen === this.#chosen && this.#drawn?.text === text) {
+				const shown = { from: bytesBefore(text, from), measure, note };
+				this.#send({ type: 'chosen', chosen: shown });
+			}
+		} catch {
+			this.unchoose();
+		}
 	}
 
 	get view(): View {
@@ -387,6 +465,7 @@ export class ResultPanel implements vscode.Disposable {
 			player: score.player ?? '',
 			parts: score.parts ?? [],
 		});
+		void this.#showChosen();
 	}
 
 	/** Shows the notes as blocks. */
@@ -516,6 +595,7 @@ export class ResultPanel implements vscode.Disposable {
 		this.#pressed.dispose();
 		this.#loudness.dispose();
 		this.#check.dispose();
+		this.#change.dispose();
 		for (const l of this.#listeners) {
 			l.dispose();
 		}
@@ -595,6 +675,7 @@ export class ResultPanel implements vscode.Disposable {
 		this.#send({ type: 'volume', ...this.#volume });
 		panel.onDidDispose(() => {
 			this.#panel = undefined;
+			this.#chosen = undefined;
 			this.#ready = false;
 			this.#document = undefined;
 			this.#music = undefined;
@@ -659,7 +740,13 @@ export class ResultPanel implements vscode.Disposable {
 					void openLine(message.file, message.line);
 					break;
 				case 'note':
-					void this.openNote(message.from, message.to);
+					void this.choose(message.from, message.to, message.measure);
+					break;
+				case 'change':
+					this.#change.fire(message.action);
+					break;
+				case 'unchoose':
+					this.unchoose();
 					break;
 			}
 		});
@@ -668,10 +755,29 @@ export class ResultPanel implements vscode.Disposable {
 
 	/** Selects the text of a printed note, also if the text changed since. */
 	async openNote(from: number, to: number): Promise<void> {
+		const place = this.#placeNow(from, to);
+		if (place) {
+			await this.#select(...place);
+		}
+	}
+
+	#placeNow(from: number, to: number): [number, number] | undefined {
 		if (this.#document && this.#drawn) {
 			const { text } = this.#drawn;
-			const move = mover(text, this.#document.getText());
-			await this.#select(...move(...placeOf(text, from, to)));
+			return mover(text, this.#document.getText())(...placeOf(text, from, to));
+		}
+		return;
+	}
+
+	/** Goes to the text of a note, and shows the bar beside it. */
+	async choose(from: number, to: number, measure: number): Promise<void> {
+		const document = this.#document;
+		const place = this.#placeNow(from, to);
+		if (document && place) {
+			await this.#select(...place);
+			const [start, end] = place;
+			this.#chosen = { document, from: start, to: end, measure, version: document.version };
+			await this.#showChosen();
 		}
 	}
 

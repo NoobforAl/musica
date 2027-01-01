@@ -173,6 +173,16 @@ func (k Key) Above(p Pitch) Pitch {
 	return q
 }
 
+// Below is the next note down in the key: B in C major for C, and F# in G major for G.
+func (k Key) Below(p Pitch) Pitch {
+	q := k.Above(Pitch{Step: (p.Step + 5) % 7})
+	q.Octave = p.Octave
+	if p.Step == 0 {
+		q.Octave--
+	}
+	return q
+}
+
 // Spell names a key number the usual way in this key.
 func (k Key) Spell(midi int) Pitch {
 	best, cost := Pitch{}, 1000

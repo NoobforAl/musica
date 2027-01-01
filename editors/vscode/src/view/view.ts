@@ -4,6 +4,7 @@ import type { PlayerName } from '../protocol.ts';
 import { describe, drawInstrument, stepAt, stepFromElsewhere } from '../result/instrument.ts';
 import type { FromPage, Layout, Mark, Problem, ToPage, View } from '../result/messages.ts';
 import type { Part } from '../result/part.ts';
+import { ChangeBar } from './change.ts';
 import { type DeepActions, listenToDeep, showDeep } from './deep.ts';
 
 const vscode = acquireVsCodeApi<{ zoom: number; list?: boolean }>();
@@ -52,6 +53,7 @@ function zoomBy(factor: number): void {
 	remember();
 	resize();
 	turnTo(page);
+	bar.place();
 }
 
 /** The sheets of the music, and the one that is in front of the reader, from 0. */
@@ -96,6 +98,11 @@ function turnTo(page: number, behavior: ScrollBehavior = 'instant'): void {
 		window.scrollTo({ top, behavior });
 	}
 }
+
+const bar = new ChangeBar(send, () => [
+	barHeight(),
+	window.innerHeight - element('hands').offsetHeight,
+]);
 
 const fonts = new Set<string>();
 
@@ -518,6 +525,7 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 			picture.innerHTML = data.svg;
 			picture.classList.remove('old', 'score', 'hand');
 			printed = [];
+			bar.show(undefined, []);
 			problem.hidden = true;
 			say('');
 			showEmpty('');
@@ -550,6 +558,9 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
 			markCursor();
 			showPlayers(data.players, data.player);
 			keepStep(data.parts);
+			break;
+		case 'chosen':
+			bar.show(data.chosen, printed, data.why);
 			break;
 		case 'sounding':
 			stepTo(data.places, data.measure, data.in);
@@ -604,13 +615,17 @@ picture.addEventListener('click', (event) => {
 	const place = printed.find((n) => n.g === clicked);
 	if (place) {
 		showClicked(place);
-		send({ type: 'note', from: place.from, to: place.to });
+		bar.click(place, printed);
+		send({ type: 'note', from: place.from, to: place.to, measure: place.measure });
 	} else if (clicked?.dataset.line) {
 		send({
 			type: 'open',
 			file: clicked.dataset.file ?? '',
 			line: Number(clicked.dataset.line),
 		});
+	} else {
+		bar.show(undefined, []);
+		send({ type: 'unchoose' });
 	}
 });
 element('play').addEventListener('click', () => {

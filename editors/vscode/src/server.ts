@@ -9,6 +9,8 @@ import {
 	addPackageRequest,
 	type Beats,
 	beatsRequest,
+	type Changed,
+	changeRequest,
 	type DeepResult,
 	type Download,
 	deepRequest,
@@ -26,7 +28,9 @@ import {
 	modelsRequest,
 	musicRequest,
 	type NextMeasure,
+	type NoteInfo,
 	nextMeasureRequest,
+	noteRequest,
 	type Package,
 	type Playback,
 	type PlayParams,
@@ -190,6 +194,20 @@ export class Server implements vscode.Disposable {
 		return this.#ask(nextMeasureRequest, document, { position: { line, character } });
 	}
 
+	/** What the notes of a selection are. measure is the one on the paper, if it was clicked there. */
+	note(document: vscode.TextDocument, range: vscode.Range, measure?: number): Promise<NoteInfo> {
+		return this.#ask(noteRequest, document, { range: plainRange(range), measure });
+	}
+
+	change(
+		document: vscode.TextDocument,
+		range: vscode.Range,
+		action: string,
+		measure?: number
+	): Promise<Changed> {
+		return this.#ask(changeRequest, document, { range: plainRange(range), action, measure });
+	}
+
 	importMusic(wish: ImportWish, cancel: vscode.CancellationToken): Promise<Imported> {
 		return this.#plain(importRequest, wish, cancel);
 	}
@@ -332,4 +350,11 @@ export class Server implements vscode.Disposable {
 		this.#playback.dispose();
 		this.#download.dispose();
 	}
+}
+
+function plainRange({ start, end }: vscode.Range): object {
+	return {
+		start: { line: start.line, character: start.character },
+		end: { line: end.line, character: end.character },
+	};
 }

@@ -434,6 +434,67 @@ exports.run = async () => {
 			assert.equal(document.getText(), before);
 			await vscode.commands.executeCommand('workbench.action.files.revert');
 		},
+		'keys and a menu change the selected notes': async () => {
+			const editor = await open('faster.muse');
+			const { document } = editor;
+			const before = document.getText();
+			const line = () => document.lineAt(4).text.trim();
+			editor.selection = new vscode.Selection(4, 12, 4, 12);
+			await vscode.commands.executeCommand('musica.note.stepUp');
+			assert.equal(line(), 'vi. E5 whole');
+			// A key that is held down: each change waits for the one before.
+			await Promise.all(
+				[1, 2, 3].map(() => vscode.commands.executeCommand('musica.note.stepDown'))
+			);
+			assert.equal(line(), 'vi. B4 whole');
+			await vscode.commands.executeCommand('undo');
+			assert.equal(line(), 'vi. C5 whole');
+			await vscode.commands.executeCommand('musica.note.shorter');
+			assert.equal(line(), 'vi. C5 half.');
+			const { pick } = musica.ask;
+			let offered = [];
+			musica.ask.pick = (items) => {
+				offered = items.map((i) => i.action);
+				return Promise.resolve(items.find((i) => i.action === 'pizzicato'));
+			};
+			try {
+				await vscode.commands.executeCommand('musica.changeNotes');
+			} finally {
+				musica.ask.pick = pick;
+			}
+			assert.ok(offered.includes('louder') && offered.includes('rest'));
+			assert.equal(line(), 'vi. C5 half. pizzicato');
+			for (let i = 0; i < 20 && document.getText() !== before; i++) {
+				await vscode.commands.executeCommand('undo');
+			}
+			assert.equal(document.getText(), before);
+			await vscode.commands.executeCommand('workbench.action.files.revert');
+		},
+		'the bar on the paper changes the clicked note': async () => {
+			const editor = await open('faster.muse');
+			const { document } = editor;
+			await vscode.commands.executeCommand('musica.viewBoth');
+			const text = () => document.getText();
+			const chosen = () => shown('chosen')?.chosen;
+			await until('the paper', () => musica.panel.shown.some((m) => m.type === 'score'));
+			const from = text().indexOf('D5 whole');
+			await musica.panel.choose(from, from + 8, 1);
+			await until('the bar', () => chosen()?.note.title === 'D5 whole');
+			assert.ok(chosen().note.marks.some((m) => m.mark === 'pizzicato' && !m.on));
+			await musica.changeChosen('octaveUp');
+			await until('the same note', () => chosen()?.note.title === 'D6 whole');
+			await musica.changeChosen('accent');
+			await until('the mark', () => chosen()?.note.marks.some((m) => m.mark === 'accent' && m.on));
+			assert.match(text(), /vi\. D6 whole accent\n/);
+			assert.equal(document.getText(editor.selection), 'D6 whole accent');
+			for (let i = 0; i < 9; i++) {
+				await musica.changeChosen('octaveUp');
+			}
+			assert.match(musica.changer.said, /no note beyond/);
+			await editor.edit((e) => e.insert(new vscode.Position(0, 0), '// mine\n'));
+			await until('no bar', () => !chosen()); // someone writes in the text
+			await vscode.commands.executeCommand('workbench.action.files.revert');
+		},
 		'links play one composition or one pattern': async () => {
 			const editor = await open('03-patterns.muse');
 			const links = await until('the links', async () => {
@@ -711,7 +772,7 @@ exports.run = async () => {
 	// MUSICA_TEST_ONLY runs the first two steps, which start everything, and those with these words.
 	const only = process.env.MUSICA_TEST_ONLY;
 	for (const [i, [name, step]] of Object.entries(steps).entries()) {
-		if (only && i > 1 && !name.includes(only)) {
+		if (only && i > 1 && !only.split(',').some((w) => name.includes(w))) {
 			continue;
 		}
 		try {

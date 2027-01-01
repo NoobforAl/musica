@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { BeatsCounter } from './beats.ts';
 import { importMusic, newProject } from './begin.ts';
+import { Changer } from './change.ts';
 import { Comparer } from './compare.ts';
 import { DeepCheck } from './deep.ts';
 import { ask, Exporter, type Kind } from './export.ts';
@@ -10,11 +11,21 @@ import { Downloads } from './pages/downloads.ts';
 import type { Tab } from './pages/messages.ts';
 import { Player } from './player.ts';
 import { findProgram, type Program } from './program.ts';
-import type { ScoreResult } from './protocol.ts';
+import type { NoteAction, NoteInfo, ScoreResult } from './protocol.ts';
 import { Queue } from './queue.ts';
 import type { Layout } from './result/messages.ts';
 import { type Compiled, type Compiler, ResultPanel } from './result/panel.ts';
 import { Server } from './server.ts';
+
+/** The commands that change the selected notes, as in package.json. */
+const noteCommands: Record<string, NoteAction> = {
+	stepUp: 'up',
+	stepDown: 'down',
+	octaveUp: 'octaveUp',
+	octaveDown: 'octaveDown',
+	longer: 'longer',
+	shorter: 'shorter',
+};
 
 /** Joins the parts: one program, one server, one player and one result panel. */
 class Musica implements vscode.Disposable, Compiler {
@@ -25,6 +36,7 @@ class Musica implements vscode.Disposable, Compiler {
 	readonly queue = new Queue(this.server);
 	readonly player = new Player(this.server, this.#log, this.queue);
 	readonly mistakes = new Mistakes();
+	readonly changer = new Changer(this.server);
 	readonly beats = new BeatsCounter(this.server, this.mistakes);
 	readonly panel: ResultPanel;
 	readonly exporter: Exporter;
@@ -58,6 +70,10 @@ class Musica implements vscode.Disposable, Compiler {
 		};
 		hear();
 		this.panel.onVolume(hear);
+		this.panel.onChange((action) => void this.changeChosen(action));
+		this.changer.onDidChange(({ document, from, to }) =>
+			this.panel.moveChosen(document, [from, to])
+		);
 		this.#status.name = 'Musica';
 		this.server.onDidChange(() => this.#showStatus());
 		this.server.onPlayback((p) => this.panel.follow(p));
@@ -208,6 +224,32 @@ class Musica implements vscode.Disposable, Compiler {
 		await this.#open(await newProject(this.#program));
 	}
 
+	note(document: vscode.TextDocument, at: vscode.Range, measure: number): Promise<NoteInfo> {
+		return this.server.note(document, at, measure);
+	}
+
+	/** Changes the note that was clicked on the paper. Its text stays selected. */
+	async changeChosen(action: string): Promise<void> {
+		const chosen = this.panel.chosen;
+		if (!chosen) {
+			return;
+		}
+		const { document, measure } = chosen;
+		const place = () => {
+			const { from, to } = this.panel.chosen ?? chosen;
+			return new vscode.Range(document.positionAt(from), document.positionAt(to));
+		};
+		if (await this.changer.change(document, place, action, measure)) {
+			const editor = vscode.window.visibleTextEditors.find((e) => e.document === document);
+			const { start, end } = place();
+			if (editor) {
+				editor.selection = new vscode.Selection(start, end);
+			}
+		} else {
+			this.panel.explain(this.changer.said);
+		}
+	}
+
 	/** Opens a piece with its notes beside it. */
 	async #open(piece: vscode.Uri | undefined): Promise<void> {
 		if (piece) {
@@ -282,6 +324,7 @@ class Musica implements vscode.Disposable, Compiler {
 
 	dispose(): void {
 		this.beats.dispose();
+		this.changer.dispose();
 		this.mistakes.dispose();
 		this.deep.dispose();
 		this.downloads.dispose();
@@ -314,6 +357,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<Musica
 		vscode.commands.registerCommand('musica.playFromCursor', () => musica.play(true)),
 		vscode.commands.registerCommand('musica.playPart', (uri, kind, name) =>
 			musica.playPart(uri, kind, name)
+		),
+		vscode.commands.registerCommand('musica.changeNotes', () => musica.changer.choose()),
+		...Object.entries(noteCommands).map(([name, action]) =>
+			vscode.commands.registerCommand(`musica.note.${name}`, () => musica.changer.selected(action))
 		),
 		vscode.commands.registerCommand('musica.nextMeasure', () => musica.nextMeasure()),
 		vscode.commands.registerCommand('musica.importMusic', () => musica.importMusic()),
