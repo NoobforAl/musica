@@ -19,6 +19,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"musicalang/internal/home"
 )
 
 //go:embed catalog.json
@@ -104,21 +106,7 @@ func (c *Catalog) Names() []string {
 
 // Folder is where sounds are kept. MUSICA_SOUNDS changes it.
 func Folder() (string, error) {
-	if f := os.Getenv("MUSICA_SOUNDS"); f != "" {
-		return filepath.Abs(f)
-	}
-	base, err := os.UserCacheDir()
-	folder := filepath.Join(base, "musica", "sounds")
-	// Musica was called Muse. Sounds that were downloaded then do not need a second download.
-	if old := filepath.Join(base, "muse", "sounds"); !isFolder(folder) && isFolder(old) {
-		folder = old
-	}
-	return folder, err
-}
-
-func isFolder(name string) bool {
-	info, err := os.Stat(name)
-	return err == nil && info.IsDir()
+	return home.For("sounds", "MUSICA_SOUNDS")
 }
 
 func (i Instrument) place(folder, path string) string {
@@ -274,7 +262,7 @@ func (f File) is(size int64, sum hash.Hash) error {
 }
 
 func fetch(ctx context.Context, base string, f File, to string) (err error) {
-	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+	if err := home.Make(filepath.Dir(to)); err != nil {
 		return err
 	}
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)

@@ -78,6 +78,14 @@ func (p *Piece) resolve(ctx context.Context, address string) (string, error) {
 	if !ownerName.MatchString(owner) || !projectName.MatchString(name) || strings.Trim(name, ".") == "" {
 		return "", errors.New("a project on GitHub is written like this: github.com/anna/oud, or github.com/anna/oud@v1.2.0")
 	}
+	zip := func(tag string) string {
+		return p.github + project + "/archive/refs/tags/" + url.PathEscape(tag) + ".zip"
+	}
+	for _, tag := range []string{want, "v" + want} {
+		if release.MatchString(tag) && len(p.store.find(zip(tag))) > 0 {
+			return zip(tag), nil // it is here already, so nobody has to be asked
+		}
+	}
 	tags, err := p.tags(ctx, project)
 	if err != nil {
 		return "", err
@@ -93,7 +101,13 @@ func (p *Piece) resolve(ctx context.Context, address string) (string, error) {
 	if tag == "" {
 		return "", errors.New("this project has no version yet. Its author must add a tag such as v1.0.0, because without one it can change every day")
 	}
-	return p.github + project + "/archive/refs/tags/" + url.PathEscape(tag) + ".zip", nil
+	return zip(tag), nil
+}
+
+// fixed reports whether an address is that of one version on GitHub, which does not change.
+func (p *Piece) fixed(address string) bool {
+	rest, ok := strings.CutPrefix(address, p.github)
+	return ok && archive.MatchString(gitHub+rest)
 }
 
 func have(newest string) string {

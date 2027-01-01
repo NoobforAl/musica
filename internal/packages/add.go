@@ -40,7 +40,7 @@ func (p *Piece) Add(ctx context.Context, what string, size func(int64)) (*Added,
 		err  error
 	)
 	if from != "" {
-		c, done, err = p.Download(ctx, from, size)
+		c, done, err = p.get(ctx, from, "", size)
 	} else {
 		c, done, err = p.here(what)
 	}
@@ -152,7 +152,7 @@ func (p *Piece) getNew(ctx context.Context, name string, x project.Package, size
 	)
 	switch {
 	case x.From != "":
-		c, done, err = p.Download(ctx, x.From, size)
+		c, done, err = p.get(ctx, x.From, "", size)
 	case x.Folder != "":
 		c, done, err = p.OpenLocal(x.Folder)
 	default:
@@ -167,6 +167,7 @@ func (p *Piece) getNew(ctx context.Context, name string, x project.Package, size
 	}
 	if l := p.Find(name); l != nil && l.Same(c) && l.Fits(x) {
 		if state, err := p.State(*l); err != nil || state == Ready {
+			c.taken = err == nil
 			return err
 		}
 	}
@@ -188,7 +189,7 @@ func (p *Piece) getAgain(ctx context.Context, l Locked, size func(int64)) error 
 	case l.From == "":
 		return errors.New("it came from a folder on another computer. Ask for it, then run: musica package add, and its folder")
 	}
-	c, done, err := p.Download(ctx, l.From, size)
+	c, done, err := p.get(ctx, l.From, l.Sum, size)
 	if err != nil {
 		return err
 	}

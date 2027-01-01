@@ -171,13 +171,18 @@ export class Downloads implements vscode.Disposable {
 					}
 				);
 				break;
-			case 'clean':
-				await this.#do(
-					'Deleting old files',
-					() => this.#server.removeUnused(),
-					() => 'The old files are gone.'
-				);
+			case 'clean': {
+				const where = this.state?.sounds?.folder ?? '';
+				const detail = `Musica does not know them: they are from older versions, or you put them there yourself. They are in ${where}`;
+				if (await sure('Delete the files that no instrument uses?', detail)) {
+					await this.#do(
+						'Deleting old files',
+						() => this.#server.removeUnused(),
+						() => 'The old files are gone.'
+					);
+				}
 				break;
+			}
 			case 'getModel':
 				await this.#do(
 					`Model ${m.name}`,

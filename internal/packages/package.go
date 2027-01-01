@@ -82,6 +82,8 @@ type Contents struct {
 	About About
 	Left  []string // files that are not for a package
 	files []file
+	// taken says that a piece uses it, so it is worth keeping.
+	taken bool
 }
 
 type file struct {

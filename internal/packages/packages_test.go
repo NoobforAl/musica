@@ -273,7 +273,7 @@ func TestDownload(t *testing.T) {
 		return p
 	}
 	get := func(p *Piece, address string) (*Contents, error) {
-		c, done, err := p.Download(context.Background(), address, func(int64) {})
+		c, done, err := p.get(context.Background(), address, "", func(int64) {})
 		if err == nil {
 			t.Cleanup(done)
 		}

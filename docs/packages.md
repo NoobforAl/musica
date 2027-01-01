@@ -23,6 +23,7 @@ composition Song {
 
 - `use "anna/oud"` reads the file `oud.muse` of the package. Another file in it is `use "anna/oud/scales"`.
 - The package is now in the folder `packages`. It works without internet, and it goes along when you copy the folder of your piece.
+- Musica also keeps the downloaded file in [its own folder](spec/playing.md#where-downloads-are). If another piece needs the same package, nothing is downloaded again.
 - `github.com/anna/oud` gets the newest version of a project on GitHub, and `github.com/anna/oud@v1.2.0` exactly this one. Musica writes the address of that version into `muse.toml`, so everyone gets the same files.
 - Any other address of a zip file works: `musica package add https://example.org/anna-oud-1.0.0.zip`.
 - A folder or a zip file on your computer works too: `musica package add my-oud`.

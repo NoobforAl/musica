@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"musicalang/internal/home"
 	"musicalang/internal/sounds"
 )
 
@@ -56,11 +57,7 @@ func Find(name string) *Model {
 
 // Folder is where models are kept. MUSICA_MODELS changes it.
 func Folder() (string, error) {
-	if f := os.Getenv("MUSICA_MODELS"); f != "" {
-		return filepath.Abs(f)
-	}
-	base, err := os.UserCacheDir()
-	return filepath.Join(base, "musica", "models"), err
+	return home.For("models", "MUSICA_MODELS")
 }
 
 // State is how much of a model is on this computer.

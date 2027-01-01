@@ -36,7 +36,7 @@ New here? Run `Musica: New Piece`, or open **Write Your First Music with Musica*
 
 The first time, you hear simple sounds. Musica offers to download recorded instruments, which sound much better.
 
-**Musica: Downloads** shows all of them, with their size, maker and licence. You can also delete them there, get the model that judges sound files, and add packages: instruments and patterns from other people, such as `github.com/anna/oud`. Nothing is downloaded before you press a button.
+**Musica: Downloads** shows all of them, with their size, maker and licence. You can also delete them there, get the model that judges sound files, and add packages: instruments and patterns from other people, such as `github.com/anna/oud`. Nothing is downloaded before you press a button. All of it is in one folder, `musica` in your home folder, for all your projects.
 
 To add help to your own pattern, write a comment just above it:
 

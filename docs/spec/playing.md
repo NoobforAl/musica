@@ -162,7 +162,7 @@ A model can also judge both files: [Audiobox Aesthetics](https://huggingface.co/
 | `musica models get judge` | Downloads the model, or checks the one that is here and repairs it |
 | `musica models remove judge` | Deletes it |
 
-`MUSICA_MODELS` names another folder for the models.
+The models are in the [folder for downloads](#where-downloads-are).
 
 ## Pieces together
 
@@ -202,5 +202,19 @@ A model can also judge both files: [Audiobox Aesthetics](https://huggingface.co/
 | `musica sounds update` | Checks every file, repairs damaged ones, and brings what is new for the instruments that you wanted |
 | `musica sounds remove Violin` | Deletes an instrument from this computer |
 | `musica sounds remove unused` | Deletes files of older versions, after asking you |
+
+### Where downloads are
+
+Musica keeps what it downloads in one folder for all your projects: `musica` in your home folder, such as `C:\Users\Anna\musica` or `/home/anna/musica`.
+
+| Folder | What is in it | Another place for it |
+|---|---|---|
+| `sounds` | Recorded instruments | `MUSICA_SOUNDS` |
+| `models` | Models | `MUSICA_MODELS` |
+| `packages` | [Packages](../packages.md), as they were downloaded | `MUSICA_PACKAGES` |
+
+To move all of it, for example to another disk, set `MUSICA_HOME=D:\musica` and move the folder there. You can delete any part; Musica downloads it again when you ask for it. Keep your own files in another place.
+
+Older versions used the folder for caches: `AppData\Local\musica` or `muse`, and `~/.cache` on Linux. What is there still works. To move it, close Musica and VS Code, and move the folders `sounds` and `models` into the new one.
 
 `musica play` and `musica render` offer to download what a piece needs. They only ask in a terminal, and never download without a yes. An update brings the recordings that belong to your version of Musica; newer ones come with a newer Musica.

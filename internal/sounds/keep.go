@@ -18,6 +18,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"musicalang/internal/home"
 )
 
 // record is the file that remembers which whole instruments the person wanted, so that an
@@ -57,7 +59,7 @@ func (k Kept) write(folder string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(folder, 0o755); err != nil {
+	if err := home.Make(folder); err != nil {
 		return err
 	}
 	part, err := os.CreateTemp(folder, "part-*")

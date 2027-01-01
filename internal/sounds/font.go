@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"musicalang/internal/home"
 	"musicalang/internal/soundfont"
 )
 
@@ -44,7 +45,7 @@ func ReadFont(root *os.Root, name string, program int, drums bool) (place, text 
 		return fail(err)
 	}
 	folder = filepath.Join(folder, "own", hex.EncodeToString(sum.Sum(nil))[:32])
-	if err := os.MkdirAll(folder, 0o755); err != nil {
+	if err := home.Make(folder); err != nil {
 		return fail(err)
 	}
 	if text, err = font.Write(which, folder); err != nil {

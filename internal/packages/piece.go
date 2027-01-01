@@ -41,6 +41,7 @@ type Piece struct {
 	root     *os.Root
 	client   *http.Client
 	github   string // the address of GitHub; another one in tests
+	store    store
 }
 
 var goodSum = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -51,7 +52,7 @@ func Open(folder string) (*Piece, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &Piece{root: root, github: gitHub, client: &http.Client{CheckRedirect: func(r *http.Request, via []*http.Request) error {
+	p := &Piece{root: root, github: gitHub, store: openStore(), client: &http.Client{CheckRedirect: func(r *http.Request, via []*http.Request) error {
 		if r.URL.Scheme != "https" || len(via) > 5 {
 			return errors.New("the address leads to one that is not safe")
 		}
@@ -211,12 +212,33 @@ func checkAddress(address string) error {
 	return nil
 }
 
-// Download gets the zip file of a package. The caller calls done when it is not needed anymore.
-// size is called when the server tells how much it is, or with -1.
-func (p *Piece) Download(ctx context.Context, address string, size func(int64)) (c *Contents, done func(), err error) {
+// get gives the package from an address. The caller calls done when it is not needed anymore.
+// want is the expected sum, or empty for a new package. One that was downloaded before is taken
+// if it has this sum, or if its address always has the same version. At other addresses there
+// can be something newer, so there it only helps without internet. size is called before a
+// download, with its size or -1.
+func (p *Piece) get(ctx context.Context, address, want string, size func(int64)) (*Contents, func(), error) {
 	if err := checkAddress(address); err != nil {
 		return nil, nil, err
 	}
+	kept, sum, shut := p.store.open(address)
+	if kept != nil && (sum == want || want == "" && p.fixed(address)) {
+		return kept, shut, nil
+	}
+	c, done, err := p.download(ctx, address, size)
+	if kept != nil {
+		if errors.Is(err, errNoAnswer) && want == "" && ctx.Err() == nil {
+			return kept, shut, nil
+		}
+		shut()
+	}
+	return c, done, err
+}
+
+var errNoAnswer = errors.New("the download failed")
+
+// download gets a zip file. It stays on this computer if the package is then installed.
+func (p *Piece) download(ctx context.Context, address string, size func(int64)) (c *Contents, done func(), err error) {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Hour)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
@@ -225,7 +247,7 @@ func (p *Piece) Download(ctx context.Context, address string, size func(int64)) 
 	}
 	resp, err := p.client.Do(req)
 	if err != nil {
-		return nil, nil, fmt.Errorf("the download failed: %w", err)
+		return nil, nil, fmt.Errorf("%w: %w", errNoAnswer, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	switch {
@@ -237,13 +259,16 @@ func (p *Piece) Download(ctx context.Context, address string, size func(int64)) 
 		return nil, nil, errTooBig
 	}
 	size(resp.ContentLength)
-	part, err := os.CreateTemp("", "musica-package-*")
+	part, err := p.store.part()
 	if err != nil {
 		return nil, nil, err
 	}
 	done = func() {
 		_ = part.Close()
-		_ = os.Remove(part.Name())
+		if c != nil && c.taken {
+			p.store.keep(part.Name(), address, c.About)
+		}
+		_ = os.Remove(part.Name()) // if it is still there
 	}
 	from := io.Reader(resp.Body)
 	if p.Arrived != nil {
@@ -322,6 +347,7 @@ func (p *Piece) Install(c *Contents, from, want string) error {
 		return err
 	}
 	_ = p.root.RemoveAll(aside)
+	c.taken = true
 	l := Locked{Name: name, Version: c.About.Version, From: from, Sum: sum}
 	if old == nil {
 		p.Packages = append(p.Packages, l)

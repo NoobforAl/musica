@@ -65,6 +65,7 @@ try {
 			MUSICA_SILENT: '1',
 			MUSICA_SOUNDS: path.join(temporary, 'sounds'),
 			MUSICA_MODELS: path.join(temporary, 'models'),
+			MUSICA_PACKAGES: path.join(temporary, 'packages'),
 			MUSICA_TEST_FAKE: build('fake-musica', './editors/vscode/tests/fake-musica'),
 		},
 		launchArgs: [
