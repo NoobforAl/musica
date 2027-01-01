@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"musicalang/internal/export/musicxml"
 	"musicalang/internal/ir"
 	"musicalang/internal/perform"
 )
@@ -138,6 +139,20 @@ func TestLoudnessOfOtherPrograms(t *testing.T) {
 		}
 		if got := strings.Join(strengths(t, compile(t, c.name, r.Text).Pieces[0]), " "); got != c.want {
 			t.Errorf("%s: %s, want %s\n%s", c.name, got, c.want, r.Text)
+		}
+	}
+}
+
+// Loudness of a line must not touch the numbers of the measures.
+func TestNumbersWithLoudness(t *testing.T) {
+	p := compile(t, "test.muse", fmt.Sprintf(pianoPiece, "pickup quarter\nmeasure 0 { pf. C5 }\nmeasure 1 {\npf. f C5 whole\nalso pf. p C3 whole\n}")).Pieces[0]
+	var x bytes.Buffer
+	if _, err := musicxml.Write(&x, p, musicxml.Options{}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`<measure number="0" implicit="yes">`, `<measure number="1">`} {
+		if !strings.Contains(x.String(), want) {
+			t.Errorf("no %s", want)
 		}
 	}
 }

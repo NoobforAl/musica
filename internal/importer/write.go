@@ -233,7 +233,8 @@ func (w *writer) measure(i, first int) {
 		w.line("")
 	}
 	meter := m.meter
-	if m.length.Cmp(meter.Length()) != 0 && (i != 0 || first != 0) {
+	rest := first == 0 && i == len(list)-1 && m.back == 0 && m.length.Add(list[0].length).Cmp(meter.Length()) == 0 // of the pickup
+	if m.length.Cmp(meter.Length()) != 0 && (i != 0 || first != 0) && !rest {
 		meter = near(m.length, meter)
 		w.s.tell("this measure does not have the length of its meter, so it has a meter of its own.", i+1)
 	}

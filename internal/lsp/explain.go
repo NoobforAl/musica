@@ -431,7 +431,7 @@ func note(m *ir.Music, file string, at syntax.Token) []string {
 	if who.Instrument != who.ID {
 		place += " (" + who.Instrument + ")"
 	}
-	out = append(out, place, "Length: "+shortNumber(e.Length.Times(4))+" quarter notes, loudness "+e.Loud)
+	out = append(out, place, "Length: "+shortNumber(e.Length.Times(4))+" quarter notes, loudness "+e.Loud+moves(piece, who.ID, e))
 	if i := who.Plays(); i != nil && i.Written != "" && len(written.Pitches) > 0 {
 		way, size, _ := strings.Cut(i.Written, " ")
 		if by, ok := theory.ParseInterval(size); ok {
@@ -446,6 +446,19 @@ func note(m *ir.Music, file string, at syntax.Token) []string {
 		out = append(out, fmt.Sprintf("Used %d times", count))
 	}
 	return out
+}
+
+// moves tells that the loudness of a note lies inside a cresc or dim.
+func moves(piece *ir.Piece, player string, e ir.Event) string {
+	if e.Note.With != "" {
+		return ""
+	}
+	for _, l := range piece.LoudnessFor(player, e.Line) {
+		if l.IsChange() && !e.At.Less(l.From) && e.At.Less(l.To) {
+			return map[string]string{"cresc": ", growing", "dim": ", fading"}[l.Word]
+		}
+	}
+	return ""
 }
 
 func origin(e ir.Event) *ir.Origin {

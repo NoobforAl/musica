@@ -161,7 +161,7 @@ func (r *reader) parts() error {
 		if len(x.All("measure")) > maxMeasures {
 			return errors.New("this file has too many measures")
 		}
-		p := &partReader{reader: r, info: info[x.Is("id")], p: &part{}, order: map[string]int{}, home: map[string]string{}, divisions: 1, first: i == 0, tabs: tabs(x)}
+		p := &partReader{reader: r, info: info[x.Is("id")], p: &part{}, order: map[string]int{}, home: map[string]string{}, homes: map[string]bool{}, divisions: 1, first: i == 0, tabs: tabs(x)}
 		p.identify(x)
 		readers = append(readers, p)
 		r.s.parts = append(r.s.parts, p.p)
@@ -252,6 +252,7 @@ type partReader struct {
 	p         *part
 	order     map[string]int    // the voices, in the order they appeared
 	home      map[string]string // the staff where each voice began
+	homes     map[string]bool   // all of these staves
 	divisions int64
 	moves     struct {
 		steps, half int
@@ -552,6 +553,7 @@ func (p *partReader) voice(voices map[string]*voice, k *xml.Node, n *note) *voic
 			if _, ok := p.order[full]; !ok {
 				p.order[full] = len(p.order)
 				p.home[full] = k.Say("staff")
+				p.homes[p.home[full]] = true
 			}
 		}
 		if len(v.items) == 0 {
@@ -1092,16 +1094,18 @@ func (p *partReader) forAll(s sign) bool {
 	if s.staff == "" || s.staff == "1" {
 		return true
 	}
-	for _, home := range p.home {
-		if home == s.staff {
-			return false
-		}
-	}
-	return true
+	return !p.homes[s.staff]
 }
 
 // loudness gives every note the loudness words that reach its voice.
 func (p *partReader) loudness() {
+	if len(p.events) == 0 {
+		return
+	}
+	if len(p.events)*len(p.order) > maxLoud {
+		p.s.tell("there is too much loudness in too many voices, so it is left out.", 0)
+		return
+	}
 	rank := func(e event) int {
 		r := 2
 		switch e.word {
@@ -1124,17 +1128,10 @@ func (p *partReader) loudness() {
 		}
 		return rank(a) - rank(b)
 	})
-	if len(p.events)*len(p.order) > maxLoud {
-		p.s.tell("there is too much loudness in too many voices, so it is left out.", 0)
-		return
-	}
-	music := map[string][][]*note{} // by voice and measure
+	music := map[string][]bar{} // by voice
 	for i, voices := range p.p.music {
 		for _, v := range voices {
-			if music[v.name] == nil {
-				music[v.name] = make([][]*note, len(p.p.music))
-			}
-			music[v.name][i] = v.items
+			music[v.name] = append(music[v.name], bar{i, v.items})
 		}
 	}
 	for name, home := range p.home {
@@ -1188,12 +1185,18 @@ func (p *partReader) accents() {
 	}
 }
 
+// bar is what a voice has in a measure.
+type bar struct {
+	measure int
+	notes   []*note
+}
+
 // loudnessOf reads the events of one voice.
-func (p *partReader) loudnessOf(music [][]*note, mine []int) {
+func (p *partReader) loudnessOf(music []bar, mine []int) {
 	now, wedge, number := "mf", "", ""
 	written := "" // the last word that the notes got
-	for i, notes := range music {
-		for _, n := range notes {
+	for _, m := range music {
+		for _, n := range m.notes {
 			if n.rest() {
 				continue
 			}
@@ -1207,7 +1210,7 @@ func (p *partReader) loudnessOf(music [][]*note, mine []int) {
 			}
 			for ; len(mine) > 0; mine = mine[1:] {
 				e := p.events[mine[0]]
-				if e.measure > i || e.measure == i && n.at.Less(e.at) {
+				if e.measure > m.measure || e.measure == m.measure && n.at.Less(e.at) {
 					break
 				}
 				l := loud{e.word, mine[0], e.measure, e.at}
@@ -1252,20 +1255,23 @@ func (p *partReader) loudnessOf(music [][]*note, mine []int) {
 
 // heard leaves out the words at one note that the next ones replace at once. arrives says that
 // a cresc or dim ends here, at the first of them.
-func heard(list []loud, arrives bool) (out []loud) {
-	for i, l := range list {
-		level := instrument.Louder(l.word) >= 0
-		more, later := false, false // another word replaces it, and not at the same place
-		for _, x := range list[i+1:] {
-			if !level || instrument.Louder(x.word) >= 0 {
-				more = true
-				later = later || x.measure != l.measure || x.at.Cmp(l.at) != 0
-			}
-		}
-		if !more || level && arrives && !later {
-			out = append(out, l)
-		}
-		arrives = arrives && !level
+func heard(list []loud, arrives bool) []loud {
+	level := func(l loud) bool { return instrument.Louder(l.word) >= 0 }
+	first := slices.IndexFunc(list, level)
+	if first < 0 {
+		return list[max(0, len(list)-1):]
+	}
+	last := len(list) - 1
+	for !level(list[last]) {
+		last--
+	}
+	var out []loud
+	if a, b := list[first], list[last]; arrives && first < last && a.measure == b.measure && a.at.Cmp(b.at) == 0 {
+		out = append(out, a)
+	}
+	out = append(out, list[last])
+	if last < len(list)-1 {
+		out = append(out, list[len(list)-1])
 	}
 	return out
 }

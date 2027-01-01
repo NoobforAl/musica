@@ -217,9 +217,21 @@ func tie(list []*leaf) {
 		}
 		for i, p := range l.note.Pitches {
 			for _, next := range starts[l.end().String()] {
-				if k := slices.Index(next.note.Pitches, p); k >= 0 && !next.in[k] {
+				if k := slices.Index(next.note.Pitches, p); next.voice == l.voice && k >= 0 && !next.in[k] {
 					l.out[i], next.in[k] = true, true
 					break
+				}
+			}
+		}
+	}
+	for _, l := range list { // then into other lines
+		if l.note == nil || !l.note.Tie {
+			continue
+		}
+		for i, p := range l.note.Pitches {
+			for _, next := range starts[l.end().String()] {
+				if k := slices.Index(next.note.Pitches, p); !l.out[i] && k >= 0 && !next.in[k] {
+					l.out[i], next.in[k] = true, true
 				}
 			}
 		}
@@ -403,8 +415,10 @@ func beats(m ir.Measure) (out []rat) {
 			groups = append(groups, 1)
 		}
 	}
-	// A pickup is the end of a measure.
-	at := m.Length.Sub(m.Meter.Length())
+	var at rat
+	if m.Start.IsZero() { // a pickup is the end of a measure
+		at = m.Length.Sub(m.Meter.Length())
+	}
 	for _, g := range groups {
 		at = at.Add(unit.Times(g))
 		if at.Sign() > 0 {

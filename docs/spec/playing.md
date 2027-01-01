@@ -11,6 +11,7 @@ How Musica turns written music into sound. Without the word `feel`, it plays lik
 - `cresc` and `dim` change evenly until the next loudness word, or until the next `cresc` or `dim`.
 - `cresc` and then `dim` is a swell: the second begins where the first one ended. The same word again only continues.
 - If that word does not fit, such as `cresc` followed by a softer word, or if there is none, the change is 30 steps.
+- In `cresc C4 f p D4`, it leads to `f`, the first word that fits.
 - Without any word, the music is `mf`.
 
 ## How long a note sounds

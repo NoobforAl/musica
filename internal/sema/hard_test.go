@@ -383,6 +383,27 @@ func TestShortNamesOfPatterns(t *testing.T) {
 	}
 }
 
+// A tie finds its pitch in any line of its player, its own line first.
+func TestTiesBetweenLines(t *testing.T) {
+	for _, c := range []struct{ name, body, want string }{
+		{"three lines, then two", "measure 1 {\nC6 whole\nalso E5 whole\nalso C3 whole tie\n}\nmeasure 2 {\nD6 whole\nalso C3 whole\n}", ""},
+		{"another order", "measure 1 {\nC5 whole tie\nalso E4 whole tie\n}\nmeasure 2 {\nE4 whole\nalso C5 whole\n}", ""},
+		{"out of a pattern", "measure 1 { Two }\nmeasure 2 {\nE5 whole\nalso G3 whole\nalso D5 whole\n}", ""},
+		{"inside a measure", "measure 1 {\nC5 half  E4 half\nalso E4 half tie  C4 half\n}", ""},
+		{"no partner", "measure 1 {\nC5 whole tie\nalso E4 whole\n}\nmeasure 2 {\nE4 whole\nalso D5 whole\n}", "E310"},
+		{"a partner that comes later", "measure 1 {\nC5 whole tie\nalso E4 whole\n}\nmeasure 2 {\nE4 whole\nalso D5 half  C5 half\n}", "E310"},
+	} {
+		_, l := compile("test.muse", "pattern Two { measure {\nC5 whole\nalso D5 whole tie\n} }\ncomposition T {\ninstrument Piano\n"+c.body+"\n}\n")
+		got := ""
+		for _, d := range l.Sorted() {
+			got += d.Code
+		}
+		if got != c.want {
+			t.Errorf("%s: %q, want %q\n%s", c.name, got, c.want, show(l))
+		}
+	}
+}
+
 // A line has the same number in every measure of a pattern, after the lines of the measure.
 func TestLineNumbers(t *testing.T) {
 	const patterns = "pattern Two {\nmeasure {\nC5 whole\nalso D5 whole\n}\nmeasure {\nC5 whole\nalso D5 whole\n}\n}\npattern Deep { measure {\nE5 whole\nalso One\nalso G5 whole\n} }\npattern One { measure {\nA5 whole\nalso B5 whole\n} }\n"
@@ -407,5 +428,71 @@ func TestLineNumbers(t *testing.T) {
 		if s := strings.Join(got, " "); s != c.want {
 			t.Errorf("%s\ngot  %s\nwant %s", c.name, s, c.want)
 		}
+	}
+}
+
+// Musica says where cresc has no end, and where lines may have changed places. Both are only notes.
+func TestNotesAboutLoudness(t *testing.T) {
+	three := "measure 1 {\nf C5 whole\nalso E4 whole\nalso p C3 whole\n}\n"
+	for _, c := range []struct{ name, body, want string }{
+		{"no end", "measure 1 { p cresc C4 whole }\nmeasure 2 { D4 whole }", "I104 6: grows until the end of the piece"},
+		{"dim", "measure 1 { dim C4 whole }", "I104 6: fades until the end of the piece"},
+		{"in a section", "section A { measure 1 { cresc C4 whole } }\nsection B { measure 2 { D4 whole } }", "I104 6: grows until the end of the section"},
+		{"the next section", "section A { measure 1 { cresc C4 whole } }\nsection B { measure 2 { f D4 whole } }", ""},
+		{"one hand goes on", "section A { measure 1 {\ndim C5 whole\nalso C3 whole\n} }\nsection B { measure 2 {\nC5 whole\nalso f C3 whole\n} }", ""},
+		{"an end", "measure 1 { p cresc C4 half f D4 half }", ""},
+		{"a swell", "measure 1 { p cresc C4 half dim D4 half }\nmeasure 2 { p C4 whole }", ""},
+		{"a sudden p", "measure 1 { f cresc C4 whole }\nmeasure 2 { p C4 whole }", ""},
+		{"twice is once", "measure 1 { cresc C4 half cresc D4 half }", "I104 6: grows until the end of the piece"},
+		{"one line", "measure 1 {\nC5 whole\nalso cresc C3 whole\n}", "I104 8: grows until the end of the piece"},
+		{"in a pattern", "measure 1 { Grow }", "I104 3: grows until the end of the piece"},
+		{"fewer lines", three + "measure 2 {\nC5 whole\nalso C3 whole\n}", "I105 12: Here Piano has 2 lines, and before there were 3."},
+		{"written again", three + "measure 2 {\nC5 whole\nalso p C3 whole\n}", ""},
+		{"for all again", three + "measure 2 {\nf C5 whole\nalso C3 whole\n}", ""},
+		{"more lines", three + "measure 2 {\nC5 whole\nalso E4 whole\nalso C3 whole\nalso C2 whole\n}", ""},
+		{"one line is left", three + "measure 2 { C5 whole }", ""},
+	} {
+		_, l := compile("test.muse", "pattern Grow {\nmeasure {\ncresc C4 whole\n} }\ncomposition T { instrument Piano\n"+c.body+"\n}\n")
+		var got []string
+		for _, d := range l.Sorted() {
+			got = append(got, fmt.Sprintf("%s %d: %s", d.Code, d.Line(), d.Message))
+		}
+		s := strings.Join(got, " ")
+		if c.want == "" && s != "" || c.want != "" && (len(got) != 1 || !strings.HasPrefix(s, c.want[:8]) || !strings.Contains(s, strings.SplitN(c.want, ": ", 2)[1])) {
+			t.Errorf("%s: %q, want %q", c.name, s, c.want)
+		}
+	}
+}
+
+// After a pickup, the last measure may lack what the pickup has.
+func TestShortLastMeasure(t *testing.T) {
+	const head = "use Violin as vi\nuse Cello as ce\ncomposition T {\nmeter 4/4\npickup quarter\nmeasure 0 { vi.G4 }\nmeasure 1 { vi.C5 whole }\n"
+	for _, c := range []struct{ name, body, want, end string }{
+		{"one player", "measure 2 { vi.C5 half. }", "", "2"},
+		{"two players", "measure 2 {\nvi.C5 half.\nce.C3 half  D3 quarter\n}", "", "2"},
+		{"two lines", "measure 2 {\nvi.C5 half.\nalso vi.E4 D4 E4 each quarter\n}", "", "2"},
+		{"a full one", "measure 2 { vi.C5 whole }", "", "9/4"},
+		{"shared", "measure 2 { vi.C5 D5 }", "", "9/4"},
+		{"one is full", "measure 2 {\nvi.C5 half.\nce.C3 whole\n}", "E302 9", ""},
+		{"not the last", "measure 2 { vi.C5 half. tie }\nmeasure 3 { vi.D5 whole }", "E302 8", ""},
+		{"another length", "measure 2 { vi.C5 half }", "E302 8", ""},
+		{"the end of a repeat", "repeat 2 { measure 2 { vi.C5 half. } }", "E302 8", ""},
+		{"with words", "measure 2 {\nvi.C5 half.\nce.C3 whole\n}\nmeasure 3 { vi.f C5 whole tie }", "E302 9 E310 12", ""},
+	} {
+		m, l := compile("test.muse", head+c.body+"\n}\n")
+		var got []string
+		for _, d := range l.Sorted() {
+			got = append(got, fmt.Sprintf("%s %d", d.Code, d.Line()))
+		}
+		if s := strings.Join(got, " "); s != c.want {
+			t.Errorf("%s: %q, want %q\n%s", c.name, s, c.want, show(l))
+		} else if c.end != "" && m.Pieces[0].End().String() != c.end {
+			t.Errorf("%s: it ends at %s, want %s", c.name, m.Pieces[0].End(), c.end)
+		}
+	}
+	// A part without measures ends in the same way.
+	m, l := compile("test.muse", "composition T {\nmeter 4/4\npickup quarter\npart Violin { G4 quarter  C5 whole  D5 half. }\n}\n")
+	if l.Errors() > 0 || m.Pieces[0].End().String() != "2" {
+		t.Errorf("%s\n%s", m.Pieces[0].End(), show(l))
 	}
 }

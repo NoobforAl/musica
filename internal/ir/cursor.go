@@ -17,6 +17,7 @@ type Event struct {
 	Word       string    // for loudness words
 	Syllable   *Syllable // first verse, if the note is sung
 	Loud       string    // the loudness in force, set by Piece.Events
+	word       *Dynamic
 	Call       *Instance // the use of a pattern that it comes from, seen from the piece
 }
 
@@ -46,7 +47,7 @@ func walk(n Node, in spot, at, scale, from, to Rat, fn func(Event) bool) bool {
 	case *Rest:
 		return fn(Event{At: at, Length: length, Line: in.line})
 	case *Dynamic:
-		return fn(Event{At: at, Word: n.Word, Line: in.line})
+		return fn(Event{At: at, Word: n.Word, Line: in.line, word: n})
 	case *Sequence:
 		for _, c := range n.Items {
 			if !walk(c, in, at, scale, from, to, fn) {
@@ -204,11 +205,11 @@ func (c *Cell) syllables() map[noteKey]*Syllable {
 
 // LoudnessWords calls fn for each loudness word in the notes of a cell, with its line and its place
 // in the cell. A word at the very end counts for what comes after the cell.
-func (c *Cell) LoudnessWords(fn func(word string, line int, at Rat)) {
+func (c *Cell) LoudnessWords(fn func(word *Dynamic, line int, at Rat)) {
 	for v, voice := range c.Voices {
 		walk(voice, spot{line: v, free: c.Free(v)}, Rat{}, timing.R(1, 1), Rat{}, voice.Length().Add(timing.R(1, 1)), func(e Event) bool {
 			if e.Word != "" {
-				fn(e.Word, e.Line, e.At)
+				fn(e.word, e.Line, e.At)
 			}
 			return true
 		})

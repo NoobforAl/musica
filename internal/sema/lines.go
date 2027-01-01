@@ -105,7 +105,7 @@ func (b *builder) measureLines(m *syntax.Measure, i int, only *ir.Player) {
 				b.fail(s.Span, "E406", "Loudness for the whole measure must come before the notes.", fmt.Sprintf("Move %s to the first line, or write it before a note: %s", s.Word, example))
 				continue
 			}
-			b.loud = append(b.loud, loud{s.Word, who, i, i + 1, timing.Rat{}, 3, 0})
+			b.loud = append(b.loud, loud{s.Word, who, i, i + 1, timing.Rat{}, 3, 0, ir.Origin{}, nil})
 			b.entry(Entry{Player: who, Measure: i, InMeasure: true, Stmt: s})
 		case *syntax.Sings:
 			began = true
@@ -328,12 +328,12 @@ func (b *builder) put(c *ir.Cell, at source.Span, long string) bool {
 	}
 	b.p.Cells = append(b.p.Cells, c)
 	b.where[c] = at
-	c.LoudnessWords(func(word string, line int, at timing.Rat) {
+	c.LoudnessWords(func(word *ir.Dynamic, line int, at timing.Rat) {
 		narrow := 4
 		if line > 0 {
 			narrow = 5 // of two at the same place, the one of the line itself wins
 		}
-		b.loud = append(b.loud, loud{word, c.Player, c.Measure, -1, at, narrow, line})
+		b.loud = append(b.loud, loud{word.Word, c.Player, c.Measure, -1, at, narrow, line, word.Origin, c})
 	})
 	return true
 }
@@ -352,6 +352,23 @@ func longName(c *ir.Cell) string {
 // fill gives lengths to the notes that share a measure, and checks that it is full.
 // It returns how many measures the notes cover.
 func (b *builder) fill(v *voice, p *ir.Player, i int) (int, bool) {
+	m := b.p.Timeline.Measures[i]
+	real := func() (int, bool) { return b.fillMeasure(v, p, i) }
+	total, all := timing.Rat{}, true
+	for _, u := range v.units {
+		if u.length != nil {
+			total = total.Add(*u.length)
+		} else if !u.zero {
+			all = false
+		}
+	}
+	if all && b.mayBeShort(p, i, m.Length.Sub(total), func() { real() }) {
+		return 1, true
+	}
+	return real()
+}
+
+func (b *builder) fillMeasure(v *voice, p *ir.Player, i int) (int, bool) {
 	m := b.p.Timeline.Measures[i]
 	return fill(v.units, m.Length, m.Meter, func(k int) (timing.Rat, bool) {
 		if !b.ensure(i+k, v.units[0].at) {
@@ -771,7 +788,7 @@ func (pl *place) unit(it *syntax.Item) (unit, bool) {
 	case syntax.DynamicItem:
 		u.zero = true
 		word := it.Name.Text
-		u.build = func(timing.Rat) ir.Node { return &ir.Dynamic{Word: word} }
+		u.build = func(timing.Rat) ir.Node { return &ir.Dynamic{Word: word, Origin: origin} }
 		return u, true
 	case syntax.SameItem:
 		u.text = "same"

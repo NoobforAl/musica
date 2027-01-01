@@ -86,11 +86,14 @@ Where the word is written decides what it covers.
 | Alone on a line in a part | That player, this part |
 | `violin. f` alone on a line, outside a measure | The same, without a `part` |
 | Before a note: `D5 mp A5` | That player from A5, until their next loudness word or the end of the section |
+| In an `also` line: `also p C3` | That line only, from C3 |
 | After a note: `A5 with f` | That note only |
 
 **If several cover a note, the one that started last wins.** If two start together, the smaller one wins. When a section or measure ends, its loudness ends too, so a section sounds the same wherever `order` puts it. With no word at all, the loudness is `mf`.
 
-The IR stores each as a level, its players, and its start and end. Export to MusicXML writes the result for each part.
+A word before a note in the top line is for all lines of the player, because on most pages one sign stands between both hands. A line of its own has its own words (2026-12-31). Lines are known by their order; only `ir` numbers them, so that names could come later without touching the readers.
+
+The IR stores each as a level, its player and line, and its start and end. Export to MusicXML writes the result for each part, and for each line where they differ: with its staff, its voice, and a number for each wedge. Import reads the same. A word of the first voice, or of the first staff only, is for the whole player, because most programs write it so.
 
 ## Words
 

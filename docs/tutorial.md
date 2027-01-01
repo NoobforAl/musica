@@ -193,6 +193,8 @@ composition Hands {
 }
 ```
 
+A loudness word in an `also` line is for that line only. With `also p C3 whole`, the left hand is soft and the right hand stays as it was.
+
 ## 7. Say it once
 
 Music repeats. For the same measures again, use `repeat`. For an idea that comes back on other notes, make a `pattern`:

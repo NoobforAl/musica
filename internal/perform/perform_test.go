@@ -161,3 +161,37 @@ func TestLoudnessOfLines(t *testing.T) {
 		})
 	}
 }
+
+// A tie into another line makes one sound with the whole length, of which 19/20 is heard.
+func TestTiesBetweenLines(t *testing.T) {
+	for _, c := range []struct{ body, want string }{ // key:from-until, by time and then by key
+		{"measure 1 {\nC6 whole\nalso E5 whole\nalso C3 whole tie\n}\nmeasure 2 {\nD6 whole\nalso C3 whole\n}", "48:0-19/10 76:0-19/20 84:0-19/20 86:1-39/20"},
+		{"measure 1 {\nC5 whole tie\nalso E4 whole tie\n}\nmeasure 2 {\nE4 whole\nalso C5 whole\n}", "64:0-19/10 72:0-19/10"},
+		{"measure 1 {\nC5 half  E4 half tie\nalso E4 half tie  C4 half\n}\nmeasure 2 {\nC4 whole\nalso E4 half C4 half\n}", "64:0-57/40 72:0-19/40 60:1/2-39/40 60:1-3/2 60:3/2-79/40"},
+		{"measure 1 {\nC4 whole tie\nalso C4 whole tie\n}\nmeasure 2 {\nC4 whole\nalso C4 half  D4 half\n}", "60:0-19/10 62:3/2-79/40"},
+	} {
+		diags := &diag.List{}
+		m := sema.Compile(syntax.Parse(source.New("test.muse", "composition Test {\ninstrument Piano\n"+c.body+"\n}\n"), diags), nil, diags)
+		if diags.Errors() > 0 {
+			t.Fatal(diags.Sorted())
+		}
+		p, err := Piece(m.Pieces[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		notes := slices.Clone(p.Notes)
+		slices.SortStableFunc(notes, func(a, b plan.Note) int {
+			if c := a.At.Cmp(b.At); c != 0 {
+				return c
+			}
+			return a.Key - b.Key
+		})
+		var got []string
+		for _, n := range notes {
+			got = append(got, fmt.Sprintf("%d:%v-%v", n.Key, n.At, n.Until))
+		}
+		if s := strings.Join(got, " "); s != c.want {
+			t.Errorf("%s\ngot  %s\nwant %s", c.body, s, c.want)
+		}
+	}
+}

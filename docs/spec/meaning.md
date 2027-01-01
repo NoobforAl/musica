@@ -38,7 +38,7 @@ Rule 2 differs from printed music, so the musician test checks it.
 1. A measure is as long as its meter: 3/4 is three quarters.
 2. Every player who has something written in a measure must fill it exactly. Other players are silent.
 3. A measure without a number follows the one before it. The first is 1.
-4. With `pickup quarter`, the first measure is number 0 and lasts a quarter.
+4. With `pickup quarter`, the first measure is number 0 and lasts a quarter. The last measure of the piece may then lack a quarter, as in printed music, if everyone who plays there writes lengths and ends at the same place. At the end of a repeat it must still be full.
 5. A skipped number is silence for everyone in that block.
 6. `meter` applies from the place where it is written until the next `meter`.
 7. A pattern made of measures, or longer than one, may run into the next measures if it is alone there. It must end at the end of a measure. The piece, section, repeat or part around it lasts at least as long.
@@ -96,6 +96,26 @@ The composition is as long as its longest part. **What stands below parts comes 
 ## Loudness
 
 See [the rules](../design/12-views-and-model.md#loudness). Without any, it is `mf`.
+
+## Lines
+
+The lines of a player are known by their order: the first line, then each `also`. Lines inside a pattern come after those of the measure. So the second line of one measure goes on in the second line of the next.
+
+1. A loudness word in the top line is for all lines. In an `also` line it is for that line only. Right hand `f`, left hand `p`:
+
+   ```musica
+   composition Hands {
+       instrument Piano
+       measure 1 {
+           f C5 D5 E5 F5
+           also p C3 whole
+       }
+   }
+   ```
+
+2. The word that started last wins. If two start together, the one of the line itself wins. So a later `ff` in the top line is for both hands.
+3. If a player goes on with fewer lines, and one of them still has its own loudness, Musica says so (I105), because that loudness may now belong to other music.
+4. A `tie` joins the same pitch of the same player that begins exactly where it ends. Its own line comes first, then the others. So it does not matter if the bass moves from the third line to the second.
 
 ## Time in seconds
 

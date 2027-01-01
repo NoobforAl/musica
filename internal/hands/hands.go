@@ -124,6 +124,39 @@ func (p *Part) known() {
 
 func number(r timing.Rat) float64 { return float64(r.Num()) / float64(r.Den()) }
 
+// strike is a key and when it is played.
+type strike struct {
+	key int
+	at  timing.Rat
+}
+
+// across counts the ties that lead into another line, by where they lead.
+func across(piece *ir.Piece, player string) map[strike]int {
+	type own struct {
+		strike
+		voice int
+	}
+	starts, ties := map[own]bool{}, []own{}
+	piece.Events(player, timing.Rat{}, piece.End(), func(e ir.Event) bool {
+		if e.Note != nil {
+			for _, x := range e.Note.Pitches {
+				starts[own{strike{x.MIDI(), e.At}, e.Voice}] = true
+				if e.Note.Tie {
+					ties = append(ties, own{strike{x.MIDI(), e.At.Add(e.Length)}, e.Voice})
+				}
+			}
+		}
+		return true
+	})
+	out := map[strike]int{}
+	for _, t := range ties {
+		if !starts[t] {
+			out[t.strike]++
+		}
+	}
+	return out
+}
+
 // steps collects the notes by the moment at which they start. A tied note is played once.
 func (p *Part) steps(piece *ir.Piece, player, file string) {
 	var all []ir.Played
@@ -135,6 +168,7 @@ func (p *Part) steps(piece *ir.Piece, player, file string) {
 		voice, key int
 	}
 	open := map[tied]timing.Rat{} // where a tied note ends
+	others := across(piece, player)
 	at := map[string]int{}
 	piece.Events(player, timing.Rat{}, piece.End(), func(e ir.Event) bool {
 		if e.Note == nil {
@@ -171,6 +205,10 @@ func (p *Part) steps(piece *ir.Piece, player, file string) {
 				open[k] = e.At.Add(e.Length)
 			}
 			if goes && end.Cmp(e.At) == 0 {
+				continue
+			}
+			if here := (strike{x.MIDI(), e.At}); others[here] > 0 {
+				others[here]--
 				continue
 			}
 			add(Touch{Name: x.String(), Key: x.MIDI(), String: e.Note.String})

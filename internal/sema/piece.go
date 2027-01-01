@@ -30,6 +30,7 @@ type builder struct {
 	key, newKey     theory.Key
 	measureKeys     []theory.Key
 	pickup          timing.Rat
+	short           []short
 	// From "at measure 9 meter 3/4", by measure number.
 	laterMeter map[int]timing.Meter
 	laterKey   map[int]theory.Key
@@ -91,6 +92,8 @@ type loud struct {
 	at           timing.Rat
 	narrow       int
 	line         int // of the player, if it is only for one below the top line
+	origin       ir.Origin
+	cell         *ir.Cell // that it stands in, or nil
 }
 
 type pendingWords struct {
@@ -293,7 +296,7 @@ func (b *builder) walk(body []syntax.Stmt, start, depth int, section bool) (flow
 				narrow = 2
 			}
 			open = append(open, len(b.loud))
-			b.loud = append(b.loud, loud{s.Word, who, below, -1, timing.Rat{}, narrow, 0})
+			b.loud = append(b.loud, loud{s.Word, who, below, -1, timing.Rat{}, narrow, 0, ir.Origin{}, nil})
 		case *syntax.At:
 			b.at(s)
 		case *syntax.Allow:
@@ -512,7 +515,7 @@ func (r *partReader) walk(body []syntax.Stmt, pos, shift int) int {
 		case *syntax.At:
 			b.fail(s.Span, "E405", "at measure is for everyone, so it cannot be inside a part.", "Move it out of part "+r.name+".")
 		case *syntax.Loud:
-			b.loud = append(b.loud, loud{s.Word, r.p.ID, pos, -1, timing.Rat{}, 2, 0})
+			b.loud = append(b.loud, loud{s.Word, r.p.ID, pos, -1, timing.Rat{}, 2, 0, ir.Origin{}, nil})
 			b.entry(Entry{Player: r.p.ID, Measure: pos, Stmt: s})
 		case *syntax.Allow:
 			b.allow(s, pos, r.p.ID)
@@ -661,18 +664,84 @@ func (r *partReader) flush(pos int) int {
 		if bad || end == pos {
 			return
 		}
-		if m := b.p.Timeline.Measures[end-1]; total.Less(room) {
-			left := room.Sub(total)
+		m, left := b.p.Timeline.Measures[end-1], room.Sub(total)
+		missing := func() {
 			d := b.fail(lines[len(lines)-1], "E306", fmt.Sprintf("The last measure of this part has %s, but %s has %s.", beats(m.Length.Sub(left), m.Meter), m.Meter, plainBeats(m.Length, m.Meter)),
 				"Add "+beats(left, m.Meter)+suggestRest(left)+".")
 			b.sayMeter(d.Mark(beats(left, m.Meter)+" missing"), end-1)
 			addRest(d, lines[len(lines)-1].End, left)
+		}
+		if left.Sign() > 0 && !b.mayBeShort(r.p, end-1, left, missing) {
+			missing()
 			return
 		}
 		v := voice{units: units, words: words}
 		b.cell(r.p, pos, end-pos, []voice{v}, lines[0])
 	})
 	return end
+}
+
+// ---- The last measure after a pickup ----
+
+// short is a line that lacks what the pickup has. That is right in the last measure, as in all
+// printed music, and a mistake in any other.
+type short struct {
+	player  *ir.Player
+	measure int
+	mistake func() // reports it
+}
+
+// mayBeShort keeps a line that lacks exactly the pickup until the piece is complete.
+func (b *builder) mayBeShort(p *ir.Player, i int, left timing.Rat, mistake func()) bool {
+	m := b.p.Timeline.Measures[i]
+	if b.pickup.IsZero() || i == 0 || left.Cmp(b.pickup) != 0 || !b.pickup.Less(m.Length) {
+		return false
+	}
+	b.short = append(b.short, short{p, i, mistake})
+	return true
+}
+
+// shorten makes the last measure as long as its notes, if all who play there lack the pickup. It
+// must be the end of the music, and not of a repeat.
+func (b *builder) shorten() {
+	if len(b.short) == 0 {
+		return
+	}
+	t := &b.p.Timeline
+	last := len(t.Measures) - 1
+	played, ok := t.Play()
+	ok = ok && len(played) > 0
+	for i, m := range played {
+		ok = ok && (m.Measure == last) == (i == len(played)-1)
+	}
+	for _, c := range b.p.Cells {
+		if c.Measure+c.Covers-1 != last {
+			continue
+		}
+		var room timing.Rat
+		for _, m := range t.Measures[c.Measure:] {
+			room = room.Add(m.Length)
+		}
+		for _, v := range c.Voices {
+			ok = ok && room.Sub(v.Length()).Cmp(b.pickup) == 0
+		}
+	}
+	wrong := map[*ir.Cell]bool{}
+	for _, s := range b.short {
+		if !ok || s.measure != last {
+			b.safely(source.Span{}, s.mistake)
+			wrong[b.taken[s.player.ID][s.measure]] = true
+		}
+	}
+	if ok {
+		t.Measures[last].Length = t.Measures[last].Length.Sub(b.pickup)
+	}
+	if len(wrong) > 0 { // as if they were not written, so that one mistake does not lead to others
+		b.p.Cells = slices.DeleteFunc(b.p.Cells, func(c *ir.Cell) bool { return wrong[c] })
+		b.words = slices.DeleteFunc(b.words, func(w pendingWords) bool { return wrong[w.cell] })
+		b.loud = slices.DeleteFunc(b.loud, func(l loud) bool { return l.cell != nil && wrong[l.cell] })
+		b.wordsLost = true
+	}
 }
 
 // ---- Settings ----
@@ -716,7 +785,7 @@ func (b *builder) at(s *syntax.At) {
 			}
 			who = p.ID
 		}
-		b.loud = append(b.loud, loud{x.Word, who, from, to + 1, timing.Rat{}, narrow, 0})
+		b.loud = append(b.loud, loud{x.Word, who, from, to + 1, timing.Rat{}, narrow, 0, ir.Origin{}, nil})
 	case *syntax.Setting:
 		if x.At.End > 0 {
 			b.changeSound(x, from, to+1, s.Ranged)
@@ -1018,6 +1087,7 @@ func (b *builder) finish(x *syntax.Composition) {
 	if t.Flow == nil {
 		t.Flow = []ir.Flow{}
 	}
+	b.shorten()
 	var at timing.Rat
 	for i := range t.Measures {
 		t.Measures[i].Start = at
@@ -1060,6 +1130,10 @@ func (b *builder) finish(x *syntax.Composition) {
 		b.fail(x.Span, "E802", "This composition has loudness words in too many lines.", "Write them in the top line. There they are for all lines.")
 		b.p.Loudness = slices.DeleteFunc(b.p.Loudness, func(l ir.Loudness) bool { return l.Line > 0 })
 	}
+	b.endless(start)
+	for _, p := range b.p.Players {
+		b.fewerLines(p)
+	}
 	if played, ok := t.Play(); !ok && !b.full {
 		b.fail(x.Span, "E802", "This composition plays too many measures.", fmt.Sprintf("Musica allows %d, repeats included.", ir.MaxPlayed))
 	} else if ok && !b.full && len(t.Measures) > 0 {
@@ -1067,6 +1141,92 @@ func (b *builder) finish(x *syntax.Composition) {
 			b.fail(x.Span, "E802", "This composition plays too many notes.", fmt.Sprintf("Musica allows %d, repeats included.", maxNotes))
 		}
 	}
+}
+
+// endless says where a cresc or dim goes on to the end of a section or of the piece, because
+// nothing tells where it leads.
+func (b *builder) endless(start func(int) timing.Rat) {
+	type line struct {
+		player string
+		line   int
+	}
+	type change struct {
+		line
+		from timing.Rat
+		word string
+	}
+	written := map[change]loud{}
+	for _, l := range b.loud {
+		if l.cell != nil {
+			written[change{line{l.player, l.line}, start(l.from).Add(l.at), l.word}] = l
+		}
+	}
+	ends := map[string]map[timing.Rat][]int{} // where the words of a player begin, and their lines
+	for _, l := range b.p.Loudness {
+		if ends[l.Player] == nil {
+			ends[l.Player] = map[timing.Rat][]int{}
+		}
+		ends[l.Player][l.From] = append(ends[l.Player][l.From], l.Line)
+	}
+	told := map[line]timing.Rat{} // where the last one ends; the same word again only continues
+	for _, l := range b.p.Loudness {
+		x, ok := written[change{line{l.Player, l.Line}, l.From, l.Word}]
+		if !l.IsChange() || !ok || l.To.Less(start(x.to)) {
+			continue
+		}
+		who := line{l.Player, l.Line}
+		if at, ok := told[who]; ok && at.Cmp(l.To) == 0 {
+			continue
+		}
+		if len(ends[""][l.To]) > 0 || slices.ContainsFunc(ends[l.Player][l.To], func(n int) bool { return n == 0 || l.Line == 0 || n == l.Line }) {
+			continue // it leads to what begins there
+		}
+		told[who] = l.To
+		where := "piece"
+		if slices.ContainsFunc(b.p.Timeline.Sections, func(s ir.Section) bool { return s.To == x.to && s.From < s.To }) {
+			where = "section"
+		}
+		grows, such := "grows", "f"
+		if l.Word == "dim" {
+			grows, such = "fades", "p"
+		}
+		file, at := b.s.file, b.where[x.cell]
+		if x.origin.File != "" {
+			file, at = b.sources[x.origin.File], x.origin.Span
+		}
+		b.report(diag.Info, file, at, "I104", fmt.Sprintf("This %s has no end, so it %s until the end of the %s.", l.Word, grows, where), "Write where it leads, such as "+such+".")
+	}
+}
+
+// fewerLines says where a player goes on with fewer lines, and a line still has its own loudness.
+// Lines are known by their order, so that loudness may now belong to other music. Once is enough.
+func (b *builder) fewerLines(p *ir.Player) {
+	if !b.p.OwnLines(p.ID) {
+		return
+	}
+	level := ir.ByLine(b.p, p.ID, func(line int) func(timing.Rat) string { return b.p.Level(p.ID, line) })
+	before := 0
+	for _, c := range b.p.CellsOf(p.ID) {
+		lines := c.Lines()
+		if lines > 1 && lines < before {
+			same := true // as long as all lower lines are alike, it does not matter which is which
+			for line := 2; line < min(before, 64); line++ {
+				same = same && level(line)(c.Start) == level(1)(c.Start)
+			}
+			if !same && !b.begins(p.ID, c.Start) {
+				b.report(diag.Info, b.s.file, b.where[c], "I105", fmt.Sprintf("Here %s has %d lines, and before there were %d. Loudness stays with the order of the lines.", p.ID, lines, before), "If a line has another place now, write its loudness here again.")
+				return
+			}
+		}
+		before = lines
+	}
+}
+
+// begins reports whether a lower line of a player gets its own loudness word at a place.
+func (b *builder) begins(player string, at timing.Rat) bool {
+	return slices.ContainsFunc(b.p.Loudness, func(l ir.Loudness) bool {
+		return l.Player == player && l.Line > 0 && !l.IsChange() && l.From.Cmp(at) == 0
+	})
 }
 
 // placeTempos gives every tempo its position, and goes back after one that is only for a few
@@ -1102,6 +1262,7 @@ func (b *builder) ties(p *ir.Player) {
 	}
 	var open []ir.Event
 	next := map[place][]*ir.Note{} // what begins where a tie ends
+	const any = -1                 // in any line
 	read := func(fn func(ir.Event)) {
 		b.p.Events(p.ID, timing.Rat{}, b.p.End(), func(e ir.Event) bool {
 			if e.Note != nil {
@@ -1114,24 +1275,27 @@ func (b *builder) ties(p *ir.Player) {
 		if e.Note.Tie {
 			open = append(open, e)
 			next[place{e.Voice, e.At.Add(e.Length)}] = nil
+			next[place{any, e.At.Add(e.Length)}] = nil
 		}
 	})
 	if len(open) == 0 {
 		return
 	}
 	read(func(e ir.Event) {
-		here := place{e.Voice, e.At}
-		if list, ok := next[here]; ok {
-			next[here] = append(list, e.Note)
+		for _, here := range []place{{e.Voice, e.At}, {any, e.At}} {
+			if list, ok := next[here]; ok {
+				next[here] = append(list, e.Note)
+			}
 		}
 	})
 	for _, e := range open {
 		what, label := "This tie leads to a different note.", "the tie begins here"
 		list := next[place{e.Voice, e.At.Add(e.Length)}]
+		if slices.ContainsFunc(next[place{any, e.At.Add(e.Length)}], func(n *ir.Note) bool { return shares(e.Note, n) }) {
+			continue // also in another line of the same player
+		}
 		if len(list) == 0 {
 			what, label = "This tie leads to no note.", "nothing follows"
-		} else if slices.ContainsFunc(list, func(n *ir.Note) bool { return shares(e.Note, n) }) {
-			continue
 		}
 		from := e.Note.Origin // perhaps in another file, inside a pattern
 		help := "A tie joins two notes of the same pitch. For a smooth change, write legato."

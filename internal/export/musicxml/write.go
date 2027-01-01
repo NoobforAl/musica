@@ -172,7 +172,7 @@ type player struct {
 	moves     bool // printed notes differ
 	eight     bool // a small 8 under the clef
 	signs     [][][]*sign
-	own       bool // some line has loudness of its own
+	ownLoud   bool // some line has loudness of its own
 	loudness  func(line int) *lineLoudness
 	hands     *hands.Part // nil if it is not shown
 	held      map[*leaf][]held
@@ -189,7 +189,7 @@ type player struct {
 }
 
 func (s *score) part(i int, x *ir.Player, first bool) (*part, error) {
-	t := &player{score: s, id: fmt.Sprintf("P%d", i+1), x: x, plays: x.Plays(), first: first, staves: 1, own: s.p.OwnLines(x.ID), louder: map[int]string{}, style: map[string]string{}}
+	t := &player{score: s, id: fmt.Sprintf("P%d", i+1), x: x, plays: x.Plays(), first: first, staves: 1, ownLoud: s.p.OwnLines(x.ID), louder: map[int]string{}, style: map[string]string{}}
 	if t.plays == nil {
 		t.plays = &instrument.Instrument{Name: x.Instrument}
 	}
@@ -579,7 +579,7 @@ func (t *player) numbers(voices [][]*sign, staff []int) []int {
 	out, used := make([]int, len(voices)), map[int]int{}
 	for v, list := range voices {
 		n := staff[v]
-		if t.own && n == 1 && used[n] == 0 && len(list) > 0 && list[0].own > 0 {
+		if t.ownLoud && n == 1 && used[n] == 0 && len(list) > 0 && list[0].own > 0 {
 			used[n]++
 		}
 		out[v] = (n-1)*4 + 1 + used[n]

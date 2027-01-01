@@ -101,6 +101,7 @@ Start by measure. `tempo`, `meter` and `key` are for everyone, so they never go 
 | `f` alone on a line in a `part` | That player |
 | `at measure 3 f` | Everyone, measure 3 |
 | `D5 mp A5` | This player from A5, until their next loudness word or the end of the section |
+| `also p C3` | This line only, from C3. A word in the top line is for all lines of the player |
 | `A5 with f` | Only this note |
 
 If several cover a note, the one that started last wins. See the [exact rules](../design/12-views-and-model.md#loudness).

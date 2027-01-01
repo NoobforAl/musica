@@ -215,6 +215,7 @@ type sounding struct {
 	of   int
 
 	written ir.Rat // where it starts in the source
+	ties    bool   // its tie has not found a note yet
 }
 
 func player(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) ([]plan.Note, error) {
@@ -244,7 +245,7 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) ([]plan.Note
 			for i, k := range keys {
 				here := place{e.Voice, k}
 				if s, ok := tied[here]; ok && sounds[s].Until.Cmp(at) == 0 {
-					sounds[s].Until = end
+					sounds[s].Until, sounds[s].ties = end, e.Note.Tie
 					if !e.Note.Tie {
 						delete(tied, here)
 					}
@@ -263,13 +264,14 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) ([]plan.Note
 					}
 					sings[e.Voice] = len(sounds)
 				}
-				sounds = append(sounds, sounding{Note: n, note: x.Played(e.Note), key: key, sung: e.Syllable != nil, i: i, of: len(keys), written: e.At})
+				sounds = append(sounds, sounding{Note: n, note: x.Played(e.Note), key: key, sung: e.Syllable != nil, i: i, of: len(keys), written: e.At, ties: e.Note.Tie})
 			}
 			if len(sounds) > maxNotes {
 				return nil, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
 			}
 		}
 	}
+	sounds = across(sounds)
 	f.play(x, sounds)
 	var out []plan.Note
 	for _, s := range sounds {
@@ -279,6 +281,46 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) ([]plan.Note
 		}
 	}
 	return single(out), nil
+}
+
+// across joins ties that lead into another line: to the same key, where the sound ends.
+func across(sounds []sounding) []sounding {
+	type place struct {
+		at  ir.Rat
+		key int
+	}
+	starts := map[place][]int{}
+	for _, s := range sounds {
+		if s.ties {
+			starts[place{s.Until, s.Key}] = nil
+		}
+	}
+	if len(starts) == 0 {
+		return sounds
+	}
+	for i, s := range sounds {
+		starts[place{s.At, s.Key}] = append(starts[place{s.At, s.Key}], i)
+	}
+	gone := map[int]bool{}
+	for i := range sounds {
+		for s := &sounds[i]; s.ties && !gone[i]; {
+			here := place{s.Until, s.Key}
+			list := starts[here]
+			if len(list) == 0 {
+				break
+			}
+			next := sounds[list[0]]
+			starts[here], gone[list[0]] = list[1:], true
+			s.Until, s.ties, s.held = next.Until, next.ties, next.held
+		}
+	}
+	out := make([]sounding, 0, len(sounds))
+	for i, s := range sounds {
+		if !gone[i] {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 // single makes sure that each key sounds once at a time, since a real key cannot do more.

@@ -47,6 +47,17 @@ func TestSmallFilesStaySmall(t *testing.T) {
 		"far key": {func() (*Result, error) {
 			return MusicXML(score(`<measure><attributes><key><fifths>9000000000000000000</fifths></key></attributes>` + note("") + `</measure>`))
 		}, true},
+		"loudness in many voices": {func() (*Result, error) {
+			voices := ""
+			for i := range 2_000 {
+				voices += note(fmt.Sprintf("<voice>%d</voice>", i)) + `<backup><duration>1</duration></backup>`
+			}
+			return MusicXML(score(`<measure>` + voices + `</measure>` + strings.Repeat("<measure/>", 20_000) + `<measure><direction><direction-type><dynamics><f/></dynamics></direction-type></direction></measure>`))
+		}, true},
+		"much loudness at one note": {func() (*Result, error) {
+			word := `<direction><direction-type><dynamics><f/><p/></dynamics></direction-type><staff>2</staff></direction>`
+			return MusicXML(score(`<measure>` + strings.Repeat(word, 50_000) + note("") + `</measure>`))
+		}, true},
 		"many tracks":      {func() (*Result, error) { return MIDI(midi(5000, []byte{96}), "") }, false},
 		"many long tracks": {func() (*Result, error) { return MIDI(midi(150, []byte{0xFF, 0xFF, 0xFF, 0x7F}), "") }, false},
 		"long held note in long measures": {func() (*Result, error) {

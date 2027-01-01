@@ -185,6 +185,8 @@ Musica also gives notes, which never stop the music:
 | I101 | No note was given, so Musica chose E3, a comfortable one. | To choose yourself, write E3 before the text. |
 | I102 | Song follows the tempo of main, so its own tempo changes are not heard. | To keep them, write own tempo in play Song { }. |
 | I103 | "patterns" is a file and also a folder, so Musica uses the file. | For the folder, name a file in it: use "patterns/basic" |
+| I104 | This cresc has no end, so it grows until the end of the piece. | Write where it leads, such as f. |
+| I105 | Here Piano has 2 lines, and before there were 3. Loudness stays with the order of the lines. | If a line has another place now, write its loudness here again. |
 
 ## Warnings about playing
 

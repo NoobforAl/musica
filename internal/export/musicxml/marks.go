@@ -123,7 +123,7 @@ func (t *player) directions(k int, m ir.Measure, voices [][]*sign, staff, number
 			}
 			if !same {
 				staff, voice := 1, 0
-				if t.own && n.own > 0 && (n.note.With != "" || !everyone(at)) {
+				if t.ownLoud && n.own > 0 && (n.note.With != "" || !everyone(at)) {
 					staff, voice = n.staff, n.voice
 					t.louder[voice] = loud
 				} else {

@@ -37,6 +37,24 @@ composition Song {
     meter 3/4
     measure 2 { fl.G5 half. }
 }`,
+	"a short last measure": `
+use Flute as fl
+use Piano as pi
+composition Song {
+    meter 4/4
+    pickup quarter
+    measure 0 { fl.G4 }
+    measure 1 {
+        fl.C5 half  E5 half
+        pi.f C4 E4 G4 C5
+        also pi.p C3 whole
+    }
+    measure 2 {
+        fl.G5 half.
+        pi.C4 D4 E4 each quarter
+        also pi.C3 half.
+    }
+}`,
 	"tuplets": `
 use Piano as pi
 composition Song {

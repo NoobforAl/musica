@@ -233,7 +233,8 @@ type (
 	}
 	// Dynamic is a loudness word between notes.
 	Dynamic struct {
-		Word string `json:"word"`
+		Word   string `json:"word"`
+		Origin Origin `json:"-"` // empty in reversed music
 	}
 	// Sequence is nodes one after the other.
 	Sequence struct {
