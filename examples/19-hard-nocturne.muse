@@ -35,12 +35,12 @@ composition "Hard Nocturne" {
         also pf. Wave(F#2, C#3, A3)  Wave(G#2, D#3, F#3)
     }
     measure 5 {
-        pf. A5 quarter. legato  G#5 quarter legato E5 eighth legato  G#5 half.
+        pf. A5 quarter. legato  G#5 quarter legato E5 eighth legato  G#5 quarter. legato  B5 quarter legato G#5 eighth
         also pf. Wave(A1, E2, C#3)  Wave(E2, B2, G#3)
     }
     measure 6 {
-        pf. mf cresc F#5 quarter. legato  E5 quarter legato C#5 eighth legato  E5 half.   // both hands grow
-        also pf. Wave(F#2, C#3, A3)  Wave(C#2, G#2, E3)
+        pf. mf cresc F#5 quarter. legato  E5 quarter legato C#5 eighth legato  E5 half.
+        also pf. p cresc Wave(F#2, C#3, A3)  Wave(C#2, G#2, E3)     // grows too, but stays under the melody
     }
     measure 7 {
         pf. ff F#5 quarter legato A5 eighth legato  D6 quarter. legato  C#6 quarter. legato  A5 quarter legato F#5 eighth

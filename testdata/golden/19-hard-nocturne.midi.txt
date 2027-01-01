@@ -230,43 +230,47 @@ track 1
 27336 NoteOff channel: 0 key: 47
 27360 NoteOn channel: 0 key: 56 velocity: 48
 27816 NoteOff channel: 0 key: 56
+27840 NoteOff channel: 0 key: 80
+27840 NoteOn channel: 0 key: 83 velocity: 92
 27840 NoteOn channel: 0 key: 59 velocity: 48
 28296 NoteOff channel: 0 key: 59
 28320 NoteOn channel: 0 key: 56 velocity: 48
 28776 NoteOff channel: 0 key: 56
+28800 NoteOff channel: 0 key: 83
+28800 NoteOn channel: 0 key: 80 velocity: 92
 28800 NoteOn channel: 0 key: 47 velocity: 48
-29136 NoteOff channel: 0 key: 80
+29256 NoteOff channel: 0 key: 80
 29256 NoteOff channel: 0 key: 47
 29280 NoteOn channel: 0 key: 78 velocity: 76
-29280 NoteOn channel: 0 key: 42 velocity: 76
+29280 NoteOn channel: 0 key: 42 velocity: 48
 29736 NoteOff channel: 0 key: 42
-29760 NoteOn channel: 0 key: 49 velocity: 78
+29760 NoteOn channel: 0 key: 49 velocity: 50
 30216 NoteOff channel: 0 key: 49
-30240 NoteOn channel: 0 key: 57 velocity: 81
+30240 NoteOn channel: 0 key: 57 velocity: 52
 30696 NoteOff channel: 0 key: 57
 30720 NoteOff channel: 0 key: 78
 30720 NoteOn channel: 0 key: 76 velocity: 84
-30720 NoteOn channel: 0 key: 61 velocity: 83
+30720 NoteOn channel: 0 key: 61 velocity: 55
 31176 NoteOff channel: 0 key: 61
-31200 NoteOn channel: 0 key: 57 velocity: 86
+31200 NoteOn channel: 0 key: 57 velocity: 57
 31656 NoteOff channel: 0 key: 57
 31680 NoteOff channel: 0 key: 76
 31680 NoteOn channel: 0 key: 73 velocity: 89
-31680 NoteOn channel: 0 key: 49 velocity: 88
+31680 NoteOn channel: 0 key: 49 velocity: 59
 32136 NoteOff channel: 0 key: 49
 32160 NoteOff channel: 0 key: 73
 32160 NoteOn channel: 0 key: 76 velocity: 92
-32160 NoteOn channel: 0 key: 37 velocity: 91
+32160 NoteOn channel: 0 key: 37 velocity: 62
 32616 NoteOff channel: 0 key: 37
-32640 NoteOn channel: 0 key: 44 velocity: 93
+32640 NoteOn channel: 0 key: 44 velocity: 64
 33096 NoteOff channel: 0 key: 44
-33120 NoteOn channel: 0 key: 52 velocity: 96
+33120 NoteOn channel: 0 key: 52 velocity: 66
 33576 NoteOff channel: 0 key: 52
-33600 NoteOn channel: 0 key: 56 velocity: 98
+33600 NoteOn channel: 0 key: 56 velocity: 69
 34056 NoteOff channel: 0 key: 56
-34080 NoteOn channel: 0 key: 52 velocity: 101
+34080 NoteOn channel: 0 key: 52 velocity: 71
 34536 NoteOff channel: 0 key: 52
-34560 NoteOn channel: 0 key: 44 velocity: 103
+34560 NoteOn channel: 0 key: 44 velocity: 73
 34896 NoteOff channel: 0 key: 76
 35016 NoteOff channel: 0 key: 44
 35040 NoteOn channel: 0 key: 78 velocity: 108

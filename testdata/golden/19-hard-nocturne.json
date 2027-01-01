@@ -1294,7 +1294,35 @@
          "pitches": [
           "G#5"
          ],
-         "length": "3/4",
+         "length": "3/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 38
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 38
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "1/8",
          "origin": {
           "file": "examples/19-hard-nocturne.muse",
           "line": 38
@@ -1562,6 +1590,14 @@
       {
        "kind": "sequence",
        "items": [
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "dynamic",
+         "word": "cresc"
+        },
         {
          "kind": "instance",
          "pattern": "Wave",
@@ -3109,6 +3145,22 @@
      "from": "61/8",
      "to": "73/8",
      "narrow": 4
+    },
+    {
+     "word": "p",
+     "player": "pf",
+     "line": 1,
+     "from": "61/8",
+     "to": "18",
+     "narrow": 5
+    },
+    {
+     "word": "cresc",
+     "player": "pf",
+     "line": 1,
+     "from": "61/8",
+     "to": "73/8",
+     "narrow": 5
     },
     {
      "word": "ff",
