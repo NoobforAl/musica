@@ -2378,12 +2378,6 @@ composition Song {
     measure 1 { C4 x64 each sixtyfourth }
 }
 '''
-right = '''
-composition Song {
-    instrument Piano
-    measure 1 { C4 x64 each 0.0625 }
-}
-'''
 
 [[case]]
 code = "E105"
@@ -2394,12 +2388,6 @@ source = '''
 composition Song {
     instrument Piano
     measure 1 { sfz C4 whole }
-}
-'''
-right = '''
-composition Song {
-    instrument Piano
-    measure 1 { C4 whole accent }
 }
 '''
 
@@ -2414,12 +2402,6 @@ composition Song {
     measure 1 { grace C4 D4 whole }
 }
 '''
-right = '''
-composition Song {
-    instrument Piano
-    measure 1 { D4 whole }
-}
-'''
 
 [[case]]
 code = "E105"
@@ -2430,12 +2412,6 @@ source = '''
 composition Song {
     instrument Piano
     measure 1 { chord C4 E4 G4 whole arpeggio }
-}
-'''
-right = '''
-composition Song {
-    instrument Piano
-    measure 1 { chord C4 E4 G4 whole strum }
 }
 '''
 
@@ -2492,11 +2468,5 @@ source = '''
 composition Song {
     instrument Piano
     measure 1 { C4 quarter }
-}
-'''
-right = '''
-composition Song {
-    instrument Piano
-    measure 1 { C4 quarter  rest half. }
 }
 '''

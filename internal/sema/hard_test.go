@@ -518,3 +518,24 @@ func TestOneMistakeForAMeter(t *testing.T) {
 		}
 	}
 }
+
+// A mistake that is not told must still stop a repeat, or a short file could take very long.
+func TestHiddenMistakeStopsRepeats(t *testing.T) {
+	_, l := compile("test.muse", "use Violin as vi\ncomposition T {\npart vi {\nmeter 3/4\nrepeat 1000 { repeat 1000 { measure { C4 half. } } }\n}\n}\n")
+	if l.Errors() != 1 { // without the stop, a second one says that there are too many measures
+		t.Error(show(l))
+	}
+}
+
+// What the messages advise must be music without a mistake.
+func TestAdviceWorks(t *testing.T) {
+	for _, line := range []string{
+		"C4 quarter accent  rest half.", "p C4 half with f  D4 half", "C4 quarter staccato  rest half.",
+		"chord C4 E4 G4 half strum  rest half", "{ C4 D4 C4 } eighth  rest eighth  rest half.", "{ D4 C4 B3 C4 } quarter  rest half.",
+		"C4 x64 each 0.0625", "C4 quarter  rest half.", "tune up octave  rest half",
+	} {
+		if _, l := compile("test.muse", "notes tune = C4 quarter D4 quarter\ncomposition T {\ninstrument Piano\nmeter 4/4\nmeasure 1 { "+line+" }\n}\n"); len(l.Sorted()) > 0 {
+			t.Errorf("%s\n%s", line, show(l))
+		}
+	}
+}

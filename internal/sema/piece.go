@@ -32,6 +32,7 @@ type builder struct {
 	pickup          timing.Rat
 	short           []short
 	otherMeter      bool // a part has a wrong meter, so its measures have other lengths
+	hidden          int  // mistakes that were not told because of it
 	// From "at measure 9 meter 3/4", by measure number.
 	laterMeter map[int]timing.Meter
 	laterKey   map[int]theory.Key
@@ -113,6 +114,7 @@ const maxLoud = 1_000_000
 
 func (b *builder) fail(at source.Span, code, message, help string) *diag.Diagnostic {
 	if b.otherMeter && slices.Contains([]string{"E301", "E302", "E303", "E304", "E306"}, code) {
+		b.hidden++
 		return &diag.Diagnostic{File: b.s.file} // one mistake is enough
 	}
 	return b.s.fail(b.compiler, at, code, message, help)
@@ -546,8 +548,8 @@ func (r *partReader) walk(body []syntax.Stmt, pos, shift int) int {
 				}
 			}
 			first := pos
-			mistakes := b.diags.Errors()
-			for k := 1; k <= s.Count && !b.full && b.diags.Errors() == mistakes; k++ {
+			mistakes := b.diags.Errors() + b.hidden
+			for k := 1; k <= s.Count && !b.full && b.diags.Errors()+b.hidden == mistakes; k++ {
 				if b.steps++; b.steps > ir.MaxPlayed {
 					b.tooMany(s.Span)
 					break

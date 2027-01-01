@@ -1847,7 +1847,7 @@ func lengthName(r timing.Rat) string {
 // addRest offers a rest at the end of a line that is too short.
 func addRest(d *diag.Diagnostic, after int, left timing.Rat) {
 	name := lengthName(left)
-	if name == "" {
+	if name == "" || d.Code == "" { // nobody will see it
 		return
 	}
 	depth := 0
