@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"html"
 	"maps"
@@ -15,6 +16,7 @@ import (
 
 	"musicalang/docs"
 	"musicalang/internal/studio"
+	"musicalang/internal/web"
 )
 
 const root = "../.."
@@ -72,6 +74,12 @@ func TestLinks(t *testing.T) {
 		if after, ok := strings.CutPrefix(file, "/musica/"); ok {
 			target = after
 		}
+		if id, ok := strings.CutPrefix(anchor, "example="); ok && target == "editor.html" {
+			if !strings.Contains(pages[target], `{"id":"`+id+`"`) {
+				t.Errorf("%s: the editor has no example %s", url, id)
+			}
+			return
+		}
 		if _, ok := s.files[target]; !ok && !known[target][anchor] {
 			t.Errorf("%s: the link %s leads nowhere", url, to)
 		}
@@ -121,6 +129,22 @@ func TestPieces(t *testing.T) {
 			if c := studio.Compile("song.muse", text, nil); len(c.Diags.Sorted()) > 0 {
 				t.Errorf("%s: %s", name, c.Diags.Sorted()[0].Message)
 			}
+		}
+	}
+}
+
+// Every example also works in the browser, where there is no disk.
+func TestEditor(t *testing.T) {
+	_, pages := whole(t)
+	m := regexp.MustCompile(`(?s)id="examples">(.*?)</script>`).FindStringSubmatch(pages["editor.html"])
+	var all []starter
+	if m == nil || json.Unmarshal([]byte(m[1]), &all) != nil || len(all) < 21 {
+		t.Fatal("the editor has no examples")
+	}
+	for _, e := range all {
+		p := web.New(web.Wish{Files: e.Files, Name: e.ID + ".muse"})
+		if p.Mistakes || p.Problem != "" || len(p.Sheets) == 0 || len(p.Notes) == 0 {
+			t.Errorf("%s does not work in the browser: %s", e.ID, p.Problem)
 		}
 	}
 }

@@ -23,15 +23,16 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: editors/vscode/package-lock.json
+          cache-dependency-path: editors/*/package-lock.json
       - name: Go
         uses: golangci/golangci-lint-action@v10.0.0
         with:
           version: v2.14.0
-      - name: Go for Windows and macOS
+      - name: Go for Windows, macOS and the browser
         run: |
           GOOS=windows go vet ./...
           GOOS=darwin go vet ./...
+          GOOS=js GOARCH=wasm go vet ./cmd/musica-web ./internal/web
       - name: C++ layout
         run: |
           pipx install clang-format==23.1.8
@@ -39,6 +40,12 @@ jobs:
             xargs -0 clang-format --dry-run --Werror
       - name: Extension
         working-directory: editors/vscode
+        run: |
+          npm ci
+          npm run lint
+          npm run check
+      - name: Editor in the browser
+        working-directory: editors/web
         run: |
           npm ci
           npm run lint
@@ -75,3 +82,21 @@ jobs:
         working-directory: editors/vscode
       - run: npm test
         working-directory: editors/vscode
+  web:
+    name: Editor in the browser
+    needs: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: editors/web/package-lock.json
+      - run: npm ci
+        working-directory: editors/web
+      - run: npm test
+        working-directory: editors/web

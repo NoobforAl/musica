@@ -15,6 +15,7 @@ import (
 	"musicalang/internal/lint"
 	"musicalang/internal/source"
 	"musicalang/internal/studio"
+	"musicalang/internal/web"
 )
 
 // fill puts a page together from a template in site/.
@@ -119,7 +120,7 @@ func inside(svg, name string) string {
 	}
 	seed := m[1]
 	svg = ids.ReplaceAllStringFunc(svg, func(id string) string {
-		if strings.Contains(id, seed) || printed.MatchString(strings.TrimSpace(id)) {
+		if strings.Contains(id, seed) || web.Printed.MatchString(strings.TrimSpace(id)) {
 			return id
 		}
 		return ""
@@ -528,7 +529,11 @@ func (s *site) examples() error {
 		if err != nil {
 			return err
 		}
-		data := map[string]any{"Title": title, "About": template.HTML(about), "File": file, "Project": home, "Base": one.Base()}
+		files, err := s.together(file)
+		if err != nil {
+			return err
+		}
+		data := map[string]any{"ID": id, "Editor": files != nil, "Title": title, "About": template.HTML(about), "File": file, "Project": home, "Base": one.Base()}
 		if hear {
 			data["Live"], err = s.live(id, one)
 		} else {

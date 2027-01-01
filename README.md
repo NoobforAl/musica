@@ -10,6 +10,7 @@
 </p>
 <p align="center">
   <a href="https://noobforal.github.io/musica/"><b>Website</b></a> ·
+  <a href="https://noobforal.github.io/musica/editor.html">Try it in your browser</a> ·
   <a href="https://noobforal.github.io/musica/install.html">Install</a> ·
   <a href="https://noobforal.github.io/musica/learn.html">Learn</a> ·
   <a href="https://noobforal.github.io/musica/words.html">Words</a> ·
@@ -128,6 +129,7 @@ Add `-go` or `-cpp` for one language, such as `make test-go`. The VS Code extens
 | `testdata` | Test inputs and expected results |
 | `docs` | Language, tutorial and design |
 | `site`, `tools/site` | The website, which is made from `docs` |
+| `editors/web`, `cmd/musica-web` | The editor on the website: Musica without its audio engine, in the browser |
 
 ## Licence
 

@@ -8,13 +8,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
 	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/BurntSushi/toml"
@@ -26,6 +24,7 @@ import (
 	"musicalang/internal/plan"
 	"musicalang/internal/sounds"
 	"musicalang/internal/studio"
+	"musicalang/internal/web"
 )
 
 // piece is music that people can hear on the website.
@@ -54,20 +53,10 @@ func (p piece) text(root string) (string, error) {
 
 // heard is what the website knows about the sound of a piece. Times are in seconds.
 type heard struct {
-	Text    string     `json:"text"` // the sum of the music that it was made from
-	Seconds float64    `json:"seconds"`
-	Notes   []sounding `json:"notes"`
-	Credits []credit   `json:"credits"`
-}
-
-// sounding is one note: when it sounds, its place in the text, and its notes on the paper.
-type sounding struct {
-	At    float64  `json:"at"`
-	Until float64  `json:"until"`
-	From  int      `json:"from"`
-	To    int      `json:"to"`
-	Paper []string `json:"paper,omitempty"`
-	Keys  []int    `json:"keys,omitempty"` // of a piano; only on the front page
+	Text    string         `json:"text"` // the sum of the music that it was made from
+	Seconds float64        `json:"seconds"`
+	Notes   []web.Sounding `json:"notes"`
+	Credits []credit       `json:"credits"`
 }
 
 type credit struct {
@@ -163,7 +152,7 @@ func (p piece) make(root string) error {
 		return fmt.Errorf("the recordings of %s are missing. Run: musica sounds get %s", missing.Instruments(), p.From)
 	}
 	studio.SetRoom(music, "")
-	h := heard{Text: sumOf(text), Notes: times(music, c.File.Source.Name, paper), Credits: credits(music)}
+	h := heard{Text: sumOf(text), Notes: web.Times(music, c.File.Source.Name, paper), Credits: credits(music)}
 	if h.Seconds, err = record(music, filepath.Join(folder, "sound.mp3")); err != nil {
 		return err
 	}
@@ -192,60 +181,7 @@ func record(music *plan.Plan, target string) (float64, error) {
 	}
 	loud := float64(studio.Streaming)
 	m, err := studio.Render(e, engine.Wish{Loudness: &loud, Tags: map[string]string{"title": music.Title}}, target, nil, e.Stop)
-	return round(m.Seconds), err
-}
-
-func round(s float64) float64 { return math.Round(s*1000) / 1000 }
-
-var printed = regexp.MustCompile(`id="(m(\d+)-(\d+)-(\d+)-\d+)"`)
-
-// times tells when each note sounds, and which printed notes belong to it.
-func times(music *plan.Plan, file, paper string) (out []sounding) {
-	type place struct{ from, to, measure int }
-	onPaper := map[place][]string{}
-	for _, m := range printed.FindAllStringSubmatch(paper, -1) {
-		from, _ := strconv.Atoi(m[2])
-		to, _ := strconv.Atoi(m[3])
-		measure, _ := strconv.Atoi(m[4])
-		at := place{from, to, measure}
-		onPaper[at] = append(onPaper[at], m[1])
-	}
-	// The same place in the text can sound several times in a measure, as in a pattern. If it is
-	// printed as often, the first sound belongs to the first printed note, and so on.
-	type visit struct {
-		place
-		played int // which played measure, because a repeat comes back to the same paper
-	}
-	starts := map[visit][]float64{}
-	visits := make([]visit, len(music.Notes))
-	for i, n := range music.Notes {
-		v := visit{place: place{n.Span.Start, n.Span.End, 0}, played: -1}
-		for k, m := range music.Measures {
-			if m.Start <= n.Start {
-				v.measure, v.played = m.Number, k
-			}
-		}
-		visits[i] = v
-		if at := n.Start.Seconds(); n.File == file && !slices.Contains(starts[v], at) {
-			starts[v] = append(starts[v], at)
-		}
-	}
-	for i, n := range music.Notes {
-		if n.File != file {
-			continue
-		}
-		at, v := n.Start.Seconds(), visits[i]
-		ids := onPaper[v.place]
-		if all := starts[v]; len(all) > 1 && len(ids)%len(all) == 0 {
-			each, k := len(ids)/len(all), slices.Index(all, at)
-			ids = ids[k*each : (k+1)*each]
-		}
-		s := sounding{At: round(at), Until: round((n.Start + n.Keyed).Seconds()), From: n.Span.Start, To: n.Span.End, Paper: ids}
-		if !slices.ContainsFunc(out, func(o sounding) bool { return o.At == s.At && o.From == s.From && o.Until == s.Until }) {
-			out = append(out, s)
-		}
-	}
-	return out
+	return web.Round(m.Seconds), err
 }
 
 // credits names who recorded the instruments of a piece.

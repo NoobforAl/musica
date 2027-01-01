@@ -11,47 +11,8 @@ import (
 	"musicalang/internal/source"
 	"musicalang/internal/studio"
 	"musicalang/internal/syntax"
-	"musicalang/internal/theory"
+	"musicalang/internal/web"
 )
-
-// colours are the classes of words in music. See site/style.css.
-var colours = func() map[string]string {
-	out := map[string]string{"rest": "note", "cresc": "loud", "dim": "loud", "pedal": "loud", "with": "loud"}
-	for _, g := range []struct{ group, class string }{
-		{"block", "block"}, {"loudness", "loud"}, {"mark", "mark"}, {"length", "length"},
-		{"setting", "set"}, {"line", "set"}, {"other", "set"}, {"kind", "set"}, {"option", "set"}, {"setup", "set"},
-		{"make", "set"}, {"credit", "set"}, {"synth", "set"}, {"synthValue", "set"}, {"effect", "set"}, {"effectValue", "set"},
-	} {
-		for _, w := range syntax.Words(g.group) {
-			if out[w] == "" {
-				out[w] = g.class
-			}
-		}
-	}
-	return out
-}()
-
-func colour(t syntax.Token) string {
-	switch t.Kind {
-	case syntax.Comment:
-		return "comment"
-	case syntax.String:
-		return "text"
-	case syntax.Prefix:
-		return "who"
-	case syntax.Number, syntax.Percent:
-		return "length"
-	case syntax.Word:
-		if syntax.IsLength(t.Text) {
-			return "length"
-		}
-		if _, _, ok := theory.ParsePitch(t.Text); ok {
-			return "note"
-		}
-		return colours[t.Text]
-	}
-	return ""
-}
 
 // code writes music with colours. wrong is underlined. If places is true, each word says where
 // it stands, so that the page can mark what sounds.
@@ -78,7 +39,7 @@ func code(text string, wrong []source.Span, places bool) string {
 		}
 	}
 	for _, t := range syntax.Lex(source.New("song.muse", text), &diag.List{}) {
-		class := colour(t)
+		class := web.Class(t)
 		if t.Span.End > len(text) || t.Span.End <= at || class == "" && !places {
 			continue
 		}

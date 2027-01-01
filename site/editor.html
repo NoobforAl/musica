@@ -1,0 +1,41 @@
+<h1 class="hidden">{{.Title}}</h1>
+<p id="missing">The editor is loading. If nothing happens, it needs JavaScript and a newer browser, and it must come from a web server. On your own computer: <code>make site-show</code>.</p>
+<div id="editor" hidden>
+<section class="shelf" aria-label="Your files">
+<ul id="files"></ul>
+<p class="group"><button type="button" id="new">{{icon "pencil"}}New</button><button type="button" id="from-computer">{{icon "folder"}}Open</button><button type="button" id="rename">{{icon "tag"}}Rename</button><button type="button" id="delete">{{icon "trash"}}Delete</button></p>
+<input type="file" id="own" accept=".muse" multiple hidden>
+<select id="example" aria-label="Open an example"><option value="">Open an example</option></select>
+<p class="small">Your files stay in this browser. They are not sent anywhere.</p>
+</section>
+<section class="write" aria-label="The text">
+<div class="group"><button type="button" id="tidy">{{icon "check"}}Tidy</button><button type="button" id="share">{{icon "share"}}Share</button>
+<details id="download"><summary>{{icon "install"}}Download</summary><div>
+<button type="button" id="save-text">The text (.muse)</button>
+<button type="button" id="save-musicxml">MusicXML, for MuseScore and others</button>
+<button type="button" id="save-midi">MIDI</button>
+<button type="button" id="print">Print the paper, or save it as PDF</button>
+</div></details>
+</div>
+<div id="text-editor"></div>
+<ul id="problems" aria-label="What Musica found" hidden></ul>
+<p id="fine" hidden>{{icon "check"}}No mistakes</p>
+</section>
+<section class="hear" aria-label="The paper and the sound">
+<div class="bar" id="bar">
+<button type="button" class="play" id="play" disabled>{{icon "play"}}{{icon "pause"}}<span>Play</span></button>
+<input type="range" class="where" id="where" min="0" max="1" step="0.01" value="0" aria-label="Place in the music">
+<span class="time" id="time">0:00</span>
+<span class="volume"><button type="button" class="mute" aria-pressed="false" aria-label="Sound off">{{icon "sound"}}{{icon "silent"}}</button><input type="range" class="loud" min="0" max="100" step="5" value="50" aria-label="How loud you hear the music"></span>
+</div>
+<p class="engine">{{icon "mistake"}}<span>These are simple sounds, to check your notes. The audio engine is not in the browser. To hear recorded violins, pianos and {{.Instruments}} more instruments, <a href="install.html">install Musica</a>.</span></p>
+<select id="piece" aria-label="Which piece" hidden></select>
+<p id="loading"><label for="progress">Loading Musica, about {{.Size}} MB. You can write already.</label> <progress id="progress" max="1" value="0"></progress></p>
+<p id="state" role="status"></p>
+<div class="sheet"><div class="paper" id="paper" tabindex="0" role="img" aria-label="The same music as sheet music"></div>
+<p id="waits" hidden>The paper waits until the mistakes are corrected.</p></div>
+</section>
+</div>
+<p class="small keys-help"><kbd>Ctrl</kbd> <kbd>Enter</kbd> plays and stops. <kbd>Ctrl</kbd> <kbd>Space</kbd> shows what you can write. Hold <kbd>Ctrl</kbd> and click a note to hear the music from there. <kbd>Esc</kbd>, then <kbd>Tab</kbd> leaves the text. The editor also uses <a href="https://www.verovio.org">Verovio</a> and CodeMirror: {{if .Built}}<a href="editor/THIRD-PARTY.txt">licences</a>{{else}}see their licences{{end}}.</p>
+<script type="application/json" id="examples">{{.Examples}}</script>
+{{if .Built}}<script type="module" src="editor/editor.js"></script>{{end}}

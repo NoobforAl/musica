@@ -1,0 +1,120 @@
+/* The editor: the files, the text and the paper beside each other, as high as the window. */
+
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.editor main { max-width: none; padding: 1rem clamp(0.75rem, 1.5vw, 1.5rem) 0.5rem; }
+.editor .top { padding-block: 0.6rem; padding-inline: clamp(0.75rem, 1.5vw, 1.5rem); }
+.editor footer { max-width: none; padding-inline: clamp(0.75rem, 1.5vw, 1.5rem); }
+.editor button { font-size: 0.95rem; padding: 0.4rem 0.65rem; }
+.editor .play { font-size: 1.05rem; padding: 0.5rem 0.9rem; min-width: 6.5rem; }
+.editor .play:disabled { opacity: 0.5; cursor: default; }
+.editor .mute { padding: 0.25rem; }
+.small { font-size: 0.95rem; line-height: 1.45; color: var(--quiet); }
+.editor .group { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; }
+.editor .group .icon { margin-right: 0.35em; }
+.editor select { font: inherit; font-size: 1rem; color: var(--text); background: var(--paper); border: 1.5px solid var(--quiet); border-radius: 6px; padding: 0.35rem 0.5rem; max-width: 100%; }
+
+#editor { display: grid; gap: 1rem; }
+#editor > section { min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+#editor p { margin: 0; }
+
+#files { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.25rem; overflow-x: auto; }
+#files li { margin: 0; flex: none; }
+#files button { width: 100%; text-align: left; border-color: transparent; color: var(--text); font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+#files [aria-current] { background: var(--paper); box-shadow: inset 3px 0 var(--felt); font-weight: 700; }
+
+/* The text. The colours of the words are the same as on the other pages. */
+#text-editor { background: var(--paper); border-radius: 4px; min-height: 16rem; height: 55vh; overflow: hidden; }
+#text-editor .cm-editor { height: 100%; color: var(--note); }
+.cm-editor.cm-focused { outline: none !important; }
+#text-editor:focus-within { box-shadow: 0 0 0 2px var(--line); }
+.cm-editor .cm-scroller { font: 400 0.95rem/1.65 "Atkinson Mono", Consolas, monospace; }
+.cm-editor .cm-gutters { background: var(--paper); color: var(--quiet); border: 0; }
+.cm-editor .cm-activeLine, .cm-editor .cm-activeLineGutter { background: color-mix(in srgb, var(--shade) 45%, transparent); }
+.cm-editor .cm-gutter-lint { width: 1.1rem; }
+.cm-editor .cm-gutter-lint .cm-gutterElement { padding: 0.35rem 0.1rem 0; }
+.cm-editor .cm-lint-marker { width: 0.8rem; height: 0.8rem; }
+.cm-editor .cm-cursor { border-left: 2px solid var(--text); }
+.cm-editor .cm-selectionBackground, .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: color-mix(in srgb, var(--gold) 35%, transparent) !important; }
+.cm-editor .cm-selectionMatch { background: color-mix(in srgb, var(--gold) 18%, transparent); }
+.cm-editor .cm-matchingBracket { background: var(--shade) !important; }
+.m-block { color: var(--block); font-weight: 700; }
+.m-note { color: var(--note); font-weight: 700; }
+.m-length { color: var(--length); }
+.m-loud, .m-text { color: var(--loud); }
+.m-loud { font-weight: 600; }
+.m-mark { color: var(--mark); }
+.m-who, .m-set { color: var(--set); }
+.m-comment { color: var(--quiet); font-style: italic; }
+.cm-editor .sounds, .cm-editor .sounds > span { color: var(--sounds); background: var(--glow); border-radius: 2px; }
+.cm-editor .cm-lintRange-error, .cm-editor .cm-lintRange-warning { background-image: none; text-decoration: underline wavy var(--wrong); text-decoration-thickness: 1.5px; text-underline-offset: 0.3em; }
+.cm-editor .cm-lintRange-warning { text-decoration-color: var(--gold); }
+
+/* What opens beside a word */
+.cm-editor .cm-tooltip, .cm-editor .cm-panels { background: var(--page); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: 400 1rem/1.5 Atkinson, "Segoe UI", sans-serif; }
+.cm-editor .cm-tooltip { max-width: min(34rem, 92vw); box-shadow: 0 4px 16px rgb(0 0 0 / 0.18); }
+.explained, .cm-editor .cm-completionInfo { padding: 0.6rem 0.8rem; }
+.explained p, .cm-completionInfo p, .cm-diagnostic p { margin: 0 0 0.4rem; }
+.explained p { white-space: pre-line; }
+.explained pre, .cm-completionInfo pre { margin: 0 0 0.4rem; padding: 0.5rem 0.7rem; font-size: 0.95rem; line-height: 1.5; white-space: pre-wrap; }
+.cm-editor .cm-diagnostic { padding: 0.5rem 0.8rem; border-left: 4px solid var(--wrong); }
+.cm-editor .cm-diagnostic-warning { border-left-color: var(--gold); }
+.cm-editor .cm-diagnosticAction { font: 600 0.95rem/1.2 Atkinson, sans-serif; color: var(--link); background: none; border: 1.5px solid currentcolor; border-radius: 6px; padding: 0.3rem 0.6rem; margin: 0 0.5rem 0 0; }
+.cm-editor .cm-tooltip-autocomplete > ul { font: 400 1rem/1.5 "Atkinson Mono", Consolas, monospace; max-height: 15rem; }
+.cm-editor .cm-tooltip-autocomplete > ul > li { padding: 0.15rem 0.6rem; }
+.cm-editor .cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--link); color: var(--paper); }
+.cm-editor .cm-completionDetail { font-family: Atkinson, sans-serif; font-style: normal; opacity: 0.8; }
+.cm-editor .cm-completionMatchedText { text-decoration: none; font-weight: 700; }
+.cm-editor .cm-textfield, .cm-editor .cm-button { font: inherit; color: var(--text); background: var(--paper); border: 1px solid var(--quiet); border-radius: 4px; }
+
+#problems { list-style: none; margin: 0; padding: 0; max-height: 9rem; overflow: auto; background: var(--paper); border-radius: 4px; }
+#problems li { margin: 0; border-left: 4px solid var(--gold); }
+#problems .error { border-left-color: var(--wrong); }
+#problems button { width: 100%; text-align: left; white-space: normal; border: 0; border-radius: 0; color: var(--text); font-weight: 400; line-height: 1.4; }
+#fine { color: var(--quiet); }
+#fine .icon { color: var(--gold); }
+
+#download { position: relative; }
+#download summary { font: 600 0.95rem/1.2 Atkinson, sans-serif; color: var(--link); border: 1.5px solid currentcolor; border-radius: 6px; padding: 0.4rem 0.65rem; cursor: pointer; list-style: none; white-space: nowrap; }
+#download summary::-webkit-details-marker { display: none; }
+#download summary:hover { background: var(--shade); }
+#download > div { position: absolute; z-index: 5; top: calc(100% + 0.3rem); right: 0; width: max-content; max-width: 85vw; display: grid; background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: 0.35rem; box-shadow: 0 4px 16px rgb(0 0 0 / 0.18); }
+#download div button { border: 0; text-align: left; font-weight: 400; color: var(--text); white-space: normal; }
+
+.editor .bar { margin: 0; gap: 0.75rem; }
+.editor .loud { width: 5rem; }
+.editor .time { white-space: nowrap; }
+.hear { container-type: inline-size; }
+@container (max-width: 32rem) { .editor .bar { flex-wrap: wrap; } .editor .volume { order: 1; } }
+.engine { display: flex; gap: 0.25rem; font-size: 0.95rem; line-height: 1.45; color: var(--quiet); max-width: 80ch; }
+.engine .icon { color: var(--gold); margin-top: 0.1em; }
+#loading { font-size: 1rem; }
+#progress { accent-color: var(--gold); vertical-align: middle; }
+#state:empty { display: none; }
+#state { font-weight: 600; }
+.sheet { position: relative; flex: 1; min-height: 0; }
+.editor .paper { min-height: 16rem; }
+#waits { position: absolute; left: 50%; bottom: 1rem; translate: -50%; width: max-content; max-width: 90%; padding: 0.4rem 0.9rem; border-radius: 6px; background: var(--page); border: 1px solid var(--line); font-weight: 600; }
+#paper.old svg { opacity: 0.45; }
+#paper .note { cursor: pointer; }
+#paper svg + svg { margin-top: 1rem; }
+.keys-help { margin: 0.75rem 0 0; }
+kbd { font: 600 0.9em/1 "Atkinson Mono", monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0.1em 0.35em; background: var(--paper); }
+
+@media (min-width: 62rem) {
+	#editor { grid-template-columns: 12.5rem minmax(0, 1fr) minmax(0, 1.1fr); height: max(32rem, calc(100vh - 11.5rem)); }
+	#editor > section { min-height: 0; }
+	#files { flex-direction: column; overflow: auto; }
+	#text-editor { flex: 1; min-height: 0; height: auto; }
+	.editor .paper { height: 100%; min-height: 0; }
+}
+@media (max-width: 61.99rem) {
+	.editor .bar { flex-wrap: wrap; }
+	#paper { max-height: 75vh; }
+	#download > div { right: auto; left: 0; }
+}
+
+@media print {
+	.editor .top, .editor footer, .shelf, .write, .bar, .engine, #state, #piece, #loading, #waits, .keys-help { display: none !important; }
+	.editor, .editor main, #editor, .hear, .sheet, #paper { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; padding: 0; background: none; }
+	#paper { color: black; }
+}

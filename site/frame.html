@@ -8,11 +8,13 @@
 <meta property="og:title" content="{{.Page.Title}}">
 <meta property="og:description" content="{{.Page.About}}">
 <meta property="og:image" content="{{.Address}}pictures/evening-song.png">
-<meta name="color-scheme" content="light dark">
+{{if eq .Page.Kind "editor"}}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+{{end}}<meta name="color-scheme" content="light dark">
 <link rel="icon" href="{{.Base}}pictures/musica-small.svg" type="image/svg+xml">
 <link rel="preload" href="{{.Base}}fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{.Base}}style.css">
-<script src="{{.Base}}theme.js"></script>
+{{if eq .Page.Kind "editor"}}<link rel="stylesheet" href="{{.Base}}editor.css">
+{{end}}<script src="{{.Base}}theme.js"></script>
 <script src="{{.Base}}script.js" defer></script>
 </head>
 <body class="{{.Page.Kind}}" data-base="{{.Base}}">
@@ -25,8 +27,8 @@
 {{range .Parts}}<a href="{{$base}}{{.URL}}"{{if eq .Name $page.Nav}} aria-current="{{if eq .URL $page.URL}}page{{else}}true{{end}}"{{end}}>{{iconFor .Name}}{{.Name}}</a>
 {{end}}</nav>
 <div class="tools">
-<button type="button" id="find" hidden>{{icon "search"}}<span>Search</span></button>
-<button type="button" id="theme" hidden>{{icon "moon"}}{{icon "sun"}}<span>Dark</span></button>
+<button type="button" id="find" title="Search ( / )" hidden>{{icon "search"}}<span>Search</span></button>
+<button type="button" id="theme" title="Light or dark" hidden>{{icon "moon"}}{{icon "sun"}}<span>Dark</span></button>
 </div>
 </header>
 <main id="text" tabindex="-1">

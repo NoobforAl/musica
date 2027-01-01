@@ -83,7 +83,7 @@ func build(root string) (*site, error) {
 	if s.wishes, err = readWishes(root); err != nil {
 		return nil, err
 	}
-	for _, step := range []func() error{s.readIcons, s.readChapters, s.home, s.documents, s.learn, s.words, s.examples, s.mistakes, s.guides, s.lost, s.assets} {
+	for _, step := range []func() error{s.readIcons, s.readChapters, s.home, s.documents, s.learn, s.words, s.examples, s.mistakes, s.guides, s.editor, s.lost, s.assets} {
 		if err := step(); err != nil {
 			return nil, err
 		}
@@ -285,6 +285,6 @@ func (s *site) write(to string) error {
 
 // parts is the menu.
 var parts = []struct{ Name, URL string }{
-	{"Install", "install.html"}, {"How it works", "how-it-works.html"}, {"Learn", "learn.html"}, {"Words", "words.html"},
+	{"Try it", "editor.html"}, {"Install", "install.html"}, {"How it works", "how-it-works.html"}, {"Learn", "learn.html"}, {"Words", "words.html"},
 	{"Examples", "examples.html"}, {"Mistakes", "mistakes.html"}, {"Guides", "guides.html"},
 }

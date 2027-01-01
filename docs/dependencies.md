@@ -111,6 +111,17 @@ Abseil, SIMDe, pugixml, WavPack, dr_libs and libaiff are downloaded; the others 
 
 **cephes** (mathematics) has no formal licence. The package includes an email from its author allowing use in BSD-licensed software. sfizz uses it, so a specialist should look at this before a commercial release.
 
+## Editor in the browser (`editors/web/package.json`)
+
+Its page loads them from the website itself. Their licences are in `editor/THIRD-PARTY.txt` there.
+
+| Package | Version | Licence | Used for |
+|---|---|---|---|
+| [CodeMirror](https://codemirror.net) | 6 | MIT | Writing text, with colours, suggestions and mistakes |
+| [Verovio](https://www.npmjs.com/package/verovio) | 6.5.0 | LGPL-3.0 | Draws the sheet music |
+
+Verovio stays an unchanged file of its own, `verovio.mjs`, so that people can replace it. The tools are the same as for the extension: esbuild, TypeScript and Biome.
+
 ## VS Code extension (`editors/vscode/package.json`)
 
 Only `vscode-languageclient`, with the packages it brings, is part of the released extension. The build writes all their licences to `dist/THIRD-PARTY.txt`. The others are tools.

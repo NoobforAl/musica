@@ -224,6 +224,14 @@ for (const pre of document.querySelectorAll('pre.music, pre.plain')) {
 		}, 1600);
 	});
 	frame.append(pre, copy);
+	// A whole piece can also be changed in the editor. The text is in the link.
+	if (pre.matches('.music') && !pre.matches('.score-text') && /^\s*composition /m.test(pre.textContent)) {
+		const change = document.createElement('a');
+		change.className = 'change';
+		change.href = `${document.body.dataset.base}editor.html#text=${encodeURIComponent(pre.textContent)}`;
+		change.textContent = 'Try it';
+		frame.append(change);
+	}
 }
 
 // Words and mistakes: show only some
@@ -326,7 +334,7 @@ query.addEventListener('keydown', (event) => {
 	}
 });
 addEventListener('keydown', (event) => {
-	if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.closest('input, textarea') && !search.open) {
+	if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.closest('input, textarea, [contenteditable]') && !search.open) {
 		event.preventDefault();
 		openSearch();
 	}

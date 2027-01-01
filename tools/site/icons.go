@@ -7,12 +7,13 @@ import (
 	"strings"
 
 	"musicalang/internal/studio"
+	"musicalang/internal/web"
 )
 
 // iconOf gives a title its icon from site/icons.svg.
 var iconOf = map[string]string{
 	// The menu
-	"Install": "install", "How it works": "how", "Learn": "learn", "Words": "words",
+	"Try it": "pencil", "Install": "install", "How it works": "how", "Learn": "learn", "Words": "words",
 	"Examples": "hear", "Mistakes": "mistake", "Guides": "guide",
 	// Install
 	"VS Code": "editor", "Windows": "window", "Linux": "terminal", "macOS": "laptop", "Your first sound": "play",
@@ -99,7 +100,7 @@ func (s *site) sprite(page string) (template.HTML, error) {
 		b.WriteString(s.icons[name])
 		return nil
 	}
-	for _, name := range []string{"clef", "search", "sun", "moon", "copy", "check", "install", "how", "learn", "words", "hear", "mistake", "guide"} {
+	for _, name := range []string{"clef", "pencil", "search", "sun", "moon", "copy", "check", "install", "how", "learn", "words", "hear", "mistake", "guide"} {
 		if err := add(name); err != nil {
 			return "", err
 		}
@@ -127,7 +128,7 @@ func withIcons(body string) string {
 
 // keyed adds to each note the keys of a piano that it presses, so that the keys on the front page
 // can go down.
-func (s *site) keyed(text string, notes []sounding) error {
+func (s *site) keyed(text string, notes []web.Sounding) error {
 	c := studio.Compile("song.muse", text, nil)
 	if !c.Fine() {
 		return fmt.Errorf("%s", c.Diags.Sorted()[0].Message)

@@ -2,6 +2,8 @@
 
 Musica is free, and it works without an account. Choose one way. You can add the others later.
 
+**Only want to try it?** The [editor in your browser](https://noobforal.github.io/musica/editor.html) needs no installation. It checks your music, prints it and plays the notes with simple sounds. The audio engine and the recorded instruments come only with the ways below.
+
 ## VS Code
 
 The easiest way to write music. The extension brings everything it needs, so you install nothing else.

@@ -16,7 +16,7 @@ CMAKE_FLAGS += -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build build-go build-cpp build-vscode site site-show site-music test test-go test-cpp test-vscode test-vscode-app lint lint-go lint-cpp lint-vscode fix fix-go fix-cpp fix-vscode cpp-commands
+.PHONY: help build build-go build-cpp build-vscode site site-editor site-show site-music test test-go test-cpp test-vscode test-vscode-app test-web lint lint-go lint-cpp lint-vscode lint-web fix fix-go fix-cpp fix-vscode fix-web cpp-commands
 
 help:
 	$(info make build   Build the musica command, the audio engine and the VS Code extension)
@@ -27,15 +27,15 @@ help:
 	$(info make site    Make the website from the documents, in dist/site. site-show also opens it)
 	$(info )
 	$(info Add -go or -cpp for one language, such as: make test-go)
-	$(info Add -vscode to build, test, lint or fix only the VS Code extension)
+	$(info Add -vscode to build, test, lint or fix only the VS Code extension, and -web for the editor in the browser)
 	@:
 
 build: build-go build-cpp build-vscode
-test: test-go test-cpp test-vscode
-lint: lint-go lint-cpp lint-vscode
+test: test-go test-cpp test-vscode test-web
+lint: lint-go lint-cpp lint-vscode lint-web
 
 # Fixes everything first, so one stubborn problem does not stop the rest.
-fix: fix-go fix-cpp fix-vscode
+fix: fix-go fix-cpp fix-vscode fix-web
 	$(MAKE) --keep-going lint
 
 # Go
@@ -82,11 +82,32 @@ fix-cpp: cpp-commands
 
 # Website
 
-site:
+WEB       := editors/web
+WEB_TOOLS := $(WEB)/node_modules/.package-lock.json
+
+$(WEB_TOOLS): $(WEB)/package-lock.json
+	npm --prefix $(WEB) ci
+
+# The editor in the browser: Musica as WebAssembly, in dist/editor.
+site-editor: $(WEB_TOOLS)
+	npm --prefix $(WEB) run build
+
+site: site-editor
 	go run ./tools/site
 
-site-show: site
-	$(if $(filter Windows_NT,$(OS)),cmd /c start "" "dist\site\index.html",xdg-open dist/site/index.html)
+# The editor needs a web server, so this shows the website until Ctrl+C.
+site-show: site-editor
+	go run ./tools/site -show
+
+test-web: $(WEB_TOOLS)
+	npm --prefix $(WEB) test
+
+lint-web: $(WEB_TOOLS)
+	npm --prefix $(WEB) run lint
+	npm --prefix $(WEB) run check
+
+fix-web: $(WEB_TOOLS)
+	npm --prefix $(WEB) run fix
 
 # The sounds and the sheet music of its examples. Needs the audio engine and the recorded sounds.
 site-music: build-cpp

@@ -1,0 +1,30 @@
+{
+	"name": "musica-web",
+	"private": true,
+	"description": "The editor for Musica on the website",
+	"license": "Apache-2.0",
+	"type": "module",
+	"scripts": {
+		"build": "node build.mjs",
+		"check": "tsc -p . && tsc -p src/workers",
+		"lint": "biome check --error-on-warnings",
+		"fix": "biome check --write",
+		"test": "node build.mjs && node --test \"tests/*.test.ts\""
+	},
+	"dependencies": {
+		"@codemirror/autocomplete": "6.20.4",
+		"@codemirror/commands": "6.11.2",
+		"@codemirror/language": "6.13.1",
+		"@codemirror/lint": "6.9.8",
+		"@codemirror/search": "6.7.3",
+		"@codemirror/state": "6.7.6",
+		"@codemirror/view": "6.44.5",
+		"verovio": "6.5.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@types/node": "24.0.0",
+		"esbuild": "0.28.2",
+		"typescript": "7.1.2"
+	}
+}

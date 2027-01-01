@@ -24,6 +24,8 @@ The [website](https://noobforal.github.io/musica/) is made from the documents, s
 
 How the pages look is in `site/style.css`. The icons are in `site/icons.svg`, and `tools/site/icons.go` says which title gets which icon. The pieces that people can hear are in `site/pieces.toml`. If you change one of them, run `make site-music`; it needs the audio engine and the recorded sounds.
 
+The editor in the browser is in `editors/web`. It needs [Node.js](https://nodejs.org). `make site-show` builds everything and opens it, and `make test-web lint-web` checks it. Musica itself runs there as WebAssembly, from `cmd/musica-web`, so a change in the language arrives by itself.
+
 ## A new version
 
 The VS Code extension has a version of its own. If it changed, raise it in `editors/vscode/package.json` first, because VS Code offers an update only for a higher number.
