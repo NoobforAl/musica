@@ -7,18 +7,13 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 
 	"musicalang/internal/diag"
-	"musicalang/internal/importer"
-	"musicalang/internal/instrument"
+	"musicalang/internal/imports"
 	"musicalang/internal/recording"
 	"musicalang/internal/studio"
 )
-
-// maxImport is the largest file that import reads.
-const maxImport = 64 << 20
 
 // importFile makes Musica source from sheet music, MIDI or a recording.
 func importFile(args []string, stdout, stderr io.Writer) int {
@@ -55,12 +50,10 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	in := files[0]
-	kind := strings.ToLower(filepath.Ext(in))
-	midi := kind == ".mid" || kind == ".midi"
-	sound := recording.Is(in)
+	midi, sound := imports.IsMIDI(in), recording.Is(in)
 	switch {
-	case !midi && !sound && kind != ".musicxml" && kind != ".xml" && kind != ".mxl":
-		fmt.Fprintln(stderr, "Musica can import .musicxml, .xml, .mxl and .mid files, and recordings such as .wav and .mp3. In your music program, look for Export and MusicXML.")
+	case !imports.Can(in):
+		fmt.Fprintln(stderr, imports.ErrKind)
 		return 2
 	case grid != "" && !midi && !sound:
 		fmt.Fprintln(stderr, "--grid is only for MIDI files and recordings. Sheet music says how long its notes are.")
@@ -69,7 +62,7 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "--tempo, --meter and --instrument are only for recordings. Other files say it themselves.")
 		return 2
 	}
-	help, wrong := recordingHelp(given)
+	help, wrong := imports.Options(given)
 	if wrong != "" {
 		fmt.Fprintln(stderr, examples[wrong])
 		return 2
@@ -87,14 +80,10 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 
-	var r *importer.Result
-	var err error
 	if sound {
 		fmt.Fprintln(stdout, "Listening to", in)
-		r, err = recording.Import(context.Background(), in, help)
-	} else {
-		r, err = importNotes(in, midi, grid)
 	}
+	r, err := imports.File(context.Background(), in, help)
 	if err != nil {
 		fmt.Fprintln(stderr, "Musica cannot read", in+":", diag.Clean(err.Error()))
 		return 1
@@ -108,57 +97,4 @@ func importFile(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "-", diag.Clean(n))
 	}
 	return 0
-}
-
-// recordingHelp reads what a person says about a recording. wrong is the option with a mistake.
-func recordingHelp(given map[string]string) (o recording.Options, wrong string) {
-	o.Grid = given["--grid"]
-	if text := given["--tempo"]; text != "" {
-		var err error
-		if o.Tempo, err = strconv.ParseFloat(text, 64); err != nil || !(o.Tempo >= 20 && o.Tempo <= 400) {
-			return o, "--tempo"
-		}
-	}
-	if text := given["--meter"]; text != "" {
-		var ok bool
-		if o.Meter, ok = recording.Meter(text); !ok {
-			return o, "--meter"
-		}
-	}
-	if text := given["--instrument"]; text != "" {
-		for name, i := range instrument.Built {
-			if strings.EqualFold(name, text) && !i.Unpitched() {
-				o.Instrument = name
-			}
-		}
-		if o.Instrument == "" {
-			return o, "--instrument"
-		}
-	}
-	return o, ""
-}
-
-// importNotes reads sheet music or MIDI.
-func importNotes(name string, midi bool, grid string) (*importer.Result, error) {
-	data, err := readLimited(name)
-	if err != nil {
-		return nil, err
-	}
-	if midi {
-		return importer.MIDI(data, grid)
-	}
-	return importer.MusicXML(data)
-}
-
-func readLimited(name string) ([]byte, error) {
-	f, err := os.Open(name)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = f.Close() }()
-	data, err := io.ReadAll(io.LimitReader(f, maxImport+1))
-	if err == nil && len(data) > maxImport {
-		err = errors.New("the file is too large")
-	}
-	return data, err
 }

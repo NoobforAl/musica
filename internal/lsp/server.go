@@ -50,6 +50,7 @@ type server struct {
 	files       map[string]*file
 	folders     []string
 	playability bool
+	playLinks   bool // the editor knows the command musica.playPart
 	watch       bool // the editor can tell when files change
 	markdown    bool // the editor can show examples in colour
 	due         time.Time
@@ -275,11 +276,15 @@ type object map[string]any
 // options are the settings that the user can change in the editor.
 type options struct {
 	Playability *bool `json:"playability"`
+	PlayLinks   *bool `json:"playLinks"`
 }
 
 func (s *server) set(o options) {
 	if o.Playability != nil {
 		s.playability = *o.Playability
+	}
+	if o.PlayLinks != nil {
+		s.playLinks = *o.PlayLinks
 	}
 }
 
@@ -321,6 +326,8 @@ func (s *server) request(m *message, p params) (result any, waits bool, err erro
 		return nil, true, s.removeInstruments(m)
 	case "musica/removeUnused":
 		return nil, true, s.removeUnused(m)
+	case "musica/import":
+		return nil, true, s.importMusic(m)
 	case "musica/models":
 		result, err = listModels()
 		return result, false, err
@@ -362,6 +369,13 @@ func (s *server) request(m *message, p params) (result any, waits bool, err erro
 		return s.fixes(f, p.Context.Diagnostics), false, nil
 	case "textDocument/documentSymbol":
 		return outline(s.check(f).File), false, nil
+	case "textDocument/codeLens":
+		return s.links(f), false, nil
+	case "musica/beats":
+		return s.beats(f, p.Position), false, nil
+	case "musica/nextMeasure":
+		r, err := s.nextMeasure(f, p.Position)
+		return r, false, err
 	case "musica/music":
 		c := s.check(f)
 		if !c.Fine() {
@@ -449,6 +463,7 @@ func (s *server) initialize(raw json.RawMessage) (any, error) {
 			"documentHighlightProvider":  true,
 			"documentSymbolProvider":     true,
 			"renameProvider":             object{"prepareProvider": true},
+			"codeLensProvider":           object{},
 			"codeActionProvider":         object{"codeActionKinds": []string{"quickfix"}},
 			"experimental":               object{"musicaMusic": true, "musicaPlay": true, "museScore": true, "musicaSave": true, "musicaDeep": true},
 		},

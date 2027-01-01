@@ -82,6 +82,25 @@
 				"icon": "$(new-file)"
 			},
 			{
+				"command": "musica.newProject",
+				"title": "New Project",
+				"shortTitle": "Musica Project",
+				"category": "Musica",
+				"icon": "$(new-folder)"
+			},
+			{
+				"command": "musica.importMusic",
+				"title": "Import Sheet Music, MIDI or a Recording",
+				"shortTitle": "Import Music",
+				"category": "Musica",
+				"icon": "$(cloud-upload)"
+			},
+			{
+				"command": "musica.nextMeasure",
+				"title": "Add the Next Measure",
+				"category": "Musica"
+			},
+			{
 				"command": "musica.play",
 				"title": "Play",
 				"category": "Musica",
@@ -220,6 +239,10 @@
 			],
 			"commandPalette": [
 				{
+					"command": "musica.nextMeasure",
+					"when": "editorLangId == musica"
+				},
+				{
 					"command": "musica.play",
 					"when": "editorLangId == musica || activeWebviewPanelId == musica.result"
 				},
@@ -266,11 +289,24 @@
 					"command": "musica.deepCheck",
 					"when": "editorLangId == musica",
 					"group": "navigation@2"
+				},
+				{
+					"command": "musica.nextMeasure",
+					"when": "editorLangId == musica",
+					"group": "navigation@3"
 				}
 			],
 			"file/newFile": [
 				{
 					"command": "musica.newPiece",
+					"group": "file"
+				},
+				{
+					"command": "musica.newProject",
+					"group": "file"
+				},
+				{
+					"command": "musica.importMusic",
 					"group": "file"
 				}
 			]
@@ -289,6 +325,12 @@
 					"default": true,
 					"description": "Write each mistake and warning at the end of its line."
 				},
+				"musica.showBeats": {
+					"type": "boolean",
+					"default": true,
+					"scope": "resource",
+					"description": "Count the beats at the end of the line that you are writing."
+				},
 				"musica.playability": {
 					"type": "boolean",
 					"default": true,
@@ -297,6 +339,11 @@
 			}
 		},
 		"keybindings": [
+			{
+				"command": "musica.nextMeasure",
+				"key": "alt+enter",
+				"when": "editorTextFocus && editorLangId == musica && !editorReadonly"
+			},
 			{
 				"command": "musica.play",
 				"key": "f5",

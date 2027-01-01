@@ -2,7 +2,7 @@
 // line, and how many there are in the status bar.
 
 import * as vscode from 'vscode';
-import { count, type Found, texts } from './lines.ts';
+import { count, type Found, texts, withoutBeats } from './lines.ts';
 
 const setting = 'showMistakesInText';
 
@@ -16,6 +16,9 @@ export class Mistakes implements vscode.Disposable {
 	readonly #listeners: vscode.Disposable[];
 	/** What each open text shows now, for tests. */
 	readonly shown = new Map<string, Found[]>();
+
+	/** The line where the counter of beats stands, in place of messages about beats. */
+	#counted: { uri: string; line: number } | undefined;
 
 	constructor() {
 		this.#status.name = 'Musica Mistakes';
@@ -40,6 +43,15 @@ export class Mistakes implements vscode.Disposable {
 
 	get status(): string {
 		return this.#status.text;
+	}
+
+	/** Says where the counter of beats stands now. */
+	countAt(document?: vscode.TextDocument, line = 0): void {
+		const before = this.#counted;
+		this.#counted = document && { uri: String(document.uri), line };
+		if (before?.uri !== this.#counted?.uri || before?.line !== this.#counted?.line) {
+			this.#showAll();
+		}
 	}
 
 	#showAll(): void {
@@ -67,7 +79,11 @@ export class Mistakes implements vscode.Disposable {
 		const { document } = editor;
 		let lines: Found[] = [];
 		if (vscode.workspace.getConfiguration('musica', document).get(setting, true)) {
-			lines = texts(read(document));
+			let line: number | undefined;
+			if (this.#counted?.uri === String(document.uri)) {
+				({ line } = this.#counted);
+			}
+			lines = texts(withoutBeats(read(document), line));
 		}
 		this.shown.set(String(document.uri), lines);
 		const paint = (error: boolean) =>
@@ -103,5 +119,6 @@ function read(document: vscode.TextDocument): Found[] {
 			line: d.range.start.line,
 			error: d.severity === vscode.DiagnosticSeverity.Error,
 			message: d.message,
+			code: String(d.code ?? ''),
 		}));
 }

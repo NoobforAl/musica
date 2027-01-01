@@ -37,6 +37,7 @@ type lineWords struct {
 
 type voice struct {
 	units []unit
+	lines []source.Span
 	words []lineWords
 	bad   bool
 }
@@ -170,8 +171,9 @@ func (b *builder) measureLines(m *syntax.Measure, i int, only *ir.Player) {
 				last = &e.voices[len(e.voices)-1]
 				lastLine = len(last.units)
 				last.units = append(last.units, units...)
+				last.lines = append(last.lines, s.Span)
 			default:
-				e.voices = append(e.voices, voice{units: units})
+				e.voices = append(e.voices, voice{units: units, lines: []source.Span{s.Span}})
 				last = &e.voices[len(e.voices)-1]
 				lastLine = 0
 			}
@@ -363,9 +365,37 @@ func (b *builder) fill(v *voice, p *ir.Player, i int) (int, bool) {
 		}
 	}
 	if all && b.mayBeShort(p, i, m.Length.Sub(total), func() { real() }) {
+		b.filled(v, i, 1)
 		return 1, true
 	}
-	return real()
+	n, ok := real()
+	b.filled(v, i, max(n, 1))
+	return n, ok
+}
+
+// filled notes for the editor how full the measure is. Notes without a length, which could not
+// share it, say nothing.
+func (b *builder) filled(v *voice, i, covers int) {
+	x := ir.Filled{File: b.s.file, Lines: v.lines, Meter: b.p.Timeline.Measures[i].Meter, Covers: covers}
+	for _, u := range v.units {
+		if u.length != nil {
+			x.Has = x.Has.Add(*u.length)
+		} else if !u.zero {
+			return
+		}
+	}
+	for k := range covers {
+		x.Of = x.Of.Add(b.p.Timeline.Measures[i+k].Length)
+	}
+	b.p.Filled = append(b.p.Filled, x)
+}
+
+// Beats says how full a measure is, such as 3 of 4 beats.
+func Beats(x ir.Filled) string {
+	if x.Covers > 1 {
+		return fmt.Sprintf("%s in %d measures", beats(x.Has, x.Meter), x.Covers)
+	}
+	return plainBeats(x.Has, x.Meter) + " of " + beats(x.Of, x.Meter)
 }
 
 func (b *builder) fillMeasure(v *voice, p *ir.Player, i int) (int, bool) {

@@ -6,9 +6,19 @@ export interface Found {
 	line: number;
 	error: boolean;
 	message: string;
+	/** Such as E301. */
+	code?: string;
 }
 
 const longest = 160;
+
+/** Too many beats, and too few. */
+const aboutBeats = ['E301', 'E302'];
+
+/** Leaves out what the counter of beats says in the line that someone is writing. */
+export function withoutBeats(found: Found[], line: number | undefined): Found[] {
+	return found.filter((f) => f.line !== line || !aboutBeats.includes(f.code ?? ''));
+}
 
 /** One text for each line: its worst message, and how many more there are. */
 export function texts(found: Found[]): Found[] {

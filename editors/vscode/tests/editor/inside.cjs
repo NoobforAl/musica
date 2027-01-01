@@ -35,6 +35,10 @@ const replace = (editor, text) =>
 	editor.edit((e) => e.replace(new vscode.Range(0, 0, editor.document.lineCount, 0), text));
 
 exports.run = async () => {
+	fs.writeFileSync(
+		path.join(examples, 'faster.muse'),
+		'use Violin as vi\nuse Cello as vc\ncomposition Faster {\n    measure 1 {\n        vi. D5 whole\n        vc. C3 whole\n    }\n}\n'
+	);
 	const extension = vscode.extensions.getExtension('musicalang.musica-language');
 	let musica;
 	const shown = (type) => musica.panel.shown.find((m) => m.type === type);
@@ -402,6 +406,74 @@ exports.run = async () => {
 				.flatMap((g) => g.tabs)
 				.find((t) => t.label === 'Musica: Downloads');
 			await vscode.window.tabGroups.close(page);
+		},
+		'writing faster: the next measure, and a counter of beats': async () => {
+			const editor = await open('faster.muse');
+			const { document } = editor;
+			const before = document.getText();
+			editor.selection = new vscode.Selection(5, 12, 5, 12);
+			await until('the counter', () => musica.beats.text === '4 of 4 beats');
+			await vscode.commands.executeCommand('musica.nextMeasure');
+			assert.match(
+				document.getText(),
+				/\n {8}vc\. C3 whole\n {4}\}\n {4}measure 2 \{\n {8}vi\. \n {8}vc\. \n {4}\}\n\}/
+			);
+			await vscode.commands.executeCommand('type', { text: 'D5 half' });
+			await until('the counter', () => musica.beats.text === '2 of 4 beats');
+			const { line } = editor.selection.active;
+			const lines = () => musica.mistakes.shown.get(String(document.uri)) ?? [];
+			await until('the mistake', () => mistakes(editor).some((m) => m.code === 'E302'));
+			assert.ok(!lines().some((l) => l.line === line)); // the counter says it
+			await vscode.commands.executeCommand('jumpToNextSnippetPlaceholder');
+			await vscode.commands.executeCommand('type', { text: 'C3 whole' });
+			assert.match(document.getText(), /vi\. D5 half\n {8}vc\. C3 whole\n/);
+			await until('the message', () => lines().some((l) => l.line === line));
+			for (let i = 0; i < 20 && document.getText() !== before; i++) {
+				await vscode.commands.executeCommand('undo');
+			}
+			assert.equal(document.getText(), before);
+			await vscode.commands.executeCommand('workbench.action.files.revert');
+		},
+		'links play one composition or one pattern': async () => {
+			const editor = await open('03-patterns.muse');
+			const links = await until('the links', async () => {
+				const found = await vscode.commands.executeCommand(
+					'vscode.executeCodeLensProvider',
+					editor.document.uri
+				);
+				return found?.length > 1 && found;
+			});
+			const { command } = links.find((l) => l.command.arguments[1] === 'pattern');
+			assert.match(command.title, /Play/);
+			if (process.env.MUSICA_ENGINE) {
+				await vscode.commands.executeCommand(command.command, ...command.arguments);
+				await until('the music', () => musica.player.now);
+				await vscode.commands.executeCommand('musica.stop');
+			}
+		},
+		'importing makes a new piece and shows it': async () => {
+			const from = path.join(examples, 'flute.musicxml');
+			fs.writeFileSync(
+				from,
+				`<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Flute</part-name></score-part></part-list>
+<part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>`
+			);
+			const { open: dialog, folder } = musica.ask;
+			const project = path.join(examples, 'my-project');
+			musica.ask.open = () => Promise.resolve([vscode.Uri.file(from)]);
+			musica.ask.folder = () => Promise.resolve(vscode.Uri.file(project));
+			try {
+				await vscode.commands.executeCommand('musica.importMusic');
+				assert.ok(vscode.window.activeTextEditor.document.fileName.endsWith('flute.muse'));
+				assert.match(vscode.window.activeTextEditor.document.getText(), /C5/);
+				await until('the page', () => musica.panel.layout === 'both');
+				await vscode.commands.executeCommand('musica.newProject');
+				assert.ok(vscode.window.activeTextEditor.document.fileName.endsWith('song.muse'));
+				assert.ok(fs.existsSync(path.join(project, 'muse.toml')));
+			} finally {
+				Object.assign(musica.ask, { open: dialog, folder });
+			}
 		},
 		'a quick fix corrects a real mistake': async () => {
 			const editor = await open('03-patterns.muse');

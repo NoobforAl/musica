@@ -1,4 +1,6 @@
 import * as vscode from 'vscode';
+import { BeatsCounter } from './beats.ts';
+import { importMusic, newProject } from './begin.ts';
 import { Comparer } from './compare.ts';
 import { DeepCheck } from './deep.ts';
 import { ask, Exporter, type Kind } from './export.ts';
@@ -23,6 +25,7 @@ class Musica implements vscode.Disposable, Compiler {
 	readonly queue = new Queue(this.server);
 	readonly player = new Player(this.server, this.#log, this.queue);
 	readonly mistakes = new Mistakes();
+	readonly beats = new BeatsCounter(this.server, this.mistakes);
 	readonly panel: ResultPanel;
 	readonly exporter: Exporter;
 	readonly deep: DeepCheck;
@@ -172,6 +175,48 @@ class Musica implements vscode.Disposable, Compiler {
 		}
 	}
 
+	/** Plays one composition or one pattern, from the link above it. */
+	async playPart(uri: string, kind: 'piece' | 'pattern', name: string): Promise<void> {
+		const document = await vscode.workspace.openTextDocument(this.server.uri(uri));
+		await this.player.play(document, new vscode.Position(0, 0), false, { [kind]: name });
+	}
+
+	/** Writes a new measure after the one with the cursor, with a line for each player. */
+	async nextMeasure(): Promise<void> {
+		const editor = vscode.window.activeTextEditor;
+		if (editor?.document.languageId !== 'musica') {
+			return;
+		}
+		const { document, selection } = editor;
+		const { version } = document;
+		try {
+			const { position, text } = await this.server.nextMeasure(document, selection.active);
+			if (document.version === version) {
+				const at = new vscode.Position(position.line, position.character);
+				await editor.insertSnippet(new vscode.SnippetString(text), at);
+			}
+		} catch (error) {
+			this.player.explain(error);
+		}
+	}
+
+	async importMusic(): Promise<void> {
+		await this.#open(await importMusic(this.server, this.player));
+	}
+
+	async newProject(): Promise<void> {
+		await this.#open(await newProject(this.#program));
+	}
+
+	/** Opens a piece with its notes beside it. */
+	async #open(piece: vscode.Uri | undefined): Promise<void> {
+		if (piece) {
+			const document = await vscode.workspace.openTextDocument(piece);
+			await vscode.window.showTextDocument(document, { preview: false });
+			await this.panel.arrange('both', document);
+		}
+	}
+
 	/** Opens a small piece to try things with. It is not a file until the user saves it. */
 	async newPiece(): Promise<void> {
 		const file = vscode.Uri.joinPath(this.#context.extensionUri, 'media', 'start', 'first.muse');
@@ -236,6 +281,7 @@ class Musica implements vscode.Disposable, Compiler {
 	}
 
 	dispose(): void {
+		this.beats.dispose();
 		this.mistakes.dispose();
 		this.deep.dispose();
 		this.downloads.dispose();
@@ -266,6 +312,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<Musica
 		vscode.commands.registerCommand('musica.deepCheck', () => musica.check()),
 		vscode.commands.registerCommand('musica.play', () => musica.play(false)),
 		vscode.commands.registerCommand('musica.playFromCursor', () => musica.play(true)),
+		vscode.commands.registerCommand('musica.playPart', (uri, kind, name) =>
+			musica.playPart(uri, kind, name)
+		),
+		vscode.commands.registerCommand('musica.nextMeasure', () => musica.nextMeasure()),
+		vscode.commands.registerCommand('musica.importMusic', () => musica.importMusic()),
+		vscode.commands.registerCommand('musica.newProject', () => musica.newProject()),
 		vscode.commands.registerCommand('musica.stop', () => musica.player.stop()),
 		vscode.commands.registerCommand('musica.getInstruments', (tab?: unknown) => {
 			// A menu gives the address of the file here.

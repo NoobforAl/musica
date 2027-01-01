@@ -79,6 +79,17 @@ type params struct {
 	ID any `json:"id"`
 }
 
+type codeLens struct {
+	Range   textRange `json:"range"`
+	Command command   `json:"command"`
+}
+
+type command struct {
+	Title     string `json:"title"`
+	Command   string `json:"command"`
+	Arguments []any  `json:"arguments,omitempty"`
+}
+
 type completionItem struct {
 	Label      string    `json:"label"`
 	Kind       int       `json:"kind"`

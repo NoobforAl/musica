@@ -38,7 +38,18 @@ type Piece struct {
 	Loudness []Loudness `json:"loudness,omitempty"`
 	Allows   []Allow    `json:"allows,omitempty"`
 
+	Filled []Filled `json:"-"` // for editors only
+
 	byPlayer map[string][]*Cell
+}
+
+// Filled says how full one voice of a player is in a measure, also if that is a mistake.
+type Filled struct {
+	File    *source.File
+	Lines   []source.Span // more than one with "then"
+	Has, Of timing.Rat    // of a whole note
+	Meter   timing.Meter
+	Covers  int // measures
 }
 
 // Credit is a line of the credits. Entries is only used for "based on".

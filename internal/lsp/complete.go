@@ -260,6 +260,11 @@ func (s *server) complete(f *file, p position) any {
 	case len(x.line) > 0 && x.line[0].Is("at") && slices.ContainsFunc(x.line, func(t syntax.Token) bool { return t.Kind == syntax.Prefix }):
 		n.offerChanges(l, x)
 	default:
+		if len(x.line) == 0 && block != "measure" {
+			if m, err := next(src, at, s.coversOf(f)); err == nil {
+				l.add("0", kindKeyword, m.title(), "the next measure", "")
+			}
+		}
 		n.music(l, x, block, at)
 		s.bringMusic(l, f, n, x, block, at)
 	}

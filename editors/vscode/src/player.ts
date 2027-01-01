@@ -3,7 +3,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { plain } from './plain.ts';
-import type { Missing, Playback } from './protocol.ts';
+import type { Missing, Playback, PlayParams } from './protocol.ts';
 import { cancelled, type Queue } from './queue.ts';
 import type { Server } from './server.ts';
 
@@ -57,14 +57,15 @@ export class Player implements vscode.Disposable {
 	async play(
 		document: vscode.TextDocument,
 		at: vscode.Position,
-		fromCursor: boolean
+		fromCursor: boolean,
+		only?: Pick<PlayParams, 'piece' | 'pattern'>
 	): Promise<void> {
 		this.#document = document;
 		this.#changed.clear();
 		this.#bar.text = '$(loading~spin) Musica is loading the sounds';
 		this.#bar.show();
 		try {
-			const started = await this.#server.play(document, at, fromCursor);
+			const started = await this.#server.play(document, at, fromCursor, only);
 			for (const warning of started.warnings) {
 				void vscode.window.showWarningMessage(plain(warning));
 			}

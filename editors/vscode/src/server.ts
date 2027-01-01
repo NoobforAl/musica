@@ -7,6 +7,8 @@ import type { Program } from './program.ts';
 import {
 	type AddedPackage,
 	addPackageRequest,
+	type Beats,
+	beatsRequest,
 	type DeepResult,
 	type Download,
 	deepRequest,
@@ -15,11 +17,16 @@ import {
 	getInstrumentsRequest,
 	getModelRequest,
 	getSoundsRequest,
+	type Imported,
+	type ImportWish,
+	importRequest,
 	instrumentsRequest,
 	type Model,
 	type MusicResult,
 	modelsRequest,
 	musicRequest,
+	type NextMeasure,
+	nextMeasureRequest,
 	type Package,
 	type Playback,
 	type PlayParams,
@@ -82,6 +89,7 @@ export class Server implements vscode.Disposable {
 				],
 				outputChannel: this.#log,
 				initializationOptions: {
+					playLinks: true, // there is a command for them
 					playability: vscode.workspace.getConfiguration('musica').get('playability', true),
 				},
 				synchronize: { configurationSection: 'musica' },
@@ -157,13 +165,33 @@ export class Server implements vscode.Disposable {
 	play(
 		document: vscode.TextDocument,
 		at: vscode.Position,
-		fromCursor: boolean
+		fromCursor: boolean,
+		only: Pick<PlayParams, 'piece' | 'pattern'> = {}
 	): Promise<PlayResult> {
 		const rest: Omit<PlayParams, 'textDocument'> = {
 			position: { line: at.line, character: at.character },
 			fromCursor,
+			...only,
 		};
 		return this.#ask(playRequest, document, rest);
+	}
+
+	beats(
+		document: vscode.TextDocument,
+		{ line, character }: vscode.Position
+	): Promise<Beats | null> {
+		return this.#ask(beatsRequest, document, { position: { line, character } });
+	}
+
+	nextMeasure(
+		document: vscode.TextDocument,
+		{ line, character }: vscode.Position
+	): Promise<NextMeasure> {
+		return this.#ask(nextMeasureRequest, document, { position: { line, character } });
+	}
+
+	importMusic(wish: ImportWish, cancel: vscode.CancellationToken): Promise<Imported> {
+		return this.#plain(importRequest, wish, cancel);
 	}
 
 	/** From 0 to 1, for the ears only. */

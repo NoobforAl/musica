@@ -15,6 +15,12 @@ export const stylesRequest = 'musica/styles';
 export const deepRequest = 'musica/deep';
 /** Plays an open file. The answer comes when the music starts. */
 export const playRequest = 'musica/play';
+/** How full the line with the cursor is, or null if it has no notes. */
+export const beatsRequest = 'musica/beats';
+/** Gives the text of a new measure, as a snippet. */
+export const nextMeasureRequest = 'musica/nextMeasure';
+/** Makes a new piece from sheet music, MIDI or a recording. */
+export const importRequest = 'musica/import';
 export const stopRequest = 'musica/stop';
 /** How loud the music is heard, from 0 to 1. Files stay as they are. */
 export const volumeNote = 'musica/volume';
@@ -201,6 +207,36 @@ export interface PlayParams {
 	textDocument: { uri: string };
 	position: Position;
 	fromCursor: boolean;
+	/** Only this composition. */
+	piece?: string;
+	/** Or only this pattern. */
+	pattern?: string;
+}
+
+export interface Beats {
+	/** Such as 3 of 4 beats. */
+	text: string;
+	full: boolean;
+}
+
+export interface NextMeasure {
+	position: Position;
+	text: string;
+}
+
+export interface ImportWish {
+	/** An address, file:///... */
+	file: string;
+	/** For recordings, if the user knows them. Empty otherwise. */
+	tempo: string;
+	meter: string;
+}
+
+export interface Imported {
+	/** The address of the new piece. */
+	file: string;
+	/** What the user should know about it. */
+	notes: string[];
 }
 
 export interface PlayResult {

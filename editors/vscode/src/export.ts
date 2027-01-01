@@ -63,6 +63,11 @@ export const ask = {
 		defaultUri: vscode.Uri | undefined,
 		filters: Record<string, string[]>
 	): Thenable<vscode.Uri | undefined> => vscode.window.showSaveDialog({ defaultUri, filters }),
+	/** Chooses a folder. The dialog can also make a new one. */
+	folder: async (title: string): Promise<vscode.Uri | undefined> => {
+		const options = { title, openLabel: title, canSelectFolders: true, canSelectFiles: false };
+		return (await vscode.window.showOpenDialog(options))?.[0];
+	},
 	/** Chooses files that exist, or also folders. */
 	open: (
 		title: string,
@@ -76,6 +81,8 @@ export const ask = {
 			canSelectFolders: folders,
 			canSelectFiles: true,
 		}),
+	text: (title: string, placeHolder: string, wrong: (text: string) => string | undefined) =>
+		vscode.window.showInputBox({ title, placeHolder, validateInput: wrong }),
 	/** A question that must be answered. Closing it gives nothing. */
 	choose: (text: string, detail: string, ...answers: string[]): Thenable<string | undefined> =>
 		vscode.window.showWarningMessage(text, { modal: true, detail }, ...answers),

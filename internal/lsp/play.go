@@ -50,6 +50,8 @@ func (s *server) play(f *file, m *message) error {
 	var p struct {
 		Position   position `json:"position"`
 		FromCursor bool     `json:"fromCursor"`
+		Piece      string   `json:"piece"`   // only this one
+		Pattern    string   `json:"pattern"` // or only this one
 	}
 	if err := json.Unmarshal(m.Params, &p); err != nil {
 		return &problem{badParams, err.Error()}
@@ -61,7 +63,14 @@ func (s *server) play(f *file, m *message) error {
 	src := c.File.Source
 	at := offset(src, p.Position)
 	piece := s.namesOf(f).pieceAt(at)
-	if c.Music.Main != nil && !p.FromCursor {
+	if p.Pattern != "" {
+		if c = s.patternAlone(f, c, p.Pattern); c == nil {
+			return refuse("Musica does not know how to play %s alone. Use it once in a composition, then try again.", p.Pattern)
+		}
+		piece = ""
+	} else if p.Piece != "" {
+		piece = p.Piece
+	} else if c.Music.Main != nil && !p.FromCursor {
 		piece = ""
 	} else if c.Music.Main == nil && piece == "" && len(c.Music.Pieces) > 0 {
 		piece = c.Music.Pieces[0].Name
