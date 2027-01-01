@@ -16,16 +16,17 @@
 <script src="{{.Base}}script.js" defer></script>
 </head>
 <body class="{{.Page.Kind}}" data-base="{{.Base}}">
+{{.Sprite}}
 <a class="skip" href="#text">Go to the text</a>
 <header class="top">
-<a class="brand" href="{{.Base}}index.html"><img src="{{.Base}}pictures/musica.svg" alt="" width="30" height="30">Musica</a>
+<a class="brand" href="{{.Base}}index.html">{{icon "clef"}}Musica</a>
 <nav aria-label="Main">
 {{- $page := .Page}}{{$base := .Base}}
-{{range .Parts}}<a href="{{$base}}{{.URL}}"{{if eq .Name $page.Nav}} aria-current="{{if eq .URL $page.URL}}page{{else}}true{{end}}"{{end}}>{{.Name}}</a>
+{{range .Parts}}<a href="{{$base}}{{.URL}}"{{if eq .Name $page.Nav}} aria-current="{{if eq .URL $page.URL}}page{{else}}true{{end}}"{{end}}>{{iconFor .Name}}{{.Name}}</a>
 {{end}}</nav>
 <div class="tools">
-<button type="button" id="find" hidden>Search</button>
-<button type="button" id="theme" hidden>Dark</button>
+<button type="button" id="find" hidden>{{icon "search"}}<span>Search</span></button>
+<button type="button" id="theme" hidden>{{icon "moon"}}{{icon "sun"}}<span>Dark</span></button>
 </div>
 </header>
 <main id="text" tabindex="-1">

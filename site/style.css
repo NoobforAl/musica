@@ -1,4 +1,5 @@
-/* The pale green of old music covers, and one violet that is kept for what sounds now.
+/* The colours of a piano: black lacquer, the name in gold, a strip of red felt, and ivory.
+   Bright red is kept for what sounds now.
    tools/site checks that text stands out 7 to 1 from everything it stands on. */
 
 @font-face { font-family: Besley; src: url(fonts/besley.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
@@ -8,39 +9,51 @@
 @font-face { font-family: Leipzig; src: url(fonts/leipzig.woff2) format("woff2"); }
 
 :root {
+	/* The same in light and dark: the lid of the piano */
+	--lid: #19161b;
+	--lidtext: #f0eae0;
+	--lidgold: #dcb76e;
+	--felt: #a31d33;
+	--ebony: #262229;
+
 	color-scheme: light;
-	--page: #edf2ef;
-	--paper: #fafcfa;
-	--shade: #dfe8e3;
-	--line: #b9c9c1;
-	--text: #24332f;
-	--quiet: #3f524b;
-	--link: #1b5444;
-	--sounds: #5b32c4;
-	--glow: #e6defb;
-	--wrong: #96301c;
-	--note: #24332f;
-	--length: #1a5563;
-	--loud: #6b4610;
-	--mark: #7a3350;
-	--block: #1b5444;
-	--set: #3f524b;
+	--page: #f0efec;
+	--paper: #fcfbf8;
+	--shade: #e3e0da;
+	--line: #cbc6bd;
+	--text: #2a262c;
+	--quiet: #504a50;
+	--link: #821a2c;
+	--sounds: #a30d28;
+	--glow: #fadcdc;
+	--wrong: #a30d28;
+	--gold: #8d6415;
+	--note: #2a262c;
+	--length: #1d4b78;
+	--loud: #694511;
+	--mark: #69336f;
+	--block: #821a2c;
+	--set: #504a50;
+	--ivory: #fcfbf8;
+	--tile: #19161b;
 }
 
 /* The same twice: for the system, and for the button. */
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme="light"]) {
 		color-scheme: dark;
-		--page: #17211e; --paper: #1f2b27; --shade: #293732; --line: #43554e;
-		--text: #d3ded9; --quiet: #b1c0b9; --link: #8cc9b3; --sounds: #c9b6ff; --glow: #3b3163; --wrong: #f3ab98;
-		--note: #e2ebe7; --length: #93cbd8; --loud: #dfc08a; --mark: #e6b0c6; --block: #8cc9b3; --set: #b1c0b9;
+		--page: #19171b; --paper: #232026; --shade: #332e37; --line: #4d4652;
+		--text: #e3ddd4; --quiet: #c0b8b0; --link: #e5c284; --sounds: #ffaeb2; --glow: #5c1f2c; --wrong: #ffb3a0; --gold: #d9b36c;
+		--note: #f0eae0; --length: #a3c9ea; --loud: #e5c284; --mark: #dcb5e0; --block: #f2aab0; --set: #c0b8b0;
+		--ivory: #d8d2c6; --tile: #38323d;
 	}
 }
 :root[data-theme="dark"] {
 	color-scheme: dark;
-	--page: #17211e; --paper: #1f2b27; --shade: #293732; --line: #43554e;
-	--text: #d3ded9; --quiet: #b1c0b9; --link: #8cc9b3; --sounds: #c9b6ff; --glow: #3b3163; --wrong: #f3ab98;
-	--note: #e2ebe7; --length: #93cbd8; --loud: #dfc08a; --mark: #e6b0c6; --block: #8cc9b3; --set: #b1c0b9;
+	--page: #19171b; --paper: #232026; --shade: #332e37; --line: #4d4652;
+	--text: #e3ddd4; --quiet: #c0b8b0; --link: #e5c284; --sounds: #ffaeb2; --glow: #5c1f2c; --wrong: #ffb3a0; --gold: #d9b36c;
+	--note: #f0eae0; --length: #a3c9ea; --loud: #e5c284; --mark: #dcb5e0; --block: #f2aab0; --set: #c0b8b0;
+	--ivory: #d8d2c6; --tile: #38323d;
 }
 
 *, ::before, ::after { box-sizing: border-box; }
@@ -76,6 +89,7 @@ button, .button {
 	border-radius: 6px;
 	padding: 0.55rem 0.9rem;
 	cursor: pointer;
+	white-space: nowrap;
 }
 button:hover { background: var(--shade); }
 .button, .play { background: var(--link); border-color: var(--link); color: var(--paper); text-decoration: none; }
@@ -91,20 +105,42 @@ input[type="search"] {
 	min-width: 0;
 }
 
+/* Icons repeat what the words beside them say. Gold, unless they are on a button. */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; margin-right: 0.45em; fill: none; stroke: currentcolor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+h1 .icon, h2 .icon { color: var(--gold); width: 1.1em; height: 1.1em; vertical-align: -0.17em; stroke-width: 1.6; }
+th .icon, label .icon { color: var(--gold); }
+
 .skip { position: absolute; left: -99rem; background: var(--paper); padding: 0.75rem 1rem; z-index: 2; }
 .skip:focus { left: 1rem; top: 1rem; }
 
 /* The frame around each page */
 
-.top, main, footer { max-width: 78rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; padding-block: 1.1rem; }
-.brand { display: flex; align-items: center; gap: 0.4rem; font: 700 1.4rem/1 Besley, Georgia, serif; color: var(--text); text-decoration: none; }
-.top nav { display: flex; flex-wrap: wrap; gap: 0.1rem 1.25rem; flex: 1 1 20rem; }
-.top nav a { color: var(--text); text-decoration: none; padding-block: 0.3rem; border-block: 3px solid transparent; }
-.top nav a:hover { border-bottom-color: var(--line); }
-.top nav a[aria-current] { border-bottom-color: var(--link); }
+main, footer { max-width: 78rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+.top {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem;
+	padding-block: 0.9rem;
+	padding-inline: max(clamp(1rem, 4vw, 2.5rem), calc(50% - 36.5rem));
+	background: var(--lid);
+	color: var(--lidtext);
+	border-bottom: 5px solid var(--felt);
+}
+.brand { display: flex; align-items: center; font: 700 1.5rem/1 Besley, Georgia, serif; color: var(--lidgold); text-decoration: none; }
+.brand .icon { fill: currentcolor; margin-right: 0.25em; width: 1.4em; height: 1.4em; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0.1rem 1.15rem; flex: 1 1 20rem; }
+.top nav a { color: inherit; text-decoration: none; padding-block: 0.3rem; border-block: 3px solid transparent; white-space: nowrap; }
+.top nav .icon { color: var(--lidgold); margin-right: 0.35em; }
+.top nav a:hover { border-bottom-color: #6b6270; }
+.top nav a[aria-current] { border-bottom-color: var(--lidgold); }
+.top :focus-visible, .opening :focus-visible { outline-color: var(--lidgold); }
 .tools { display: flex; gap: 0.5rem; }
-.tools button { border-color: var(--line); padding: 0.45rem 0.75rem; }
+.tools button { color: inherit; border-color: #6b6270; padding: 0.45rem 0.75rem; }
+.tools button:hover { background: #38323d; }
+:root[data-theme="dark"] #theme .icon:first-child, :root:not([data-theme="dark"]) #theme .icon:nth-child(2) { display: none; }
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) #theme .icon:first-child { display: none; }
+	:root:not([data-theme]) #theme .icon:nth-child(2) { display: inline; }
+}
 main { padding-block: clamp(1.5rem, 4vw, 3.25rem) 4rem; }
 footer { padding-block: 0 3rem; font-size: 1rem; color: var(--quiet); }
 footer p { margin-bottom: 0.5rem; }
@@ -169,8 +205,21 @@ pre .wrong { text-decoration: underline wavy var(--wrong); text-decoration-thick
 .drawing .line { stroke: var(--text); fill: none; stroke-width: 2; }
 .drawing .staff { stroke: var(--text); fill: none; opacity: 0.55; }
 
-.guides dt { font: 600 1.2rem/1.3 Besley, Georgia, serif; margin-top: 1.25rem; }
-.guides dd { margin: 0.15rem 0 0; }
+/* Lists of pages: an icon, a title, and what it is */
+
+.wide main { grid-template-columns: minmax(0, 1fr); }
+.rows { list-style: none; padding: 0; margin: 1.5rem 0 2.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 29rem), 1fr)); column-gap: 3rem; border-bottom: 1px solid var(--line); }
+.rows li { position: relative; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; align-items: center; align-content: start; gap: 0.1rem 0.9rem; margin: 0; padding-block: 0.95rem; border-top: 1px solid var(--line); }
+.document .rows p { grid-column: 2 / -1; margin: 0; color: var(--quiet); }
+.rows li > .icon { grid-row: span 2; align-self: start; box-sizing: border-box; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0.5rem; border-radius: 6px; background: var(--tile); color: var(--lidgold); }
+.rows li > a { font: 600 1.2rem/1.3 Besley, Georgia, serif; text-decoration: none; }
+.rows li > a::after { content: ""; position: absolute; inset: 0; }
+.rows li:hover > a { text-decoration: underline; }
+.rows li:hover > .icon { background: var(--felt); color: #fff; }
+.rows p a, .rows p code { position: relative; }
+.long { color: var(--quiet); font-variant-numeric: tabular-nums; }
+.long .icon { color: var(--gold); margin-right: 0.15em; }
+.after { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
 
 /* The chapters, as a scale */
 
@@ -181,19 +230,27 @@ nav.staff .end { stroke: var(--quiet); stroke-width: 4; }
 nav.staff rect { fill: transparent; }
 nav.staff .stem { stroke: var(--text); stroke-width: 1.8; }
 nav.staff ellipse { fill: var(--page); stroke: var(--text); stroke-width: 2.2; }
-nav.staff .now ellipse { fill: var(--text); }
+nav.staff .now ellipse { fill: var(--sounds); stroke: var(--sounds); }
+nav.staff .now .stem { stroke: var(--sounds); }
 nav.staff a:hover ellipse { fill: var(--line); }
 nav.staff a:focus-visible { outline: none; }
 nav.staff a:focus-visible rect { stroke: var(--link); stroke-width: 3; }
-.chapters { padding-left: 1.5rem; font-size: 1.2rem; }
+.chapters { counter-reset: chapter; grid-auto-flow: row; }
+.chapters li { counter-increment: chapter; }
+.chapters li > .icon { grid-row: auto; }
+.chapters li > a::before { content: counter(chapter) ". "; color: var(--quiet); }
+.wide nav.staff { max-width: 60rem; }
 .turn { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-weight: 600; }
 .turn [rel="next"] { margin-left: auto; }
+.turn [rel="next"] .icon { margin: 0 0 0 0.45em; }
 
 /* Music to hear */
 
 .live { margin-bottom: 1rem; }
 .bar { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.9rem; }
-.play { min-width: 5.5rem; font-size: 1.1rem; padding: 0.7rem 1rem; }
+.play .icon:nth-child(2), .playing .play .icon:first-child { display: none; }
+.playing .play .icon:nth-child(2) { display: inline; }
+.play { min-width: 7rem; font-size: 1.1rem; padding: 0.7rem 1rem; }
 .where { flex: 1; min-width: 4rem; accent-color: var(--sounds); height: 1.5rem; }
 .time { font-variant-numeric: tabular-nums; color: var(--quiet); }
 .panels { display: grid; gap: 1rem; margin-bottom: 0.75rem; }
@@ -219,20 +276,38 @@ nav.staff a:focus-visible rect { stroke: var(--link); stroke-width: 3; }
 	.example .paper svg { min-width: 38rem; }
 }
 
-/* What sounds now: the one use of violet */
+/* What sounds now: the one use of bright red */
 .score-text .sounds { color: var(--sounds); background: var(--glow); box-shadow: 0 0 0 2px var(--glow); border-radius: 2px; font-weight: 700; }
 .paper .sounds { color: var(--sounds); fill: var(--sounds); }
 .paper .sounds * { stroke: var(--sounds); }
 
 /* The front page */
 
-.opening { max-width: 52rem; }
-.home h1 { font-size: clamp(2.6rem, 1.4rem + 5vw, 4.75rem); line-height: 1.05; margin-bottom: 1.25rem; }
-.lead { font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.4rem); line-height: 1.5; max-width: 58ch; }
+/* The title stands on the lid of a piano, and its keys go down while the music sounds. */
+.home .top { border-bottom: 0; }
+.home main { padding-top: 0; }
+.opening {
+	background: var(--lid); color: var(--lidtext);
+	box-shadow: 0 0 0 100vmax var(--lid); clip-path: inset(0 -100vmax);
+	margin-top: -1px; /* no line of the page between the two */
+	display: grid; gap: 1rem 4rem; align-items: center;
+	padding-block: clamp(1.25rem, 3.5vw, 2.75rem) clamp(1.75rem, 4vw, 3rem);
+}
+.opening a:not(.button) { color: var(--lidgold); }
+.opening .button { background: var(--lidgold); border-color: var(--lidgold); color: var(--lid); }
+.opening .button:hover { background: var(--lidtext); border-color: var(--lidtext); }
+.home h1 { font-size: clamp(2.6rem, 1.4rem + 4.4vw, 4.5rem); line-height: 1.05; margin: 0; }
+.lead { font-size: clamp(1.15rem, 1.1rem + 0.3vw, 1.3rem); line-height: 1.5; max-width: 58ch; margin: 0; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.5rem; }
-.hint { margin: 2.25rem 0 0.9rem; color: var(--quiet); max-width: 70ch; }
+.keys { display: block; width: 100vw; margin-inline: calc(50% - 50vw); height: clamp(4.5rem, 8.5vw, 11rem); border-top: 7px solid var(--felt); background: var(--ebony); }
+.keys .white { fill: var(--ivory); }
+.keys .black { fill: var(--ebony); }
+.keys .sounds { fill: #d3213d; }
+@media (min-width: 62rem) { .opening { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); } }
+.hint { margin: 1.5rem 0 0.9rem; color: var(--quiet); max-width: 70ch; }
 .pair { display: grid; gap: 1rem 4rem; align-items: start; margin-top: clamp(3rem, 7vw, 5.5rem); }
 .pair h2 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); margin-top: 0; }
+.pair h2 .icon { display: block; width: 1.5em; height: 1.5em; margin: 0 0 0.35em -0.1em; }
 .pair > * { min-width: 0; }
 .pair pre { font-size: 0.95rem; }
 .pair td, .pair th { min-width: 0; }
@@ -249,6 +324,11 @@ nav.staff a:focus-visible rect { stroke: var(--link); stroke-width: 3; }
 .filter span { color: var(--quiet); }
 .jump ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 .jump li { margin: 0; }
+.jump a { text-decoration: none; }
+.jump a:hover { text-decoration: underline; }
+.jump .icon { color: var(--gold); margin-right: 0.35em; }
+.bad .icon { color: var(--wrong); }
+.good .icon { color: var(--length); }
 .group > h2 { margin-top: 3.5rem; }
 .entry { border-top: 1px solid var(--line); padding-block: 1.5rem 0.5rem; display: grid; gap: 0.25rem 2rem; }
 .entry > div { min-width: 0; }
@@ -268,7 +348,7 @@ nav.staff a:focus-visible rect { stroke: var(--link); stroke-width: 3; }
 /* Search */
 
 dialog { width: min(44rem, calc(100vw - 2rem)); max-height: calc(100vh - 4rem); margin-top: 2rem; padding: 1.25rem; border: 1.5px solid var(--quiet); border-radius: 8px; background: var(--page); color: var(--text); }
-dialog::backdrop { background: rgb(15 25 22 / 55%); }
+dialog::backdrop { background: rgb(20 16 21 / 60%); }
 dialog label { font-weight: 600; }
 .ask { display: flex; gap: 0.75rem; margin: 0.5rem 0 1rem; }
 .ask input { flex: 1; }
@@ -278,8 +358,14 @@ dialog label { font-weight: 600; }
 #results span { color: var(--quiet); font-size: 1rem; }
 
 @media (max-width: 40rem) {
-	.top nav { order: 3; flex-basis: 100%; }
-	.top { justify-content: space-between; }
+	.top { justify-content: space-between; gap: 0.6rem; }
+	/* Each icon stands over its word, four in a row. The two buttons keep only their icons. */
+	.top nav { order: 3; flex-basis: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem 0; }
+	.top nav a { text-align: center; font-size: 0.9rem; line-height: 1.35; padding-block: 0.35rem 0.2rem; border-top: 0; }
+	.top nav .icon { display: block; width: 1.5rem; height: 1.5rem; margin: 0 auto 0.15rem; }
+	.tools button { padding: 0.55rem; }
+	.tools .icon { margin: 0; width: 1.4rem; height: 1.4rem; display: block; }
+	.tools span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (prefers-reduced-motion: no-preference) {
 	html { scroll-behavior: smooth; }

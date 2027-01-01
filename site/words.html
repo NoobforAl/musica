@@ -1,10 +1,10 @@
 <h1>Words</h1>
 <p>Every word of Musica, what it means, and an example that you can copy. For your first piece you need only <a href="#composition">composition</a>, <a href="#instrument">instrument</a>, <a href="#measure">measure</a> and the names of notes.</p>
 <p>To print them or to see them all at once, use the <a href="words/list.html">short tables</a>.</p>
-<div class="filter" hidden><label for="filter">Show only words with</label><input id="filter" type="search" autocomplete="off" spellcheck="false"><span id="count" role="status"></span></div>
-<nav class="jump" aria-label="Kinds of words"><ul>{{range .}}<li><a href="#{{.ID}}">{{.Title}}</a></li>{{end}}</ul></nav>
+<div class="filter" hidden><label for="filter">{{icon "search"}}Show only words with</label><input id="filter" type="search" autocomplete="off" spellcheck="false"><span id="count" role="status"></span></div>
+<nav class="jump" aria-label="Kinds of words"><ul>{{range .}}<li><a href="#{{.ID}}">{{iconFor .Title}}{{.Title}}</a></li>{{end}}</ul></nav>
 {{range .}}<section class="group">
-<h2 id="{{.ID}}">{{.Title}}</h2>
+<h2 id="{{.ID}}">{{iconFor .Title}}{{.Title}}</h2>
 {{range .Entries}}<article class="entry" id="{{.ID}}">
 <h3><a href="#{{.ID}}">{{range $i, $n := .Names}}{{if $i}} {{end}}<code>{{$n}}</code>{{end}}</a>{{if .Where}} <small>{{.Where}}</small>{{end}}</h3>
 <div>

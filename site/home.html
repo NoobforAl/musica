@@ -1,13 +1,16 @@
 <div class="opening">
 <h1>Write music as text.</h1>
+<div>
 <p class="lead">Musica is a language for musicians. You write the notes with words you already know. Musica plays them, checks them, and prints them as sheet music.</p>
-<p class="actions"><a class="button" href="install.html">Install Musica</a> <a href="learn.html">Learn it in ten short chapters</a></p>
+<p class="actions"><a class="button" href="install.html">{{icon "install"}}Install Musica</a> <a href="learn.html">{{icon "learn"}}Learn it in ten short chapters</a></p>
 </div>
-<p class="hint">Press Play. The word and the printed note light up together. You can also click a note to start there.</p>
+</div>
+{{.Keys}}
+<p class="hint">Press Play. The word, the printed note and the piano key light up together. You can also click a note to start there.</p>
 {{.Live}}
 <section class="pair">
 <div>
-<h2>It tells you what is wrong</h2>
+<h2>{{icon "mistake"}}It tells you what is wrong</h2>
 <p>A beat too many, a word with a typing mistake, a bar that comes twice: Musica shows the place, and a way to correct it. It uses your words, not those of programmers.</p>
 <p><a href="mistakes.html">See every message</a></p>
 </div>
@@ -15,29 +18,29 @@
 </section>
 <section class="pair">
 <div>
-<h2>It knows what hands can do</h2>
+<h2>{{icon "hand"}}It knows what hands can do</h2>
 <p>A computer can play anything. People cannot. Musica knows the strings of a guitar, the reach of a hand, and when a singer needs air. It warns you, and it never stops your music.</p>
 </div>
 <pre class="plain" tabindex="0"><code>{{.Warning}}</code></pre>
 </section>
 <section class="pair">
 <div>
-<h2>It gives you files you can use</h2>
+<h2>{{icon "share"}}It gives you files you can use</h2>
 <p>One text becomes a recording, a printed page, or a file for another music program. It also reads sheet music and MIDI from other programs.</p>
 </div>
 <div class="table" tabindex="0"><table>
 <tbody>
-<tr><th scope="row">To hear</th><td>MP3, WAV, FLAC, Ogg, Opus, M4A</td></tr>
-<tr><th scope="row">To print</th><td>Sheet music, with tablature for guitar</td></tr>
-<tr><th scope="row">To go on elsewhere</th><td>MusicXML for MuseScore and Dorico, MIDI for the others</td></tr>
-<tr><th scope="row">To begin from</th><td>MusicXML, MIDI, or a recording</td></tr>
+<tr><th scope="row">{{icon "hear"}}To hear</th><td>MP3, WAV, FLAC, Ogg, Opus, M4A</td></tr>
+<tr><th scope="row">{{icon "print"}}To print</th><td>Sheet music, with tablature for guitar</td></tr>
+<tr><th scope="row">{{icon "share"}}To go on elsewhere</th><td>MusicXML for MuseScore and Dorico, MIDI for the others</td></tr>
+<tr><th scope="row">{{icon "open"}}To begin from</th><td>MusicXML, MIDI, or a recording</td></tr>
 </tbody></table></div>
 </section>
 <section class="pair">
 <div>
-<h2>Begin in a few minutes</h2>
+<h2>{{icon "metronome"}}Begin in a few minutes</h2>
 <p>Musica is free, and works on Windows and Linux. In VS Code you see the notes beside your text while you write.</p>
-<p class="actions"><a class="button" href="install.html">Install Musica</a> <a href="examples.html">Listen to more examples</a></p>
+<p class="actions"><a class="button" href="install.html">{{icon "install"}}Install Musica</a> <a href="examples.html">{{icon "hear"}}Listen to more examples</a></p>
 </div>
 <pre class="plain" tabindex="0"><code>musica init my-song
 musica play my-song/song.muse

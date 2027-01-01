@@ -19,7 +19,7 @@ import (
 
 // fill puts a page together from a template in site/.
 func (s *site) fill(name string, data any) (template.HTML, error) {
-	t, err := template.ParseFiles(filepath.Join(s.root, "site", name))
+	t, err := template.New(name).Funcs(tools).ParseFiles(filepath.Join(s.root, "site", name))
 	if err != nil {
 		return "", err
 	}
@@ -58,7 +58,7 @@ func (s *site) home() error {
 	if err != nil {
 		return err
 	}
-	p.Body, err = s.fill("home.html", map[string]any{"Live": live, "Mistake": mistake, "Warning": warning, "Project": home})
+	p.Body, err = s.fill("home.html", map[string]any{"Live": live, "Mistake": mistake, "Warning": warning, "Project": home, "Keys": keyboard()})
 	s.add(p)
 	return err
 }
@@ -89,6 +89,11 @@ func (s *site) live(id string, p *page) (template.HTML, error) {
 	if h.Text != sumOf(text) {
 		return "", fmt.Errorf("%s changed after its sound and paper were made. Run: make site-music", id)
 	}
+	if p.Kind == "home" {
+		if err := s.keyed(text, h.Notes); err != nil {
+			return "", err
+		}
+	}
 	notes, err := json.Marshal(h.Notes)
 	if err != nil {
 		return "", err
@@ -96,8 +101,12 @@ func (s *site) live(id string, p *page) (template.HTML, error) {
 	return s.fill("live.html", map[string]any{
 		"ID": id, "Base": p.Base(), "Code": template.HTML(block(code(text, nil, true), "music score-text")),
 		"Paper": template.HTML(inside(string(paper), id)), "Seconds": h.Seconds, "Credits": h.Credits,
-		"Notes": template.JS(notes), "Length": fmt.Sprintf("%d:%02d", int(h.Seconds)/60, int(h.Seconds)%60),
+		"Notes": template.JS(notes), "Length": clock(h.Seconds),
 	})
+}
+
+func clock(seconds float64) string {
+	return fmt.Sprintf("%d:%02d", int(seconds)/60, int(seconds)%60)
 }
 
 var ids = regexp.MustCompile(` id="([^"]*)"`)
@@ -172,7 +181,7 @@ func (s *site) learn() error {
 	if err != nil {
 		return err
 	}
-	p := &page{URL: documents[tutorial], Nav: "Learn", Kind: "document", About: "Learn to write music as text in ten short chapters. You do not need to know how to program."}
+	p := &page{URL: documents[tutorial], Nav: "Learn", Kind: "document wide", About: "Learn to write music as text in ten short chapters. You do not need to know how to program."}
 	before, _, _ := strings.Cut(text, "\n## ")
 	title, intro, _ := strings.Cut(strings.TrimSpace(before), "\n")
 	p.Title = strings.TrimPrefix(title, "# ")
@@ -182,9 +191,9 @@ func (s *site) learn() error {
 	}
 	var list strings.Builder
 	for _, c := range s.chapters {
-		fmt.Fprintf(&list, "<li><a href=\"%s\">%s</a></li>\n", c.url(), html.EscapeString(c.title))
+		fmt.Fprintf(&list, "<li>%s<a href=\"%s\">%s</a></li>\n", iconFor(c.title), c.url(), html.EscapeString(c.title))
 	}
-	p.Body = template.HTML("<h1>" + html.EscapeString(p.Title) + "</h1>\n" + s.staff(-1, p) + body + "<ol class=\"chapters\">\n" + list.String() + "</ol>\n")
+	p.Body = template.HTML("<h1>" + html.EscapeString(p.Title) + "</h1>\n" + s.staff(-1, p) + body + "<ol class=\"rows chapters\">\n" + list.String() + "</ol>\n")
 	s.add(p)
 	s.find(p.Title, p.URL, "Learn", "")
 	for i, c := range s.chapters {
@@ -197,10 +206,10 @@ func (s *site) learn() error {
 		b.WriteString(s.staff(i, p))
 		b.WriteString("<h1>" + html.EscapeString(c.title) + "</h1>\n" + body + "<nav class=\"turn\" aria-label=\"Chapters\">")
 		if i > 0 {
-			fmt.Fprintf(&b, `<a rel="prev" href="%s">Back: %s</a>`, p.Base()+s.chapters[i-1].url(), html.EscapeString(s.chapters[i-1].title))
+			fmt.Fprintf(&b, `<a rel="prev" href="%s">%sBack: %s</a>`, p.Base()+s.chapters[i-1].url(), icon("back"), html.EscapeString(s.chapters[i-1].title))
 		}
 		if i+1 < len(s.chapters) {
-			fmt.Fprintf(&b, `<a rel="next" href="%s">Next: %s</a>`, p.Base()+s.chapters[i+1].url(), html.EscapeString(s.chapters[i+1].title))
+			fmt.Fprintf(&b, `<a rel="next" href="%s">Next: %s%s</a>`, p.Base()+s.chapters[i+1].url(), html.EscapeString(s.chapters[i+1].title), icon("next"))
 		}
 		b.WriteString("</nav>\n")
 		p.Body = template.HTML(b.String())
@@ -476,7 +485,7 @@ func (s *site) mistake(name string) (*mistake, error) {
 
 type exampleRow struct {
 	ID, Title string
-	Hear      bool
+	Hear      string // how long it is, if people can hear it here
 	About     template.HTML
 }
 
@@ -488,7 +497,7 @@ func (s *site) examples() error {
 	if err != nil {
 		return err
 	}
-	p := &page{URL: documents[from], Title: "Examples", Nav: "Examples", Kind: "document", About: "Pieces written in Musica, to hear, to read and to copy."}
+	p := &page{URL: documents[from], Title: "Examples", Nav: "Examples", Kind: "document wide", About: "Pieces written in Musica, to hear, to read and to copy."}
 	var rows []exampleRow
 	for _, m := range exampleLine.FindAllStringSubmatch(text, -1) {
 		title, id := m[1], m[2]
@@ -497,7 +506,19 @@ func (s *site) examples() error {
 			return err
 		}
 		hear := slices.ContainsFunc(s.wishes.Piece, func(x piece) bool { return x.ID == id })
-		rows = append(rows, exampleRow{id, title, hear, template.HTML(about)})
+		row := exampleRow{ID: id, Title: title, About: template.HTML(about)}
+		if hear {
+			b, err := s.read("site/music/" + id + "/heard.json")
+			if err != nil {
+				return err
+			}
+			var h heard
+			if err := json.Unmarshal([]byte(b), &h); err != nil {
+				return err
+			}
+			row.Hear = clock(h.Seconds)
+		}
+		rows = append(rows, row)
 		one := &page{URL: "examples/" + id + ".html", Title: title, Nav: "Examples", Kind: "example", About: "An example for Musica: " + title + "."}
 		if about, err = s.line(from, m[3], one); err != nil {
 			return err
@@ -540,9 +561,9 @@ func (s *site) guides() error {
 		{"docs/expert-sound.md", "Sound for experts", "Your own synth, effects, plugins and sounds that change"},
 		{"docs/deep-check.md", "The deep check", "How Musica looks at harmony, melody, rhythm and form"},
 	}
-	p := &page{URL: "guides.html", Title: "Guides", Nav: "Guides", Kind: "document", About: "Guides to VS Code, sound, instruments and packages."}
+	p := &page{URL: "guides.html", Title: "Guides", Nav: "Guides", Kind: "document wide", About: "Guides to VS Code, sound, instruments and packages."}
 	var b strings.Builder
-	b.WriteString("<h1>Guides</h1>\n<p>Each guide is about one subject. If you are new, <a href=\"learn.html\">learn the basics</a> first.</p>\n<dl class=\"guides\">\n")
+	b.WriteString("<h1>Guides</h1>\n<p>Each guide is about one subject. If you are new, <a href=\"learn.html\">learn the basics</a> first.</p>\n<ul class=\"rows\">\n")
 	for _, g := range list {
 		one := &page{URL: documents[g.from], Nav: "Guides", Kind: "document", About: g.about + "."}
 		headings, err := s.document(g.from, one)
@@ -552,9 +573,9 @@ func (s *site) guides() error {
 		one.Title, one.Aside = g.title, contents(headings)
 		s.add(one)
 		s.findAll(one, headings, "Guide")
-		fmt.Fprintf(&b, "<dt><a href=\"%s\">%s</a></dt><dd>%s.</dd>\n", one.URL, g.title, html.EscapeString(g.about))
+		fmt.Fprintf(&b, "<li>%s<a href=\"%s\">%s</a><p>%s.</p></li>\n", iconFor(g.title), one.URL, g.title, html.EscapeString(g.about))
 	}
-	b.WriteString("</dl>\n<p>For exact rules, GitHub has the <a href=\"" + home + "/blob/main/docs/spec/grammar.md\">grammar</a>, the <a href=\"" + home + "/blob/main/docs/spec/meaning.md\">meaning of each part</a> and the <a href=\"" + home + "/tree/main/docs/design\">design notes</a>.</p>\n")
+	b.WriteString("</ul>\n<p>For exact rules, GitHub has the <a href=\"" + home + "/blob/main/docs/spec/grammar.md\">grammar</a>, the <a href=\"" + home + "/blob/main/docs/spec/meaning.md\">meaning of each part</a> and the <a href=\"" + home + "/tree/main/docs/design\">design notes</a>.</p>\n")
 	p.Body = template.HTML(b.String())
 	s.add(p)
 	return nil

@@ -77,6 +77,7 @@ type sounding struct {
 	From  int      `json:"from"`
 	To    int      `json:"to"`
 	Paper []string `json:"paper,omitempty"`
+	Keys  []int    `json:"keys,omitempty"` // of a piano; only on the front page
 }
 
 type credit struct {
@@ -238,7 +239,7 @@ func times(music *plan.Plan, file, paper string) (out []sounding) {
 			each, k := len(ids)/len(all), slices.Index(all, at)
 			ids = ids[k*each : (k+1)*each]
 		}
-		s := sounding{round(at), round((n.Start + n.Keyed).Seconds()), n.Span.Start, n.Span.End, ids}
+		s := sounding{At: round(at), Until: round((n.Start + n.Keyed).Seconds()), From: n.Span.Start, To: n.Span.End, Paper: ids}
 		if !slices.ContainsFunc(out, func(o sounding) bool { return o.At == s.At && o.From == s.From && o.Until == s.Until }) {
 			out = append(out, s)
 		}

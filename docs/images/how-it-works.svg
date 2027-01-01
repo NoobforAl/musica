@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif" font-size="17">
 <title>From one text to sound, sheet music and other files</title>
 <style>
-.ink { fill: #24332f } .line { stroke: #24332f; fill: none; stroke-width: 2 } .staff { stroke: #24332f; stroke-width: 1; opacity: .55 }
-@media (prefers-color-scheme: dark) { .ink { fill: #d3ded9 } .line, .staff { stroke: #d3ded9 } }
+.ink { fill: #2a262c } .line { stroke: #2a262c; fill: none; stroke-width: 2 } .staff { stroke: #2a262c; stroke-width: 1; opacity: .55 }
+@media (prefers-color-scheme: dark) { .ink { fill: #e3ddd4 } .line, .staff { stroke: #e3ddd4 } }
 </style>
 <g class="staff">
 <path d="M10 85H250M10 105H250M10 125H250M10 145H250M10 165H250"/>

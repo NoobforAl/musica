@@ -1,4 +1,4 @@
-<h1>{{.Title}}</h1>
+<h1>{{iconFor .Title}}{{.Title}}</h1>
 <p>{{.About}}</p>
 {{if .Live}}{{.Live}}{{else}}{{.Code}}{{end}}
-<p><a href="{{.Project}}/blob/main/{{.File}}">This file on GitHub</a> <a href="{{.Base}}examples.html">All examples</a></p>
+<p class="after"><a href="{{.Project}}/blob/main/{{.File}}">{{icon "code"}}This file on GitHub</a> <a href="{{.Base}}examples.html">{{icon "back"}}All examples</a></p>

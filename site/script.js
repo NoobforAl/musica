@@ -6,10 +6,13 @@ const byId = (id) => document.getElementById(id);
 
 // Light and dark
 
+const label = (button, words) => {
+	button.querySelector('span').textContent = words;
+};
 const theme = byId('theme');
 const isDark = () => (document.documentElement.dataset.theme ?? (dark.matches ? 'dark' : 'light')) === 'dark';
 const nameTheme = () => {
-	theme.textContent = isDark() ? 'Light' : 'Dark';
+	label(theme, isDark() ? 'Light' : 'Dark');
 	theme.setAttribute('aria-label', isDark() ? 'Use light colours' : 'Use dark colours');
 };
 theme.hidden = false;
@@ -43,6 +46,7 @@ function start(live) {
 		...n,
 		marked: [
 			...words.filter((w) => w.at >= n.from && w.at < n.to).map((w) => w.e),
+			...(n.keys ?? []).map((key) => document.querySelector(`.keys [data-key="${key}"]`)).filter(Boolean),
 			...(n.paper ?? []).map((id) => paper.querySelector(`[id="${id}"]`)).filter(Boolean),
 		],
 	}));
@@ -110,11 +114,13 @@ function start(live) {
 		});
 	};
 	audio.addEventListener('play', () => {
-		play.textContent = 'Pause';
+		label(play, 'Pause');
+		live.classList.add('playing');
 		requestAnimationFrame(step);
 	});
 	audio.addEventListener('pause', () => {
-		play.textContent = 'Play';
+		label(play, 'Play');
+		live.classList.remove('playing');
 	});
 	audio.addEventListener('ended', () => {
 		audio.currentTime = 0;
@@ -156,17 +162,20 @@ for (const pre of document.querySelectorAll('pre.music, pre.plain')) {
 	const copy = document.createElement('button');
 	copy.type = 'button';
 	copy.className = 'copy';
-	copy.textContent = 'Copy';
+	copy.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span>';
+	const sign = copy.querySelector('use');
 	copy.addEventListener('click', async () => {
 		try {
 			await navigator.clipboard.writeText(pre.textContent);
-			copy.textContent = 'Copied';
+			label(copy, 'Copied');
+			sign.setAttribute('href', '#i-check');
 		} catch {
 			getSelection().selectAllChildren(pre);
-			copy.textContent = 'Selected';
+			label(copy, 'Selected');
 		}
 		setTimeout(() => {
-			copy.textContent = 'Copy';
+			label(copy, 'Copy');
+			sign.setAttribute('href', '#i-copy');
 		}, 1600);
 	});
 	frame.append(pre, copy);

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"html"
+	"maps"
 	"math"
 	"os"
 	"path"
@@ -149,6 +150,44 @@ func TestSounding(t *testing.T) {
 	}
 }
 
+// On the front page, each note also presses keys of the piano.
+func TestKeys(t *testing.T) {
+	_, pages := whole(t)
+	text := pages["index.html"]
+	notes := strings.Count(text, `"from":`)
+	keys := regexp.MustCompile(`"keys":\[([\d,]+)\]`).FindAllStringSubmatch(text, -1)
+	if notes == 0 || len(keys) != notes {
+		t.Errorf("%d notes, and %d of them press keys", notes, len(keys))
+	}
+	for _, m := range keys {
+		for key := range strings.SplitSeq(m[1], ",") {
+			if !strings.Contains(text, `data-key="`+key+`"`) {
+				t.Errorf("the piano has no key %s", key)
+			}
+		}
+	}
+	if n := strings.Count(text, `class="white"`); n != 52 || strings.Count(text, `class="black"`) != 36 {
+		t.Errorf("%d white keys", n)
+	}
+}
+
+// Every part of a page with a list, and every row of a list, has an icon.
+func TestIcons(t *testing.T) {
+	_, pages := whole(t)
+	titles := regexp.MustCompile(`<h2 id="group-[^"]*">(.{4})|(?s)<ol class="rows.*?</ol>|<ul class="rows.*?</ul>`)
+	for _, url := range []string{"words.html", "mistakes.html", "learn.html", "examples.html", "guides.html"} {
+		found := titles.FindAllStringSubmatch(pages[url], -1)
+		if len(found) == 0 {
+			t.Errorf("%s has no list", url)
+		}
+		for _, m := range found {
+			if m[1] != "" && m[1] != "<svg" || strings.Count(m[0], "<li>") != strings.Count(m[0], "<li><svg") {
+				t.Errorf("%s: something has no icon in iconOf: %.80s", url, m[0])
+			}
+		}
+	}
+}
+
 func TestOtherFolder(t *testing.T) {
 	to := t.TempDir()
 	mine := filepath.Join(to, "my-song.muse")
@@ -217,17 +256,26 @@ func TestContrast(t *testing.T) {
 	if fmt.Sprint(sets[1]) != fmt.Sprint(sets[2]) {
 		t.Error("the two dark sets are different")
 	}
+	lid := map[string]string{}
+	for _, v := range values.FindAllStringSubmatch(string(b), 5) {
+		lid[v[1]] = v[2]
+	}
 	for i, set := range sets {
+		maps.Copy(set, lid)
 		for _, pair := range []string{
 			"text page", "quiet page", "link page", "text paper", "quiet paper", "link paper", "text shade", "link shade",
 			"note paper", "length paper", "loud paper", "mark paper", "block paper", "set paper", "wrong paper", "sounds paper", "sounds glow",
+			"lidtext lid", "lidgold lid", "gold page",
 		} {
 			ink, ground, _ := strings.Cut(pair, " ")
 			a, b := light(set[ink]), light(set[ground])
 			ratio := (max(a, b) + 0.05) / (min(a, b) + 0.05)
 			least := 7.0
-			if pair == "sounds glow" || pair == "link shade" {
+			switch pair {
+			case "sounds glow", "link shade":
 				least = 4.5
+			case "gold page": // only icons, and the words beside them say the same
+				least = 3
 			}
 			if ratio < least || ratio > 15 {
 				t.Errorf("set %d: %s stands out %.1f to 1", i, pair, ratio)

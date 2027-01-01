@@ -74,6 +74,7 @@ type site struct {
 	index    []found
 	wishes   wishes
 	chapters []chapter
+	icons    map[string]string
 }
 
 func build(root string) (*site, error) {
@@ -82,7 +83,7 @@ func build(root string) (*site, error) {
 	if s.wishes, err = readWishes(root); err != nil {
 		return nil, err
 	}
-	for _, step := range []func() error{s.readChapters, s.home, s.documents, s.learn, s.words, s.examples, s.mistakes, s.guides, s.lost, s.assets} {
+	for _, step := range []func() error{s.readIcons, s.readChapters, s.home, s.documents, s.learn, s.words, s.examples, s.mistakes, s.guides, s.lost, s.assets} {
 		if err := step(); err != nil {
 			return nil, err
 		}
@@ -186,7 +187,7 @@ func (s *site) document(from string, p *page) ([]heading, error) {
 		problem = errors.Join(problem, err)
 		return `<figure class="drawing">` + regexp.MustCompile(`(?s)<style>.*?</style>\n?`).ReplaceAllString(svg, "") + "</figure>"
 	})
-	p.Body = template.HTML(body)
+	p.Body = template.HTML(withIcons(body))
 	if len(headings) > 0 && headings[0].Level == 1 {
 		p.Title = headings[0].Text
 	}
@@ -247,7 +248,7 @@ func (s *site) write(to string) error {
 			return err
 		}
 	}
-	frame, err := template.ParseFiles(filepath.Join(s.root, "site", "frame.html"))
+	frame, err := template.New("frame.html").Funcs(tools).ParseFiles(filepath.Join(s.root, "site", "frame.html"))
 	if err != nil {
 		return err
 	}
@@ -268,7 +269,11 @@ func (s *site) write(to string) error {
 	}
 	for _, p := range s.pages {
 		var b strings.Builder
-		if err := frame.Execute(&b, map[string]any{"Page": p, "Base": p.Base(), "Address": address, "Project": home, "Parts": parts}); err != nil {
+		sprite, err := s.sprite(string(p.Body))
+		if err != nil {
+			return fmt.Errorf("%s: %w", p.URL, err)
+		}
+		if err := frame.Execute(&b, map[string]any{"Page": p, "Sprite": sprite, "Base": p.Base(), "Address": address, "Project": home, "Parts": parts}); err != nil {
 			return err
 		}
 		if err := save(p.URL, []byte(b.String())); err != nil {

@@ -22,7 +22,7 @@ What you send is under the [Apache License 2.0](LICENSE), like the rest.
 
 The [website](https://noobforal.github.io/musica/) is made from the documents, so change the document: `docs/install.md`, `docs/tutorial.md`, `docs/spec/help.md` for the words, `docs/spec/messages.md` for the messages, and so on. `make site` makes the pages in `dist/site`, and `make site-show` opens them. After each change on `main`, GitHub publishes them.
 
-How the pages look is in `site/style.css`. The pieces that people can hear are in `site/pieces.toml`. If you change one of them, run `make site-music`; it needs the audio engine and the recorded sounds.
+How the pages look is in `site/style.css`. The icons are in `site/icons.svg`, and `tools/site/icons.go` says which title gets which icon. The pieces that people can hear are in `site/pieces.toml`. If you change one of them, run `make site-music`; it needs the audio engine and the recorded sounds.
 
 ## A new version
 
