@@ -15,10 +15,12 @@ import (
 	"time"
 )
 
-// big is a server with one file. breaks says after how many bytes each answer ends.
+// big is a server with one file. breaks says after how many bytes each answer ends. If it waits,
+// the connection stays open then, until the other side leaves.
 type big struct {
 	text   string
 	breaks []int
+	waits  bool
 	mu     sync.Mutex
 	ranges []string
 }
@@ -29,7 +31,11 @@ func (b *big) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	b.ranges = append(b.ranges, r.Header.Get("Range"))
 	b.mu.Unlock()
 	if n < len(b.breaks) {
-		w = &short{w, b.breaks[n]}
+		s := &short{ResponseWriter: w, left: b.breaks[n]}
+		if b.waits {
+			s.until = r.Context().Done()
+		}
+		w = s
 	}
 	http.ServeContent(w, r, "", time.Time{}, strings.NewReader(b.text))
 }
@@ -37,13 +43,17 @@ func (b *big) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // short loses the connection after some bytes.
 type short struct {
 	http.ResponseWriter
-	left int
+	left  int
+	until <-chan struct{}
 }
 
 func (s *short) Write(p []byte) (int, error) {
 	if len(p) > s.left {
 		_, _ = s.ResponseWriter.Write(p[:s.left])
 		s.ResponseWriter.(http.Flusher).Flush()
+		if s.until != nil {
+			<-s.until
+		}
 		panic(http.ErrAbortHandler)
 	}
 	s.left -= len(p)
@@ -85,7 +95,7 @@ func TestLargeGoesOn(t *testing.T) {
 func TestLargeStopped(t *testing.T) {
 	text := strings.Repeat("0123456789", 100_000)
 	to := filepath.Join(folderFor(t), "model.onnx")
-	b := &big{text: text}
+	b := &big{text: text, breaks: []int{50_000}, waits: true} // the rest cannot be faster than the stop
 	s := httptest.NewServer(b)
 	defer s.Close()
 	ctx, stop := context.WithCancel(context.Background())
