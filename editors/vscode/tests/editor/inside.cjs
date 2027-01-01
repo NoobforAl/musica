@@ -495,6 +495,82 @@ exports.run = async () => {
 			await until('no bar', () => !chosen()); // someone writes in the text
 			await vscode.commands.executeCommand('workbench.action.files.revert');
 		},
+		'switching files: work stays with the file it was started for': async () => {
+			const uri = (name) => vscode.Uri.file(path.join(examples, name));
+			const show = async (name) =>
+				vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri(name)), {
+					preview: false,
+					viewColumn: vscode.ViewColumn.One,
+				});
+			const second = '02-nocturne.muse';
+			const nocturne = await vscode.workspace.openTextDocument(uri(second));
+			const other = nocturne.getText();
+			const inPanel = () => musica.panel.document?.uri.path.endsWith(second);
+			const front = () => vscode.window.activeTextEditor?.document.uri.path.endsWith(second);
+
+			// The paper follows to the second file, also while it is still opening for the first.
+			const { document } = await show('faster.muse');
+			const opening = musica.panel.arrange('both', document);
+			await show(second);
+			await opening;
+			await until('the paper of the second file', () => front() && inPanel());
+
+			// A change of a note reaches the first file only.
+			await show('faster.muse');
+			await until('the paper of the first file', () => !inPanel() && shown('score'));
+			const from = document.getText().indexOf('D5 whole');
+			await musica.panel.choose(from, from + 8, 1);
+			await until('the bar', () => shown('chosen')?.chosen);
+			const changing = [musica.changeChosen('octaveUp'), musica.changeChosen('octaveUp')];
+			await show(second);
+			await Promise.all(changing);
+			await until('no bar', () => inPanel() && !shown('chosen')?.chosen);
+			assert.match(document.getText(), /vi\. D[567] whole\n/);
+			assert.equal(nocturne.getText(), other);
+			await show('faster.muse');
+			await vscode.commands.executeCommand('workbench.action.files.revert');
+
+			// A deep check that ends later does not pull the user back.
+			const { tell } = musica.ask;
+			let told = '';
+			musica.ask.tell = (text) => {
+				told = text;
+				return Promise.resolve(undefined);
+			};
+			try {
+				const { document: first } = await show('01-first-song.muse');
+				await until('the first song', () => musica.panel.document === first);
+				// The answer comes only after the switch, as with a long piece.
+				const { server } = musica;
+				let go;
+				const switched = new Promise((resolve) => {
+					go = resolve;
+				});
+				server.deep = async (...given) => {
+					const answer = await Object.getPrototypeOf(server).deep.apply(server, given);
+					await switched;
+					return answer;
+				};
+				const checking = musica.deep.run(first, 'classical');
+				await show(second);
+				await until('the second file', () => front() && inPanel());
+				go();
+				await checking;
+				Reflect.deleteProperty(server, 'deep');
+				assert.match(told, /01-first-song\.muse is ready/);
+				await until('still the second file', () => front() && inPanel());
+				assert.ok(!shown('deep')?.deep);
+				musica.deep.forget(first);
+			} finally {
+				musica.ask.tell = tell;
+			}
+
+			// VS Code forgets a file some time after its tab is gone. Work for it still goes on.
+			const closed = { uri: uri('15-rain.muse'), isClosed: true, isUntitled: false };
+			assert.ok((await musica.server.soundReady(closed)).pieces);
+			const unsaved = { uri: vscode.Uri.parse('untitled:x'), isClosed: true, isUntitled: true };
+			await assert.rejects(musica.server.soundReady(unsaved), /closed before it was saved/);
+		},
 		'links play one composition or one pattern': async () => {
 			const editor = await open('03-patterns.muse');
 			const links = await until('the links', async () => {

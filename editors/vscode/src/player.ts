@@ -23,9 +23,10 @@ export class Player implements vscode.Disposable {
 		borderRadius: '3px',
 	});
 	readonly #listeners: vscode.Disposable[];
-	/** The text that is played, as it was. After a change its places may be wrong. */
-	#document: vscode.TextDocument | undefined;
+	/** Files that changed since the music was read from them. Their places may be wrong now. */
 	#changed = new Set<string>();
+	/** The same for music that is still loading, while another piece may still be heard. */
+	#loading: Set<string> | undefined;
 	/** Pieces that the user wants to hear with the simple sounds. */
 	readonly #simple = new Set<string>();
 	/** What is heard now, also for tests. */
@@ -46,9 +47,12 @@ export class Player implements vscode.Disposable {
 				}
 			}),
 			vscode.workspace.onDidChangeTextDocument((e) => {
-				if (this.now && e.contentChanges.length > 0) {
+				if (e.contentChanges.length > 0) {
+					this.#loading?.add(e.document.uri.toString());
 					this.#changed.add(e.document.uri.toString());
-					this.#mark([]);
+					if (this.now) {
+						this.#mark([]);
+					}
 				}
 			}),
 		];
@@ -60,12 +64,13 @@ export class Player implements vscode.Disposable {
 		fromCursor: boolean,
 		only?: Pick<PlayParams, 'piece' | 'pattern'>
 	): Promise<void> {
-		this.#document = document;
-		this.#changed.clear();
+		const loading = new Set<string>();
+		this.#loading = loading;
 		this.#bar.text = '$(loading~spin) Musica is loading the sounds';
 		this.#bar.show();
 		try {
 			const started = await this.#server.play(document, at, fromCursor, only);
+			this.#changed = loading;
 			for (const warning of started.warnings) {
 				void vscode.window.showWarningMessage(plain(warning));
 			}
@@ -73,13 +78,23 @@ export class Player implements vscode.Disposable {
 				void this.#offer(document, started.missing);
 			}
 		} catch (error) {
-			if (this.explain(error)) {
-				this.#end();
+			// The piece from before goes on if this one has mistakes.
+			if (this.explain(error) && this.#loading === loading) {
+				if (this.now) {
+					this.#show(this.now);
+				} else {
+					this.#end();
+				}
+			}
+		} finally {
+			if (this.#loading === loading) {
+				this.#loading = undefined;
 			}
 		}
 	}
 
 	async stop(): Promise<void> {
+		this.#loading = undefined;
 		await this.#server.stopMusic();
 		this.#end();
 	}
@@ -105,7 +120,9 @@ export class Player implements vscode.Disposable {
 			return;
 		}
 		if (await this.download(document)) {
-			void vscode.window.showInformationMessage('The instruments are ready. Play the piece again.');
+			const piece = path.posix.basename(document.uri.path);
+			const text = `The instruments of ${piece} are ready. Play it again.`;
+			void vscode.window.showInformationMessage(plain(text));
 		} else {
 			this.#simple.delete(key);
 		}
@@ -191,7 +208,7 @@ export class Player implements vscode.Disposable {
 		}
 		this.now = p;
 		void vscode.commands.executeCommand('setContext', 'musica.playing', true);
-		const title = p.title || path.posix.basename(this.#document?.uri.path ?? '');
+		const title = p.title || path.posix.basename(this.#server.uri(p.uri).path);
 		const place = `measure ${p.measure}  ${clock(p.seconds)} / ${clock(p.length ?? 0)}`;
 		let sound = '';
 		if (this.#server.volume === 0) {
@@ -222,7 +239,9 @@ export class Player implements vscode.Disposable {
 
 	#end(): void {
 		this.now = undefined;
-		this.#bar.hide();
+		if (!this.#loading) {
+			this.#bar.hide(); // else the next piece is loading, and it says so
+		}
 		this.#mark([]);
 		void vscode.commands.executeCommand('setContext', 'musica.playing', false);
 	}

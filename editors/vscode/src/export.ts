@@ -86,6 +86,9 @@ export const ask = {
 	/** A question that must be answered. Closing it gives nothing. */
 	choose: (text: string, detail: string, ...answers: string[]): Thenable<string | undefined> =>
 		vscode.window.showWarningMessage(text, { modal: true, detail }, ...answers),
+	/** News that can wait. */
+	tell: (text: string, ...answers: string[]): Thenable<string | undefined> =>
+		vscode.window.showInformationMessage(text, ...answers),
 	error: (text: string, ...answers: string[]): Thenable<string | undefined> =>
 		vscode.window.showErrorMessage(text, ...answers),
 };

@@ -531,7 +531,6 @@ func (s *server) change(f *file, params json.RawMessage) (any, error) {
 	start, end := found[0].start, found[len(found)-1].end
 	first, last := start, end
 	for _, e := range slices.Backward(edits) {
-
 		text = text[:e.at.Start] + e.text + text[e.at.End:]
 	}
 	for _, e := range edits {

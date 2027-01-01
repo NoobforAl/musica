@@ -313,6 +313,9 @@ export class Server implements vscode.Disposable {
 
 	/** Makes changes from the server in a file, in one step for undo. */
 	async edit(document: vscode.TextDocument, edits: TextEdit[]): Promise<boolean> {
+		if (!openNow(document)) {
+			return false; // nobody would see the change
+		}
 		const change = new vscode.WorkspaceEdit();
 		for (const { range: r, newText } of edits) {
 			const at = new vscode.Range(r.start.line, r.start.character, r.end.line, r.end.character);
@@ -321,14 +324,17 @@ export class Server implements vscode.Disposable {
 		return vscode.workspace.applyEdit(change);
 	}
 
-	#ask<T>(
+	async #ask<T>(
 		request: string,
 		document: vscode.TextDocument,
 		rest: object = {},
 		cancel?: vscode.CancellationToken
 	): Promise<T> {
 		if (!this.#client || !this.running) {
-			return Promise.reject(new Error('Musica is not running. See Musica: Show Log.'));
+			throw new Error('Musica is not running. See Musica: Show Log.');
+		}
+		if (document.isClosed) {
+			await openAgain(document);
 		}
 		const uri = this.#client.code2ProtocolConverter.asUri(document.uri);
 		const params = { textDocument: { uri }, ...rest };
@@ -350,6 +356,21 @@ export class Server implements vscode.Disposable {
 		this.#playback.dispose();
 		this.#download.dispose();
 	}
+}
+
+/** The same file as it is open now. VS Code makes a new document when a file is opened again. */
+export function openNow(document: vscode.TextDocument): vscode.TextDocument | undefined {
+	const uri = document.uri.toString();
+	return vscode.workspace.textDocuments.find((d) => d.uri.toString() === uri);
+}
+
+/** VS Code closes a tab that is only a preview when the user goes to the next file. Work that was
+ * asked for before still needs the file. */
+async function openAgain(document: vscode.TextDocument): Promise<void> {
+	if (document.isUntitled) {
+		throw new Error('This piece was closed before it was saved.');
+	}
+	await vscode.workspace.openTextDocument(document.uri);
 }
 
 function plainRange({ start, end }: vscode.Range): object {

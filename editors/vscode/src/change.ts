@@ -46,9 +46,15 @@ export function possible(note: NoteInfo): { action: string; label: string }[] {
 	];
 }
 
+/** A change that was made. before is where the notes began in the old text. */
+export interface Change extends Changed {
+	document: vscode.TextDocument;
+	before: number;
+}
+
 export class Changer implements vscode.Disposable {
 	readonly #server: Server;
-	readonly #changed = new vscode.EventEmitter<{ document: vscode.TextDocument } & Changed>();
+	readonly #changed = new vscode.EventEmitter<Change>();
 	/** The same notes are at another place of the text now. */
 	readonly onDidChange = this.#changed.event;
 	/** Changes wait for each other, because a key can be held down. */
@@ -59,10 +65,11 @@ export class Changer implements vscode.Disposable {
 	}
 
 	/** Changes the notes at a place, and says where they are then. It is undefined if the change is
-	 * not possible. */
+	 * not possible. The place is asked for when it is the turn of this change, and without one
+	 * nothing happens: the notes are no longer chosen. */
 	change(
 		document: vscode.TextDocument,
-		range: () => vscode.Range,
+		range: () => vscode.Range | undefined,
 		action: string,
 		measure?: number
 	): Promise<Changed | undefined> {
@@ -73,18 +80,22 @@ export class Changer implements vscode.Disposable {
 
 	async #change(
 		document: vscode.TextDocument,
-		range: vscode.Range,
+		range: vscode.Range | undefined,
 		action: string,
 		measure?: number
 	): Promise<Changed | undefined> {
-		const { version } = document;
 		this.said = '';
+		if (!range || document.isClosed) {
+			return;
+		}
+		const { version } = document;
+		const before = document.offsetAt(range.start);
 		try {
 			const changed = await this.#server.change(document, range, action, measure);
 			if (document.version !== version || !(await this.#server.edit(document, changed.edits))) {
 				return;
 			}
-			this.#changed.fire({ document, ...changed });
+			this.#changed.fire({ document, before, ...changed });
 			return changed;
 		} catch (error) {
 			this.#explain(error);
@@ -93,8 +104,7 @@ export class Changer implements vscode.Disposable {
 	}
 
 	/** Changes the notes that are selected in the text, and keeps them selected. */
-	async selected(action: string): Promise<void> {
-		const editor = vscode.window.activeTextEditor;
+	async selected(action: string, editor = vscode.window.activeTextEditor): Promise<void> {
 		if (editor?.document.languageId !== 'musica') {
 			return;
 		}
@@ -129,7 +139,7 @@ export class Changer implements vscode.Disposable {
 			const title = [note.title, note.hint].filter(Boolean).join('  ·  ');
 			const chosen = await ask.pick(possible(note), plain(title));
 			if (chosen) {
-				await this.selected(chosen.action);
+				await this.selected(chosen.action, editor); // also if another file is in front now
 			}
 		} catch (error) {
 			this.#explain(error);

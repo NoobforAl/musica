@@ -35,6 +35,9 @@ export class Downloads implements vscode.Disposable {
 	readonly #page: Page<ToDownloads, FromDownloads>;
 	readonly #listeners: vscode.Disposable[];
 	#document: vscode.TextDocument | undefined;
+	/** The piece that the page shows. After a switch to another file, that is the old one until the
+	 * answers for the new one are there. What the user presses belongs to this one. */
+	#shown: vscode.TextDocument | undefined;
 	#tab: Tab = 'instruments';
 	#news: string | undefined;
 	#turn = 0;
@@ -103,18 +106,19 @@ export class Downloads implements vscode.Disposable {
 		} catch (error) {
 			this.#news = (error as Error).message;
 		}
-		await this.#ofPiece(state);
+		const document = this.#document;
+		await this.#ofPiece(state, document);
 		if (this.#news) {
 			state.news = this.#news;
 		}
 		if (turn === this.#turn) {
 			this.state = state;
+			this.#shown = document;
 			this.#page.send({ type: 'state', state });
 		}
 	}
 
-	async #ofPiece(state: DownloadsState): Promise<void> {
-		const document = this.#document;
+	async #ofPiece(state: DownloadsState, document?: vscode.TextDocument): Promise<void> {
 		if (!document || document.isClosed) {
 			state.noPackages = 'Packages belong to a piece. Open a .muse file to see them here.';
 			return;
@@ -228,15 +232,16 @@ export class Downloads implements vscode.Disposable {
 
 	/** What belongs to the piece, and to its folder. */
 	async #withPiece(m: FromDownloads): Promise<void> {
-		const document = this.#document;
+		const document = this.#shown;
 		if (!document) {
 			return;
 		}
+		const piece = path.posix.basename(document.uri.path);
 		if (m.type === 'needed') {
 			await this.#do(
-				`What ${path.posix.basename(document.uri.path)} needs`,
+				`What ${piece} needs`,
 				(cancel) => this.#server.getSounds(document, cancel),
-				() => 'The instruments are ready. Play the piece again.'
+				() => `The instruments of ${piece} are ready. Play it again.`
 			);
 			return;
 		}
@@ -280,7 +285,7 @@ export class Downloads implements vscode.Disposable {
 				break;
 			case 'removePackage': {
 				const detail = `Its folder packages/${m.name} is deleted, and its line in muse.toml.`;
-				if (await sure(`Remove ${m.name} from this piece?`, detail, 'Remove')) {
+				if (await sure(`Remove ${m.name} from ${piece}?`, detail, 'Remove')) {
 					await this.#do(
 						`Removing ${m.name}`,
 						() => this.#server.removePackage(document, m.name),

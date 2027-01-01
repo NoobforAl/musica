@@ -1,3 +1,4 @@
+import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { BeatsCounter } from './beats.ts';
 import { importMusic, newProject } from './begin.ts';
@@ -9,6 +10,7 @@ import { missingPackages } from './missing.ts';
 import { Mistakes } from './mistakes.ts';
 import { Downloads } from './pages/downloads.ts';
 import type { Tab } from './pages/messages.ts';
+import { plain } from './plain.ts';
 import { Player } from './player.ts';
 import { findProgram, type Program } from './program.ts';
 import type { NoteAction, NoteInfo, ScoreResult } from './protocol.ts';
@@ -71,8 +73,8 @@ class Musica implements vscode.Disposable, Compiler {
 		hear();
 		this.panel.onVolume(hear);
 		this.panel.onChange((action) => void this.changeChosen(action));
-		this.changer.onDidChange(({ document, from, to }) =>
-			this.panel.moveChosen(document, [from, to])
+		this.changer.onDidChange(({ document, before, from, to }) =>
+			this.panel.moveChosen(document, before, [from, to])
 		);
 		this.#status.name = 'Musica';
 		this.server.onDidChange(() => this.#showStatus());
@@ -143,11 +145,7 @@ class Musica implements vscode.Disposable, Compiler {
 
 	/** The piece in front of the user: the active text, or the one in the panel. */
 	#piece(): vscode.TextDocument | undefined {
-		const active = vscode.window.activeTextEditor?.document;
-		if (active?.languageId === 'musica') {
-			return active;
-		}
-		return this.panel.document;
+		return this.panel.front;
 	}
 
 	/** The same, and a message if there is none. */
@@ -217,7 +215,20 @@ class Musica implements vscode.Disposable, Compiler {
 	}
 
 	async importMusic(): Promise<void> {
-		await this.#open(await importMusic(this.server, this.player));
+		const before = this.panel.front;
+		const piece = await importMusic(this.server, this.player);
+		if (!piece) {
+			return;
+		}
+		const open = 'Open';
+		// A recording takes minutes. Whoever works on another piece by now stays there.
+		if (this.panel.front !== before) {
+			const text = `${path.posix.basename(piece.path)} is ready.`;
+			if ((await ask.tell(plain(text), open)) !== open) {
+				return;
+			}
+		}
+		await this.#open(piece);
 	}
 
 	async newProject(): Promise<void> {
@@ -234,16 +245,25 @@ class Musica implements vscode.Disposable, Compiler {
 		if (!chosen) {
 			return;
 		}
-		const { document, measure } = chosen;
+		const { id, document, measure } = chosen;
 		const place = () => {
-			const { from, to } = this.panel.chosen ?? chosen;
-			return new vscode.Range(document.positionAt(from), document.positionAt(to));
+			const now = this.panel.chosen; // it can be a note of another file by now
+			if (now?.id !== id) {
+				return;
+			}
+			return new vscode.Range(document.positionAt(now.from), document.positionAt(now.to));
 		};
-		if (await this.changer.change(document, place, action, measure)) {
+		const changed = await this.changer.change(document, place, action, measure);
+		if (changed) {
 			const editor = vscode.window.visibleTextEditors.find((e) => e.document === document);
-			const { start, end } = place();
+			const { start, end } = changed.range;
 			if (editor) {
-				editor.selection = new vscode.Selection(start, end);
+				editor.selection = new vscode.Selection(
+					start.line,
+					start.character,
+					end.line,
+					end.character
+				);
 			}
 		} else {
 			this.panel.explain(this.changer.said);

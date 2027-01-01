@@ -98,13 +98,15 @@ func (s *server) play(f *file, m *message) error {
 			e, err = begin(music, from, volume, !s.Silent)
 		}
 		s.do(func() {
-			if err != nil {
-				s.answer(m.ID, nil, refuse("%s", diag.Clean(err.Error())))
+			if s.player.turn != turn { // also if it failed: the user hears something else by now
+				if e != nil {
+					go e.Close()
+				}
+				s.answer(m.ID, nil, &problem{cancelled, "stopped"})
 				return
 			}
-			if s.player.turn != turn {
-				go e.Close()
-				s.answer(m.ID, nil, &problem{cancelled, "stopped"})
+			if err != nil {
+				s.answer(m.ID, nil, refuse("%s", diag.Clean(err.Error())))
 				return
 			}
 			s.player.engine, s.player.uri = e, uri

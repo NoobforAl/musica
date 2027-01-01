@@ -1,12 +1,14 @@
 // The deep check: how the music is built. It runs only when the user asks for it, and says when
 // its result no longer fits the text.
 
+import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { ask } from './export.ts';
+import { plain } from './plain.ts';
 import type { Player } from './player.ts';
 import { prepare } from './result/deep.ts';
 import type { ResultPanel } from './result/panel.ts';
-import type { Server } from './server.ts';
+import { openNow, type Server } from './server.ts';
 
 const capital = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
@@ -51,6 +53,7 @@ export class DeepCheck implements vscode.Disposable {
 	/** Checks a file, and shows the result in the text and below the paper. Without a style, the
 	 * user chooses one. */
 	async run(document: vscode.TextDocument, wanted?: string): Promise<void> {
+		const before = this.#panel.front; // first of all, because the user can switch at any time
 		try {
 			const { styles, usual } = await this.#server.styles(document);
 			let style = wanted;
@@ -64,7 +67,6 @@ export class DeepCheck implements vscode.Disposable {
 				return;
 			}
 			const text = document.getText();
-			const { version } = document;
 			const chosen = style;
 			const result = await vscode.window.withProgress(
 				{
@@ -78,17 +80,32 @@ export class DeepCheck implements vscode.Disposable {
 			const files = new Set(result.files.map((f) => this.#server.uri(f).toString()));
 			this.#files.set(key, { document, files: files.add(key) });
 			const found = await this.#server.diagnostics(result.findings);
-			if (this.#panel.document !== document || this.#panel.layout === 'code') {
+			const { front } = this.#panel;
+			// Whoever works on another piece by now stays there.
+			const left = front !== before && front?.uri.toString() !== key;
+			if (!left && (this.#panel.document !== document || this.#panel.layout === 'code')) {
 				await this.#panel.show(document);
 			}
 			const deep = prepare(result, styles, text);
-			deep.view.old = document.version !== version;
-			if (!deep.view.old) {
+			const now = openNow(document);
+			deep.view.old = now !== undefined && now.getText() !== text;
+			if (now && !deep.view.old) {
 				this.#underlined.set(document.uri, found);
 			}
 			this.#panel.setDeep(document, deep);
+			if (left) {
+				await this.#tell(document);
+			}
 		} catch (error) {
 			this.#player.explain(error);
+		}
+	}
+
+	async #tell(document: vscode.TextDocument): Promise<void> {
+		const show = 'Show';
+		const text = `The deep check of ${path.posix.basename(document.uri.path)} is ready.`;
+		if ((await ask.tell(plain(text), show)) === show) {
+			await this.#panel.show(document);
 		}
 	}
 

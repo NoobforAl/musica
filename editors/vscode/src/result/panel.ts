@@ -30,6 +30,8 @@ export interface Compiler {
 
 /** A note that was clicked on the paper, with its place in the text of now. */
 export interface Chosen {
+	/** Stays the same while this note is changed. */
+	id: number;
 	document: vscode.TextDocument;
 	from: number;
 	to: number;
@@ -80,6 +82,7 @@ export class ResultPanel implements vscode.Disposable {
 	/** A button in the bar beside the chosen note. */
 	readonly onChange = this.#change.event;
 	#chosen: Chosen | undefined;
+	#choices = 0;
 	/** What the page shows, sent again when the page is loaded again. */
 	#shown: ToPage[] = [];
 
@@ -135,14 +138,36 @@ export class ResultPanel implements vscode.Disposable {
 		return this.#document;
 	}
 
+	/** The piece in front of the user: the active text, or the one in the panel. */
+	get front(): vscode.TextDocument | undefined {
+		const active = vscode.window.activeTextEditor?.document;
+		if (active?.languageId === 'musica') {
+			return active;
+		}
+		return this.#document;
+	}
+
+	/** Also if the file was closed and opened again. */
+	#shows(document: vscode.TextDocument): boolean {
+		return this.#panel !== undefined && this.#document?.uri.toString() === document.uri.toString();
+	}
+
 	/** The note with the bar beside it, and where it is now. */
 	get chosen(): Chosen | undefined {
 		return this.#chosen;
 	}
 
 	/** The chosen note has a new text. The paper follows at once. */
-	moveChosen(document: vscode.TextDocument, range: [from: number, to: number]): void {
+	moveChosen(
+		document: vscode.TextDocument,
+		before: number,
+		range: [from: number, to: number]
+	): void {
 		if (this.#chosen?.document === document) {
+			if (this.#chosen.from !== before) {
+				this.unchoose(); // it was another note, so the places are wrong now
+				return;
+			}
 			const [from, to] = placeOf(document.getText(), ...range);
 			this.#chosen = { ...this.#chosen, from, to, version: document.version };
 			void this.refresh();
@@ -253,6 +278,11 @@ export class ResultPanel implements vscode.Disposable {
 			await this.#place(column + 1, true);
 		}
 		if (layout !== 'code') {
+			// The user may be in the next file already.
+			const active = vscode.window.activeTextEditor?.document;
+			if (active?.languageId === 'musica') {
+				document = active;
+			}
 			await this.#follow(document);
 		}
 		this.#look();
@@ -340,7 +370,7 @@ export class ResultPanel implements vscode.Disposable {
 		} else {
 			this.#deep.delete(key);
 		}
-		if (this.#panel && this.#document === document) {
+		if (this.#shows(document)) {
 			this.#showDeep(true);
 		}
 	}
@@ -350,7 +380,7 @@ export class ResultPanel implements vscode.Disposable {
 		const deep = this.#deep.get(document.uri.toString());
 		if (deep && !deep.view.old) {
 			deep.view.old = true;
-			if (this.#panel && this.#document === document) {
+			if (this.#shows(document)) {
 				this.#showDeep(false);
 			}
 		}
@@ -603,6 +633,7 @@ export class ResultPanel implements vscode.Disposable {
 
 	async #follow(document: vscode.TextDocument): Promise<void> {
 		if (document !== this.#document) {
+			this.unchoose();
 			this.#document = document;
 			this.#music = undefined;
 			this.#drawn = undefined;
@@ -774,9 +805,14 @@ export class ResultPanel implements vscode.Disposable {
 		const document = this.#document;
 		const place = this.#placeNow(from, to);
 		if (document && place) {
+			const { version } = document;
+			const id = ++this.#choices;
 			await this.#select(...place);
+			if (id !== this.#choices || document !== this.#document) {
+				return; // the user chose another note, or went to another file
+			}
 			const [start, end] = place;
-			this.#chosen = { document, from: start, to: end, measure, version: document.version };
+			this.#chosen = { id, document, from: start, to: end, measure, version };
 			await this.#showChosen();
 		}
 	}
