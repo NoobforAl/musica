@@ -187,7 +187,7 @@ type player struct {
 }
 
 func (s *score) part(i int, x *ir.Player, first bool) (*part, error) {
-	t := &player{score: s, id: fmt.Sprintf("P%d", i+1), x: x, plays: x.Plays(), first: first, staves: 1, level: s.p.Level(x.ID), style: map[string]string{}}
+	t := &player{score: s, id: fmt.Sprintf("P%d", i+1), x: x, plays: x.Plays(), first: first, staves: 1, level: s.p.Level(x.ID, 0), style: map[string]string{}}
 	if t.plays == nil {
 		t.plays = &instrument.Instrument{Name: x.Instrument}
 	}

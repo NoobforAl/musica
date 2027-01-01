@@ -358,11 +358,11 @@ func TestReversedTieOutside(t *testing.T) {
 // A word at the end of a measure counts from the next one.
 func TestLoudnessAtTheEnd(t *testing.T) {
 	p := piece(t, "measure 1 { vi.C4 D4 E4 F4 p }\nmeasure 2 { vi.G4 whole }")
-	if got := p.Level("vi")(timing.R(1, 1)); got != "p" {
+	if got := p.Level("vi", 0)(timing.R(1, 1)); got != "p" {
 		t.Errorf("measure 2 is %q, want p", got)
 	}
 	m, _ := compile("test.muse", "pattern Swell { p cresc C4 half f D4 half }\ncomposition T {\ninstrument Piano\nmeasure 1 { Swell reversed }\nmeasure 2 { C4 whole }\n}\n")
-	if got := fmt.Sprint(m.Pieces[0].Loudness); got != "[{f Piano 0 2 4} {dim Piano 1/2 1 4} {p Piano 1 2 4}]" {
+	if got := fmt.Sprint(m.Pieces[0].Loudness); got != "[{f Piano 0 0 2 4} {dim Piano 0 1/2 1 4} {p Piano 0 1 2 4}]" {
 		t.Error(got)
 	}
 }
@@ -379,6 +379,33 @@ func TestShortNamesOfPatterns(t *testing.T) {
 		_, l := compile("test.muse", "composition T {\ninstrument Violin\nmeasure 1 { "+use+" whole }\n}\n")
 		if ds := l.Sorted(); len(ds) != 1 || ds[0].Code != "E106" {
 			t.Errorf("%s\n%s", use, show(l))
+		}
+	}
+}
+
+// A line has the same number in every measure of a pattern, after the lines of the measure.
+func TestLineNumbers(t *testing.T) {
+	const patterns = "pattern Two {\nmeasure {\nC5 whole\nalso D5 whole\n}\nmeasure {\nC5 whole\nalso D5 whole\n}\n}\npattern Deep { measure {\nE5 whole\nalso One\nalso G5 whole\n} }\npattern One { measure {\nA5 whole\nalso B5 whole\n} }\n"
+	for _, c := range []struct{ name, body, want string }{
+		{"alone", "measure 1 { Two }", "C0 D1 C0 D1"},
+		{"above a line", "part Piano {\nmeasure 1 {\nDeep\nalso C4 whole\n}\n}", "E0 A2 B4 G3 C1"},
+		{"below a line", "measure 1 {\nC4 whole\nalso One\n}", "C0 A1 B2"},
+		{"two of them", "measure 1 {\nOne\nalso One\n}", "A0 B2 A1 B3"},
+	} {
+		m, l := compile("test.muse", patterns+"composition T {\ninstrument Piano\n"+c.body+"\n}\n")
+		if l.Errors() > 0 {
+			t.Errorf("%s\n%s", c.name, show(l))
+			continue
+		}
+		var got []string
+		m.Pieces[0].Events("Piano", timing.Rat{}, m.Pieces[0].End(), func(e ir.Event) bool {
+			if e.Note != nil {
+				got = append(got, fmt.Sprint(e.Note.Pitches[0].Class(), e.Line))
+			}
+			return true
+		})
+		if s := strings.Join(got, " "); s != c.want {
+			t.Errorf("%s\ngot  %s\nwant %s", c.name, s, c.want)
 		}
 	}
 }

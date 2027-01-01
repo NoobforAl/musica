@@ -181,10 +181,12 @@ type Syllable struct {
 }
 
 // Loudness is a loudness word and the time it covers. For a player's own word Player is
-// set. cresc and dim are changes; the others are levels.
+// set, and Line if only one of the player's lines is meant: 1 is the first one below the top
+// line. cresc and dim are changes; the others are levels.
 type Loudness struct {
 	Word   string `json:"word"`
 	Player string `json:"player,omitempty"`
+	Line   int    `json:"line,omitempty"`
 	From   Rat    `json:"from"`
 	To     Rat    `json:"to"`
 	Narrow int    `json:"narrow"` // if two start together, the higher one wins
@@ -238,11 +240,13 @@ type (
 		Items []Node `json:"items"`
 		dur   Rat
 		count int64
+		more  int // lines beyond the first
 	}
 	// Parallel is voices at the same time.
 	Parallel struct {
 		Voices []Node `json:"voices"`
 		count  int64
+		more   int // lines beyond the first
 	}
 	// Tuplet plays its child faster or slower: 2/3 for a triplet.
 	Tuplet struct {
@@ -276,17 +280,75 @@ func NewSequence(items []Node) *Sequence {
 	for _, n := range items {
 		s.dur = s.dur.Add(n.Length())
 		s.count = min(tooMany, s.count+n.Count())
+		s.more = max(s.more, more(n))
 	}
 	return s
 }
 
 // NewParallel puts voices of the same length together.
 func NewParallel(voices []Node) *Parallel {
-	p := &Parallel{Voices: voices}
+	p := &Parallel{Voices: voices, more: len(voices) - 1}
 	for _, n := range voices {
 		p.count = min(tooMany, p.count+n.Count())
+		p.more += more(n)
 	}
 	return p
+}
+
+// more counts the lines of a node beyond the first.
+func more(n Node) int {
+	for {
+		switch x := n.(type) {
+		case *Sequence:
+			return x.more
+		case *Parallel:
+			return x.more
+		case *Tuplet:
+			n = x.Child
+		case *Repeat:
+			n = x.Child
+		case *Instance:
+			n = x.Body
+		default:
+			return 0
+		}
+	}
+}
+
+// Branches numbers the lines of a pattern for fn. The first goes on with the line that the
+// pattern stands in, and the others get the next free numbers. So the same lines have the same
+// numbers in every measure of the pattern.
+func (n *Parallel) Branches(line, free int, fn func(voice Node, line, free int) bool) bool {
+	next := free + len(n.Voices) - 1
+	for i, v := range n.Voices {
+		if i > 0 {
+			line = free + i - 1
+		}
+		if !fn(v, line, next) {
+			return false
+		}
+		next += more(v)
+	}
+	return true
+}
+
+// Free is the first number that lines inside the patterns of a voice get. The voices of the
+// cell come before them.
+func (c *Cell) Free(voice int) int {
+	free := len(c.Voices)
+	for _, v := range c.Voices[:voice] {
+		free += v.more
+	}
+	return free
+}
+
+// Lines counts the lines that sound together in a cell.
+func (c *Cell) Lines() int {
+	n := len(c.Voices)
+	for _, v := range c.Voices {
+		n += v.more
+	}
+	return n
 }
 
 // NewTuplet scales a node by a ratio.

@@ -26,10 +26,10 @@ type Tension struct {
 
 var loudness = map[string]float64{"ppp": 0, "pp": 0.14, "p": 0.29, "mp": 0.43, "mf": 0.57, "f": 0.71, "ff": 0.86, "fff": 1}
 
-// loudAt gives the written loudness of a player at a position. A cresc or dim moves evenly to
+// loudAt gives the written loudness of a line of a player at a position. A cresc or dim moves evenly to
 // the next word, or by one and a half steps.
-func (a *analyzer) loudAt(player string) func(timing.Rat) float64 {
-	level := a.p.Level(player)
+func (a *analyzer) loudAt(player string, line int) func(timing.Rat) float64 {
+	level := a.p.Level(player, line)
 	word := func(at timing.Rat) float64 {
 		if x, ok := loudness[level(at)]; ok {
 			return x
@@ -41,8 +41,8 @@ func (a *analyzer) loudAt(player string) func(timing.Rat) float64 {
 		from, to float64
 	}
 	var all []change
-	for _, x := range a.p.Loudness {
-		if !x.IsChange() || x.Player != "" && x.Player != player {
+	for _, x := range a.p.LoudnessFor(player, line) {
+		if !x.IsChange() {
 			continue
 		}
 		c := change{Loudness: x, from: word(x.From)}
@@ -83,15 +83,15 @@ func (a *analyzer) findTension() {
 	if len(tops) > 0 {
 		low, high = tops[len(tops)/20], tops[len(tops)-1-len(tops)/20]
 	}
-	louds := map[*part]func(timing.Rat) float64{}
+	louds := map[*part]func(int) func(timing.Rat) float64{}
 	for _, p := range a.parts {
-		louds[p] = a.loudAt(p.player.ID)
+		louds[p] = ir.ByLine(a.p, p.player.ID, func(line int) func(timing.Rat) float64 { return a.loudAt(p.player.ID, line) })
 	}
 	loud, notes := make([]float64, n), make([]float64, n)
 	for _, l := range a.lines {
 		for i := range l.events {
 			e := &l.events[i]
-			x := louds[l.part](e.At)
+			x := louds[l.part](e.Line)(e.At)
 			if e.Note.With != "" {
 				x = loudness[e.Note.With]
 			}

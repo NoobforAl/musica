@@ -90,6 +90,7 @@ type loud struct {
 	from, to     int // measures
 	at           timing.Rat
 	narrow       int
+	line         int // of the player, if it is only for one below the top line
 }
 
 type pendingWords struct {
@@ -288,7 +289,7 @@ func (b *builder) walk(body []syntax.Stmt, start, depth int, section bool) (flow
 				narrow = 2
 			}
 			open = append(open, len(b.loud))
-			b.loud = append(b.loud, loud{s.Word, who, below, -1, timing.Rat{}, narrow})
+			b.loud = append(b.loud, loud{s.Word, who, below, -1, timing.Rat{}, narrow, 0})
 		case *syntax.At:
 			b.at(s)
 		case *syntax.Allow:
@@ -507,7 +508,7 @@ func (r *partReader) walk(body []syntax.Stmt, pos, shift int) int {
 		case *syntax.At:
 			b.fail(s.Span, "E405", "at measure is for everyone, so it cannot be inside a part.", "Move it out of part "+r.name+".")
 		case *syntax.Loud:
-			b.loud = append(b.loud, loud{s.Word, r.p.ID, pos, -1, timing.Rat{}, 2})
+			b.loud = append(b.loud, loud{s.Word, r.p.ID, pos, -1, timing.Rat{}, 2, 0})
 			b.entry(Entry{Player: r.p.ID, Measure: pos, Stmt: s})
 		case *syntax.Allow:
 			b.allow(s, pos, r.p.ID)
@@ -711,7 +712,7 @@ func (b *builder) at(s *syntax.At) {
 			}
 			who = p.ID
 		}
-		b.loud = append(b.loud, loud{x.Word, who, from, to + 1, timing.Rat{}, narrow})
+		b.loud = append(b.loud, loud{x.Word, who, from, to + 1, timing.Rat{}, narrow, 0})
 	case *syntax.Setting:
 		if x.At.End > 0 {
 			b.changeSound(x, from, to+1, s.Ranged)
@@ -1044,7 +1045,7 @@ func (b *builder) finish(x *syntax.Composition) {
 		b.ties(p)
 	}
 	for _, l := range b.loud {
-		x := ir.Loudness{Word: l.word, Player: l.player, From: start(l.from).Add(l.at), To: start(l.to), Narrow: l.narrow}
+		x := ir.Loudness{Word: l.word, Player: l.player, Line: l.line, From: start(l.from).Add(l.at), To: start(l.to), Narrow: l.narrow}
 		if x.From.Less(x.To) {
 			b.p.Loudness = append(b.p.Loudness, x)
 		}

@@ -41,7 +41,7 @@ func facts(p *ir.Piece, player string) (out []string) {
 		text    string
 	}
 	open := map[string]*one{}
-	level := p.Level(player)
+	level := func(e ir.Event) string { return p.Level(player, e.Line)(e.At) }
 	var all []ir.Event
 	p.Events(player, rat{}, p.End(), func(e ir.Event) bool {
 		if e.Note != nil {
@@ -61,7 +61,7 @@ func facts(p *ir.Piece, player string) (out []string) {
 				names = append(names, x.String())
 			}
 		}
-		loud := level(e.At)
+		loud := level(e)
 		if e.Note.With != "" {
 			loud = e.Note.With
 		}

@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"slices"
 	"sort"
 
 	"musicalang/internal/timing"
@@ -10,6 +11,7 @@ import (
 type Event struct {
 	At, Length Rat
 	Voice      int
+	Line       int       // like Voice, but lines inside a pattern have numbers of their own
 	Item       int       // index of the node in its voice
 	Note       *Note     // nil for rests and loudness words
 	Word       string    // for loudness words
@@ -22,10 +24,17 @@ type Event struct {
 // n starts. It uses the stored lengths to jump over what lies outside, so a small range of
 // a long repeat is quick. It stops when fn returns false.
 func Walk(n Node, at, from, to Rat, fn func(Event) bool) bool {
-	return walk(n, nil, at, timing.R(1, 1), from, to, fn)
+	return walk(n, spot{free: 1}, at, timing.R(1, 1), from, to, fn)
 }
 
-func walk(n Node, call *Instance, at, scale, from, to Rat, fn func(Event) bool) bool {
+// spot is what a node takes from around it: the use of a pattern, its line, and the first
+// number that is free for other lines.
+type spot struct {
+	call       *Instance
+	line, free int
+}
+
+func walk(n Node, in spot, at, scale, from, to Rat, fn func(Event) bool) bool {
 	length := n.Length().Mul(scale)
 	end := at.Add(length)
 	if !at.Less(to) || (!from.Less(end) && (!length.IsZero() || at.Cmp(from) != 0)) {
@@ -33,31 +42,29 @@ func walk(n Node, call *Instance, at, scale, from, to Rat, fn func(Event) bool) 
 	}
 	switch n := n.(type) {
 	case *Note:
-		return fn(Event{At: at, Length: length, Note: n, Call: call})
+		return fn(Event{At: at, Length: length, Note: n, Call: in.call, Line: in.line})
 	case *Rest:
-		return fn(Event{At: at, Length: length})
+		return fn(Event{At: at, Length: length, Line: in.line})
 	case *Dynamic:
-		return fn(Event{At: at, Word: n.Word})
+		return fn(Event{At: at, Word: n.Word, Line: in.line})
 	case *Sequence:
 		for _, c := range n.Items {
-			if !walk(c, call, at, scale, from, to, fn) {
+			if !walk(c, in, at, scale, from, to, fn) {
 				return false
 			}
 			at = at.Add(c.Length().Mul(scale))
 		}
 	case *Parallel:
-		for _, c := range n.Voices {
-			if !walk(c, call, at, scale, from, to, fn) {
-				return false
-			}
-		}
+		return n.Branches(in.line, in.free, func(c Node, line, free int) bool {
+			return walk(c, spot{in.call, line, free}, at, scale, from, to, fn)
+		})
 	case *Tuplet:
-		return walk(n.Child, call, at, scale.Mul(n.Ratio), from, to, fn)
+		return walk(n.Child, in, at, scale.Mul(n.Ratio), from, to, fn)
 	case *Instance:
-		if call == nil {
-			call = n
+		if in.call == nil {
+			in.call = n
 		}
-		return walk(n.Body, call, at, scale, from, to, fn)
+		return walk(n.Body, in, at, scale, from, to, fn)
 	case *Repeat:
 		one := n.Child.Length().Mul(scale)
 		k := int64(0)
@@ -69,7 +76,7 @@ func walk(n Node, call *Instance, at, scale, from, to Rat, fn func(Event) bool) 
 			if !start.Less(to) {
 				break
 			}
-			if !walk(n.Child, call, start, scale, from, to, fn) {
+			if !walk(n.Child, in, start, scale, from, to, fn) {
 				return false
 			}
 		}
@@ -129,7 +136,7 @@ func (p *Piece) At(at Rat) int {
 // voice by voice in each cell. Notes carry their loudness and syllable.
 func (p *Piece) Events(player string, from, to Rat, fn func(Event) bool) {
 	cells := p.byPlayer[player]
-	loud := p.loudnessFor(player)
+	loud := p.levels(player)
 	i := sort.Search(len(cells), func(i int) bool {
 		return from.Less(cells[i].Start.Add(cells[i].Voices[0].Length()))
 	})
@@ -137,16 +144,16 @@ func (p *Piece) Events(player string, from, to Rat, fn func(Event) bool) {
 		c := cells[i]
 		sung := c.syllables()
 		for v, voice := range c.Voices {
-			at := c.Start
+			at, in := c.Start, spot{line: v, free: c.Free(v)}
 			for k, item := range voice.Items {
 				heard := 0
-				ok := Walk(item, at, c.Start, c.Start.Add(voice.Length()), func(e Event) bool {
+				ok := walk(item, in, at, timing.R(1, 1), c.Start, c.Start.Add(voice.Length()), func(e Event) bool {
 					e.Voice, e.Item = v, k
 					if e.Note != nil {
 						e.Syllable = sung[noteKey{v, k, heard}]
 						heard++
 						if e.Loud = e.Note.With; e.Loud == "" {
-							e.Loud = level(loud, e.At)
+							e.Loud = level(loud(e.Line), e.At)
 						}
 					}
 					if !e.At.Less(to) || !from.Less(e.At.Add(e.Length)) && (!e.Length.IsZero() || e.At.Cmp(from) != 0) {
@@ -195,21 +202,69 @@ func (c *Cell) syllables() map[noteKey]*Syllable {
 	return out
 }
 
-// loudnessFor returns the levels that can cover a player, in order of their start.
-func (p *Piece) loudnessFor(player string) []Loudness {
+// LoudnessWords calls fn for each loudness word in the notes of a cell, with its line and its place
+// in the cell. A word at the very end counts for what comes after the cell.
+func (c *Cell) LoudnessWords(fn func(word string, line int, at Rat)) {
+	for v, voice := range c.Voices {
+		walk(voice, spot{line: v, free: c.Free(v)}, Rat{}, timing.R(1, 1), Rat{}, voice.Length().Add(timing.R(1, 1)), func(e Event) bool {
+			if e.Word != "" {
+				fn(e.Word, e.Line, e.At)
+			}
+			return true
+		})
+	}
+}
+
+// LoudnessFor lists the loudness that reaches one line of a player, in order of its start. The
+// words of the top line are for all lines.
+func (p *Piece) LoudnessFor(player string, line int) []Loudness {
 	var out []Loudness
+	own := false
 	for _, l := range p.Loudness {
-		if (l.Player == "" || l.Player == player) && !l.IsChange() {
+		if (l.Player == "" || l.Player == player) && (l.Line == 0 || l.Line == line) {
+			own = own || l.Line > 0
 			out = append(out, l)
 		}
+	}
+	if own { // a word of this line also ends a change that is for all of them
+		return endChanges(out, func(Loudness) lineOf { return lineOf{} })
 	}
 	return out
 }
 
-// Level gives the loudness word in force for a player at a position, or "" if nothing was
-// written, which means mf.
-func (p *Piece) Level(player string) func(at Rat) string {
-	sorted := p.loudnessFor(player)
+// OwnLines reports whether a line of a player has loudness of its own.
+func (p *Piece) OwnLines(player string) bool {
+	return slices.ContainsFunc(p.Loudness, func(l Loudness) bool { return l.Line > 0 && l.Player == player })
+}
+
+// ByLine gives something for each line of a player, and works it out only once. Without own
+// loudness, all lines are like the first.
+func ByLine[T any](p *Piece, player string, get func(line int) T) func(line int) T {
+	own, done := p.OwnLines(player), map[int]T{}
+	return func(line int) T {
+		if !own {
+			line = 0
+		}
+		x, ok := done[line]
+		if !ok {
+			x = get(line)
+			done[line] = x
+		}
+		return x
+	}
+}
+
+// levels gives the loudness of each line without cresc and dim.
+func (p *Piece) levels(player string) func(line int) []Loudness {
+	return ByLine(p, player, func(line int) []Loudness {
+		return slices.DeleteFunc(p.LoudnessFor(player, line), Loudness.IsChange)
+	})
+}
+
+// Level gives the loudness word in force for a line of a player at a position, or "" if nothing
+// was written, which means mf.
+func (p *Piece) Level(player string, line int) func(at Rat) string {
+	sorted := p.levels(player)(line)
 	return func(at Rat) string {
 		i := sort.Search(len(sorted), func(i int) bool { return at.Less(sorted[i].From) })
 		for i--; i >= 0; i-- {
@@ -246,33 +301,37 @@ func SortLoudness(l []Loudness) {
 // IsChange reports whether this is cresc or dim, not a level.
 func (l Loudness) IsChange() bool { return l.Word == "cresc" || l.Word == "dim" }
 
-// EndChanges lets each cresc and dim end where the next loudness word of its player begins.
-// The list must be sorted. The same word again only continues the change before it, and of
-// two different changes that begin together the later one counts.
+// lineOf is one line of a player, or all of them if line is 0.
+type lineOf struct {
+	player string
+	line   int
+}
+
+// EndChanges lets each cresc and dim end where the next loudness word that reaches all of it
+// begins. The list must be sorted. The same word again only continues the change before it, and
+// of two different changes that begin together the later one counts.
 func EndChanges(list []Loudness) []Loudness {
-	open := map[string]int{} // by player: the change that has not ended yet, as an index of out
+	return endChanges(list, func(l Loudness) lineOf { return lineOf{l.Player, l.Line} })
+}
+
+func endChanges(list []Loudness, of func(Loudness) lineOf) []Loudness {
+	open := map[lineOf]int{} // the changes that have not ended yet, as indexes of out
 	out := make([]Loudness, 0, len(list))
-	end := func(player string, at Rat) {
-		if i, ok := open[player]; ok && out[i].From.Less(at) {
-			if at.Less(out[i].To) {
-				out[i].To = at
-			}
-			delete(open, player)
-		}
-	}
 	for _, x := range list {
+		who := of(x)
 		if !x.IsChange() {
-			if x.Player != "" {
-				end(x.Player, x.From)
-			} else {
-				for player := range open {
-					end(player, x.From)
+			for k, i := range open {
+				if (who.player == "" || who.player == k.player) && (who.line == 0 || who.line == k.line) && out[i].From.Less(x.From) {
+					if x.From.Less(out[i].To) {
+						out[i].To = x.From
+					}
+					delete(open, k)
 				}
 			}
 			out = append(out, x)
 			continue
 		}
-		if i, ok := open[x.Player]; ok && x.From.Less(out[i].To) {
+		if i, ok := open[who]; ok && x.From.Less(out[i].To) {
 			if out[i].Word == x.Word {
 				if out[i].To.Less(x.To) {
 					out[i].To = x.To
@@ -285,7 +344,7 @@ func EndChanges(list []Loudness) []Loudness {
 			}
 			out[i].To = x.From
 		}
-		open[x.Player] = len(out)
+		open[who] = len(out)
 		out = append(out, x)
 	}
 	return out

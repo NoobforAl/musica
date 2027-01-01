@@ -37,6 +37,35 @@ func reversed(n ir.Node) ir.Node {
 	return out
 }
 
+// turnedSize counts what turning a node around can make, up to a limit.
+func turnedSize(n ir.Node, most int) int {
+	all := 1
+	var in []ir.Node
+	switch n := n.(type) {
+	case *ir.Note:
+		return size(n, most)
+	case *ir.Sequence:
+		in = n.Items
+	case *ir.Parallel:
+		in = n.Voices
+	case *ir.Tuplet:
+		in = []ir.Node{n.Child}
+	case *ir.Instance:
+		in = []ir.Node{n.Body}
+	case *ir.Repeat:
+		if in = []ir.Node{n.Child}; n.Times > 1 {
+			in = append(in, n.Child) // the first time may differ from the others
+		}
+	}
+	for _, c := range in {
+		if all > most {
+			break
+		}
+		all += turnedSize(c, most-all)
+	}
+	return all
+}
+
 // open keeps what the last notes say, for the first ones.
 func (t *turner) open() {
 	for line, x := range t.now {

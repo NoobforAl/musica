@@ -105,7 +105,7 @@ func (b *builder) measureLines(m *syntax.Measure, i int, only *ir.Player) {
 				b.fail(s.Span, "E406", "Loudness for the whole measure must come before the notes.", fmt.Sprintf("Move %s to the first line, or write it before a note: %s", s.Word, example))
 				continue
 			}
-			b.loud = append(b.loud, loud{s.Word, who, i, i + 1, timing.Rat{}, 3})
+			b.loud = append(b.loud, loud{s.Word, who, i, i + 1, timing.Rat{}, 3, 0})
 			b.entry(Entry{Player: who, Measure: i, InMeasure: true, Stmt: s})
 		case *syntax.Sings:
 			began = true
@@ -328,15 +328,13 @@ func (b *builder) put(c *ir.Cell, at source.Span, long string) bool {
 	}
 	b.p.Cells = append(b.p.Cells, c)
 	b.where[c] = at
-	for _, v := range c.Voices {
-		// A word at the very end counts from the next measure.
-		ir.Walk(v, timing.Rat{}, timing.Rat{}, v.Length().Add(timing.R(1, 1)), func(e ir.Event) bool {
-			if e.Word != "" {
-				b.loud = append(b.loud, loud{e.Word, c.Player, c.Measure, -1, e.At, 4})
-			}
-			return true
-		})
-	}
+	c.LoudnessWords(func(word string, line int, at timing.Rat) {
+		narrow := 4
+		if line > 0 {
+			narrow = 5 // of two at the same place, the one of the line itself wins
+		}
+		b.loud = append(b.loud, loud{word, c.Player, c.Measure, -1, at, narrow, line})
+	})
 	return true
 }
 
@@ -1528,6 +1526,10 @@ func (pl *place) change(n ir.Node, c syntax.Change) (ir.Node, bool) {
 			return nil, false
 		}
 		return ir.NewTuplet(r, n), true
+	}
+	// Its size alone was counted where that matters. A repeat may become two.
+	if more := turnedSize(n, maxCopied) - size(n, maxCopied); more > 0 && !pl.room(more, c.Word.Span, "reversed") {
+		return nil, false
 	}
 	return reversed(n), true
 }

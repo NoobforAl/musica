@@ -2,6 +2,7 @@ package perform
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -43,6 +44,7 @@ func TestPlaying(t *testing.T) {
 		{"crescendo to a word", "measure 1 { vi.p C4 tenuto cresc C4 tenuto C4 tenuto f C4 tenuto }", "0-1/4:60:48 1/4-1/2:60:48 1/2-3/4:60:70 3/4-1:60:92"},
 		{"a swell", "measure 1 { vi.p cresc C4 tenuto C4 tenuto dim C4 tenuto C4 tenuto }", "0-1/4:60:48 1/4-1/2:60:63 1/2-3/4:60:78 3/4-1:60:63"},
 		{"the same word again goes on", "measure 1 { vi.p cresc C4 tenuto C4 tenuto cresc C4 tenuto f C4 tenuto }", "0-1/4:60:48 1/4-1/2:60:62 1/2-3/4:60:77 3/4-1:60:92"},
+		{"it leads to the first of two words", "measure 1 { vi.p cresc C4 half tenuto f p C4 half tenuto }", "0-1/2:60:48 1/2-1:60:48"},
 		{"sung", "measure 1 {\nvi. C4 D4 E4 half\nsings \"A-men _\"\n}", "0-7/32:60:76 1/4-1/2:62:76 1/2-31/32:64:76"},
 		{"one loud note", "p\nmeasure 1 { vi.C4 tenuto C4 tenuto with ff C4 tenuto C4 tenuto }", "0-1/4:60:48 1/4-1/2:60:108 1/2-3/4:60:48 3/4-1:60:48"},
 	} {
@@ -115,5 +117,47 @@ func TestLoudEnough(t *testing.T) {
 		if loudEnough(soft, v) != (v < 69) || loudEnough(loud, v) != (v >= 69) {
 			t.Errorf("strength %d: %v %v", v, loudEnough(soft, v), loudEnough(loud, v))
 		}
+	}
+}
+
+// Each line of a player has its own loudness. A later word in the top line is for all again.
+func TestLoudnessOfLines(t *testing.T) {
+	for _, c := range []struct{ name, body, want string }{ // key:velocity, by time and then by key
+		{"two hands", "measure 1 {\nf C5 half D5 half\nalso p C3 whole\n}\nmeasure 2 {\nC5 whole\nalso C3 whole\n}\nmeasure 3 {\nff C5 whole\nalso C3 whole\n}", "48:48 72:92 74:92 48:48 72:92 48:108 72:108"},
+		{"the top line is for all", "measure 1 {\nf C5 whole\nalso C3 whole\n}", "48:92 72:92"},
+		{"cresc in one hand", "measure 1 {\np C5 half C5 half\nalso p cresc C3 half C3 half\n}\nmeasure 2 {\nC5 whole\nalso f C3 whole\n}", "48:48 72:48 48:70 72:48 48:92 72:48"},
+		{"cresc in both", "measure 1 {\np cresc C5 half C5 half\nalso ff dim C3 half C3 half\n}\nmeasure 2 {\nf C5 whole\nalso p C3 whole\n}", "48:108 72:48 48:78 72:70 48:48 72:92"},
+		{"one grows, the other stays", "measure 1 {\np cresc C5 half C5 half\nalso C3 half p C3 half\n}\nmeasure 2 {\nf C5 whole\nalso C3 whole\n}", "48:48 72:48 48:48 72:70 48:92 72:92"},
+		{"in a pattern", "measure 1 { Two }\nmeasure 2 { Two }", "48:48 72:92 48:48 72:92"},
+		{"a pattern beside a line", "measure 1 {\nTwo\nalso pp C2 whole\n}", "36:34 48:48 72:92"},
+		{"everyone in a measure", "measure 1 {\nff\nC5 whole\nalso p C3 whole\n}\nmeasure 2 {\nC5 whole\nalso C3 whole\n}", "48:48 72:108 48:48 72:76"},
+		{"the end of a section", "section A { measure 1 {\nC5 whole\nalso p C3 whole\n} }\nsection B { measure 2 {\nC5 whole\nalso C3 whole\n} }", "48:48 72:76 48:76 72:76"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			diags := &diag.List{}
+			text := "pattern Two { measure {\nf C5 whole\nalso p C3 whole\n} }\ncomposition Test {\ninstrument Piano\n" + c.body + "\n}\n"
+			m := sema.Compile(syntax.Parse(source.New("test.muse", text), diags), nil, diags)
+			if diags.Errors() > 0 {
+				t.Fatal(diags.Sorted())
+			}
+			p, err := Piece(m.Pieces[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+			notes := slices.Clone(p.Notes)
+			slices.SortStableFunc(notes, func(a, b plan.Note) int {
+				if c := a.At.Cmp(b.At); c != 0 {
+					return c
+				}
+				return a.Key - b.Key
+			})
+			var got []string
+			for _, n := range notes {
+				got = append(got, fmt.Sprintf("%d:%d", n.Key, n.Velocity))
+			}
+			if s := strings.Join(got, " "); s != c.want {
+				t.Errorf("got  %s\nwant %s", s, c.want)
+			}
+		})
 	}
 }
