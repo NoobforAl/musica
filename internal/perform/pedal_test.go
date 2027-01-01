@@ -4,7 +4,28 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"musicalang/internal/diag"
+	"musicalang/internal/sema"
+	"musicalang/internal/source"
+	"musicalang/internal/syntax"
 )
+
+// A full measure that repeats, between many empty ones, must not fill the memory. Words that come
+// to nothing, because the next one stands at the same place, count too.
+func TestTooManyPedals(t *testing.T) {
+	for _, words := range []string{strings.Repeat("pedal ", 400) + "C4 whole", strings.Repeat("pedal C4 0.01 ", 400)} {
+		diags := &diag.List{}
+		text := "composition T {\ninstrument Piano\nrepeat 40000 {\nmeasure 1 { " + words + " }\n}\nmeasure 50000 { C4 whole }\n}\n"
+		m := sema.Compile(syntax.Parse(source.New("test.muse", text), diags), nil, diags)
+		if diags.Errors() > 0 {
+			t.Fatal(diags.Sorted()[0].Message)
+		}
+		if _, err := Piece(m.Pieces[0]); err == nil || !strings.Contains(err.Error(), "more than") {
+			t.Error("16 million words for the pedal were played:", err)
+		}
+	}
+}
 
 // Notes are written as from-until:key, in whole notes. With the pedal they end when it goes up.
 func TestPedal(t *testing.T) {

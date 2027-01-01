@@ -1,6 +1,7 @@
 package perform
 
 import (
+	"fmt"
 	"sort"
 
 	"musicalang/internal/ir"
@@ -10,16 +11,16 @@ import (
 
 // presses are the times that the pedal of a player is down, in played time. It stays as it is
 // where a repeat goes back, as a pianist would do, and goes up at the end of the piece.
-func presses(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) (out []plan.Press) {
+func presses(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) (out []plan.Press, err error) {
 	if !x.Plays().HasPedal() || len(played) == 0 {
-		return nil
+		return nil, nil
 	}
 	words := map[int][]ir.PedalWord{} // by measure
 	for _, w := range p.PedalWords(x.ID) {
 		words[w.Measure] = append(words[w.Measure], w)
 	}
 	if len(words) == 0 {
-		return nil
+		return nil, nil
 	}
 	var since *timing.Rat
 	lift := func(at timing.Rat) {
@@ -28,7 +29,11 @@ func presses(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) (out []plan
 		}
 		since = nil
 	}
+	count := 0
 	for _, m := range played {
+		if count += len(words[m.Measure]); count > maxNotes {
+			return nil, fmt.Errorf("%s has more than %d words for the pedal, repeats included", p.Name, maxNotes)
+		}
 		for _, w := range words[m.Measure] {
 			at := m.Start.Add(w.Into).Add(f.swung(w.At))
 			lift(at)
@@ -39,7 +44,7 @@ func presses(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) (out []plan
 	}
 	last := played[len(played)-1]
 	lift(last.Start.Add(p.Timeline.Measures[last.Measure].Length))
-	return out
+	return out, nil
 }
 
 // ring lets notes sound on while the pedal is down. Only notes whose key goes up while it is down

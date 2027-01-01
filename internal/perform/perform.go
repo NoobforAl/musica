@@ -74,9 +74,16 @@ func credits(p *ir.Piece) (out []string) {
 // reports false to leave it out.
 func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note) bool) (m made, err error) {
 	m.track, m.bus = len(out.Tracks), len(out.Buses)
+	pressed := 0 // in the whole plan, also by the pieces before this one
+	for _, t := range out.Tracks {
+		pressed += len(t.Pedal)
+	}
 	f := newFeel(p)
 	for _, x := range p.Players {
-		pedal := presses(p, x, played, f)
+		pedal, err := presses(p, x, played, f)
+		if err != nil {
+			return m, err
+		}
 		notes, err := player(p, x, played, f, pedal)
 		if err != nil {
 			return m, err
@@ -110,6 +117,9 @@ func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note)
 				if n := (plan.Note{At: x.Down, Until: x.Up, Off: x.Up}); place(&n) {
 					t.Pedal = append(t.Pedal, plan.Press{Down: n.At, Up: n.Until})
 				}
+			}
+			if pressed += len(pedal); pressed > maxNotes {
+				return m, fmt.Errorf("%s has more than %d words for the pedal, repeats included", p.Name, maxNotes)
 			}
 			out.Tracks = append(out.Tracks, t)
 			m.players = append(m.players, x)
