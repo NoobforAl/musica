@@ -9,7 +9,7 @@ import (
 // ones, both from many flats to many sharps.
 var Keys = func() (out []Key) {
 	for i, minor := range []bool{false, true} {
-		for _, tonic := range strings.Fields([]string{"Db Ab Eb Bb F C G D A E B F#", "Bb F C G D A E B F# C# G# D#"}[i]) {
+		for tonic := range strings.FieldsSeq([]string{"Db Ab Eb Bb F C G D A E B F#", "Bb F C G D A E B F# C# G# D#"}[i]) {
 			p, _, _ := ParsePitch(tonic)
 			out = append(out, NewKey(p, minor))
 		}
