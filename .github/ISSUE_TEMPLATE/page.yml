@@ -1,0 +1,24 @@
+name: A page or a message is hard to understand
+description: Something on the website, in the documents, or in what Musica says
+labels: [documentation]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: Which page or message?
+      description: The address of the page, or the code of the message.
+      placeholder: E301
+    validations:
+      required: true
+  - type: textarea
+    id: unclear
+    attributes:
+      label: What is wrong or hard to understand?
+      description: If you are not sure what it means, say what you thought it means. That helps the most.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: How would you say it?
+      description: You can leave this empty.

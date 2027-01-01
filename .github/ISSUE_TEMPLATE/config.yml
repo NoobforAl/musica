@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: I want to learn Musica
+    url: https://noobforal.github.io/musica/learn.html
+    about: Ten short chapters, from the first note to a piece for two instruments
+  - name: What does this word mean?
+    url: https://noobforal.github.io/musica/words.html
+    about: Every word with an example
+  - name: What does this message mean?
+    url: https://noobforal.github.io/musica/mistakes.html
+    about: Every message, such as E301, with a wrong and a right example

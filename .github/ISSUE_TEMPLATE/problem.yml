@@ -2,22 +2,44 @@ name: Something is wrong
 description: Musica makes a mistake, stops, or sounds wrong
 labels: [bug]
 body:
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - Hearing the music, or saving a sound file
+        - Sheet music
+        - Mistakes and warnings that Musica shows
+        - VS Code
+        - Installing, updating or downloading
+        - Packages
+        - Something else
+    validations:
+      required: true
   - type: textarea
     id: what
     attributes:
       label: What happened, and what did you expect?
+      description: If something sounds wrong, say at which second. You can drop pictures here.
     validations:
       required: true
   - type: textarea
     id: music
     attributes:
       label: The music
-      description: The smallest piece that shows the problem.
+      description: The smallest piece that shows the problem. Everyone can read it here, so leave out what is private.
+      render: text
+  - type: textarea
+    id: said
+    attributes:
+      label: What Musica said
+      description: The message in the terminal or in VS Code, if there was one. Take out your name if it is in a folder name.
       render: text
   - type: input
     id: version
     attributes:
       label: Version and system
-      description: What "musica version" says, and your system, such as Windows 11.
+      description: What "musica version" says, and your system. In VS Code, the version is on the page of the extension.
+      placeholder: 0.4.0, Windows 11
     validations:
       required: true

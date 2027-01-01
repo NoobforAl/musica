@@ -9,3 +9,13 @@ body:
       description: Show it as you wish it looked. You do not need to know how to program.
     validations:
       required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it today?
+      description: In Musica, in another program, or on paper. A picture of the sheet music helps too.
+  - type: textarea
+    id: music
+    attributes:
+      label: Music that needs it
+      description: The name of a piece, or a few measures.
