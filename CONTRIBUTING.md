@@ -18,6 +18,12 @@ A few rules of the project:
 
 What you send is under the [Apache License 2.0](LICENSE), like the rest.
 
+## Changing the website
+
+The [website](https://noobforal.github.io/musica/) is made from the documents, so change the document: `docs/install.md`, `docs/tutorial.md`, `docs/spec/help.md` for the words, `docs/spec/messages.md` for the messages, and so on. `make site` makes the pages in `dist/site`, and `make site-show` opens them. After each change on `main`, GitHub publishes them.
+
+How the pages look is in `site/style.css`. The pieces that people can hear are in `site/pieces.toml`. If you change one of them, run `make site-music`; it needs the audio engine and the recorded sounds.
+
 ## A new version
 
 The VS Code extension has a version of its own. If it changed, raise it in `editors/vscode/package.json` first, because VS Code offers an update only for a higher number.

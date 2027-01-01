@@ -15,6 +15,6 @@
 
 **VS Code:** download the `.vsix` file for your system. In VS Code open Extensions, the menu `…`, *Install from VSIX*. It brings everything it needs.
 
-New here? Start with the [tutorial](https://github.com/NoobforAl/musica/blob/main/docs/tutorial.md).
+New here? The [website](https://noobforal.github.io/musica/) has music to hear, and [ten short chapters](https://noobforal.github.io/musica/learn.html) to learn it.
 
 Musica is free for every use, also in products. It comes without any warranty.

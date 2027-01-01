@@ -2,7 +2,7 @@
 
 Musica is a text language for composing music. One source file can be played, exported, printed as sheet music, and checked for whether people can actually perform it.
 
-**Status:** phases 1 to 9 are built: Musica checks music, plays it, warns about what nobody can play, saves it as sound, MIDI or sheet music, and helps in VS Code. To try it, see the [tutorial](tutorial.md). Some [checks](open-checks.md) are still open, above all the [musician test](phase1/README.md). Research date: December 2026.
+**Status:** phases 1 to 9 are built: Musica checks music, plays it, warns about what nobody can play, saves it as sound, MIDI or sheet music, and helps in VS Code. To try it, see the [website](https://noobforal.github.io/musica/) or the [tutorial](tutorial.md). Some [checks](open-checks.md) are still open, above all the [musician test](phase1/README.md). Research date: December 2026.
 
 ## Summary
 

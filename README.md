@@ -9,10 +9,11 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-555" alt="Licence: Apache 2.0"></a>
 </p>
 <p align="center">
-  <a href="#install">Install</a> ·
-  <a href="docs/tutorial.md">Tutorial</a> ·
-  <a href="examples/README.md">Examples</a> ·
-  <a href="docs/README.md">Documents</a>
+  <a href="https://noobforal.github.io/musica/"><b>Website</b></a> ·
+  <a href="https://noobforal.github.io/musica/install.html">Install</a> ·
+  <a href="https://noobforal.github.io/musica/learn.html">Learn</a> ·
+  <a href="https://noobforal.github.io/musica/words.html">Words</a> ·
+  <a href="https://noobforal.github.io/musica/examples.html">Examples</a>
 </p>
 
 Musica is a language for musicians, not for programmers. It uses the words you already know: `quarter`, `cresc`, `staccato`, `D minor`.
@@ -52,7 +53,7 @@ composition "Evening Song" {
 }
 ```
 
-This text gives this page:
+This text gives this page. On the [website](https://noobforal.github.io/musica/) you can hear it, and see the notes light up in the text:
 
 <p align="center">
   <img src="docs/images/evening-song.png" width="640" alt="Sheet music for violin and piano, made from the text above">
@@ -126,6 +127,7 @@ Add `-go` or `-cpp` for one language, such as `make test-go`. The VS Code extens
 | `examples` | Example music |
 | `testdata` | Test inputs and expected results |
 | `docs` | Language, tutorial and design |
+| `site`, `tools/site` | The website, which is made from `docs` |
 
 ## Licence
 
