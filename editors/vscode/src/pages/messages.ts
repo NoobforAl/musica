@@ -1,6 +1,6 @@
 // What the pages and the extension say to each other.
 
-import type { Model, Package, RecordedList } from '../protocol.ts';
+import type { Model, Package, RecordedList, Settings, SettingWish } from '../protocol.ts';
 
 /** Something long that is being done, or waits for its turn. */
 export interface Job {
@@ -46,3 +46,20 @@ export type FromDownloads =
 	| { type: 'add'; what: string }
 	| { type: 'use'; use: string }
 	| { type: 'stop'; id: number };
+
+export interface SettingsState {
+	/** The name of the piece. */
+	piece?: string;
+	settings?: Settings;
+	/** Where the muse.toml is, for people. */
+	file?: string;
+	/** Why something is not possible. */
+	news?: string;
+}
+
+export interface ToSettings {
+	type: 'state';
+	state: SettingsState;
+}
+
+export type FromSettings = { type: 'ready' | 'open' | 'code' } | { type: 'set'; wish: SettingWish };

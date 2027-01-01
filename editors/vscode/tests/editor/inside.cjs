@@ -495,6 +495,83 @@ exports.run = async () => {
 			await until('no bar', () => !chosen()); // someone writes in the text
 			await vscode.commands.executeCommand('workbench.action.files.revert');
 		},
+		'the settings page changes the piece and the project': async () => {
+			const folder = path.join(examples, 'settings');
+			fs.mkdirSync(folder);
+			const name = path.join(folder, 'a.muse');
+			const text =
+				'use Violin as vi\n\ncomposition A {\n    tempo 90 // calm\n    measure 1 { vi. C4 whole }\n}\n';
+			fs.writeFileSync(name, text);
+			const { document } = await open('settings/a.muse');
+			const { settings } = musica;
+			await vscode.commands.executeCommand('musica.settings');
+			const state = (what, test) =>
+				until(what, () => settings.state?.piece === 'a.muse' && test(settings.state));
+			await state('the settings', (s) => s.settings?.pieces[0].tempo === '90');
+			assert.equal(settings.state.settings.project.exists, false);
+			const set = (wish) => settings.answer({ type: 'set', wish });
+
+			// Two changes at once wait for each other. Undo takes the last one back.
+			await Promise.all([
+				set({ of: 'piece', name: 'A', field: 'tempo', value: '72' }),
+				set({ of: 'player', group: '', name: 'vi', field: 'volume', value: 80 }),
+			]);
+			const changed = text.replace('90', '72').replace('as vi', 'as vi { volume 80% }');
+			assert.equal(document.getText(), changed);
+			assert.equal(settings.state.settings.players[0].volume, 80);
+			await set({ of: 'piece', name: 'A', field: 'key', value: 'H major' });
+			assert.ok(settings.state.news);
+			assert.equal(document.getText(), changed);
+
+			// The project gets its file with the first change, and keeps what was not saved yet.
+			const file = vscode.Uri.file(path.join(folder, 'muse.toml'));
+			const written = () => fs.readFileSync(file.fsPath, 'utf8').replaceAll('\r\n', '\n');
+			await set({ of: 'project', field: 'project.name', value: 'Evening' });
+			assert.equal(written(), '[project]\nname = "Evening"\n');
+			const toml = await vscode.workspace.openTextDocument(file);
+			const more = new vscode.WorkspaceEdit();
+			more.insert(file, new vscode.Position(0, 0), '# mine\n');
+			await vscode.workspace.applyEdit(more);
+			assert.ok(toml.isDirty);
+			await set({ of: 'project', field: 'lint.profile', value: 'beginner' });
+			assert.equal(
+				written(),
+				'# mine\n[project]\nname = "Evening"\n\n[lint]\nprofile = "beginner"\n'
+			);
+
+			// A warning is turned off for the whole project.
+			await vscode.window.showTextDocument(document, vscode.ViewColumn.One);
+			const low = new vscode.WorkspaceEdit();
+			const at = document.positionAt(document.getText().indexOf('C4'));
+			low.replace(document.uri, new vscode.Range(at, at.translate(0, 2)), 'C3');
+			await vscode.workspace.applyEdit(low);
+			const warnings = () =>
+				vscode.languages.getDiagnostics(document.uri).filter((d) => d.code === 'P101');
+			const [warning] = await until('the warning', () => warnings().length > 0 && warnings());
+			const actions = await vscode.commands.executeCommand(
+				'vscode.executeCodeActionProvider',
+				document.uri,
+				warning.range
+			);
+			const off = actions.find((a) => a.title === 'Turn P101 off in the whole project');
+			assert.ok(off, JSON.stringify(actions.map((a) => a.title)));
+			const { tell } = musica.ask;
+			musica.ask.tell = () => Promise.resolve(undefined);
+			try {
+				await vscode.commands.executeCommand(off.command.command, ...off.command.arguments);
+			} finally {
+				musica.ask.tell = tell;
+			}
+			await until('no warning', () => warnings().length === 0);
+
+			// A change belongs to the piece that the page shows, not to the next file.
+			await open('02-nocturne.muse');
+			await until('the next file', () => settings.state?.piece === '02-nocturne.muse');
+			await settings.set(document, { of: 'piece', name: 'A', field: 'tempo', value: '60' });
+			assert.match(document.getText(), /tempo 60/);
+			fs.rmSync(folder, { recursive: true });
+			await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+		},
 		'switching files: work stays with the file it was started for': async () => {
 			const uri = (name) => vscode.Uri.file(path.join(examples, name));
 			const show = async (name) =>

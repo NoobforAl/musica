@@ -46,11 +46,16 @@ import {
 	removeUnusedRequest,
 	type SavedSound,
 	type ScoreResult,
+	type SettingEdit,
+	type Settings,
+	type SettingWish,
 	type SoundReady,
 	type SoundWish,
 	type StylesResult,
 	saveSoundRequest,
 	scoreRequest,
+	setRequest,
+	settingsRequest,
 	soundReadyRequest,
 	stopRequest,
 	stylesRequest,
@@ -72,8 +77,17 @@ export class Server implements vscode.Disposable {
 	readonly #download = new vscode.EventEmitter<Download>();
 	readonly onDownload = this.#download.event;
 
+	readonly #saved: vscode.Disposable;
+
 	constructor(log: vscode.LogOutputChannel) {
 		this.#log = log;
+		// VS Code watches only files in open folders, and a piece can be open alone.
+		this.#saved = vscode.workspace.onDidSaveTextDocument(({ uri }) => {
+			if (uri.path.endsWith('/muse.toml') && this.#client && this.running) {
+				const changes = [{ uri: this.#client.code2ProtocolConverter.asUri(uri), type: 2 }];
+				void this.#client.sendNotification('workspace/didChangeWatchedFiles', { changes });
+			}
+		});
 	}
 
 	get running(): boolean {
@@ -311,15 +325,41 @@ export class Server implements vscode.Disposable {
 		return edits.length > 0 && (await this.edit(document, edits));
 	}
 
+	settings(document: vscode.TextDocument): Promise<Settings> {
+		return this.#ask(settingsRequest, document);
+	}
+
+	/** Changes one setting of a piece or of its project. It returns false if the text changed while
+	 * Musica worked it out, or was closed. */
+	async set(document: vscode.TextDocument, wish: SettingWish): Promise<boolean> {
+		const { version } = document;
+		const { file, create, edits } = await this.#ask<SettingEdit>(setRequest, document, wish);
+		if (wish.of !== 'project') {
+			return document.version === version && (await this.edit(document, edits));
+		}
+		const uri = this.uri(file);
+		const change = new vscode.WorkspaceEdit();
+		if (create) {
+			change.createFile(uri, { ignoreIfExists: true });
+		}
+		for (const { range, newText } of edits) {
+			change.replace(uri, rangeFrom(range), newText);
+		}
+		if (!(await vscode.workspace.applyEdit(change))) {
+			return false;
+		}
+		// Musica reads this file from the disk.
+		return (await vscode.workspace.openTextDocument(uri)).save();
+	}
+
 	/** Makes changes from the server in a file, in one step for undo. */
 	async edit(document: vscode.TextDocument, edits: TextEdit[]): Promise<boolean> {
 		if (!openNow(document)) {
 			return false; // nobody would see the change
 		}
 		const change = new vscode.WorkspaceEdit();
-		for (const { range: r, newText } of edits) {
-			const at = new vscode.Range(r.start.line, r.start.character, r.end.line, r.end.character);
-			change.replace(document.uri, at, newText);
+		for (const { range, newText } of edits) {
+			change.replace(document.uri, rangeFrom(range), newText);
 		}
 		return vscode.workspace.applyEdit(change);
 	}
@@ -352,10 +392,15 @@ export class Server implements vscode.Disposable {
 
 	dispose(): void {
 		void this.stop();
+		this.#saved.dispose();
 		this.#changed.dispose();
 		this.#playback.dispose();
 		this.#download.dispose();
 	}
+}
+
+function rangeFrom({ start, end }: TextEdit['range']): vscode.Range {
+	return new vscode.Range(start.line, start.character, end.line, end.character);
 }
 
 /** The same file as it is open now. VS Code makes a new document when a file is opened again. */

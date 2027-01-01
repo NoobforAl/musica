@@ -204,6 +204,18 @@
 				"icon": "$(cloud-download)"
 			},
 			{
+				"command": "musica.settings",
+				"title": "Settings of the Piece and the Project",
+				"shortTitle": "Settings",
+				"category": "Musica",
+				"icon": "$(settings-gear)"
+			},
+			{
+				"command": "musica.turnOff",
+				"title": "Turn a Warning Off in the Project",
+				"category": "Musica"
+			},
+			{
 				"command": "musica.updateInstruments",
 				"title": "Update Instruments",
 				"category": "Musica"
@@ -270,9 +282,18 @@
 					"command": "musica.getInstruments",
 					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result)",
 					"group": "1_musica@2"
+				},
+				{
+					"command": "musica.settings",
+					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result)",
+					"group": "1_musica@3"
 				}
 			],
 			"commandPalette": [
+				{
+					"command": "musica.turnOff",
+					"when": "false"
+				},
 				{
 					"command": "musica.changeNotes",
 					"when": "editorLangId == musica"

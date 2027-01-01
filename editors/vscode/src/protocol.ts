@@ -53,6 +53,10 @@ export const fetchPackagesRequest = 'musica/fetchPackages';
 export const removePackageRequest = 'musica/removePackage';
 /** Gives the change that writes the use line of a package into an open file. */
 export const usePackageRequest = 'musica/usePackage';
+/** What the form for a piece and its project shows. */
+export const settingsRequest = 'musica/settings';
+/** Gives the change for one field of that form. */
+export const setRequest = 'musica/set';
 /** The server says where the music is. */
 export const playbackNote = 'musica/playback';
 /** Whether everything is there to save sound. */
@@ -398,4 +402,81 @@ export interface AddedPackage {
 export interface Download {
 	instrument: string;
 	percent: number;
+}
+
+/** The settings of one composition, as they are written. */
+export interface PieceSettings {
+	name: string;
+	tempo: string;
+	meter: string;
+	key: string;
+	/** If one instrument plays everything. */
+	instrument: string;
+}
+
+export interface PlayerSettings {
+	/** The ensemble that has this player, or empty. */
+	of: string;
+	name: string;
+	instrument: string;
+	label: string;
+	volume: number | null;
+	/** The name of a number that stands there in place of a volume. */
+	volumeOf: string;
+	/** From -100, left, to 100, right. */
+	pan: number | null;
+}
+
+/** What the muse.toml of a piece says. */
+export interface ProjectSettings {
+	/** Its address, also if it is not there yet. */
+	file: string;
+	exists: boolean;
+	/** A mistake in it, or empty. */
+	problem: string;
+	name: string;
+	version: string;
+	authors: string[];
+	license: string;
+	profile: string;
+	piano: number;
+	frets: number;
+	breath: number;
+	rules: string[];
+	style: string;
+	severity: { code: string; title: string; level: string }[];
+}
+
+export interface Settings {
+	pieces: PieceSettings[];
+	players: PlayerSettings[];
+	/** main has a tempo of its own. */
+	mainTempo: boolean;
+	/** It is null if the piece was never saved. */
+	project: ProjectSettings | null;
+	choices: {
+		instruments: string[];
+		profiles: { name: string; piano: number; frets: number; breath: number }[];
+		usualProfile: string;
+		rules: string[];
+		styles: { name: string; about: string }[];
+	};
+}
+
+/** One change of the form. */
+export interface SettingWish {
+	of: 'piece' | 'player' | 'newPlayer' | 'project';
+	/** The ensemble of a player. */
+	group?: string;
+	/** Of the composition or the player. */
+	name?: string;
+	field?: string;
+	value: string | string[] | number | null;
+}
+
+export interface SettingEdit {
+	file: string;
+	/** The file is not there yet. */
+	create: boolean;
+	edits: TextEdit[];
 }

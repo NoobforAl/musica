@@ -412,6 +412,12 @@ func (s *server) request(m *message, p params) (result any, waits bool, err erro
 	case "musica/usePackage":
 		r, err := s.usePackage(f, m)
 		return r, false, err
+	case "musica/settings":
+		r, err := s.settings(f)
+		return r, false, err
+	case "musica/set":
+		r, err := s.setOne(f, m.Params)
+		return r, false, err
 	case "musica/getSounds":
 		return nil, true, s.getSounds(f, m)
 	}

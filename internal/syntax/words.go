@@ -178,6 +178,9 @@ func SmallWord(word string) string {
 // IsLength reports whether a word is a length, such as quarter. or q.
 func IsLength(word string) bool { return lengthForm.MatchString(word) }
 
+// IsSetup reports whether a word belongs in the block of a player, such as volume.
+func IsSetup(word string) bool { return setupWords[word] }
+
 // LengthWords are the full words for lengths.
 func LengthWords() map[string]bool { return lengthWords }
 

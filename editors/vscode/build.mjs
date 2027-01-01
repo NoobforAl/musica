@@ -27,7 +27,7 @@ const builds = [
 	},
 	{
 		...shared,
-		entryPoints: ['src/view/view.ts', 'src/view/downloads.ts'],
+		entryPoints: ['src/view/view.ts', 'src/view/downloads.ts', 'src/view/settings.ts'],
 		outdir: 'dist',
 		platform: 'browser',
 		format: 'iife',

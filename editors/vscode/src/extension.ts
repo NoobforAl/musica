@@ -10,6 +10,7 @@ import { missingPackages } from './missing.ts';
 import { Mistakes } from './mistakes.ts';
 import { Downloads } from './pages/downloads.ts';
 import type { Tab } from './pages/messages.ts';
+import { SettingsPage, turnOffWarnings } from './pages/settings.ts';
 import { plain } from './plain.ts';
 import { Player } from './player.ts';
 import { findProgram, type Program } from './program.ts';
@@ -44,6 +45,7 @@ class Musica implements vscode.Disposable, Compiler {
 	readonly exporter: Exporter;
 	readonly deep: DeepCheck;
 	readonly downloads: Downloads;
+	readonly settings: SettingsPage;
 	readonly #comparer = new Comparer();
 	/** The questions while exporting, so that tests can answer them. */
 	readonly ask = ask;
@@ -56,6 +58,7 @@ class Musica implements vscode.Disposable, Compiler {
 		this.exporter = new Exporter(this.server, this.panel, this.player);
 		this.deep = new DeepCheck(this.server, this.panel, this.player);
 		this.downloads = new Downloads(context.extensionUri, this.server, this.player, this.queue);
+		this.settings = new SettingsPage(context.extensionUri, this.server);
 		this.panel.onPress((button) => {
 			if (button === 'export') {
 				void this.export();
@@ -205,7 +208,9 @@ class Musica implements vscode.Disposable, Compiler {
 		const { version } = document;
 		try {
 			const { position, text } = await this.server.nextMeasure(document, selection.active);
-			if (document.version === version) {
+			// The user may be in another file by now, and nobody would see the new measure.
+			const seen = vscode.window.visibleTextEditors.includes(editor);
+			if (seen && document.version === version) {
 				const at = new vscode.Position(position.line, position.character);
 				await editor.insertSnippet(new vscode.SnippetString(text), at);
 			}
@@ -305,6 +310,17 @@ class Musica implements vscode.Disposable, Compiler {
 	}
 
 	/** Opens the page with everything that can be downloaded. */
+	async showSettings(): Promise<void> {
+		await this.settings.show(this.#piece());
+	}
+
+	/** Turns a warning off in the project of a file. */
+	async turnOff(uri: unknown, code: unknown): Promise<void> {
+		if (uri instanceof vscode.Uri && typeof code === 'string') {
+			await this.settings.turnOff(await vscode.workspace.openTextDocument(uri), code);
+		}
+	}
+
 	async showDownloads(tab?: Tab): Promise<void> {
 		await this.downloads.show(this.#piece(), tab);
 	}
@@ -348,6 +364,7 @@ class Musica implements vscode.Disposable, Compiler {
 		this.mistakes.dispose();
 		this.deep.dispose();
 		this.downloads.dispose();
+		this.settings.dispose();
 		this.#comparer.dispose();
 		this.panel.dispose();
 		this.player.dispose();
@@ -393,6 +410,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<Musica
 				wanted = tab;
 			}
 			return musica.showDownloads(wanted);
+		}),
+		vscode.commands.registerCommand('musica.settings', () => musica.showSettings()),
+		vscode.commands.registerCommand('musica.turnOff', (uri, code) => musica.turnOff(uri, code)),
+		vscode.languages.registerCodeActionsProvider('musica', turnOffWarnings, {
+			providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
 		}),
 		vscode.commands.registerCommand('musica.compareSounds', () => musica.compareSounds()),
 		vscode.languages.registerCodeActionsProvider('musica', missingPackages, {
