@@ -347,6 +347,62 @@ exports.run = async () => {
 			assert.match(pad.additionalTextEdits[0].newText, /use "library\/night-sounds\/night-sounds"/);
 			await replace(editor, text);
 		},
+		'the downloads page shows instruments and models, and gets nothing by itself': async () => {
+			await open('02-nocturne.muse');
+			await vscode.commands.executeCommand('musica.getInstruments');
+			const state = await until(
+				'the lists',
+				() => musica.downloads.state?.sounds && musica.downloads.state
+			);
+			assert.ok(state.sounds.instruments.length > 40);
+			assert.ok(state.sounds.instruments.every((i) => !i.ready && i.licence && i.author));
+			assert.equal(state.models[0].state, 'missing');
+			assert.equal(state.piece, '02-nocturne.muse');
+			assert.match(state.needs.instruments, /Piano/);
+			assert.deepEqual(musica.queue.jobs, []);
+			assert.equal(fs.existsSync(process.env.MUSICA_SOUNDS), false);
+		},
+		'the downloads page adds a package, uses it and removes it': async () => {
+			const package_ = path.join(examples, 'runs');
+			fs.mkdirSync(package_);
+			fs.writeFileSync(
+				path.join(package_, 'package.toml'),
+				'name = "anna/runs"\nversion = "1.0.0"\nauthors = ["Anna"]\nlicense = "CC0-1.0"\n'
+			);
+			fs.writeFileSync(path.join(package_, 'runs.muse'), 'pattern Up(a) {\n    a whole\n}\n');
+			const song = path.join(examples, 'packaged', 'song.muse');
+			fs.mkdirSync(path.dirname(song));
+			fs.writeFileSync(
+				song,
+				'composition Song {\n    instrument Flute\n    measure 1 { C5 whole }\n}\n'
+			);
+			const editor = await open('packaged/song.muse');
+			const text = editor.document.getText();
+			await vscode.commands.executeCommand('musica.getInstruments', 'packages');
+			await until('the piece', () => musica.downloads.state?.piece === 'song.muse');
+			await musica.downloads.answer({ type: 'add', what: '../runs' });
+			const { packages, news } = musica.downloads.state;
+			assert.equal(packages[0].state, 'ready');
+			assert.match(news, /anna\/runs 1\.0\.0 by Anna, CC0-1\.0, is ready/);
+			await musica.downloads.answer({ type: 'use', use: 'anna/runs' });
+			assert.ok(editor.document.getText().startsWith('use "anna/runs"\n\ncomposition'));
+			assert.equal(vscode.window.activeTextEditor.document, editor.document);
+			await vscode.commands.executeCommand('undo');
+			assert.equal(editor.document.getText(), text);
+			const { choose } = musica.ask;
+			musica.ask.choose = (_text, _detail, yes) => Promise.resolve(yes);
+			try {
+				await musica.downloads.answer({ type: 'removePackage', name: 'anna/runs' });
+			} finally {
+				musica.ask.choose = choose;
+			}
+			assert.deepEqual(musica.downloads.state.packages, []);
+			assert.equal(fs.existsSync(path.join(path.dirname(song), 'packages', 'anna')), false);
+			const page = vscode.window.tabGroups.all
+				.flatMap((g) => g.tabs)
+				.find((t) => t.label === 'Musica: Downloads');
+			await vscode.window.tabGroups.close(page);
+		},
 		'a quick fix corrects a real mistake': async () => {
 			const editor = await open('03-patterns.muse');
 			const text = editor.document.getText();

@@ -1,6 +1,6 @@
 // Finds the musica program and asks for its version.
 
-import { execFile } from 'node:child_process';
+import { type ExecFileOptionsWithStringEncoding, execFile } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
@@ -17,10 +17,19 @@ interface Output {
 	stderr: string;
 }
 
-/** Runs musica and waits for the end. It never throws. */
-function run(command: string, args: string[]): Promise<Output> {
+/** Runs musica and waits for the end. It never throws. Without a signal it gets 20 seconds. */
+export function run(command: string, args: string[], signal?: AbortSignal): Promise<Output> {
 	return new Promise((resolve) => {
-		const options = { timeout: 20_000, windowsHide: true };
+		const options: ExecFileOptionsWithStringEncoding = {
+			encoding: 'utf8',
+			windowsHide: true,
+			maxBuffer: 16 * 1024 * 1024,
+		};
+		if (signal) {
+			options.signal = signal; // the user decides how long it may take
+		} else {
+			options.timeout = 20_000;
+		}
 		try {
 			execFile(command, args, options, (error, stdout, stderr) => {
 				if (!error) {

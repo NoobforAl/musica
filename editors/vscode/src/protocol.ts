@@ -26,6 +26,23 @@ export const instrumentsRequest = 'musica/instruments';
 export const getInstrumentsRequest = 'musica/getInstruments';
 /** Repairs the recordings that are there, and brings new ones. */
 export const updateInstrumentsRequest = 'musica/updateInstruments';
+/** Deletes the recordings of some instruments. */
+export const removeInstrumentsRequest = 'musica/removeInstruments';
+/** Deletes what older versions and stopped downloads left. */
+export const removeUnusedRequest = 'musica/removeUnused';
+/** Lists the models, which judge sound. */
+export const modelsRequest = 'musica/models';
+export const getModelRequest = 'musica/getModel';
+export const removeModelRequest = 'musica/removeModel';
+/** Lists the packages in the folder of an open file. */
+export const packagesRequest = 'musica/packages';
+/** Gets a package from GitHub, from another address or from this computer. */
+export const addPackageRequest = 'musica/addPackage';
+/** Gets every package that muse.toml asks for. */
+export const fetchPackagesRequest = 'musica/fetchPackages';
+export const removePackageRequest = 'musica/removePackage';
+/** Gives the change that writes the use line of a package into an open file. */
+export const usePackageRequest = 'musica/usePackage';
 /** The server says where the music is. */
 export const playbackNote = 'musica/playback';
 /** Whether everything is there to save sound. */
@@ -217,16 +234,88 @@ export interface Recorded {
 	/** The version with many more recordings. */
 	large: boolean;
 	ready: boolean;
+	/** Some of it is on this computer. */
+	begun: boolean;
 	/** What must still be downloaded. */
 	size?: string;
+	/** The size of all of it. */
+	whole: string;
+	/** Other instruments with the same recordings. */
+	together: string[];
 	/** The library that it comes from. */
 	from: string;
+	author: string;
+	licence: string;
+	page: string;
+	/** What Musica does differently. */
+	changes?: string;
 }
 
 export interface RecordedList {
 	instruments: Recorded[];
 	/** The size of what is on this computer. */
 	present: string;
+	/** The size of what nothing needs any more. */
+	unused?: string;
+	folder: string;
+}
+
+export interface Model {
+	name: string;
+	/** What it is for. */
+	use: string;
+	title: string;
+	author: string;
+	licence: string;
+	page: string;
+	changes: string;
+	state: 'missing' | 'begun' | 'damaged' | 'ready';
+	whole: string;
+	/** What must still be downloaded. */
+	size: string;
+}
+
+/** Who made a package. */
+export interface Credits {
+	about: string;
+	authors: string[];
+	licence: string;
+	page: string;
+	recordings: { in: string; author: string; licence: string; page: string }[];
+}
+
+export interface Package {
+	/** owner/name */
+	name: string;
+	version: string;
+	/** changed: someone changed its files on this computer. */
+	state: 'ready' | 'missing' | 'changed';
+	/** Another version that muse.toml asks for, or empty. */
+	asks: string;
+	/** The address of its zip file, or empty if it came from this computer. */
+	from: string;
+	/** github.com/owner/name, or empty. */
+	project: string;
+	/** What stands after use. */
+	use: string[];
+	/** Only if it is here. */
+	credits?: Credits;
+}
+
+export interface AddedPackage {
+	name: string;
+	version: string;
+	credits: Credits;
+	/** How many files were left out. */
+	left: number;
+	size: string;
+	use: string[];
+	/** The version that it replaces. */
+	before?: string;
+	/** It is exactly what was here before. */
+	same?: boolean;
+	/** It comes from another place than before. */
+	moved?: boolean;
 }
 
 export interface Download {

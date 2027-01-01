@@ -692,7 +692,7 @@ export class ResultPanel implements vscode.Disposable {
 		const url = (...parts: string[]) =>
 			webview.asWebviewUri(vscode.Uri.joinPath(this.#extension, ...parts));
 		return page({
-			styles: ['result.css', 'instrument.css'].map((f) => url('media', f).toString()),
+			styles: ['base.css', 'result.css', 'instrument.css'].map((f) => url('media', f).toString()),
 			script: url('dist', 'view.js').toString(),
 			source: webview.cspSource,
 			nonce: randomBytes(16).toString('base64'),

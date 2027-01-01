@@ -1,0 +1,211 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: each part of the page has its own rules. */
+
+/* Pages with forms and buttons, such as Musica: Downloads. base.css comes before this. */
+
+.page {
+	font-size: 13px;
+	background: var(--vscode-editor-background);
+}
+
+.page > * {
+	padding-inline: max(20px, calc((100vw - 900px) / 2));
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+	margin: 0;
+	padding: 0;
+}
+
+h1 {
+	padding-top: 16px;
+	font-size: 20px;
+	font-weight: 600;
+}
+
+h2 {
+	margin-top: 20px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+h3 {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.quiet {
+	color: var(--quiet);
+}
+
+a {
+	color: var(--vscode-textLink-foreground);
+}
+
+.page .bar {
+	gap: 12px;
+	padding: 10px 0;
+}
+
+input:is([type="text"], [type="search"], [type="number"]) {
+	height: 28px;
+	padding: 0 8px;
+	border: 1px solid var(--vscode-input-border, var(--line));
+	border-radius: var(--round);
+	font: inherit;
+	color: var(--vscode-input-foreground);
+	background: var(--vscode-input-background);
+}
+
+input::placeholder {
+	color: var(--vscode-input-placeholderForeground);
+}
+
+input:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder);
+}
+
+#search {
+	flex: 1;
+	min-width: 80px;
+	max-width: 280px;
+	margin-left: auto;
+}
+
+/* ---- What is being done ---- */
+
+#jobs {
+	list-style: none;
+}
+
+#jobs li {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	padding-bottom: 8px;
+}
+
+#jobs .title {
+	overflow: hidden;
+	max-width: 50%;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#jobs .quiet {
+	min-width: 48px;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+progress {
+	flex: 1;
+	min-width: 40px;
+	height: 6px;
+	accent-color: var(--vscode-progressBar-background);
+}
+
+#news {
+	padding-block: 10px;
+	border-bottom: 1px solid var(--line);
+	background: var(--desk);
+}
+
+/* ---- The list ---- */
+
+#list {
+	padding-block: 14px 40px;
+}
+
+.page button:not(.group button) {
+	border-color: var(--vscode-button-border, var(--line));
+}
+
+.tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-bottom: 10px;
+}
+
+.rows {
+	list-style: none;
+}
+
+.rows li {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	align-items: center;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--line);
+}
+
+.what {
+	flex: 1 1 300px;
+	display: grid;
+	gap: 3px;
+	overflow-wrap: anywhere;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.badge {
+	margin-left: 8px;
+	padding: 1px 7px;
+	border: 1px solid var(--line);
+	border-radius: 9px;
+	font-size: 11px;
+	font-weight: normal;
+	color: var(--quiet);
+}
+
+.badge.good {
+	border-color: currentColor;
+	color: var(--vscode-testing-iconPassed, var(--vscode-foreground));
+}
+
+.badge.bad {
+	border-color: currentColor;
+	color: var(--warning);
+}
+
+.uses button {
+	height: 22px;
+	font-family: var(--vscode-editor-font-family);
+	font-size: 12px;
+}
+
+.nothing {
+	padding: 24px 0;
+	text-align: center;
+	color: var(--quiet);
+}
+
+.add {
+	display: grid;
+	gap: 6px;
+	margin-bottom: 16px;
+}
+
+.add label {
+	font-weight: 600;
+}
+
+.add > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.add input {
+	flex: 1 1 260px;
+}

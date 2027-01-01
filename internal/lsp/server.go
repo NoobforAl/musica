@@ -317,6 +317,17 @@ func (s *server) request(m *message, p params) (result any, waits bool, err erro
 		return nil, true, s.getInstruments(m)
 	case "musica/updateInstruments":
 		return nil, true, s.updateInstruments(m)
+	case "musica/removeInstruments":
+		return nil, true, s.removeInstruments(m)
+	case "musica/removeUnused":
+		return nil, true, s.removeUnused(m)
+	case "musica/models":
+		result, err = listModels()
+		return result, false, err
+	case "musica/getModel":
+		return nil, true, s.getModel(m)
+	case "musica/removeModel":
+		return nil, true, s.removeModel(m)
 	}
 	f := s.files[p.TextDocument.URI]
 	if f == nil {
@@ -370,6 +381,17 @@ func (s *server) request(m *message, p params) (result any, waits bool, err erro
 		return nil, true, s.soundReady(f, m)
 	case "musica/saveSound":
 		return nil, true, s.saveSound(f, m)
+	case "musica/packages":
+		return nil, true, s.packages(f, m)
+	case "musica/addPackage":
+		return nil, true, s.addPackage(f, m)
+	case "musica/fetchPackages":
+		return nil, true, s.fetchPackages(f, m)
+	case "musica/removePackage":
+		return nil, true, s.removePackage(f, m)
+	case "musica/usePackage":
+		r, err := s.usePackage(f, m)
+		return r, false, err
 	case "musica/getSounds":
 		return nil, true, s.getSounds(f, m)
 	}

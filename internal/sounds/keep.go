@@ -266,21 +266,26 @@ func (c *Catalog) Unused(folder string) (old []Old, err error) {
 	return old, err
 }
 
+// Together lists the other instruments that go when these go: the two voices that borrow their
+// recordings, and those that they borrow from.
+func (c *Catalog) Together(names []string) (also []string) {
+	first := func(i Instrument) string { return i.Source + "/" + i.SFZ }
+	for _, name := range c.Names() {
+		if !slices.Contains(names, name) && slices.ContainsFunc(names, func(n string) bool { return first(c.Instruments[n]) == first(c.Instruments[name]) }) {
+			also = append(also, name)
+		}
+	}
+	return also
+}
+
 // Remove deletes the recordings of instruments, but not those that another instrument on
 // this computer needs. It returns how much space that gave, and who else lost their sound.
-func (c *Catalog) Remove(folder string, names []string) (freed int64, also []string, err error) {
+func (c *Catalog) Remove(folder string, names []string) (freed int64, _ []string, err error) {
 	gone := map[string]bool{}
 	for _, name := range names {
 		gone[name] = true
 	}
-	kept := c.Kept(folder)
-	first := func(i Instrument) string { return i.Source + "/" + i.SFZ }
-	for _, name := range c.Names() {
-		// The two voices that borrow their recordings go together with the others.
-		if !gone[name] && slices.ContainsFunc(names, func(n string) bool { return first(c.Instruments[n]) == first(c.Instruments[name]) }) {
-			also = append(also, name)
-		}
-	}
+	kept, also := c.Kept(folder), c.Together(names)
 	for _, name := range also {
 		gone[name] = true
 	}

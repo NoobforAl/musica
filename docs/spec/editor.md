@@ -32,14 +32,22 @@ If the server has these, `capabilities.experimental` has `musicaMusic`, `museSco
 | `musica/soundReady` | `{textDocument}` | What is needed to save sound: `{engine, pieces, missing}`. `engine` says why there is no engine, and is left out if there is one. `pieces` are the names to choose from, or empty if the file has `main`. `missing` is as in `musica/play` |
 | `musica/saveSound` | `{textDocument, file, piece, streaming, players, replace}` | `{seconds, loudness, tooLoud, players, warnings}` when the sound file is written. `streaming` makes it as loud as on streaming services. `players` adds one WAV file for each player; if such files exist, the answer is only `{exist: [names]}` and nothing is written, until `replace` is true. `tooLoud` says that the loudest moments were turned down much. `file` is an address, `file:///...`; its ending chooses the format. The existing `file` itself is replaced, but only by a complete one. It can be cancelled |
 | `musica/getSounds` | `{textDocument}` | `null` when the recordings are there. It can be cancelled |
-| `musica/instruments` | `{}` | `{instruments, present}`: all recorded instruments, each `{name, large, ready, size, from}`. `size` is what must still be downloaded. An instrument with a large version is there twice. `present` is the size of what is on this computer |
+| `musica/instruments` | `{}` | `{instruments, present, unused, folder}`: all recorded instruments, each `{name, large, ready, begun, size, whole, together, from, author, licence, page, changes}`. `size` is what must still be downloaded, `whole` the size of everything. `together` are other instruments with the same recordings. An instrument with a large version is there twice. `present` is the size of what is on this computer, and `unused` of what nothing needs any more |
 | `musica/getInstruments` | `{names, large}` | `{}` when these whole instruments are there; those in `large` in the large version. It can be cancelled |
 | `musica/updateInstruments` | `{}` | `{changed}`, the number of instruments that got new or repaired recordings. It can be cancelled |
+| `musica/removeInstruments` | `{names}` | `{freed}`, when the recordings of these instruments are deleted, also the large versions. What another instrument needs stays |
+| `musica/removeUnused` | `{}` | `{freed}`, when the files are deleted that older versions of Musica and stopped downloads left |
+| `musica/models` | `{}` | `{models}`: each `{name, use, title, author, licence, page, changes, state, whole, size}`. `state` is `missing`, `begun`, `damaged` or `ready` |
+| `musica/getModel`, `musica/removeModel` | `{name}` | `{}` when it is here, or `{freed}` when it is deleted. A download can be cancelled |
+| `musica/packages` | `{textDocument}` | `{packages}`: the [packages](../packages.md) in the folder of this file, each `{name, version, state, asks, from, project, use, credits}`. `state` is `ready`, `missing` or `changed`. `asks` is another version that `muse.toml` asks for. `use` are the names that can stand after `use`. `credits` are `{about, authors, licence, page, recordings}` |
+| `musica/addPackage` | `{textDocument, what}` | The same as `musica package add`: `{name, version, credits, left, size, use, before, same, moved}`. `before` is the version that it replaces, `same` says that nothing is different, `moved` that it comes from another place, and `left` is the number of files that were left out. It can be cancelled |
+| `musica/fetchPackages`, `musica/removePackage` | `{textDocument}`, `{textDocument, name}` | `{}`, as `musica package fetch` and `musica package remove`. Getting them can be cancelled |
+| `musica/usePackage` | `{textDocument, use}` | The LSP text edits that write this `use` line into the file, or none if it uses the package already |
 
 | Message from the server | Contents |
 |---|---|
 | `musica/playback` | `{uri, state, title, measure, in, seconds, length, notes, problem}`. `in` is how far the music is into the measure, from 0 to 1. `state` is `playing` or `stopped`; `notes` are the places in the text that sound now |
-| `musica/download` | `{instrument, percent}` |
+| `musica/download` | `{instrument, percent}`, also for models and packages |
 
 In the pictures, the `id` of a note begins with `m`, then the first and last byte of its place in the text: `m120-125-3-1`. This is how a click finds the text, and how sounding notes are marked.
 

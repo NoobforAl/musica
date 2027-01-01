@@ -2,25 +2,37 @@
 // code here: the client offers whatever the server says it can do.
 
 import * as vscode from 'vscode';
-import { type Diagnostic, LanguageClient, State } from 'vscode-languageclient/node';
+import { type Diagnostic, LanguageClient, State, type TextEdit } from 'vscode-languageclient/node';
 import type { Program } from './program.ts';
 import {
+	type AddedPackage,
+	addPackageRequest,
 	type DeepResult,
 	type Download,
 	deepRequest,
 	downloadNote,
+	fetchPackagesRequest,
 	getInstrumentsRequest,
+	getModelRequest,
 	getSoundsRequest,
 	instrumentsRequest,
+	type Model,
 	type MusicResult,
+	modelsRequest,
 	musicRequest,
+	type Package,
 	type Playback,
 	type PlayParams,
 	type PlayResult,
 	type PrintResult,
+	packagesRequest,
 	playbackNote,
 	playRequest,
 	type RecordedList,
+	removeInstrumentsRequest,
+	removeModelRequest,
+	removePackageRequest,
+	removeUnusedRequest,
 	type SavedSound,
 	type ScoreResult,
 	type SoundReady,
@@ -32,6 +44,7 @@ import {
 	stopRequest,
 	stylesRequest,
 	updateInstrumentsRequest,
+	usePackageRequest,
 	volumeNote,
 } from './protocol.ts';
 import type { Music } from './result/music.ts';
@@ -105,7 +118,6 @@ export class Server implements vscode.Disposable {
 		return this.#ask(scoreRequest, document, { hand, player });
 	}
 
-	/** The sheet music on paper, to print or to save. */
 	/** The same pages, to print or to save. */
 	printed(document: vscode.TextDocument, hand: boolean, player?: string): Promise<PrintResult> {
 		return this.#ask(scoreRequest, document, { print: true, hand, player });
@@ -205,6 +217,62 @@ export class Server implements vscode.Disposable {
 
 	updateInstruments(cancel: vscode.CancellationToken): Promise<{ changed: number }> {
 		return this.#plain(updateInstrumentsRequest, {}, cancel);
+	}
+
+	removeInstruments(names: string[]): Promise<object> {
+		return this.#plain(removeInstrumentsRequest, { names });
+	}
+
+	removeUnused(): Promise<object> {
+		return this.#plain(removeUnusedRequest, {});
+	}
+
+	async models(): Promise<Model[]> {
+		return (await this.#plain<{ models: Model[] }>(modelsRequest, {})).models;
+	}
+
+	getModel(name: string, cancel: vscode.CancellationToken): Promise<object> {
+		return this.#plain(getModelRequest, { name }, cancel);
+	}
+
+	removeModel(name: string): Promise<object> {
+		return this.#plain(removeModelRequest, { name });
+	}
+
+	async packages(document: vscode.TextDocument): Promise<Package[]> {
+		return (await this.#ask<{ packages: Package[] }>(packagesRequest, document)).packages;
+	}
+
+	addPackage(
+		document: vscode.TextDocument,
+		what: string,
+		cancel: vscode.CancellationToken
+	): Promise<AddedPackage> {
+		return this.#ask(addPackageRequest, document, { what }, cancel);
+	}
+
+	fetchPackages(document: vscode.TextDocument, cancel: vscode.CancellationToken): Promise<object> {
+		return this.#ask(fetchPackagesRequest, document, {}, cancel);
+	}
+
+	removePackage(document: vscode.TextDocument, name: string): Promise<object> {
+		return this.#ask(removePackageRequest, document, { name });
+	}
+
+	/** Writes the use line of a package into a file. It returns false if it was there already. */
+	async usePackage(document: vscode.TextDocument, use: string): Promise<boolean> {
+		const edits = await this.#ask<TextEdit[]>(usePackageRequest, document, { use });
+		return edits.length > 0 && (await this.edit(document, edits));
+	}
+
+	/** Makes changes from the server in a file, in one step for undo. */
+	async edit(document: vscode.TextDocument, edits: TextEdit[]): Promise<boolean> {
+		const change = new vscode.WorkspaceEdit();
+		for (const { range: r, newText } of edits) {
+			const at = new vscode.Range(r.start.line, r.start.character, r.end.line, r.end.character);
+			change.replace(document.uri, at, newText);
+		}
+		return vscode.workspace.applyEdit(change);
 	}
 
 	#ask<T>(

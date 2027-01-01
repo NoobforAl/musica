@@ -63,6 +63,19 @@ export const ask = {
 		defaultUri: vscode.Uri | undefined,
 		filters: Record<string, string[]>
 	): Thenable<vscode.Uri | undefined> => vscode.window.showSaveDialog({ defaultUri, filters }),
+	/** Chooses files that exist, or also folders. */
+	open: (
+		title: string,
+		filters: Record<string, string[]>,
+		folders = false
+	): Thenable<vscode.Uri[] | undefined> =>
+		vscode.window.showOpenDialog({
+			title,
+			openLabel: title,
+			filters,
+			canSelectFolders: folders,
+			canSelectFiles: true,
+		}),
 	/** A question that must be answered. Closing it gives nothing. */
 	choose: (text: string, detail: string, ...answers: string[]): Thenable<string | undefined> =>
 		vscode.window.showWarningMessage(text, { modal: true, detail }, ...answers),

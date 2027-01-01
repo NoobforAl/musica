@@ -1,10 +1,15 @@
 import * as vscode from 'vscode';
+import { Comparer } from './compare.ts';
 import { DeepCheck } from './deep.ts';
 import { ask, Exporter, type Kind } from './export.ts';
+import { missingPackages } from './missing.ts';
 import { Mistakes } from './mistakes.ts';
+import { Downloads } from './pages/downloads.ts';
+import type { Tab } from './pages/messages.ts';
 import { Player } from './player.ts';
 import { findProgram, type Program } from './program.ts';
 import type { ScoreResult } from './protocol.ts';
+import { Queue } from './queue.ts';
 import type { Layout } from './result/messages.ts';
 import { type Compiled, type Compiler, ResultPanel } from './result/panel.ts';
 import { Server } from './server.ts';
@@ -15,11 +20,14 @@ class Musica implements vscode.Disposable, Compiler {
 	readonly #log = vscode.window.createOutputChannel('Musica', { log: true });
 	readonly #status = vscode.languages.createLanguageStatusItem('musica', { language: 'musica' });
 	readonly server = new Server(this.#log);
-	readonly player = new Player(this.server, this.#log);
+	readonly queue = new Queue(this.server);
+	readonly player = new Player(this.server, this.#log, this.queue);
 	readonly mistakes = new Mistakes();
 	readonly panel: ResultPanel;
 	readonly exporter: Exporter;
 	readonly deep: DeepCheck;
+	readonly downloads: Downloads;
+	readonly #comparer = new Comparer();
 	/** The questions while exporting, so that tests can answer them. */
 	readonly ask = ask;
 	#program: Program | string = 'Musica is starting.';
@@ -30,6 +38,7 @@ class Musica implements vscode.Disposable, Compiler {
 		this.panel = new ResultPanel(context.extensionUri, context.globalState, this);
 		this.exporter = new Exporter(this.server, this.panel, this.player);
 		this.deep = new DeepCheck(this.server, this.panel, this.player);
+		this.downloads = new Downloads(context.extensionUri, this.server, this.player, this.queue);
 		this.panel.onPress((button) => {
 			if (button === 'export') {
 				void this.export();
@@ -114,13 +123,19 @@ class Musica implements vscode.Disposable, Compiler {
 	}
 
 	/** The piece in front of the user: the active text, or the one in the panel. */
-	#current(): vscode.TextDocument | undefined {
+	#piece(): vscode.TextDocument | undefined {
 		const active = vscode.window.activeTextEditor?.document;
 		if (active?.languageId === 'musica') {
 			return active;
 		}
-		if (this.panel.document) {
-			return this.panel.document;
+		return this.panel.document;
+	}
+
+	/** The same, and a message if there is none. */
+	#current(): vscode.TextDocument | undefined {
+		const piece = this.#piece();
+		if (piece) {
+			return piece;
 		}
 		void vscode.window.showInformationMessage('Open a .muse file first.');
 		return undefined;
@@ -182,6 +197,15 @@ class Musica implements vscode.Disposable, Compiler {
 		}
 	}
 
+	/** Opens the page with everything that can be downloaded. */
+	async showDownloads(tab?: Tab): Promise<void> {
+		await this.downloads.show(this.#piece(), tab);
+	}
+
+	compareSounds(): Promise<string | undefined> {
+		return this.#comparer.run(this.#program);
+	}
+
 	showLog(): void {
 		this.#log.show();
 	}
@@ -214,8 +238,11 @@ class Musica implements vscode.Disposable, Compiler {
 	dispose(): void {
 		this.mistakes.dispose();
 		this.deep.dispose();
+		this.downloads.dispose();
+		this.#comparer.dispose();
 		this.panel.dispose();
 		this.player.dispose();
+		this.queue.dispose();
 		this.server.dispose();
 		this.#status.dispose();
 		this.#log.dispose();
@@ -240,9 +267,18 @@ export async function activate(context: vscode.ExtensionContext): Promise<Musica
 		vscode.commands.registerCommand('musica.play', () => musica.play(false)),
 		vscode.commands.registerCommand('musica.playFromCursor', () => musica.play(true)),
 		vscode.commands.registerCommand('musica.stop', () => musica.player.stop()),
-		vscode.commands.registerCommand('musica.getInstruments', () =>
-			musica.player.chooseInstruments()
-		),
+		vscode.commands.registerCommand('musica.getInstruments', (tab?: unknown) => {
+			// A menu gives the address of the file here.
+			let wanted: Tab | undefined;
+			if (tab === 'instruments' || tab === 'models' || tab === 'packages') {
+				wanted = tab;
+			}
+			return musica.showDownloads(wanted);
+		}),
+		vscode.commands.registerCommand('musica.compareSounds', () => musica.compareSounds()),
+		vscode.languages.registerCodeActionsProvider('musica', missingPackages, {
+			providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
+		}),
 		vscode.commands.registerCommand('musica.updateInstruments', () =>
 			musica.player.updateInstruments()
 		),

@@ -3,28 +3,20 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { plain } from './plain.ts';
-import type { Missing, Playback, Recorded, RecordedList } from './protocol.ts';
+import type { Missing, Playback } from './protocol.ts';
+import { cancelled, type Queue } from './queue.ts';
 import type { Server } from './server.ts';
 
 /** Musica writes these answers for the user. Others are for the log. */
 const forUser = -32803;
-const cancelled = -32800;
 
 const clock = (seconds: number) =>
 	`${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
-/** One line of the list of instruments to download. */
-function choice(i: Recorded): vscode.QuickPickItem & { instrument: Recorded } {
-	if (i.large) {
-		const detail = 'With many more recordings, for the best sound';
-		return { label: `${i.name}, large`, description: i.size, detail, instrument: i };
-	}
-	return { label: i.name, description: i.size, detail: i.from, instrument: i };
-}
-
 export class Player implements vscode.Disposable {
 	readonly #server: Server;
 	readonly #log: vscode.LogOutputChannel;
+	readonly #queue: Queue;
 	readonly #bar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 10);
 	readonly #sounding = vscode.window.createTextEditorDecorationType({
 		backgroundColor: new vscode.ThemeColor('editor.findMatchHighlightBackground'),
@@ -39,8 +31,9 @@ export class Player implements vscode.Disposable {
 	/** What is heard now, also for tests. */
 	now: Playback | undefined;
 
-	constructor(server: Server, log: vscode.LogOutputChannel) {
+	constructor(server: Server, log: vscode.LogOutputChannel, queue: Queue) {
 		this.#server = server;
+		this.#queue = queue;
 		this.#log = log;
 		this.#bar.name = 'Musica';
 		this.#bar.command = 'musica.stop';
@@ -98,10 +91,15 @@ export class Player implements vscode.Disposable {
 		}
 		this.#simple.add(key);
 		const get = `Download (${missing.size})`;
+		const all = 'See All Downloads';
 		const answer = await vscode.window.showInformationMessage(
 			`You hear simple sounds for: ${plain(missing.instruments)}. Recorded instruments sound much better.`,
-			get
+			get,
+			all
 		);
+		if (answer === all) {
+			await vscode.commands.executeCommand('musica.getInstruments');
+		}
 		if (answer !== get) {
 			return;
 		}
@@ -118,41 +116,6 @@ export class Player implements vscode.Disposable {
 			this.#server.getSounds(document, cancel).then(() => true)
 		);
 		return done ?? false;
-	}
-
-	/** Lets the user choose instruments to download, for all pieces. */
-	async chooseInstruments(): Promise<void> {
-		let list: RecordedList;
-		try {
-			list = await this.#server.instruments();
-		} catch (error) {
-			this.explain(error);
-			return;
-		}
-		const items = list.instruments.filter((i) => !i.ready).map(choice);
-		if (items.length === 0) {
-			void vscode.window.showInformationMessage(
-				`All recorded instruments are on this computer (${list.present}).`
-			);
-			return;
-		}
-		const chosen = await vscode.window.showQuickPick(items, {
-			canPickMany: true,
-			matchOnDetail: true,
-			title: `Download instruments (${list.present} are on this computer)`,
-			placeHolder: 'Choose instruments. The box at the top left chooses all.',
-		});
-		if (!chosen?.length) {
-			return;
-		}
-		const names = (large: boolean) =>
-			chosen.filter((c) => c.instrument.large === large).map((c) => c.instrument.name);
-		const done = await this.#wait('Musica: downloading instruments', (cancel) =>
-			this.#server.getInstruments(names(false), names(true), cancel)
-		);
-		if (done) {
-			void vscode.window.showInformationMessage('The instruments are ready.');
-		}
 	}
 
 	/** Repairs damaged recordings and brings new ones. */
@@ -180,18 +143,26 @@ export class Player implements vscode.Disposable {
 			cancellable: true,
 		};
 		return vscode.window.withProgress(options, async (progress, cancel) => {
-			let done = 0;
-			const news = this.#server.onDownload((d) => {
-				progress.report({ message: d.instrument, increment: d.percent - done });
-				done = d.percent;
-			});
 			try {
-				return await work(cancel);
+				return await this.#queue.run(
+					title.replace('Musica: ', ''),
+					async (stop) => {
+						let done = 0;
+						const news = this.#server.onDownload((d) => {
+							progress.report({ message: d.instrument, increment: d.percent - done });
+							done = d.percent;
+						});
+						try {
+							return await work(stop);
+						} finally {
+							news.dispose();
+						}
+					},
+					cancel
+				);
 			} catch (error) {
 				this.explain(error);
 				return;
-			} finally {
-				news.dispose();
 			}
 		});
 	}

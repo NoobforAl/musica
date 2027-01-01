@@ -144,13 +144,19 @@
 			},
 			{
 				"command": "musica.getInstruments",
-				"title": "Download Instruments",
+				"title": "Downloads: Instruments, Models and Packages",
+				"shortTitle": "Downloads",
 				"category": "Musica",
 				"icon": "$(cloud-download)"
 			},
 			{
 				"command": "musica.updateInstruments",
 				"title": "Update Instruments",
+				"category": "Musica"
+			},
+			{
+				"command": "musica.compareSounds",
+				"title": "Compare Two Sounds",
 				"category": "Musica"
 			},
 			{
@@ -205,6 +211,11 @@
 					"command": "musica.deepCheck",
 					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result)",
 					"group": "1_musica@1"
+				},
+				{
+					"command": "musica.getInstruments",
+					"when": "(resourceLangId == musica || activeWebviewPanelId == musica.result)",
+					"group": "1_musica@2"
 				}
 			],
 			"commandPalette": [
