@@ -8,7 +8,6 @@ CPP_FILES    := $(CPP_SOURCES) $(wildcard engine/src/*.h engine/src/*/*.h engine
 # Each system has its own way to talk to the host of plugins, and cannot check the other one.
 OTHER_SYSTEM := engine/src/plugins/link_$(if $(filter Windows_NT,$(OS)),posix,windows).cpp
 TIDIED       := $(filter-out $(OTHER_SYSTEM),$(CPP_SOURCES))
-TIDY         := $(addprefix tidy/,$(TIDIED))
 
 # Extra settings for the first CMake run, such as -DMUSICA_FFMPEG_ROOT=... on macOS.
 CMAKE_FLAGS ?=
@@ -17,7 +16,7 @@ CMAKE_FLAGS += -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build build-go build-cpp build-vscode test test-go test-cpp test-vscode test-vscode-app lint lint-go lint-cpp lint-vscode fix fix-go fix-cpp fix-vscode cpp-commands $(TIDY)
+.PHONY: help build build-go build-cpp build-vscode test test-go test-cpp test-vscode test-vscode-app lint lint-go lint-cpp lint-vscode fix fix-go fix-cpp fix-vscode cpp-commands
 
 help:
 	$(info make build   Build the musica command, the audio engine and the VS Code extension)
@@ -73,15 +72,10 @@ cpp-commands: $(ENGINE_BUILD)/build.ninja
 
 lint-cpp: cpp-commands
 	clang-format --dry-run --Werror $(CPP_FILES)
-	$(MAKE) --no-print-directory --keep-going --output-sync -j4 $(TIDY)
+	go run ./tools/tidy -build $(ENGINE_BUILD) $(TIDIED)
 
-# One slow check per file, so that they can run at the same time.
-$(TIDY): tidy/%:
-	clang-tidy --quiet -p $(ENGINE_BUILD) $*
-
-# Not in parallel: two files could change the same header.
 fix-cpp: cpp-commands
-	clang-tidy --quiet --fix --warnings-as-errors=-* -p $(ENGINE_BUILD) $(TIDIED)
+	go run ./tools/tidy -fix -build $(ENGINE_BUILD) $(TIDIED)
 	clang-format -i $(CPP_FILES)
 
 # VS Code extension
