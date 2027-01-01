@@ -232,6 +232,20 @@ func (p *Piece) LoudnessFor(player string, line int) []Loudness {
 	return out
 }
 
+// LoudnessOfLines counts what LoudnessFor can give for all lines that have words of their own.
+func (p *Piece) LoudnessOfLines() int {
+	all, words, lines := 0, map[string]int{}, map[lineOf]bool{}
+	for _, l := range p.Loudness {
+		if words[l.Player]++; l.Line > 0 {
+			lines[lineOf{l.Player, l.Line}] = true
+		}
+	}
+	for l := range lines {
+		all += words[l.player] + words[""]
+	}
+	return all
+}
+
 // OwnLines reports whether a line of a player has loudness of its own.
 func (p *Piece) OwnLines(player string) bool {
 	return slices.ContainsFunc(p.Loudness, func(l Loudness) bool { return l.Line > 0 && l.Player == player })

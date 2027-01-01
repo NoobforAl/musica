@@ -1338,6 +1338,9 @@ func (pl *place) call(it *syntax.Item, origin ir.Origin) (ir.Node, bool) {
 	}
 	changes := []string{}
 	for _, c := range it.Changes {
+		if !pl.room(copies(body, c), it.Span, name) {
+			return nil, false
+		}
 		var ok bool
 		if body, ok = pl.change(body, c); !ok {
 			return nil, false
@@ -1526,10 +1529,6 @@ func (pl *place) change(n ir.Node, c syntax.Change) (ir.Node, bool) {
 			return nil, false
 		}
 		return ir.NewTuplet(r, n), true
-	}
-	// Its size alone was counted where that matters. A repeat may become two.
-	if more := turnedSize(n, maxCopied) - size(n, maxCopied); more > 0 && !pl.room(more, c.Word.Span, "reversed") {
-		return nil, false
 	}
 	return reversed(n), true
 }

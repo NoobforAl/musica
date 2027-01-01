@@ -103,6 +103,10 @@ type pendingWords struct {
 
 const maxNotes = 1_000_000
 
+// maxLoud is how much loudness all lines together may have to look through. An orchestra with
+// its own words in every line needs far less.
+const maxLoud = 1_000_000
+
 func (b *builder) fail(at source.Span, code, message, help string) *diag.Diagnostic {
 	return b.s.fail(b.compiler, at, code, message, help)
 }
@@ -1052,6 +1056,10 @@ func (b *builder) finish(x *syntax.Composition) {
 	}
 	ir.SortLoudness(b.p.Loudness)
 	b.p.Loudness = ir.EndChanges(b.p.Loudness)
+	if b.p.LoudnessOfLines() > maxLoud {
+		b.fail(x.Span, "E802", "This composition has loudness words in too many lines.", "Write them in the top line. There they are for all lines.")
+		b.p.Loudness = slices.DeleteFunc(b.p.Loudness, func(l ir.Loudness) bool { return l.Line > 0 })
+	}
 	if played, ok := t.Play(); !ok && !b.full {
 		b.fail(x.Span, "E802", "This composition plays too many measures.", fmt.Sprintf("Musica allows %d, repeats included.", ir.MaxPlayed))
 	} else if ok && !b.full && len(t.Measures) > 0 {

@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"musicalang/internal/ir"
+	"musicalang/internal/syntax"
 	"musicalang/internal/timing"
 )
 
@@ -17,7 +18,12 @@ type before struct {
 }
 
 // turner reads music forwards and builds it backwards, line by line.
-type turner struct{ now map[int]before }
+type turner struct {
+	now   map[int]before
+	lines map[[2]int]int // the numbers of the lines inside patterns
+}
+
+func newTurner() *turner { return &turner{now: map[int]before{}, lines: map[[2]int]int{}} }
 
 // reversed turns music around. Lengths and marks stay with their notes. A tie or legato that
 // leads out of the music goes to the last note, so turning it twice changes nothing.
@@ -25,16 +31,24 @@ func reversed(n ir.Node) ir.Node {
 	if n.Count() > maxNotes {
 		return n // copying would take too long, and using it is an error in any case
 	}
-	t := &turner{now: map[int]before{}}
+	t := newTurner()
 	t.turn(n, 0)
 	t.open()
 	out := t.turn(n, 0)
-	for _, line := range slices.Sorted(maps.Keys(t.now)) {
-		if word := t.now[line].word; word != "" {
-			out, _ = start(out, 0, line, word)
-		}
-	}
+	maps.DeleteFunc(t.now, func(_ int, x before) bool { return x.word == "" })
+	out, _ = t.start(out, 0)
 	return out
+}
+
+// copies counts what a change makes, up to a limit.
+func copies(n ir.Node, c syntax.Change) int {
+	switch c.Word.Text {
+	case "stretched":
+		return 1 // the notes are shared
+	case "reversed":
+		return turnedSize(n, maxCopied)
+	}
+	return size(n, maxCopied)
 }
 
 // turnedSize counts what turning a node around can make, up to a limit.
@@ -75,11 +89,15 @@ func (t *turner) open() {
 }
 
 // branch numbers the lines of a pattern. The first goes on with the line around it.
-func branch(line, i int) int {
+func (t *turner) branch(line, i int) int {
 	if i == 0 {
 		return line
 	}
-	return line*64 + i
+	k := [2]int{line, i}
+	if _, known := t.lines[k]; !known {
+		t.lines[k] = len(t.lines) + 1
+	}
+	return t.lines[k]
 }
 
 func (t *turner) turn(n ir.Node, line int) ir.Node {
@@ -122,7 +140,7 @@ func (t *turner) turn(n ir.Node, line int) ir.Node {
 	case *ir.Parallel:
 		out := make([]ir.Node, len(n.Voices))
 		for i, x := range n.Voices {
-			out[i] = t.turn(x, branch(line, i))
+			out[i] = t.turn(x, t.branch(line, i))
 		}
 		return ir.NewParallel(out)
 	case *ir.Tuplet:
@@ -154,46 +172,57 @@ func turnedWord(word string) *ir.Dynamic {
 	return &ir.Dynamic{Word: word}
 }
 
-// start puts a loudness word where a line begins. now is the line that n stands in.
-func start(n ir.Node, now, line int, word string) (ir.Node, bool) {
-	if now == line {
-		items := []ir.Node{turnedWord(word)}
+// start puts the loudness words that are left where their lines begin. line is the one that n
+// stands in.
+func (t *turner) start(n ir.Node, line int) (ir.Node, bool) {
+	if x, ok := t.now[line]; ok {
+		delete(t.now, line)
+		n, _ = t.start(n, line)
+		items := []ir.Node{turnedWord(x.word)}
 		if s, ok := n.(*ir.Sequence); ok {
 			return ir.NewSequence(append(items, s.Items...)), true
 		}
 		return ir.NewSequence(append(items, n)), true
 	}
-	try := func(list []ir.Node, at func(int) int) ([]ir.Node, bool) {
-		for i, x := range list {
-			if y, ok := start(x, at(i), line, word); ok {
-				list = slices.Clone(list)
-				list[i] = y
-				return list, true
+	all := func(from []ir.Node, at func(int) int) (out []ir.Node, changed bool) {
+		out = from
+		for i, x := range from {
+			if len(t.now) == 0 {
+				break
+			}
+			if y, ok := t.start(x, at(i)); ok {
+				if !changed {
+					out, changed = slices.Clone(from), true
+				}
+				out[i] = y
 			}
 		}
-		return nil, false
+		return out, changed
 	}
 	switch n := n.(type) {
 	case *ir.Sequence:
-		if list, ok := try(n.Items, func(int) int { return now }); ok {
+		if list, ok := all(n.Items, func(int) int { return line }); ok {
 			return ir.NewSequence(list), true
 		}
 	case *ir.Parallel:
-		if list, ok := try(n.Voices, func(i int) int { return branch(now, i) }); ok {
+		if list, ok := all(n.Voices, func(i int) int { return t.branch(line, i) }); ok {
 			return ir.NewParallel(list), true
 		}
 	case *ir.Tuplet:
-		if y, ok := start(n.Child, now, line, word); ok {
+		if y, ok := t.start(n.Child, line); ok {
 			return ir.NewTuplet(n.Ratio, y), true
 		}
 	case *ir.Instance:
-		if y, ok := start(n.Body, now, line, word); ok {
+		if y, ok := t.start(n.Body, line); ok {
 			x := *n
 			x.Body = y
 			return &x, true
 		}
 	case *ir.Repeat:
-		if y, ok := start(n.Child, now, line, word); ok && n.Times > 0 {
+		if n.Times < 1 {
+			break
+		}
+		if y, ok := t.start(n.Child, line); ok {
 			return ir.NewSequence([]ir.Node{y, ir.NewRepeat(n.Times-1, n.Child)}), true
 		}
 	}
@@ -202,7 +231,7 @@ func start(n ir.Node, now, line int, word string) (ir.Node, bool) {
 
 // reversedUnits is the same for notes that have no length yet, one unit after the other.
 func reversedUnits(units []unit) []unit {
-	t := &turner{now: map[int]before{}}
+	t := newTurner()
 	for _, u := range units {
 		t.turn(u.build(u.long()), 0)
 	}
@@ -214,9 +243,12 @@ func reversedUnits(units []unit) []unit {
 		if s, ok := n.(*ir.Sequence); ok && u.zero && len(s.Items) == 0 {
 			continue // no word comes to this place
 		}
-		if !maps.Equal(was, map[int]before{}) {
-			build := u.build
-			u.build = func(r timing.Rat) ir.Node { return (&turner{now: maps.Clone(was)}).turn(build(r), 0) }
+		build, long := u.build, u.long()
+		u.build = func(r timing.Rat) ir.Node { // equal uses share it
+			if long != r {
+				n, long = (&turner{maps.Clone(was), t.lines}).turn(build(r), 0), r
+			}
+			return n
 		}
 		out = append(out, u)
 	}

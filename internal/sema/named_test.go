@@ -189,6 +189,29 @@ func TestNamedValuesStop(t *testing.T) {
 			}
 		})
 	}
+	// Patterns that double the one before, turned around again and again.
+	double := "pattern Pat0 { C4 quarter D4 quarter }\n"
+	for i := range 17 {
+		double += fmt.Sprintf("pattern Pat%d { Pat%d Pat%d }\n", i+1, i, i)
+	}
+	quickly(t, func() {
+		_, l := compileWith(double+"use Piano as pf\ncomposition S { part pf { Pat17"+strings.Repeat(" reversed", 200)+" } }", nil)
+		if len(l.Sorted()) != 1 || !strings.Contains(l.Sorted()[0].Message, "the piece has too many notes") {
+			t.Errorf("%.900s", show(l))
+		}
+	})
+	quickly(t, func() { // a long chain of changes is not a mistake, and not slow
+		_, l := compileWith("notes a = C4 tie C4 p D4 E4\nuse Piano as pf\ncomposition S { measure 1 { pf. a"+strings.Repeat(" reversed", 3_000)+" } }", nil)
+		if l.Errors() > 0 {
+			t.Errorf("%.900s", show(l))
+		}
+	})
+	quickly(t, func() {
+		_, l := compileWith("use Piano as pf\ncomposition S { measure 1 {\npf. p C4 whole\n"+strings.Repeat("also pf. p C4 whole\n", 3_000)+"} }", nil)
+		if len(l.Sorted()) != 1 || !strings.Contains(l.Sorted()[0].Message, "loudness words in too many lines") {
+			t.Errorf("%.900s", show(l))
+		}
+	})
 	_, l := compileWith("notes a = b\nnotes b = a C4\nnote x = y\nnote y = x", nil)
 	if l.Errors() == 0 || len(l.Sorted()) > 4 {
 		t.Error(show(l))

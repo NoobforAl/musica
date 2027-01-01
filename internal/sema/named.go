@@ -364,7 +364,7 @@ func (pl *place) wrapped(it *syntax.Item, v *value, units []unit) ([]unit, bool)
 	if all {
 		body := sequence(units, timing.Rat{})
 		for _, c := range it.Changes {
-			if !pl.room(size(body, maxCopied), it.Span, v.Name.Text) {
+			if !pl.room(copies(body, c), it.Span, v.Name.Text) {
 				return nil, false
 			}
 			var ok bool
@@ -383,7 +383,9 @@ func (pl *place) wrapped(it *syntax.Item, v *value, units []unit) ([]unit, bool)
 		case "reversed":
 			all := 0
 			for _, u := range units {
-				all += turnedSize(u.build(u.long()), maxCopied)
+				if all <= maxCopied {
+					all += copies(u.build(u.long()), c)
+				}
 			}
 			if !pl.room(all, it.Span, v.Name.Text) {
 				return nil, false
