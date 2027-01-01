@@ -87,7 +87,7 @@ func TestChangesOfAnyPattern(t *testing.T) {
 		}
 		// The same with loudness and slurs, if the first word stands before the first note.
 		rich := "mp"
-		for _, x := range strings.Split(text, "  ") {
+		for x := range strings.SplitSeq(text, "  ") {
 			if word := strings.Fields("- - - p f cresc dim")[r.IntN(7)]; word != "-" {
 				rich += " " + word
 			}
