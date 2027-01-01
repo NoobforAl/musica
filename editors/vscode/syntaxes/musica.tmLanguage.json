@@ -741,7 +741,7 @@
 				},
 				{
 					"name": "constant.character.escape.loudness.muse",
-					"match": "(?:ppp|pp|p|mp|mf|fff|ff|f|cresc|dim)(?![\\p{L}\\p{Nd}\\p{M}_#])"
+					"match": "(?:ppp|pp|p|mp|mf|fff|ff|f|cresc|dim|pedal(?:[ \\t]+up)?)(?![\\p{L}\\p{Nd}\\p{M}_#])"
 				},
 				{
 					"name": "support.function.mark.muse",

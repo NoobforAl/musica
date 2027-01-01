@@ -68,7 +68,8 @@ Lengths and marks stay with their notes. For `reversed`:
 
 1. A `tie` or `legato` still joins the same two notes: `C4 legato D4` becomes `D4 legato C4`. A tie that leads out of the pattern then has no second note ([E310](messages.md)).
 2. Loudness stays with its notes, and `cresc` and `dim` change places: `p C4 cresc D4 E4 f F4` becomes `f F4 dim E4 D4 p C4`.
-3. Notes before the first loudness word have no loudness of their own. In reversed music they follow the word that now stands before them.
+3. The pedal stays with its notes too: `pedal C4 D4 pedal E4 F4` becomes `pedal F4 E4 pedal D4 C4`. If the pattern ends with `pedal up`, the reversed one does as well.
+4. Notes before the first loudness word have no loudness of their own. In reversed music they follow the word that now stands before them.
 
 ## Together or in order
 

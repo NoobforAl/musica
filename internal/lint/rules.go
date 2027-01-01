@@ -155,6 +155,7 @@ type checker struct {
 	found   map[string]*Finding
 	out     []*Finding
 	allows  map[string]map[int]bool // measures by code
+	rings   func(timing.Rat) bool   // whether the pedal holds earlier notes there
 }
 
 // tone is one sounding pitch.
@@ -248,6 +249,7 @@ func (c *checker) run(time func(timing.Rat) float64) {
 			c.drums(drums)
 		}
 	}
+	c.rings = c.p.PedalHolds(c.player.ID)
 	c.hard(moments)
 	c.breath(events, time)
 	c.ways()
@@ -256,6 +258,12 @@ func (c *checker) run(time func(timing.Rat) float64) {
 // ways reports words such as pizzicato on a piano. A word that stands for many notes of a line
 // is one finding.
 func (c *checker) ways() {
+	if !c.inst.HasPedal() {
+		for _, w := range c.p.PedalWords(c.player.ID) {
+			at := ir.Event{At: w.At, Note: &ir.Note{Origin: w.Origin}}
+			c.report("P209", at, Certain, fmt.Sprintf("pedal does nothing on %s, so Musica ignores this word.", c.a()), "Leave it out. To join the notes, write legato.", "")
+		}
+	}
 	first := map[string]*Finding{}
 	for _, e := range c.events {
 		for _, mark := range c.inst.Ignored(e.Note.Marks) {

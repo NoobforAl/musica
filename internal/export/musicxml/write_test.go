@@ -205,6 +205,8 @@ func signsOf(t *testing.T, text string) string {
 					switch k.Name {
 					case "wedge", "dashes":
 						row = append(row, k.Is("type"))
+					case "pedal":
+						row = append(row, "ped-"+k.Is("type"))
 					case "dynamics":
 						row = append(row, k.Kids[0].Name)
 					case "words":
@@ -242,6 +244,11 @@ func TestSigns(t *testing.T) {
 			"90 rit. start 1C / 1D / 1E stop / 60 1F"},
 		{"lines inside a pattern", "pattern Two {\nmeasure {\nE5 half F5 half\nalso C5 whole\n}\n}\ncomposition A {\ninstrument Flute\nmeasure 1 { Two }\n}",
 			"1E 1F 2C"},
+		{"the pedal", "composition A {\ninstrument Piano\nmeasure 1 { pedal C5 half pedal D5 half }\nmeasure 2 { E5 half pedal up F5 half }\n}",
+			"ped-start 1C ped-change 1D / 1E ped-stop 1F"},
+		{"the pedal goes up at the end", "composition A {\ninstrument Piano\nmeasure 1 { pedal C5 whole }\nmeasure 2 { pedal up pedal D5 whole }\n}",
+			"ped-start 1C / ped-change 1D ped-stop"},
+		{"a flute has no pedal", "composition A {\ninstrument Flute\nmeasure 1 { pedal C5 half pedal up D5 half }\n}", "1C 1D"},
 		{"a short slur crosses bar lines", five + "measure 1 { Run }\nmeasure 2 { Run }\nmeasure 3 { E4 whole }\n}", "1C( 1D / 1C 1D / 1E)"},
 		{"a very long one does not", five + strings.Repeat("measure { Run }\n", 5) + "}", "1C( 1D / 1C)( 1D / 1C)( 1D / 1C)( 1D / 1C)( 1D)"},
 	} {

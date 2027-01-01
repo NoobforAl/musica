@@ -74,6 +74,9 @@ func describe(p *ir.Piece) []string {
 				words = append(words, fmt.Sprintf("%06d verse %d %s", c.Measure, w.Verse, show(w.Syllables)))
 			}
 		}
+		for _, w := range p.PedalWords(id) {
+			words = append(words, fmt.Sprintf("%06d pedal %v %v", w.Measure, w.Into, w.Up))
+		}
 		slices.Sort(words)
 		out = append(append(out, notes...), words...)
 	}

@@ -638,6 +638,18 @@ help: Write each measure of a player only once.
   = more: musica explain E409
 
 
+error[E410]: Here one line presses the pedal of pf, and another line lets it go at the same moment, in measure 1.
+ --> test.muse:4:13
+  |
+4 |         pf. pedal E4 whole
+  |             ^^^^^ pressed
+5 |         also pf. pedal up C3 whole
+  |                  -------- let go
+  |
+help: There is one pedal for all lines. Keep only one of the two words.
+  = more: musica explain E410
+
+
 error[E603]: Only a guitar can pluck a chord shape.
  --> test.muse:3:17
   |

@@ -34,6 +34,7 @@ var (
 	otherWords       = set("use as at order allow human to on up down reversed mirrored stretched label major minor")
 	kindWords        = set("note notes chord rhythm number") // only at the top of a file
 	changeWords      = set("up down reversed mirrored stretched")
+	laterWords       = set("pedal") // older pieces may use them as names, so Taken does not know them
 	lengthWords      = set("whole half quarter eighth sixteenth thirtysecond")
 
 	// ownBlocks are words with a block of more words, inside another block.
@@ -71,7 +72,7 @@ func Taken(word string) string {
 func Words(group string) []string {
 	return slices.Sorted(maps.Keys(map[string]map[string]bool{
 		"block": blockWords, "setting": settingWords, "loudness": loudWords, "mark": markWords, "credit": creditWords,
-		"option": optionWords, "setup": setupWords, "make": makeWords, "synth": synthWords, "synthValue": synthValueWords, "effect": effectWords, "effectValue": effectValueWords, "length": lengthWords, "line": lineWords, "other": otherWords, "kind": kindWords,
+		"option": optionWords, "setup": setupWords, "make": makeWords, "synth": synthWords, "synthValue": synthValueWords, "effect": effectWords, "effectValue": effectValueWords, "length": lengthWords, "line": lineWords, "later": laterWords, "other": otherWords, "kind": kindWords,
 	}[group]))
 }
 
@@ -86,7 +87,7 @@ var saidAs = map[string]string{
 	"semibreve": "whole", "minim": "half", "crotchet": "quarter", "quaver": "eighth", "semiquaver": "sixteenth", "demisemiquaver": "thirtysecond",
 	"crescendo": "cresc", "decrescendo": "dim", "diminuendo": "dim", "decresc": "dim",
 	"pianissimo": "pp", "piano": "p", "mezzopiano": "mp", "mezzoforte": "mf", "forte": "f", "fortissimo": "ff",
-	"slur": "legato", "slurred": "legato", "tied": "tie", "fermata": "hold", "arco": "bowed", "pizz": "pizzicato", "stacc": "staccato", "trem": "tremolo",
+	"slur": "legato", "slurred": "legato", "tied": "tie", "fermata": "hold", "arco": "bowed", "pizz": "pizzicato", "stacc": "staccato", "trem": "tremolo", "ped": "pedal",
 	"pause": "rest", "silence": "rest", "bar": "measure", "song": "composition", "piece": "composition", "import": "use", "include": "use",
 	"loop": "repeat", "verse": "section", "chorus": "section", "bpm": "tempo", "signature": "meter",
 }
@@ -99,7 +100,6 @@ var notYet = map[string][2]string{
 	"rfz": {"rfz", "Write accent after the note: C4 quarter accent"}, "marcato": {"marcato", "Write accent after the note: C4 quarter accent"},
 	"fp": {"fp", "For a loud note and then soft ones, write p C4 half with f  D4 half"}, "staccatissimo": {"staccatissimo", "Write staccato after the note: C4 quarter staccato"},
 	"glissando": {"glissando", ""}, "gliss": {"glissando", ""}, "portamento": {"portamento", ""},
-	"pedal": {"pedal", "Write longer notes, or legato."}, "ped": {"pedal", "Write longer notes, or legato."},
 	"harmonic": {"harmonics", ""}, "harmonics": {"harmonics", ""}, "flageolet": {"harmonics", ""},
 	"mordent": {"mordents", "Write the small notes: { C4 D4 C4 } eighth"}, "turn": {"turns", "Write the small notes: { D4 C4 B3 C4 } quarter"},
 }
@@ -169,7 +169,7 @@ func Split(word string) (string, string, bool) {
 // SmallWord returns a word of a line that was written with a capital letter, such as Quarter, or "".
 func SmallWord(word string) string {
 	small := strings.ToLower(word)
-	if small != word && (lengthWords[small] || markWords[small] || lineWords[small]) {
+	if small != word && (lengthWords[small] || markWords[small] || lineWords[small] || laterWords[small]) {
 		return small
 	}
 	return ""

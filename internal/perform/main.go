@@ -50,17 +50,20 @@ func Main(m *ir.Main, title string) (*plan.Plan, error) {
 			continue
 		}
 		made, err := add(out, p.Piece, p.Played, func(n *plan.Note) bool {
-			from, until := n.At, n.Until
+			from, until, off := n.At, n.Until, n.Off
 			n.Start = p.Time(from)
-			end := p.Time(until)
-			n.At, n.Until = p.At.Add(from), p.At.Add(until)
+			end, keyed := p.Time(until), p.Time(off)
+			n.At, n.Until, n.Off = p.At.Add(from), p.At.Add(until), p.At.Add(off)
 			if p.Own != nil {
-				n.At, n.Until = l.Tempo.At(n.Start), l.Tempo.At(end)
+				n.At, n.Until, n.Off = l.Tempo.At(n.Start), l.Tempo.At(end), l.Tempo.At(keyed)
 			}
 			if p.Cut && end > p.End {
 				end, n.Until = p.End, p.EndAt
 			}
-			n.Length = max(1, end-n.Start)
+			if p.Cut && keyed > p.End {
+				keyed, n.Off = p.End, p.EndAt
+			}
+			n.Length, n.Keyed = max(1, end-n.Start), max(1, keyed-n.Start)
 			return n.Start < p.End
 		})
 		if err != nil {

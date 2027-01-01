@@ -251,7 +251,7 @@ func (m *marks) at(now timing.Flicks) (playback, bool) {
 		if n.Start > now {
 			break
 		}
-		if l, ok := m.places[n.Span][n.File]; ok && now < n.Start+n.Length && !seen[l] {
+		if l, ok := m.places[n.Span][n.File]; ok && now < n.Start+n.Keyed && !seen[l] {
 			seen[l] = true
 			out.Notes = append(out.Notes, l)
 		}

@@ -11,9 +11,10 @@ import (
 
 // before is what the music so far says about the next note of a line. In reversed music that
 // note comes first, so it takes the tie and the legato. The loudness word stands where the next
-// one was, so that it still covers the same notes.
+// one was, so that it still covers the same notes. So does the word for the pedal.
 type before struct {
 	word        string
+	pedal       *ir.Dynamic
 	tie, legato bool
 }
 
@@ -35,7 +36,7 @@ func reversed(n ir.Node) ir.Node {
 	t.turn(n, 0)
 	t.open()
 	out := t.turn(n, 0)
-	maps.DeleteFunc(t.now, func(_ int, x before) bool { return x.word == "" })
+	maps.DeleteFunc(t.now, func(_ int, x before) bool { return x.word == "" && x.pedal == nil })
 	out, _ = t.start(out, 0)
 	return out
 }
@@ -80,10 +81,14 @@ func turnedSize(n ir.Node, most int) int {
 	return all
 }
 
-// open keeps what the last notes say, for the first ones.
+// open keeps what the last notes say, for the first ones. Music that ends with the pedal up most
+// likely began so too.
 func (t *turner) open() {
 	for line, x := range t.now {
 		x.word = ""
+		if x.pedal != nil && x.pedal.Word != ir.PedalUp {
+			x.pedal = nil
+		}
 		t.now[line] = x
 	}
 }
@@ -104,7 +109,7 @@ func (t *turner) turn(n ir.Node, line int) ir.Node {
 	switch n := n.(type) {
 	case *ir.Note:
 		was, legato := t.now[line], slices.Contains(n.Marks, "legato")
-		t.now[line] = before{was.word, n.Tie, legato}
+		t.now[line] = before{was.word, was.pedal, n.Tie, legato}
 		if n.Tie == was.tie && legato == was.legato {
 			return n
 		}
@@ -119,7 +124,14 @@ func (t *turner) turn(n ir.Node, line int) ir.Node {
 		return &x
 	case *ir.Dynamic:
 		was := t.now[line]
-		t.now[line] = before{n.Word, was.tie, was.legato}
+		if n.IsPedal() {
+			t.now[line] = before{was.word, n, was.tie, was.legato}
+			if was.pedal == nil {
+				return ir.NewSequence([]ir.Node{})
+			}
+			return was.pedal
+		}
+		t.now[line] = before{n.Word, was.pedal, was.tie, was.legato}
 		if was.word == "" {
 			return ir.NewSequence([]ir.Node{})
 		}
@@ -172,13 +184,24 @@ func turnedWord(word string) *ir.Dynamic {
 	return &ir.Dynamic{Word: word}
 }
 
-// start puts the loudness words that are left where their lines begin. line is the one that n
+// words are those that no note has taken yet.
+func (x before) words() (out []ir.Node) {
+	if x.pedal != nil {
+		out = append(out, x.pedal)
+	}
+	if x.word != "" {
+		out = append(out, turnedWord(x.word))
+	}
+	return out
+}
+
+// start puts the words that are left where their lines begin. line is the one that n
 // stands in.
 func (t *turner) start(n ir.Node, line int) (ir.Node, bool) {
 	if x, ok := t.now[line]; ok {
 		delete(t.now, line)
 		n, _ = t.start(n, line)
-		items := []ir.Node{turnedWord(x.word)}
+		items := x.words()
 		if s, ok := n.(*ir.Sequence); ok {
 			return ir.NewSequence(append(items, s.Items...)), true
 		}
@@ -252,10 +275,10 @@ func reversedUnits(units []unit) []unit {
 		}
 		out = append(out, u)
 	}
-	if word := t.now[0].word; word != "" {
+	for _, word := range t.now[0].words() {
 		for _, u := range units {
 			if u.zero { // any of them, for its place in the text
-				u.build = func(timing.Rat) ir.Node { return turnedWord(word) }
+				u.build = func(timing.Rat) ir.Node { return word }
 				out = append(out, u)
 				break
 			}

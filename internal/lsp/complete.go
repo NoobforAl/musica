@@ -443,6 +443,9 @@ func (n *names) music(l *list, x spot, block string, at int) {
 		l.add("5", kindModule, nick+".", "patterns of "+path.Base(n.files[nick]), "")
 	}
 	l.words("7", strings.Fields("ppp pp p mp mf f ff fff cresc dim"))
+	if i == nil || i.HasPedal() {
+		l.words("7", []string{"pedal", "pedal up"})
+	}
 }
 
 // playing is the instrument of the line at the cursor, or nil if it is not clear.

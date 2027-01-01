@@ -7,14 +7,14 @@ import (
 	"musicalang/internal/timing"
 )
 
-// Event is a note, rest or loudness word at its exact place in written time.
+// Event is a note, rest, or a word such as cresc or pedal, at its exact place in written time.
 type Event struct {
 	At, Length Rat
 	Voice      int
 	Line       int       // like Voice, but lines inside a pattern have numbers of their own
 	Item       int       // index of the node in its voice
-	Note       *Note     // nil for rests and loudness words
-	Word       string    // for loudness words
+	Note       *Note     // nil for rests and words
+	Word       string    // for loudness and the pedal
 	Syllable   *Syllable // first verse, if the note is sung
 	Loud       string    // the loudness in force, set by Piece.Events
 	word       *Dynamic
@@ -206,6 +206,15 @@ func (c *Cell) syllables() map[noteKey]*Syllable {
 // LoudnessWords calls fn for each loudness word in the notes of a cell, with its line and its place
 // in the cell. A word at the very end counts for what comes after the cell.
 func (c *Cell) LoudnessWords(fn func(word *Dynamic, line int, at Rat)) {
+	c.words(func(word *Dynamic, line int, at Rat) {
+		if !word.IsPedal() {
+			fn(word, line, at)
+		}
+	})
+}
+
+// words calls fn for each word between the notes of a cell.
+func (c *Cell) words(fn func(word *Dynamic, line int, at Rat)) {
 	for v, voice := range c.Voices {
 		walk(voice, spot{line: v, free: c.Free(v)}, Rat{}, timing.R(1, 1), Rat{}, voice.Length().Add(timing.R(1, 1)), func(e Event) bool {
 			if e.Word != "" {

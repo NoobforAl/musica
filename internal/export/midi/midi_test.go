@@ -121,6 +121,37 @@ func TestSameKeyInBothHands(t *testing.T) {
 	}
 }
 
+// The pedal is controller 64, and the keys go up as written. Where it goes up and down at once,
+// the old notes end between the two.
+func TestPedal(t *testing.T) {
+	p := perform1(t, "a.muse", "use Piano as pf\ncomposition A {\nmeasure 1 {\npf. pedal C4 half tenuto pedal D4 quarter pedal up rest quarter\n}\n}")
+	var out bytes.Buffer
+	if _, err := midi.Write(&out, p); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for l := range strings.SplitSeq(list(t, out.Bytes()), "\n") {
+		if strings.Contains(l, "Note") || strings.Contains(l, "controller: 64") {
+			at, _, _ := strings.Cut(l, " ")
+			what := "on"
+			switch {
+			case strings.Contains(l, "value: 127"):
+				what = "down"
+			case strings.Contains(l, "value: 0"):
+				what = "up"
+			case strings.Contains(l, "NoteOff"):
+				what = "off"
+			}
+			got = append(got, at+" "+what)
+		}
+	}
+	half, off := 2*960, 3*960-48
+	want := fmt.Sprintf("0 down, 0 on, %d up, %d off, %d down, %d on, %d off, %d up", half, half, half, half, off, 3*960)
+	if s := strings.Join(got, ", "); s != want {
+		t.Errorf("got  %s\nwant %s\n%s", s, want, list(t, out.Bytes()))
+	}
+}
+
 func TestManyPlayers(t *testing.T) {
 	var use, notes strings.Builder
 	for i, name := range strings.Fields("Violin Viola Cello Contrabass Harp Flute Oboe Clarinet Bassoon Horn Trumpet Trombone Tuba Timpani Guitar Piano Organ DrumKit") {

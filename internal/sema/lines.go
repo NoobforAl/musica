@@ -1098,7 +1098,7 @@ func (pl *place) unknownWord(name syntax.Name) {
 			delete(known, n)
 		}
 	}
-	for w := range strings.FieldsSeq("rest chord each pluck same repeat staccato accent tenuto legato tremolo trill pizzicato tie bowed hold cresc dim ppp pp p mp mf f ff fff") {
+	for w := range strings.FieldsSeq("rest chord each pluck same repeat staccato accent tenuto legato tremolo trill pizzicato tie bowed hold cresc dim pedal ppp pp p mp mf f ff fff") {
 		known[w] = true
 	}
 	if message, help := syntax.Missing(text); message != "" {

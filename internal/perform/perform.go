@@ -44,6 +44,7 @@ func Piece(p *ir.Piece) (*plan.Plan, error) {
 	made, err := add(out, p, played, func(n *plan.Note) bool {
 		n.Start = tempo.Time(n.At)
 		n.Length = max(1, tempo.Time(n.Until)-n.Start)
+		n.Keyed = max(1, tempo.Time(n.Off)-n.Start)
 		return true
 	})
 	if err != nil {
@@ -75,7 +76,8 @@ func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note)
 	m.track, m.bus = len(out.Tracks), len(out.Buses)
 	f := newFeel(p)
 	for _, x := range p.Players {
-		notes, err := player(p, x, played, f)
+		pedal := presses(p, x, played, f)
+		notes, err := player(p, x, played, f, pedal)
 		if err != nil {
 			return m, err
 		}
@@ -103,7 +105,13 @@ func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note)
 					out.Notes = append(out.Notes, n)
 				}
 			}
-			out.Tracks = append(out.Tracks, track(x, inst, sound))
+			t := track(x, inst, sound)
+			for _, x := range pedal {
+				if n := (plan.Note{At: x.Down, Until: x.Up, Off: x.Up}); place(&n) {
+					t.Pedal = append(t.Pedal, plan.Press{Down: n.At, Up: n.Until})
+				}
+			}
+			out.Tracks = append(out.Tracks, t)
 			m.players = append(m.players, x)
 			if len(out.Notes) > maxNotes {
 				return m, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
@@ -218,7 +226,7 @@ type sounding struct {
 	ties    bool   // its tie has not found a note yet
 }
 
-func player(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) ([]plan.Note, error) {
+func player(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel, pedal []plan.Press) ([]plan.Note, error) {
 	// Sort what is written into measures once. Repeats then read it again without searching.
 	measures := p.Timeline.Measures
 	written := make([][]ir.Event, len(measures))
@@ -280,7 +288,7 @@ func player(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) ([]plan.Note
 			return nil, fmt.Errorf("%s plays more than %d notes", p.Name, maxNotes)
 		}
 	}
-	return single(out), nil
+	return single(ring(out, pedal)), nil
 }
 
 // across joins ties that lead into another line: to the same key, where the sound ends.
@@ -337,11 +345,17 @@ func single(notes []plan.Note) []plan.Note {
 				if before.Until.Less(n.Until) {
 					before.Until = n.Until
 				}
+				if before.Off.Less(n.Off) {
+					before.Off = n.Off
+				}
 				before.Velocity = max(before.Velocity, n.Velocity)
 				continue
 			}
 			if n.At.Less(before.Until) {
 				before.Until = n.At
+			}
+			if n.At.Less(before.Off) {
+				before.Off = n.At
 			}
 		}
 		last[n.Key] = len(out)

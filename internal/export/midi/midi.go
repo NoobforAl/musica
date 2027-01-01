@@ -23,7 +23,7 @@ func tick(at timing.Rat) int64 {
 
 type event struct {
 	at    int64
-	order int // at the same tick: settings, note ends, words, note starts
+	order int // at the same tick: settings and the pedal going up, note ends, words and the pedal going down, note starts
 	msg   smf.Message
 }
 
@@ -79,6 +79,13 @@ func Write(w io.Writer, p *plan.Plan) (shared int, err error) {
 			pan := min(max(t.Pan+plan.Value(t.Pans, at, 0), -1), 1)
 			return smf.Message(gomidi.ControlChange(ch, 10, uint8(math.Round(64+63*pan))))
 		})...)
+		for _, x := range t.Pedal {
+			// Keys that go up just then have to end, so their ends stand between up and down.
+			if down, up := tick(x.Down), tick(x.Up); down < up {
+				events = append(events, event{down, 2, smf.Message(gomidi.ControlChange(ch, 64, 127))},
+					event{up, 0, smf.Message(gomidi.ControlChange(ch, 64, 0))})
+			}
+		}
 		last := map[int]int64{} // where each key was last struck
 		for _, n := range p.Notes {
 			at := tick(n.At)
@@ -93,7 +100,7 @@ func Write(w io.Writer, p *plan.Plan) (shared int, err error) {
 				events = append(events, event{at, 2, smf.MetaLyric(n.Text)})
 			}
 			events = append(events, event{at, 3, smf.Message(gomidi.NoteOn(ch, uint8(n.Key), uint8(n.Velocity)))},
-				event{max(tick(n.Until), at+1), 1, smf.Message(gomidi.NoteOff(ch, uint8(n.Key)))})
+				event{max(tick(n.Off), at+1), 1, smf.Message(gomidi.NoteOff(ch, uint8(n.Key)))})
 		}
 		if err := s.Add(track(events, end)); err != nil {
 			return 0, err

@@ -1145,6 +1145,7 @@ func (b *builder) finish(x *syntax.Composition) {
 	b.endless(start)
 	for _, p := range b.p.Players {
 		b.fewerLines(p)
+		b.onePedal(p)
 	}
 	if played, ok := t.Play(); !ok && !b.full {
 		b.fail(x.Span, "E802", "This composition plays too many measures.", fmt.Sprintf("Musica allows %d, repeats included.", ir.MaxPlayed))
@@ -1207,6 +1208,31 @@ func (b *builder) endless(start func(int) timing.Rat) {
 			file, at = b.sources[x.origin.File], x.origin.Span
 		}
 		b.report(diag.Info, file, at, "I104", fmt.Sprintf("This %s has no end, so it %s until the end of the %s.", l.Word, grows, where), "Write where it leads, such as "+such+".")
+	}
+}
+
+// onePedal finds lines of a player that want different things of the pedal at the same moment.
+func (b *builder) onePedal(p *ir.Player) {
+	words := b.p.PedalWords(p.ID)
+	for i := 0; i < len(words); {
+		here := map[int]ir.PedalWord{} // by line; of several, the last one counts
+		var lines []int
+		first := words[i]
+		for ; i < len(words) && words[i].At.Cmp(first.At) == 0; i++ {
+			if _, ok := here[words[i].Line]; !ok {
+				lines = append(lines, words[i].Line)
+			}
+			here[words[i].Line] = words[i]
+		}
+		down := slices.IndexFunc(lines, func(l int) bool { return !here[l].Up })
+		up := slices.IndexFunc(lines, func(l int) bool { return here[l].Up })
+		if down < 0 || up < 0 {
+			continue
+		}
+		x, y := here[lines[down]].Origin, here[lines[up]].Origin
+		b.report(diag.Error, b.sources[x.File], x.Span, "E410",
+			fmt.Sprintf("Here one line presses the pedal of %s, and another line lets it go at the same moment, in measure %d.", p.ID, b.number(words[i-1].Measure)),
+			"There is one pedal for all lines. Keep only one of the two words.").Mark("pressed").See(b.sources[y.File], y.Span, "let go")
 	}
 }
 

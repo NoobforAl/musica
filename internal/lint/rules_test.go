@@ -137,6 +137,9 @@ func TestMoreRules(t *testing.T) {
 		{"playability", "instrument DrumKit\ntempo 240\nmeasure 1 { snare x32 each thirtysecond }", "P206"},
 		{"playability", "instrument Violin\nmeasure 1 { chord G#3 D#6 whole }", "P204"},
 		{"playability", "instrument Piano\nmeasure 1 {\nrest half chord C4 C7 half\nalso C1 whole\n}", "P208"},
+		{"playability", "instrument Piano\nmeasure 1 {\nrest half chord C4 C7 half\nalso pedal C1 whole\n}", ""},
+		{"playability", "instrument Piano\nmeasure 1 {\nrest half pedal chord C4 C7 half\nalso C1 whole\n}", "P208"},
+		{"playability", "instrument Violin\nmeasure 1 { pedal C5 half pedal up D5 half }", "P209 P209"},
 		{"theory", "instrument Piano\nkey D major\nmeasure 1 { D4 F#4 A4 F4 }", "T102"},
 		{"theory", "instrument Piano\nkey A minor\nmeasure 1 { E4 F#4 G#4 A4 }", ""},
 		{"theory", "instrument Soprano\nmeasure 1 { C4 half E5 half }", "T103"},
@@ -165,6 +168,7 @@ func TestMoreRules(t *testing.T) {
 func TestWaysOfPlaying(t *testing.T) {
 	const own = "instrument Pluck like Piano { technique pizzicato \"pluck.sfz\" }\n"
 	for _, c := range []struct{ inst, notes, message, help string }{
+		{"Violin", "pedal D5 whole", "pedal does nothing on a violin, so Musica ignores this word.", "Leave it out. To join the notes, write legato."},
 		{"Piano", "D4 F4 A4 D5 each quarter pizzicato", "pizzicato does nothing on a piano, so Musica ignores this word.", "For short notes, write staccato."},
 		{"Flute", "D5 whole pizzicato", "pizzicato does nothing on a flute, so Musica ignores this word.", "For short notes, write staccato."},
 		{"Soprano", "D5 whole pizzicato", "pizzicato does nothing on a soprano, so Musica ignores this word.", "For short notes, write staccato."},

@@ -47,7 +47,7 @@ The colours of VS Code's dark theme. Other themes use their own.
 | Blue | A setting, or a word that joins things | `tempo`, `meter`, `each`, `then` |
 | Bright blue | A note, a drum or a rest | `C4`, `F#5`, `snare`, `rest` |
 | Teal | How long | `half`, `quarter.`, `q` |
-| Gold | How loud | `p`, `mf`, `cresc` |
+| Gold | How loud, and the pedal | `p`, `mf`, `cresc`, `pedal` |
 | Yellow | How to play it, or a name you gave | `staccato`, `trill` |
 | Light blue | Who plays | `vi.` |
 | Pale green | A number or a distance | `4/4`, `80%`, `perfectFifth` |

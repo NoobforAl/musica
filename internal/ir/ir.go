@@ -231,7 +231,7 @@ type (
 	Rest struct {
 		Dur Rat `json:"length"`
 	}
-	// Dynamic is a loudness word between notes.
+	// Dynamic is a word between notes: loudness, or the pedal.
 	Dynamic struct {
 		Word   string `json:"word"`
 		Origin Origin `json:"-"` // empty in reversed music

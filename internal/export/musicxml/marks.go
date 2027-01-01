@@ -162,6 +162,10 @@ func (t *player) directions(k int, m ir.Measure, voices [][]*sign, staff, number
 			}
 		}
 	}
+	t.foot(k, m, func(at rat, kind string) {
+		// With both hands it stands below the lower one.
+		add(at, t.staves, 0, xml.El("pedal", attr("type", kind), attr("line", "yes"), attr("sign", "yes")), nil)
+	})
 	stops := func(w words) bool { return w.what[0].Name == "wedge" && w.what[0].Is("type") == "stop" }
 	sort.SliceStable(out, func(i, j int) bool {
 		if c := out[i].at.Cmp(out[j].at); c != 0 {
@@ -170,6 +174,39 @@ func (t *player) directions(k int, m ir.Measure, voices [][]*sign, staff, number
 		return stops(out[i]) && !stops(out[j])
 	})
 	return out
+}
+
+// readPedal keeps one word for the pedal at each place. Of several, the last one counts.
+func (t *player) readPedal() {
+	t.pedals = map[int][]ir.PedalWord{}
+	if !t.plays.HasPedal() {
+		return
+	}
+	for _, x := range t.p.PedalWords(t.x.ID) {
+		list := t.pedals[x.Measure]
+		if n := len(list); n > 0 && list[n-1].Into.Cmp(x.Into) == 0 {
+			list = list[:n-1]
+		}
+		t.pedals[x.Measure] = append(list, x)
+	}
+}
+
+// foot says where the pedal goes down, changes and goes up in a measure on the page.
+func (t *player) foot(k int, m ir.Measure, sign func(at rat, kind string)) {
+	for _, x := range t.pedals[t.bars[k].measure] {
+		switch {
+		case !x.Up && t.pedal:
+			sign(x.Into, "change")
+		case !x.Up:
+			sign(x.Into, "start")
+		case t.pedal:
+			sign(x.Into, "stop")
+		}
+		t.pedal = !x.Up
+	}
+	if t.pedal && k+1 == len(t.bars) {
+		sign(m.Length, "stop")
+	}
 }
 
 // maxWedges is how many wedges MusicXML can tell apart.

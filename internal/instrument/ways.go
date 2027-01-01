@@ -16,6 +16,14 @@ func (i *Instrument) Ignored(marks []string) (out []string) {
 	return out
 }
 
+// HasPedal reports whether the instrument has a pedal that lets its notes ring on.
+func (i *Instrument) HasPedal() bool {
+	if i == nil {
+		return false
+	}
+	return i.Kind == Keyboard && i.Tone != "plucked" || i.Name == "Vibraphone" || i.Like == "Vibraphone"
+}
+
 // has reports whether a mark means something here. with has all marks of the note.
 func (i *Instrument) has(mark string, with []string) bool {
 	if i.Techniques[mark] != "" { // it has its own sound for it

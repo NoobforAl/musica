@@ -592,6 +592,14 @@ Slowly softer, until the next loudness word.
 f dim F4 E4 D4 C4 each quarter
 ```
 
+## pedal
+
+The pedal of a piano goes down with the next note, and the notes ring on. Written again, the old notes stop and the pedal goes down again: do this for a new harmony. pedal up lets it go. There is one pedal for all lines of the piano. Keys that are still held are never cut.
+
+```musica
+pedal C3 quarter  G3 quarter  pedal F3 quarter  pedal up  rest quarter
+```
+
 ## tie
 
 Joins this note to the next one, so they sound as one long note.

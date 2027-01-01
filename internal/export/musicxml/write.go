@@ -176,6 +176,7 @@ type player struct {
 	loudness  func(line int) *lineLoudness
 	hands     *hands.Part // nil if it is not shown
 	held      map[*leaf][]held
+	pedals    map[int][]ir.PedalWord // by measure
 
 	// what was printed last
 	meter, transposed string
@@ -186,6 +187,7 @@ type player struct {
 	style             map[string]string // plucked or bowed, muted or open
 	wedges            []wedge           // those that are open
 	dashes            bool              // the line after "rit." is open
+	pedal             bool              // it is down
 }
 
 func (s *score) part(i int, x *ir.Player, first bool) (*part, error) {
@@ -194,6 +196,7 @@ func (s *score) part(i int, x *ir.Player, first bool) (*part, error) {
 		t.plays = &instrument.Instrument{Name: x.Instrument}
 	}
 	t.loudness = ir.ByLine(s.p, x.ID, t.readLoudness)
+	t.readPedal()
 	list := leaves(s.p, x.ID)
 	for _, l := range list {
 		if l.note != nil {
@@ -368,6 +371,11 @@ func (t *player) divide() error {
 	}
 	for _, x := range t.p.Timeline.Tempos {
 		add(x.At)
+	}
+	for _, list := range t.pedals {
+		for _, x := range list {
+			add(x.Into)
+		}
 	}
 	if d > 1<<24 {
 		return fmt.Errorf("the notes have too many different kinds of tuplets to print")

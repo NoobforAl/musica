@@ -125,6 +125,16 @@ Alone on a line, it covers everyone in that composition, section or measure. `A5
 
 `cresc` grows louder and `dim` grows softer, until the next loudness word.
 
+## Pedal
+
+| Write | Meaning |
+|---|---|
+| `pedal C3` | The pedal goes down with this note, and the notes ring on |
+| `pedal` again | The old notes stop, and the pedal goes down again: for a new harmony |
+| `pedal up` | The pedal goes up |
+
+There is one pedal for the whole piano, whichever line it is written in.
+
 ## How to play a note
 
 Written after the length: `D5 quarter staccato`.

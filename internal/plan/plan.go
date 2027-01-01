@@ -95,7 +95,12 @@ type Track struct {
 	Techniques map[string]string  `json:"-"`                 // more of them, by style
 	Program    int                `json:"-"`
 	Drums      bool               `json:"-"`
+	Pedal      []Press            `json:"-"` // for MIDI; the notes are long enough already
 }
+
+// Press is the time that the pedal of a piano is down. One that begins where another ends is the
+// pedal going up and down at once.
+type Press struct{ Down, Up timing.Rat }
 
 // Effect changes a sound. The values are named in docs/spec/plan.md.
 type Effect struct {
@@ -205,7 +210,9 @@ type Note struct {
 	File     string        `json:"-"`
 	Span     source.Span   `json:"-"`
 	At       timing.Rat    `json:"-"`
-	Until    timing.Rat    `json:"-"`
+	Until    timing.Rat    `json:"-"` // when the sound ends
+	Off      timing.Rat    `json:"-"` // when the key goes up: with the pedal, that is earlier
+	Keyed    timing.Flicks `json:"-"` // from Start until then
 	Text     string        `json:"-"` // sung syllable
 	Style    string        `json:"-"` // short, pluck, tremolo or smooth, for choosing a recording
 	Again    bool          `json:"-"` // goes on with the tremolo of the note before

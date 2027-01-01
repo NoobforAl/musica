@@ -1141,6 +1141,30 @@ composition Song {
 '''
 
 [[case]]
+code = "E410"
+line = 4
+message = "Here one line presses the pedal of pf, and another line lets it go at the same moment, in measure 1."
+help = "There is one pedal for all lines. Keep only one of the two words."
+source = '''
+use Piano as pf
+composition Song {
+    measure 1 {
+        pf. pedal E4 whole
+        also pf. pedal up C3 whole
+    }
+}
+'''
+right = '''
+use Piano as pf
+composition Song {
+    measure 1 {
+        pf. pedal E4 whole
+        also pf. C3 whole
+    }
+}
+'''
+
+[[case]]
 code = "E603"
 line = 3
 message = "Only a guitar can pluck a chord shape."

@@ -2,6 +2,7 @@ package syntax
 
 import (
 	"fmt"
+	"path"
 	"slices"
 	"strconv"
 	"strings"
@@ -42,6 +43,7 @@ type parser struct {
 	close map[int]int     // index of { to index of its }
 	short map[string]bool // short names from use that look like a length, such as q
 	own   map[string]bool // the patterns of this file, also those below
+	names *names          // nil until someone asks
 }
 
 const maxDepth = 100
@@ -1160,6 +1162,57 @@ func (p *parser) isCall(t Token) bool {
 	return p.own[t.Text]
 }
 
+// names is what the file says about the word pedal as a name.
+type names struct {
+	pedal bool            // it is a name here
+	files map[string]bool // short names of other files
+}
+
+// isPedal reports whether a word is the pedal of a piano. Before Musica had this word, a piece
+// could use it as a name. In a file that does, it stays this name everywhere.
+func (p *parser) isPedal(t Token, prefix []Name) bool {
+	if t.Kind != Word || t.Text != "pedal" {
+		return false
+	}
+	if p.names == nil {
+		p.names = p.namesOf()
+	}
+	// te.pedal is a name of the file te.
+	return !p.names.pedal && (len(prefix) == 0 || !p.names.files[prefix[len(prefix)-1].Text])
+}
+
+func (p *parser) namesOf() *names {
+	out := &names{files: map[string]bool{}}
+	for i, t := range p.toks {
+		if t.Kind != Word || i+2 >= len(p.toks) {
+			continue
+		}
+		next := p.toks[i+1]
+		switch {
+		case kindWords[t.Text] && next.Is("pedal"):
+			after := p.toks[i+2]
+			out.pedal = out.pedal || after.Is("=") || after.Is("for")
+		case t.Text == "pattern" && p.toks[i+2].Is("("): // its inputs
+			for k := i + 3; k < len(p.toks) && !p.toks[k].Is(")") && p.toks[k].Kind != NewLine; k++ {
+				out.pedal = out.pedal || p.toks[k].Is("pedal") && !p.toks[k-1].Is("=")
+			}
+		case t.Text == "use" && next.Kind == String:
+			name := strings.TrimSuffix(path.Base(next.Text), path.Ext(next.Text))
+			if p.toks[i+2].Is("as") && i+3 < len(p.toks) {
+				name = p.toks[i+3].Text
+			}
+			out.files[name] = true
+		case t.Text == "use": // use tap, pedal from "patterns/basic"
+			found := false
+			for k := i + 1; k < len(p.toks) && p.toks[k].Kind != NewLine; k++ {
+				found = found || p.toks[k].Is("pedal")
+				out.pedal = out.pedal || found && p.toks[k].Is("from")
+			}
+		}
+	}
+	return out
+}
+
 func badOctave(word string) bool {
 	_, octave, ok := theory.ParsePitch(word)
 	return ok && len(octave) > 1
@@ -1217,7 +1270,7 @@ func (p *parser) item() (it Item, ok bool) {
 		it.Kind = RestItem
 	case t.Text == "chord":
 		it.Kind = ChordItem
-		for w := p.tok(); w.Kind == Prefix && p.isName() || w.Kind == Word && !IsLength(w.Text) && !markWords[w.Text] && !loudWords[w.Text] && !lineWords[w.Text] && !timesForm.MatchString(w.Text); w = p.tok() {
+		for w := p.tok(); w.Kind == Prefix && p.isName() || w.Kind == Word && !IsLength(w.Text) && !markWords[w.Text] && !loudWords[w.Text] && !lineWords[w.Text] && !timesForm.MatchString(w.Text) && !p.isPedal(w, nil); w = p.tok() {
 			if r, _ := utf8.DecodeRuneInString(w.Text); unicode.IsUpper(r) && !p.isPitch(w) {
 				break
 			}
@@ -1272,6 +1325,14 @@ func (p *parser) item() (it Item, ok bool) {
 		return it, true
 	case loudWords[t.Text] || t.Text == "cresc" || t.Text == "dim":
 		it.Kind = DynamicItem
+		return it, true
+	case p.isPedal(t, it.Prefix):
+		it.Kind = DynamicItem
+		if up := p.tok(); up.Is("up") {
+			p.i++
+			it.Name = Name{"pedal up", t.Span.To(up.Span)}
+			it.Span = it.Span.To(up.Span)
+		}
 		return it, true
 	case t.Text == "each":
 		it.Kind = EachItem

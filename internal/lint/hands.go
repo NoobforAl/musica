@@ -172,8 +172,10 @@ func (c *checker) problem(x playability.Problem, m, before moment) {
 		case c.inst.Kind == instrument.Bowed:
 			message = fmt.Sprintf("%s are too far apart for one hand on %s.", ns, c.a())
 		}
-		if x.Held {
-			c.report("P208", m.event(), Hint, fmt.Sprintf("%s sound together only with the pedal: no two hands reach them all.", ns), "Nothing, if the pedal is meant. Otherwise make the earlier notes shorter.", "")
+		if x.Held && c.rings(m.at) {
+			return // as it is written
+		} else if x.Held {
+			c.report("P208", m.event(), Hint, fmt.Sprintf("%s sound together only with the pedal: no two hands reach them all.", ns), "Write pedal before the earlier notes, or make them shorter.", "")
 			return
 		} else if keyboard {
 			help = "Leave one out, or write strum to play them one after the other."

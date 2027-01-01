@@ -149,6 +149,7 @@ help: Remove 1 beat.
 | E407 | The violin plays nothing in measure 1, so there is nothing to copy. | Check the measure number. |
 | E408 | The piano is still playing Long from measure 1. | Long lasts 2 measures. Start this in measure 3. |
 | E409 | The violin already has notes in measure 1. | Write each measure of a player only once. |
+| E410 | Here one line presses the pedal of pf, and another line lets it go at the same moment, in measure 1. | There is one pedal for all lines. Keep only one of the two words. |
 
 ## Words
 
@@ -212,8 +213,8 @@ Musica also gives notes, which never stop the music:
 | P205 | There is no time to move the hand |
 | P206 | The notes follow each other too quickly |
 | P207 | There is no place to breathe |
-| P208 | The pedal is needed (a note, not a warning) |
-| P209 | A way of playing that the instrument does not have, such as `pizzicato` on a piano. Musica ignores the word and plays the note as usual |
+| P208 | The pedal is needed, and it is not written (a note, not a warning) |
+| P209 | A way of playing that the instrument does not have, such as `pizzicato` on a piano or `pedal` on a violin. Musica ignores the word and plays the note as usual |
 
 P204 to P207 depend on the player. Musica thinks of an advanced one, unless you choose another: `musica lint --profile beginner`.
 

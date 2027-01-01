@@ -23,6 +23,16 @@ How Musica turns written music into sound. Without the word `feel`, it plays lik
 | `staccato`, `muted` | Half |
 | `tenuto`, `legato` | All of it |
 
+## Pedal
+
+- `pedal` goes down just before the next note, and `pedal up` goes up at its place. `pedal` while it is down goes up and down again at once.
+- While it is down, a note goes on after its key is let go, until the pedal goes up or the same key is struck again.
+- A key that is still held when the pedal goes up, or up and down again, keeps its note for its full length.
+- A key that is let go exactly when the pedal changes belongs to the old harmony: its note ends there.
+- Without `pedal up`, it stays down until the end of the piece. At a repeat it stays as it is.
+- It works on `Piano`, `UprightPiano`, `ElectricPiano`, `Celesta` and `Vibraphone`, and on instruments made like them. Others ignore the word, and `musica lint` warns (P209).
+- Not yet: the other strings that hum along, and the noise of the pedal itself.
+
 ## Other words
 
 | Word | Effect |

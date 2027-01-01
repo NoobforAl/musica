@@ -224,7 +224,7 @@ const (
 	RepeatItem                  // repeat 4 { D4 eighth }
 	PluckItem                   // pluck D 4 3 2 1
 	SameItem                    // same as measure 1
-	DynamicItem                 // ff, cresc
+	DynamicItem                 // ff, cresc, pedal, pedal up
 	EachItem                    // each eighth
 )
 

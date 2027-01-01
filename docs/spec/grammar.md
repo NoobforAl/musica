@@ -244,7 +244,8 @@ item         = { PREFIX } ( sound [ length ] { mark } [ TIMES ]
                           | group [ TIMES ] | repeatnotes
                           | "pluck" CHORDNAME { integer } [ TIMES ]
                           | "same" [ "as" "measure" integer ]
-                          | dynamic | "cresc" | "dim" )
+                          | dynamic | "cresc" | "dim"
+                          | "pedal" [ "up" ] )        (* not if the file has a name pedal of its own *)
              | "each" ( length | ref ) { mark } ;     (* ref: a rhythm *)
 sound        = pitch [ string ] | string | "rest" | "chord" pitch { pitch } | call | ref { change } ;   (* ref: notes *)
 group        = "{" { NL | item } "}" [ length ] ;

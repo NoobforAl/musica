@@ -86,6 +86,19 @@ const cases = {
 			['bass', plain],
 		],
 	],
+	'the pedal': [
+		'pf. p pedal C3 half  pedal up  D3 half',
+		[
+			['pf', player],
+			['p', loud],
+			['pedal', loud],
+			['C3', note],
+			['half', length],
+			['pedal up', loud],
+			['D3', note],
+			['half', length],
+		],
+	],
 	'a line of notes': [
 		'vi.D5 quarter.  F#5 q staccato // end',
 		[
