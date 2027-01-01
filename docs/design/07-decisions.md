@@ -132,6 +132,15 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2026-12-26 | The language is called Musica; before, it was Muse. The file ending `.muse`, `muse.toml` and `muse.lock` stay | A friendly word in many languages, and no clash with Muse Group. Old pieces work without a change |
 | 2026-12-31 | A model may compare two versions of a sound: `musica compare`. It gives no total and no winner, and it never judges the music. Each of its scales is shown only if it tells clean sound from spoiled sound in 80% of pairs | The owner's wish. No model is proven for the sound of instruments, so it gives a hint and ears decide |
 | 2026-12-31 | Large models are not in the package. `musica models get` brings them, with a fixed version and a SHA-256 sum. The model runs in a program of its own, never in `play`, `check` or `render` | 416 MB is more than all the rest, and rendering must stay repeatable |
+| 2027-01-01 | Each line of a player has its own loudness. A word in the top line is for all lines; a word in an `also` line is for that line. The latest start wins, and at the same moment the line's own word | Two hands on one piano must be able to play `f` and `p`. In the Étude by Chopin, 29 of 2,082 notes got another strength, which the owner accepted |
+| 2027-01-01 | Lines are matched by their order: the first `also` with the first `also`. They have no names. A note, I105, tells where this may be unclear | Enough for most piano music, and no new word. The musician test will ask about names |
+| 2027-01-01 | `at measure 5 to 6` with one value counts only in these measures, for tempo, meter and key as for volume. A slow change lasts over all of them, and then stays | Before, `to 6` was ignored without a word |
+| 2027-01-01 | `reversed` keeps ties and slurs between the same two notes, moves loudness with its notes, and turns `cresc` into `dim` | The same music backwards, and not only its pitches |
+| 2027-01-01 | `mirrored` keeps the distance in letters: E4 around C4 is Ab3, not G#3 | It sounds the same, and the page is right |
+| 2027-01-01 | A tie may lead into another line of the same player | When three voices become two, the bass has another place. The pitch says enough |
+| 2027-01-01 | A pattern may be called M or V1 if the file has it. From another file, write `M()` | `main` accepted such names already |
+| 2027-01-01 | After a pickup, the last measure may lack what the pickup has, if all who play there end together | Every printed score does this |
+| 2027-01-01 | A `cresc` without an end sounds as before, but gets a note, I104 | It may be wanted, and is more often forgotten |
 
 ## Decisions the project owner must make
 

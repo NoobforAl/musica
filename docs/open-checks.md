@@ -25,6 +25,9 @@ Needs musicians or other people:
 - [ ] `musica-listen` and `musica-judge` on macOS, on ARM, and on a Windows PC without the Visual C++ Redistributable. There is no ONNX Runtime for Intel Macs, so `tools/package` fails there.
 - [ ] Tablature opened in MuseScore. So far only Verovio has drawn it.
 - [ ] A musician reads the sheet music test pages.
+- [ ] Someone listens to the three hard examples, 19 to 21. In the nocturne, is the left hand soft enough, and does the slowing at the end sound natural?
+- [ ] The musician test asks where `G4 A B C` ends. The rule says C4, and many may expect C5.
+- [ ] The musician test asks about three voices on one piano. Musica matches `also` lines by their order. Do musicians want to give them names?
 - [ ] A pianist reads and hears the Chopin étude in `examples/revolutionary`. Its notes are compared with the original by a test, but nobody has judged how it plays.
 - [ ] Players of a string quartet, and a choir, can read a page from `musica score`, printed and handwritten.
 - [ ] A new user installs a package and hears a piece. The packages work in an empty Windows folder and on a clean Ubuntu 24.04.
@@ -90,12 +93,34 @@ Task 1 comes first, and may change the order of the others.
 - An interactive tutorial.
 - Colours from the server for names, and listening to one pattern alone.
 
+## Left for later in the language
+
+None of these has a word yet. Each word needs a yes from the owner first.
+
+- Signs on notes: sfz, fp, marcato, staccatissimo, grace notes, mordent, turn, glissando, harmonics, and the pedal of the piano. Musica now says that it does not have them yet.
+- `cresc` for everyone, and over a range: `at measure 1 to 4 cresc`.
+- A word for 64th notes. `each 0.0625` works in 4/4.
+- Moving a theme inside the key. `up majorSecond` makes D F# of C E, not D F.
+- Keys such as D dorian.
+- `a tempo`, and a `hold` that can be heard. A slow change of tempo that begins inside a measure.
+- A meter for each player, and meters with groups, such as 2+3/8.
+- A short last measure inside a repeat that begins with a pickup.
+- A choice of the staff for a line. Now the height of its notes decides.
+
 ## Left for later in sheet music
+
+- MusicXML does not keep these exactly: two `cresc` in a row, or `cresc` and then `dim` without a loudness word between them; a change that goes on while a line has other neighbours or another staff; a loudness word on a rest, if another word replaces it before the next note.
+- Two equal notes in a dotted length, such as `{ C5 A4 } half.`, are printed as half notes with a 4. Dotted quarters would be right.
 
 - Grace notes, ornaments other than the trill, fermatas, D.C., D.S. and coda. The language has no words for them yet.
 - Repeats inside repeats are written out when they are imported.
+- Import of MIDI knows plain lengths and triplets. Groups of 5, 7 or 11, and a triplet inside a triplet, are rounded to the nearest of these. Import of MusicXML keeps them exactly.
 - Quarter tones, guitar tablature and figured bass.
 - The handwritten font has only Western letters. A page with others, such as Persian or Russian, uses an ordinary font for them.
+
+## Left for later in the deep check
+
+- It does not join a tie that leads into another line of the same player.
 
 ## Left for later in playability
 

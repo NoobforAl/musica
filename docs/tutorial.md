@@ -62,6 +62,8 @@ composition Lengths {
 
 A note is always exactly what you write. `key D major` does not change `F4` into F sharp: write `F#4`.
 
+You may leave out the octave: a note without a number uses the octave of the note before it. Take care at C, where each octave begins. `G4 A B C` ends **low**, on C4, and not on the C above B. Write `G4 A B C5` to go up.
+
 ## 3. When something is wrong
 
 Everyone makes mistakes. Suppose the first measure is too long:

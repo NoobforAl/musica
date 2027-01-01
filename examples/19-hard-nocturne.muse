@@ -1,0 +1,70 @@
+// New music in the manner of a nocturne: the melody is loud and the left hand soft.
+// Also here: a pickup, 11 notes in half a measure, and a slowing over three measures.
+use Piano as pf
+
+// Six notes of the left hand, up and down again. The pedal is not written.
+pattern Wave(low, fifth, third) {
+    low  fifth  third  fifth + octave  third  fifth  each eighth
+}
+
+composition "Hard Nocturne" {
+    tempo quarter. = 54
+    meter 12/8
+    key C# minor
+    pickup eighth
+
+    at measure 10 to 12 tempo quarter. = 54 to 30    // one long slowing, not three
+
+    measure 0 {
+        pf. f G#4
+    }
+    measure 1 {
+        pf. G#5 half. legato  F#5 quarter legato E5 eighth legato  D#5 quarter legato E5 eighth
+        also pf. p Wave(C#2, G#2, E3) x2                     // this p is for the left hand only
+    }
+    measure 2 {
+        pf. F#5 half. legato  D#5 quarter.  rest quarter  G#4 eighth
+        also pf. Wave(F#2, C#3, A3)  Wave(G#2, D#3, F#3)     // still p, and the melody still f
+    }
+    measure 3 {
+        pf. E5 half. legato  { C#5 D#5 E5 F#5 G#5 A5 G#5 F#5 E5 D#5 C#5 } half.
+        also pf. Wave(C#2, G#2, E3)  Wave(A1, E2, C#3)
+    }
+    measure 4 {
+        pf. A4 half. legato  B#4 quarter. legato  D#5 quarter legato G#5 eighth
+        also pf. Wave(F#2, C#3, A3)  Wave(G#2, D#3, F#3)
+    }
+    measure 5 {
+        pf. A5 quarter. legato  G#5 quarter legato E5 eighth legato  G#5 half.
+        also pf. Wave(A1, E2, C#3)  Wave(E2, B2, G#3)
+    }
+    measure 6 {
+        pf. mf cresc F#5 quarter. legato  E5 quarter legato C#5 eighth legato  E5 half.   // both hands grow
+        also pf. Wave(F#2, C#3, A3)  Wave(C#2, G#2, E3)
+    }
+    measure 7 {
+        pf. ff F#5 quarter legato A5 eighth legato  D6 quarter. legato  C#6 quarter. legato  A5 quarter legato F#5 eighth
+        also pf. mf Wave(D2, A2, F#3) x2
+    }
+    measure 8 {
+        pf. dim G#5 quarter. legato  F#5 quarter legato D#5 eighth legato  B#4 half.
+        also pf. dim Wave(G#2, D#3, F#3) x2
+    }
+    measure 9 {
+        pf. mf G#5 half. legato  F#5 quarter. legato  E5 quarter.
+        also pf. p Wave(C#2, G#2, E3) x2
+    }
+    measure 10 {
+        pf. A5 half. legato  G#5 quarter. legato  D#5 quarter.
+        also pf. Wave(F#2, C#3, A3)  Wave(G#2, D#3, F#3)
+    }
+    measure 11 {
+        pf. dim E5 half. legato  C#5 quarter.  A4 quarter.
+        also pf. pp Wave(C#2, G#2, E3)  Wave(F#2, C#3, A3)
+    }
+    // One eighth is missing here. It is the one of the pickup.
+    measure 12 {
+        pf. pp chord E4 G#4 C#5 whole tie  chord E4 G#4 C#5 quarter.
+        also pf. chord C#2 G#2 whole tie  chord C#2 G#2 quarter.
+    }
+}

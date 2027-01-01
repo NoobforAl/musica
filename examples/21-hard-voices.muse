@@ -1,0 +1,37 @@
+// Up to three voices on one piano. The theme comes back lower, upside down and backwards.
+use Piano as pf
+
+notes theme = C5 quarter  D5 eighth  Eb5 eighth  G4 half
+
+composition "Hard Voices" {
+    tempo 72
+    meter 4/4
+    key C minor
+
+    measure 1 {
+        pf. mf theme
+    }
+    measure 2 {
+        pf. G5 quarter  F5 eighth  Eb5 eighth  D5 half
+        also pf. theme down perfectFourth
+    }
+    measure 3 {
+        pf. theme mirrored C5                                // C Bb A F: up becomes down
+        also pf. Eb4 quarter  D4 quarter  F4 half
+        also pf. C3 quarter  G2 quarter  A2 half tie         // the third line here
+    }
+    measure 4 {
+        pf. theme reversed                                   // G Eb D C: the last note first
+        also pf. A2 quarter  Bb2 quarter  C3 half            // the tie ends here, in the second line
+    }
+    measure 5 {
+        pf. Eb5 half  D5 half tie
+        also pf. p G4 half  B4 half                          // the middle voice steps back
+        also pf. f theme down octave down octave             // the theme is in the bass now
+    }
+    measure 6 {
+        pf. D5 quarter  C5 quarter tie  C5 half
+        also pf. Ab4 quarter  F4 quarter  E4 half
+        also pf. F2 half  C3 half
+    }
+}

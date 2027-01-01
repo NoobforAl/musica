@@ -1,0 +1,45 @@
+// Violin and cello in 7/8, 3/4 and 5/16. Every length is exact, also in tuplets inside tuplets.
+use Violin as vi
+use Cello as vc
+
+composition "Hard Meters" {
+    tempo 100
+    meter 7/8
+    key D minor
+
+    at measure 3 to 7 meter 3/4     // 7/8 again in measure 8
+    at measure 5 to 6 meter 5/16    // inside it: 3/4 again in measure 7
+
+    measure 1 {
+        vi. mf D5 eighth accent  E5 eighth  F5 eighth accent  G5 eighth  A5 eighth accent  G5 eighth  F5 eighth
+        vc. mf D3 quarter  A3 quarter  F3 quarter.
+    }
+    measure 2 {
+        vi. { A5 G5 F5 } quarter  { E5 F5 G5 } quarter  E5 quarter.
+        vc. C3 quarter  G3 quarter  C3 D3 E3 each eighth
+    }
+    measure 3 {
+        vi. { D5 E5 F5 G5 A5 } half.               // 5 against 3
+        vc. D3 quarter  F3 quarter  A3 quarter
+    }
+    measure 4 {
+        vi. { Bb5 { A5 G5 F5 } E5 } half  D5 quarter    // the second of three is a triplet
+        vc. { G2 D3 G3 Bb3 } half  A3 quarter           // 4 against 3
+    }
+    measure 5 {
+        vi. f E5 F5 E5 C#5 E5 each sixteenth
+        vc. f A2 eighth  A3 eighth.
+    }
+    measure 6 {
+        vi. F5 G5 F5 D5 F5 each sixteenth
+        vc. D3 eighth  A3 eighth.
+    }
+    measure 7 {
+        vi. dim G5 quarter tie  { G5 F5 E5 D5 C#5 } half    // the first of the five is held over
+        vc. dim Bb2 half  A2 quarter
+    }
+    measure 8 {
+        vi. p D5 half  rest quarter.
+        vc. p D3 half  D2 quarter. pizzicato
+    }
+}

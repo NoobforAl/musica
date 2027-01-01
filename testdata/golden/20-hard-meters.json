@@ -1,0 +1,1191 @@
+{
+ "pieces": [
+  {
+   "name": "Hard Meters",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "7/8",
+      "meter": "7/8"
+     },
+     {
+      "number": 2,
+      "start": "7/8",
+      "length": "7/8",
+      "meter": "7/8"
+     },
+     {
+      "number": 3,
+      "start": "7/4",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 4,
+      "start": "5/2",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 5,
+      "start": "13/4",
+      "length": "5/16",
+      "meter": "5/16"
+     },
+     {
+      "number": 6,
+      "start": "57/16",
+      "length": "5/16",
+      "meter": "5/16"
+     },
+     {
+      "number": 7,
+      "start": "31/8",
+      "length": "3/4",
+      "meter": "3/4"
+     },
+     {
+      "number": 8,
+      "start": "37/8",
+      "length": "7/8",
+      "meter": "7/8"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "100",
+      "to": "100",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "D minor"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 8
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "vi",
+     "instrument": "Violin"
+    },
+    {
+     "id": "vc",
+     "instrument": "Cello"
+    }
+   ],
+   "cells": [
+    {
+     "player": "vi",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mf"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "accent"
+         ],
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 14
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 14
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "vc",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mf"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "3/8",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 15
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "vi",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "tuplet",
+         "ratio": "2/3",
+         "child": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "note",
+            "pitches": [
+             "A5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 18
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "G5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 18
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "F5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 18
+            }
+           }
+          ]
+         }
+        },
+        {
+         "kind": "tuplet",
+         "ratio": "2/3",
+         "child": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "note",
+            "pitches": [
+             "E5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 18
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "F5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 18
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "G5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 18
+            }
+           }
+          ]
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "3/8",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 18
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7/8"
+    },
+    {
+     "player": "vc",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 19
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 19
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 19
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 19
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 19
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7/8"
+    },
+    {
+     "player": "vi",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "tuplet",
+         "ratio": "3/5",
+         "child": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "note",
+            "pitches": [
+             "D5"
+            ],
+            "length": "1/4",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 22
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "E5"
+            ],
+            "length": "1/4",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 22
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "F5"
+            ],
+            "length": "1/4",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 22
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "G5"
+            ],
+            "length": "1/4",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 22
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "A5"
+            ],
+            "length": "1/4",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 22
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7/4"
+    },
+    {
+     "player": "vc",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 23
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 23
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 23
+         }
+        }
+       ]
+      }
+     ],
+     "start": "7/4"
+    },
+    {
+     "player": "vi",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "tuplet",
+         "ratio": "2/3",
+         "child": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "note",
+            "pitches": [
+             "Bb5"
+            ],
+            "length": "1/4",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 26
+            }
+           },
+           {
+            "kind": "tuplet",
+            "ratio": "2/3",
+            "child": {
+             "kind": "sequence",
+             "items": [
+              {
+               "kind": "note",
+               "pitches": [
+                "A5"
+               ],
+               "length": "1/8",
+               "origin": {
+                "file": "examples/20-hard-meters.muse",
+                "line": 26
+               }
+              },
+              {
+               "kind": "note",
+               "pitches": [
+                "G5"
+               ],
+               "length": "1/8",
+               "origin": {
+                "file": "examples/20-hard-meters.muse",
+                "line": 26
+               }
+              },
+              {
+               "kind": "note",
+               "pitches": [
+                "F5"
+               ],
+               "length": "1/8",
+               "origin": {
+                "file": "examples/20-hard-meters.muse",
+                "line": 26
+               }
+              }
+             ]
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "E5"
+            ],
+            "length": "1/4",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 26
+            }
+           }
+          ]
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 26
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5/2"
+    },
+    {
+     "player": "vc",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "sequence",
+         "items": [
+          {
+           "kind": "note",
+           "pitches": [
+            "G2"
+           ],
+           "length": "1/8",
+           "origin": {
+            "file": "examples/20-hard-meters.muse",
+            "line": 27
+           }
+          },
+          {
+           "kind": "note",
+           "pitches": [
+            "D3"
+           ],
+           "length": "1/8",
+           "origin": {
+            "file": "examples/20-hard-meters.muse",
+            "line": 27
+           }
+          },
+          {
+           "kind": "note",
+           "pitches": [
+            "G3"
+           ],
+           "length": "1/8",
+           "origin": {
+            "file": "examples/20-hard-meters.muse",
+            "line": 27
+           }
+          },
+          {
+           "kind": "note",
+           "pitches": [
+            "Bb3"
+           ],
+           "length": "1/8",
+           "origin": {
+            "file": "examples/20-hard-meters.muse",
+            "line": 27
+           }
+          }
+         ]
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 27
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5/2"
+    },
+    {
+     "player": "vi",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "f"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 30
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 30
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 30
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 30
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 30
+         }
+        }
+       ]
+      }
+     ],
+     "start": "13/4"
+    },
+    {
+     "player": "vc",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "f"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 31
+         }
+        }
+       ]
+      }
+     ],
+     "start": "13/4"
+    },
+    {
+     "player": "vi",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/16",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 34
+         }
+        }
+       ]
+      }
+     ],
+     "start": "57/16"
+    },
+    {
+     "player": "vc",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A3"
+         ],
+         "length": "3/16",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 35
+         }
+        }
+       ]
+      }
+     ],
+     "start": "57/16"
+    },
+    {
+     "player": "vi",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "dim"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/4",
+         "tie": true,
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 38
+         }
+        },
+        {
+         "kind": "tuplet",
+         "ratio": "4/5",
+         "child": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "note",
+            "pitches": [
+             "G5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 38
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "F5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 38
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "E5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 38
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "D5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 38
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "C#5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/20-hard-meters.muse",
+             "line": 38
+            }
+           }
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "start": "31/8"
+    },
+    {
+     "player": "vc",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "dim"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb2"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 39
+         }
+        }
+       ]
+      }
+     ],
+     "start": "31/8"
+    },
+    {
+     "player": "vi",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 42
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "3/8"
+        }
+       ]
+      }
+     ],
+     "start": "37/8"
+    },
+    {
+     "player": "vc",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D3"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 43
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D2"
+         ],
+         "length": "3/8",
+         "marks": [
+          "pizzicato"
+         ],
+         "origin": {
+          "file": "examples/20-hard-meters.muse",
+          "line": 43
+         }
+        }
+       ]
+      }
+     ],
+     "start": "37/8"
+    }
+   ],
+   "loudness": [
+    {
+     "word": "mf",
+     "player": "vi",
+     "from": "0",
+     "to": "11/2",
+     "narrow": 4
+    },
+    {
+     "word": "mf",
+     "player": "vc",
+     "from": "0",
+     "to": "11/2",
+     "narrow": 4
+    },
+    {
+     "word": "f",
+     "player": "vi",
+     "from": "13/4",
+     "to": "11/2",
+     "narrow": 4
+    },
+    {
+     "word": "f",
+     "player": "vc",
+     "from": "13/4",
+     "to": "11/2",
+     "narrow": 4
+    },
+    {
+     "word": "dim",
+     "player": "vi",
+     "from": "31/8",
+     "to": "37/8",
+     "narrow": 4
+    },
+    {
+     "word": "dim",
+     "player": "vc",
+     "from": "31/8",
+     "to": "37/8",
+     "narrow": 4
+    },
+    {
+     "word": "p",
+     "player": "vi",
+     "from": "37/8",
+     "to": "11/2",
+     "narrow": 4
+    },
+    {
+     "word": "p",
+     "player": "vc",
+     "from": "37/8",
+     "to": "11/2",
+     "narrow": 4
+    }
+   ]
+  }
+ ]
+}

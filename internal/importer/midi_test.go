@@ -74,6 +74,18 @@ func throughMIDI(t testing.TB, p *ir.Piece, grid string) (*ir.Piece, string) {
 	return compile(t, p.Name, r.Text).Pieces[0], r.Text
 }
 
+// plainOrTriplets reports whether every note begins at a plain place or at one of a triplet.
+func plainOrTriplets(p *ir.Piece) bool {
+	ok := true
+	for _, x := range p.Players {
+		p.Events(x.ID, rat{}, p.End(), func(e ir.Event) bool {
+			ok = ok && 96%e.At.Den() == 0
+			return ok
+		})
+	}
+	return ok
+}
+
 func TestExamplesThroughMIDI(t *testing.T) {
 	files, _ := filepath.Glob("../../examples/*.muse")
 	for _, f := range files {
@@ -84,6 +96,9 @@ func TestExamplesThroughMIDI(t *testing.T) {
 		for _, p := range compile(t, filepath.ToSlash(f), string(text)).Pieces {
 			if order, _ := p.Timeline.Play(); len(order) != len(p.Timeline.Measures) || strings.Contains(string(text), "tremolo") || strings.Contains(string(text), "layer") {
 				continue // MIDI holds every repeat, every stroke and every layer
+			}
+			if !plainOrTriplets(p) {
+				continue // MIDI has only times, and the importer knows no other groups
 			}
 			q, out := throughMIDI(t, p, "thirtysecond")
 			if d := cmp.Diff(keysOf(p), keysOf(q)); d != "" {

@@ -1,0 +1,806 @@
+{
+ "pieces": [
+  {
+   "name": "Hard Voices",
+   "timeline": {
+    "measures": [
+     {
+      "number": 1,
+      "start": "0",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 2,
+      "start": "1",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 3,
+      "start": "2",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 4,
+      "start": "3",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 5,
+      "start": "4",
+      "length": "1",
+      "meter": "4/4"
+     },
+     {
+      "number": 6,
+      "start": "5",
+      "length": "1",
+      "meter": "4/4"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "72",
+      "to": "72",
+      "length": "0"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "C minor"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 6
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "pf",
+     "instrument": "Piano"
+    }
+   ],
+   "cells": [
+    {
+     "player": "pf",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mf"
+        },
+        {
+         "kind": "instance",
+         "pattern": "theme",
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "note",
+            "pitches": [
+             "C5"
+            ],
+            "length": "1/4",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "D5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "Eb5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "G4"
+            ],
+            "length": "1/2",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 12
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "pf",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Eb5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 15
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 15
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "theme",
+         "changes": [
+          "down perfectFourth"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "note",
+            "pitches": [
+             "G4"
+            ],
+            "length": "1/4",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "A4"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "Bb4"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "D4"
+            ],
+            "length": "1/2",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 16
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1"
+    },
+    {
+     "player": "pf",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "theme",
+         "changes": [
+          "mirrored C5"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "note",
+            "pitches": [
+             "C5"
+            ],
+            "length": "1/4",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "Bb4"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "A4"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "F5"
+            ],
+            "length": "1/2",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 19
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "Eb4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 20
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 20
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C3"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 21
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/2",
+         "tie": true,
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 21
+         }
+        }
+       ]
+      }
+     ],
+     "start": "2"
+    },
+    {
+     "player": "pf",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "theme",
+         "changes": [
+          "reversed"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "note",
+            "pitches": [
+             "G4"
+            ],
+            "length": "1/2",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "Eb5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "D5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "C5"
+            ],
+            "length": "1/4",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 24
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "Bb2"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 25
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C3"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 25
+         }
+        }
+       ]
+      }
+     ],
+     "start": "3"
+    },
+    {
+     "player": "pf",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "Eb5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 28
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/2",
+         "tie": true,
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 28
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 29
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 29
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "f"
+        },
+        {
+         "kind": "instance",
+         "pattern": "theme",
+         "changes": [
+          "down octave",
+          "down octave"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "note",
+            "pitches": [
+             "C3"
+            ],
+            "length": "1/4",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "D3"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "Eb3"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "G2"
+            ],
+            "length": "1/2",
+            "origin": {
+             "file": "examples/21-hard-voices.muse",
+             "line": 4
+            }
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 30
+         }
+        }
+       ]
+      }
+     ],
+     "start": "4"
+    },
+    {
+     "player": "pf",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "D5"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/4",
+         "tie": true,
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 33
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C5"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 33
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "Ab4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F4"
+         ],
+         "length": "1/4",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 34
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F2"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C3"
+         ],
+         "length": "1/2",
+         "origin": {
+          "file": "examples/21-hard-voices.muse",
+          "line": 35
+         }
+        }
+       ]
+      }
+     ],
+     "start": "5"
+    }
+   ],
+   "loudness": [
+    {
+     "word": "mf",
+     "player": "pf",
+     "from": "0",
+     "to": "6",
+     "narrow": 4
+    },
+    {
+     "word": "p",
+     "player": "pf",
+     "line": 1,
+     "from": "4",
+     "to": "6",
+     "narrow": 5
+    },
+    {
+     "word": "f",
+     "player": "pf",
+     "line": 2,
+     "from": "4",
+     "to": "6",
+     "narrow": 5
+    }
+   ]
+  }
+ ]
+}

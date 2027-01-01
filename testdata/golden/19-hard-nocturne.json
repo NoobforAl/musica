@@ -1,0 +1,3183 @@
+{
+ "pieces": [
+  {
+   "name": "Hard Nocturne",
+   "timeline": {
+    "measures": [
+     {
+      "number": 0,
+      "start": "0",
+      "length": "1/8",
+      "meter": "12/8"
+     },
+     {
+      "number": 1,
+      "start": "1/8",
+      "length": "3/2",
+      "meter": "12/8"
+     },
+     {
+      "number": 2,
+      "start": "13/8",
+      "length": "3/2",
+      "meter": "12/8"
+     },
+     {
+      "number": 3,
+      "start": "25/8",
+      "length": "3/2",
+      "meter": "12/8"
+     },
+     {
+      "number": 4,
+      "start": "37/8",
+      "length": "3/2",
+      "meter": "12/8"
+     },
+     {
+      "number": 5,
+      "start": "49/8",
+      "length": "3/2",
+      "meter": "12/8"
+     },
+     {
+      "number": 6,
+      "start": "61/8",
+      "length": "3/2",
+      "meter": "12/8"
+     },
+     {
+      "number": 7,
+      "start": "73/8",
+      "length": "3/2",
+      "meter": "12/8"
+     },
+     {
+      "number": 8,
+      "start": "85/8",
+      "length": "3/2",
+      "meter": "12/8"
+     },
+     {
+      "number": 9,
+      "start": "97/8",
+      "length": "3/2",
+      "meter": "12/8"
+     },
+     {
+      "number": 10,
+      "start": "109/8",
+      "length": "3/2",
+      "meter": "12/8"
+     },
+     {
+      "number": 11,
+      "start": "121/8",
+      "length": "3/2",
+      "meter": "12/8"
+     },
+     {
+      "number": 12,
+      "start": "133/8",
+      "length": "11/8",
+      "meter": "12/8"
+     }
+    ],
+    "tempos": [
+     {
+      "at": "0",
+      "from": "81",
+      "to": "81",
+      "length": "0",
+      "unit": "3/8"
+     },
+     {
+      "at": "109/8",
+      "from": "81",
+      "to": "45",
+      "length": "35/8",
+      "unit": "3/8"
+     }
+    ],
+    "keys": [
+     {
+      "at": "0",
+      "key": "C# minor"
+     }
+    ],
+    "flow": [
+     {
+      "from": 0,
+      "to": 13
+     }
+    ]
+   },
+   "players": [
+    {
+     "id": "pf",
+     "instrument": "Piano"
+    }
+   ],
+   "cells": [
+    {
+     "player": "pf",
+     "measure": 0,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "f"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 19
+         }
+        }
+       ]
+      }
+     ],
+     "start": "0"
+    },
+    {
+     "player": "pf",
+     "measure": 1,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "3/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 22
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 22
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 22
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D#5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 22
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 22
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=C#2",
+          "fifth=G#2",
+          "third=E3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 23
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=C#2",
+          "fifth=G#2",
+          "third=E3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 23
+         }
+        }
+       ]
+      }
+     ],
+     "start": "1/8"
+    },
+    {
+     "player": "pf",
+     "measure": 2,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "F#5"
+         ],
+         "length": "3/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 26
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D#5"
+         ],
+         "length": "3/8",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 26
+         }
+        },
+        {
+         "kind": "rest",
+         "length": "1/4"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#4"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 26
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=F#2",
+          "fifth=C#3",
+          "third=A3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#4"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 27
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=G#2",
+          "fifth=D#3",
+          "third=F#3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#4"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 27
+         }
+        }
+       ]
+      }
+     ],
+     "start": "13/8"
+    },
+    {
+     "player": "pf",
+     "measure": 3,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "3/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 30
+         }
+        },
+        {
+         "kind": "tuplet",
+         "ratio": "6/11",
+         "child": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "note",
+            "pitches": [
+             "C#5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/19-hard-nocturne.muse",
+             "line": 30
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "D#5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/19-hard-nocturne.muse",
+             "line": 30
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "E5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/19-hard-nocturne.muse",
+             "line": 30
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "F#5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/19-hard-nocturne.muse",
+             "line": 30
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "G#5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/19-hard-nocturne.muse",
+             "line": 30
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "A5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/19-hard-nocturne.muse",
+             "line": 30
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "G#5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/19-hard-nocturne.muse",
+             "line": 30
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "F#5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/19-hard-nocturne.muse",
+             "line": 30
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "E5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/19-hard-nocturne.muse",
+             "line": 30
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "D#5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/19-hard-nocturne.muse",
+             "line": 30
+            }
+           },
+           {
+            "kind": "note",
+            "pitches": [
+             "C#5"
+            ],
+            "length": "1/8",
+            "origin": {
+             "file": "examples/19-hard-nocturne.muse",
+             "line": 30
+            }
+           }
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=C#2",
+          "fifth=G#2",
+          "third=E3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 31
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=A1",
+          "fifth=E2",
+          "third=C#3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A1"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 31
+         }
+        }
+       ]
+      }
+     ],
+     "start": "25/8"
+    },
+    {
+     "player": "pf",
+     "measure": 4,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "3/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B#4"
+         ],
+         "length": "3/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D#5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 34
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 34
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=F#2",
+          "fifth=C#3",
+          "third=A3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#4"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 35
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=G#2",
+          "fifth=D#3",
+          "third=F#3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#4"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 35
+         }
+        }
+       ]
+      }
+     ],
+     "start": "37/8"
+    },
+    {
+     "player": "pf",
+     "measure": 5,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "3/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 38
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 38
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 38
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "3/4",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 38
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=A1",
+          "fifth=E2",
+          "third=C#3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "A1"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 39
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=E2",
+          "fifth=B2",
+          "third=G#3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "E2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "B2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "B3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "B2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 39
+         }
+        }
+       ]
+      }
+     ],
+     "start": "49/8"
+    },
+    {
+     "player": "pf",
+     "measure": 6,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mf"
+        },
+        {
+         "kind": "dynamic",
+         "word": "cresc"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#5"
+         ],
+         "length": "3/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 42
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 42
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 42
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "3/4",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 42
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=F#2",
+          "fifth=C#3",
+          "third=A3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#4"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 43
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=C#2",
+          "fifth=G#2",
+          "third=E3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 43
+         }
+        }
+       ]
+      }
+     ],
+     "start": "61/8"
+    },
+    {
+     "player": "pf",
+     "measure": 7,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "ff"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 46
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 46
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D6"
+         ],
+         "length": "3/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 46
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#6"
+         ],
+         "length": "3/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 46
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 46
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#5"
+         ],
+         "length": "1/8",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 46
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mf"
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=D2",
+          "fifth=A2",
+          "third=F#3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "D2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 47
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=D2",
+          "fifth=A2",
+          "third=F#3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "D2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 47
+         }
+        }
+       ]
+      }
+     ],
+     "start": "73/8"
+    },
+    {
+     "player": "pf",
+     "measure": 8,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "dim"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "3/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 50
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#5"
+         ],
+         "length": "1/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 50
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D#5"
+         ],
+         "length": "1/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 50
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "B#4"
+         ],
+         "length": "3/4",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 50
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "dim"
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=G#2",
+          "fifth=D#3",
+          "third=F#3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#4"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 51
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=G#2",
+          "fifth=D#3",
+          "third=F#3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#4"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 51
+         }
+        }
+       ]
+      }
+     ],
+     "start": "85/8"
+    },
+    {
+     "player": "pf",
+     "measure": 9,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "mf"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "3/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 54
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "F#5"
+         ],
+         "length": "3/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 54
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "3/8",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 54
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "p"
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=C#2",
+          "fifth=G#2",
+          "third=E3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 55
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=C#2",
+          "fifth=G#2",
+          "third=E3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 55
+         }
+        }
+       ]
+      }
+     ],
+     "start": "97/8"
+    },
+    {
+     "player": "pf",
+     "measure": 10,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "A5"
+         ],
+         "length": "3/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 58
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "G#5"
+         ],
+         "length": "3/8",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 58
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "D#5"
+         ],
+         "length": "3/8",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 58
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=F#2",
+          "fifth=C#3",
+          "third=A3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#4"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 59
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=G#2",
+          "fifth=D#3",
+          "third=F#3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#4"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "F#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "D#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 59
+         }
+        }
+       ]
+      }
+     ],
+     "start": "109/8"
+    },
+    {
+     "player": "pf",
+     "measure": 11,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "dim"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E5"
+         ],
+         "length": "3/4",
+         "marks": [
+          "legato"
+         ],
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 62
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#5"
+         ],
+         "length": "3/8",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 62
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "A4"
+         ],
+         "length": "3/8",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 62
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "pp"
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=C#2",
+          "fifth=G#2",
+          "third=E3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "C#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "E3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "G#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 63
+         }
+        },
+        {
+         "kind": "instance",
+         "pattern": "Wave",
+         "args": [
+          "low=F#2",
+          "fifth=C#3",
+          "third=A3"
+         ],
+         "body": {
+          "kind": "sequence",
+          "items": [
+           {
+            "kind": "sequence",
+            "items": [
+             {
+              "kind": "note",
+              "pitches": [
+               "F#2"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#4"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "A3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             },
+             {
+              "kind": "note",
+              "pitches": [
+               "C#3"
+              ],
+              "length": "1/8",
+              "origin": {
+               "file": "examples/19-hard-nocturne.muse",
+               "line": 7
+              }
+             }
+            ]
+           }
+          ]
+         },
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 63
+         }
+        }
+       ]
+      }
+     ],
+     "start": "121/8"
+    },
+    {
+     "player": "pf",
+     "measure": 12,
+     "covers": 1,
+     "voices": [
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "dynamic",
+         "word": "pp"
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4",
+          "G#4",
+          "C#5"
+         ],
+         "length": "1",
+         "tie": true,
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 67
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "E4",
+          "G#4",
+          "C#5"
+         ],
+         "length": "3/8",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 67
+         }
+        }
+       ]
+      },
+      {
+       "kind": "sequence",
+       "items": [
+        {
+         "kind": "note",
+         "pitches": [
+          "C#2",
+          "G#2"
+         ],
+         "length": "1",
+         "tie": true,
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 68
+         }
+        },
+        {
+         "kind": "note",
+         "pitches": [
+          "C#2",
+          "G#2"
+         ],
+         "length": "3/8",
+         "origin": {
+          "file": "examples/19-hard-nocturne.muse",
+          "line": 68
+         }
+        }
+       ]
+      }
+     ],
+     "start": "133/8"
+    }
+   ],
+   "loudness": [
+    {
+     "word": "f",
+     "player": "pf",
+     "from": "0",
+     "to": "18",
+     "narrow": 4
+    },
+    {
+     "word": "p",
+     "player": "pf",
+     "line": 1,
+     "from": "1/8",
+     "to": "18",
+     "narrow": 5
+    },
+    {
+     "word": "mf",
+     "player": "pf",
+     "from": "61/8",
+     "to": "18",
+     "narrow": 4
+    },
+    {
+     "word": "cresc",
+     "player": "pf",
+     "from": "61/8",
+     "to": "73/8",
+     "narrow": 4
+    },
+    {
+     "word": "ff",
+     "player": "pf",
+     "from": "73/8",
+     "to": "18",
+     "narrow": 4
+    },
+    {
+     "word": "mf",
+     "player": "pf",
+     "line": 1,
+     "from": "73/8",
+     "to": "18",
+     "narrow": 5
+    },
+    {
+     "word": "dim",
+     "player": "pf",
+     "from": "85/8",
+     "to": "97/8",
+     "narrow": 4
+    },
+    {
+     "word": "dim",
+     "player": "pf",
+     "line": 1,
+     "from": "85/8",
+     "to": "97/8",
+     "narrow": 5
+    },
+    {
+     "word": "mf",
+     "player": "pf",
+     "from": "97/8",
+     "to": "18",
+     "narrow": 4
+    },
+    {
+     "word": "p",
+     "player": "pf",
+     "line": 1,
+     "from": "97/8",
+     "to": "18",
+     "narrow": 5
+    },
+    {
+     "word": "dim",
+     "player": "pf",
+     "from": "121/8",
+     "to": "133/8",
+     "narrow": 4
+    },
+    {
+     "word": "pp",
+     "player": "pf",
+     "line": 1,
+     "from": "121/8",
+     "to": "18",
+     "narrow": 5
+    },
+    {
+     "word": "pp",
+     "player": "pf",
+     "from": "133/8",
+     "to": "18",
+     "narrow": 4
+    }
+   ]
+  }
+ ]
+}
