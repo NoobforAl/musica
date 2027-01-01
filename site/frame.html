@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Page.Title}}{{if ne .Page.Kind "home"}} | Musica{{end}}</title>
+<meta name="description" content="{{.Page.About}}">
+<meta property="og:title" content="{{.Page.Title}}">
+<meta property="og:description" content="{{.Page.About}}">
+<meta property="og:image" content="{{.Address}}pictures/evening-song.png">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="{{.Base}}pictures/musica.svg" type="image/svg+xml">
+<link rel="preload" href="{{.Base}}fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{.Base}}style.css">
+<script src="{{.Base}}theme.js"></script>
+<script src="{{.Base}}script.js" defer></script>
+</head>
+<body class="{{.Page.Kind}}" data-base="{{.Base}}">
+<a class="skip" href="#text">Go to the text</a>
+<header class="top">
+<a class="brand" href="{{.Base}}index.html"><img src="{{.Base}}pictures/musica.svg" alt="" width="30" height="30">Musica</a>
+<nav aria-label="Main">
+{{- $page := .Page}}{{$base := .Base}}
+{{range .Parts}}<a href="{{$base}}{{.URL}}"{{if eq .Name $page.Nav}} aria-current="{{if eq .URL $page.URL}}page{{else}}true{{end}}"{{end}}>{{.Name}}</a>
+{{end}}</nav>
+<div class="tools">
+<button type="button" id="find" hidden>Search</button>
+<button type="button" id="theme" hidden>Dark</button>
+</div>
+</header>
+<main id="text" tabindex="-1">
+{{if .Page.Aside}}<aside>{{.Page.Aside}}</aside>
+{{end}}<div class="body">
+{{.Page.Body}}</div>
+</main>
+<footer>
+<p>Musica is free and open source, under the <a href="{{.Project}}/blob/main/LICENSE">Apache License 2.0</a>. The music you write is yours.</p>
+<p><a href="{{.Project}}">Project on GitHub</a> <a href="{{.Project}}/releases">All versions</a> <a href="{{.Project}}/issues/new/choose">Tell us what is wrong or missing</a></p>
+</footer>
+<dialog id="search" aria-label="Search">
+<form method="dialog"><label for="query">Search words, mistakes and pages</label>
+<div class="ask"><input id="query" type="search" autocomplete="off" spellcheck="false"><button>Close</button></div></form>
+<ul id="results"></ul>
+<p id="none" hidden>Nothing found. Try a shorter word, such as <code>tempo</code>.</p>
+</dialog>
+</body>
+</html>

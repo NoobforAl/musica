@@ -11,12 +11,32 @@ var help string
 // Word explains a word of the language, with an example.
 type Word struct{ Meaning, Example string }
 
+// Entry explains one or more words. Block is where they have this meaning, such as play, or "".
+type Entry struct {
+	Names []string
+	Block string
+	Word
+}
+
 // words are the entries of spec/help.md. A word with another meaning in some blocks has an
 // entry such as "volume in make" too.
 var words = readWords()
 
 func readWords() map[string]Word {
 	out := map[string]Word{}
+	for _, e := range Entries() {
+		for _, name := range e.Names {
+			if e.Block != "" {
+				name += " in " + e.Block
+			}
+			out[name] = e.Word
+		}
+	}
+	return out
+}
+
+// Entries are all explained words, in the order of spec/help.md.
+func Entries() (out []Entry) {
 	for i, entry := range strings.Split(strings.ReplaceAll(help, "\r\n", "\n"), "\n## ") {
 		if i == 0 {
 			continue // about the page
@@ -24,14 +44,8 @@ func readWords() map[string]Word {
 		names, rest, _ := strings.Cut(entry, "\n\n")
 		meaning, rest, _ := strings.Cut(rest, "\n\n```musica\n")
 		example, _, _ := strings.Cut(rest, "\n```")
-		w := Word{meaning, example}
-		names, block, limited := strings.Cut(names, " in ")
-		for name := range strings.FieldsSeq(names) {
-			if limited {
-				name += " in " + block
-			}
-			out[name] = w
-		}
+		names, block, _ := strings.Cut(names, " in ")
+		out = append(out, Entry{strings.Fields(names), block, Word{meaning, example}})
 	}
 	return out
 }

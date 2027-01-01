@@ -1,0 +1,14 @@
+<section class="live" aria-label="The piece, to hear and to read">
+<div class="bar" hidden>
+<button type="button" class="play">Play</button>
+<input type="range" class="where" min="0" max="{{.Seconds}}" step="0.01" value="0" aria-label="Place in the music">
+<span class="time">0:00 of {{.Length}}</span>
+</div>
+<noscript><audio controls preload="none" src="{{.Base}}music/{{.ID}}/sound.mp3"></audio></noscript>
+<div class="panels">
+{{.Code}}<div class="paper" tabindex="0" role="img" aria-label="The same music as sheet music">{{.Paper}}</div>
+</div>
+<p class="credits">{{range $i, $c := .Credits}}{{if $i}} {{end}}{{range $k, $p := $c.Players}}{{if $k}}, {{end}}{{$p}}{{end}}: <a href="{{$c.Page}}">{{$c.Name}}</a> by {{$c.Author}}, {{$c.Licence}}{{if $c.Changes}}, changed for Musica{{end}}.{{end}}</p>
+<audio preload="none" src="{{.Base}}music/{{.ID}}/sound.mp3"></audio>
+<script type="application/json">{{.Notes}}</script>
+</section>

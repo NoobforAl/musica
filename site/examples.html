@@ -1,0 +1,12 @@
+<h1>Examples</h1>
+<p>Pieces to hear, to read and to copy. All of them come with the <a href="{{.Project}}/tree/main/examples">project on GitHub</a>.</p>
+<h2>To hear here</h2>
+<dl class="guides">
+{{range .Rows}}{{if .Hear}}<dt><a href="examples/{{.ID}}.html">{{.Title}}</a></dt><dd>{{.About}}</dd>
+{{end}}{{end}}</dl>
+<h2>To read, and to play with Musica</h2>
+<dl class="guides">
+{{range .Rows}}{{if not .Hear}}<dt><a href="examples/{{.ID}}.html">{{.Title}}</a></dt><dd>{{.About}}</dd>
+{{end}}{{end}}</dl>
+<h2>A whole étude</h2>
+<p>The <a href="{{.Project}}/tree/main/examples/revolutionary">"Revolutionary" Étude by Chopin</a> is a project of several files: 84 measures and more than 2,000 notes.</p>

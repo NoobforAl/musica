@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" font-family="'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif" font-size="17">
+<title>From one text to sound, sheet music and other files</title>
+<style>
+.ink { fill: #24332f } .line { stroke: #24332f; fill: none; stroke-width: 2 } .staff { stroke: #24332f; stroke-width: 1; opacity: .55 }
+@media (prefers-color-scheme: dark) { .ink { fill: #d3ded9 } .line, .staff { stroke: #d3ded9 } }
+</style>
+<g class="staff">
+<path d="M10 85H250M10 105H250M10 125H250M10 145H250M10 165H250"/>
+<path d="M330 125H435"/>
+<path d="M435 125C480 125 480 45 520 45H560M435 125H560M435 125C480 125 480 205 520 205H560"/>
+</g>
+<g class="ink">
+<text x="10" y="40" font-weight="700">You write</text>
+<text x="330" y="40" font-weight="700">Musica checks</text>
+<text x="330" y="175">beats, hands,</text><text x="330" y="197">strings, breath</text>
+<text x="575" y="51" font-weight="700">Sound</text>
+<text x="575" y="131" font-weight="700">Sheet music</text>
+<text x="575" y="211" font-weight="700">MIDI, MusicXML</text>
+<g font-family="'Atkinson Hyperlegible Mono', Consolas, monospace" font-size="19" text-anchor="middle">
+<text x="45" y="215">C4</text><text x="105" y="215">E4</text><text x="165" y="215">G4</text><text x="225" y="215">C5</text>
+</g>
+<ellipse cx="45" cy="185" rx="11" ry="8" transform="rotate(-20 45 185)"/>
+<ellipse cx="105" cy="165" rx="11" ry="8" transform="rotate(-20 105 165)"/>
+<ellipse cx="165" cy="145" rx="11" ry="8" transform="rotate(-20 165 145)"/>
+<ellipse cx="225" cy="115" rx="11" ry="8" transform="rotate(-20 225 115)"/>
+<circle cx="425" cy="125" r="5"/>
+</g>
+<path class="line" d="M25 185H65M55 182V120M115 162V98M175 142V78M215 118V180"/>
+<path class="line" d="M262 125H318M308 117L318 125L308 133"/>
+</svg>

@@ -46,7 +46,7 @@ How Musica turns written music into sound. Without the word `feel`, it plays lik
 | `tie` | One long note |
 | `pizzicato` | Uses plucked recordings if there are any; otherwise no effect |
 | A word that the instrument does not have, such as `pizzicato` on a piano or `strum` on a violin | Ignored in the sound and in the score. `musica lint` warns (P209). On a violin, `pizzicato strum` works |
-| `bowed`, `hold` | No effect on the sound yet; planned for phases 5 and 10 |
+| `bowed`, `hold` | No effect on the sound yet |
 
 ## Feel
 

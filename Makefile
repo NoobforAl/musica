@@ -16,13 +16,15 @@ CMAKE_FLAGS += -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build build-go build-cpp build-vscode test test-go test-cpp test-vscode test-vscode-app lint lint-go lint-cpp lint-vscode fix fix-go fix-cpp fix-vscode cpp-commands
+.PHONY: help build build-go build-cpp build-vscode site site-show site-music test test-go test-cpp test-vscode test-vscode-app lint lint-go lint-cpp lint-vscode fix fix-go fix-cpp fix-vscode cpp-commands
 
 help:
 	$(info make build   Build the musica command, the audio engine and the VS Code extension)
 	$(info make test    Run all tests)
 	$(info make lint    Check all code, changing nothing)
 	$(info make fix     Fix and format all code, then report what is left)
+	$(info )
+	$(info make site    Make the website from the documents, in dist/site. site-show also opens it)
 	$(info )
 	$(info Add -go or -cpp for one language, such as: make test-go)
 	$(info Add -vscode to build, test, lint or fix only the VS Code extension)
@@ -77,6 +79,18 @@ lint-cpp: cpp-commands
 fix-cpp: cpp-commands
 	go run ./tools/tidy -fix -build $(ENGINE_BUILD) $(TIDIED)
 	clang-format -i $(CPP_FILES)
+
+# Website
+
+site:
+	go run ./tools/site
+
+site-show: site
+	$(if $(filter Windows_NT,$(OS)),cmd /c start "" "dist\site\index.html",xdg-open dist/site/index.html)
+
+# The sounds and the sheet music of its examples. Needs the audio engine and the recorded sounds.
+site-music: build-cpp
+	go run ./tools/site -music
 
 # VS Code extension
 

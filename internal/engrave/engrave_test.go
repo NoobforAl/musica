@@ -95,6 +95,20 @@ func TestDraw(t *testing.T) {
 	}
 }
 
+// A website gets one picture without the title.
+func TestWeb(t *testing.T) {
+	needVerovio(t)
+	for _, web := range []int{900, OneLine} {
+		s, err := Draw(context.Background(), piece(t, song), Options{Web: web})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(s.Pages) != 1 || strings.Contains(s.Pages[0], "Jerry") || strings.Count(s.Pages[0], `class="measure"`) != 3 {
+			t.Errorf("%d: %d pages", web, len(s.Pages))
+		}
+	}
+}
+
 func TestStops(t *testing.T) {
 	needVerovio(t)
 	ctx, stop := context.WithCancel(context.Background())

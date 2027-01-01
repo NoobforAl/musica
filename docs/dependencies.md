@@ -11,9 +11,20 @@ Each package has a small test that uses it for its real job, so an update that b
 | [gomidi/midi](https://gitlab.com/gomidi/midi) | 2.3.24 | MIT | Writing MIDI files, with sung text and copyright | 3 |
 | [BurntSushi/toml](https://github.com/BurntSushi/toml) | 1.6.0 | MIT | Reading `muse.toml`; reports the line of a mistake | 4 |
 | [go-muse/musicxml](https://github.com/go-muse/musicxml) | 0.2.2 | MIT | Tests only: checks exported files against the MusicXML rules | 7 |
+| [goldmark](https://github.com/yuin/goldmark) | 1.8.8 | MIT | The website only: turns the documents into pages. It is not in the `musica` program | After 10 |
 | [google/go-cmp](https://github.com/google/go-cmp) | 0.7.0 | BSD-3-Clause | Tests only: shows what differs | 2 |
 
 Everything else in Go uses the standard library: the parser, the checker, JSON, reading and writing MusicXML, reading MIDI and the command line.
+
+### Fonts of the website
+
+They are in `site/fonts` with their licences, so that no page loads anything from another place. All are under the SIL Open Font License 1.1.
+
+| Font | Used for |
+|---|---|
+| [Besley](https://github.com/indestructible-type/Besley) | Titles |
+| [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next) and [Mono](https://github.com/googlefonts/atkinson-hyperlegible-next-mono) | Text and code |
+| Leipzig, from [Verovio](https://github.com/rism-digital/verovio) | The small notes in a tempo |
 
 ## C++ audio engine (`engine/cmake/dependencies.cmake`)
 

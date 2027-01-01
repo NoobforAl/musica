@@ -1,0 +1,20 @@
+<h1>Mistakes</h1>
+<p>Everyone makes mistakes. When Musica finds one, it says what is wrong, shows the place, and suggests what to try:</p>
+<pre class="plain" tabindex="0"><code>{{.Sample}}</code></pre>
+<p>Each message has a code, such as <a href="#E301">E301</a>. Look for your code here, or write <code>musica explain E301</code> in a terminal. Codes with E stop the music until you correct them. All others are warnings and notes, and the music still plays.</p>
+<div class="filter" hidden><label for="filter">Show only messages with</label><input id="filter" type="search" autocomplete="off" spellcheck="false"><span id="count" role="status"></span></div>
+<nav class="jump" aria-label="Kinds of messages"><ul>{{range .Groups}}<li><a href="#{{.ID}}">{{.Title}}</a></li>{{end}}</ul></nav>
+{{range .Groups}}<section class="group">
+<h2 id="{{.ID}}">{{.Title}}</h2>
+{{range .Mistakes}}<article class="entry" id="{{.Code}}">
+<h3><a href="#{{.Code}}"><code>{{.Code}}</code></a></h3>
+<div>
+{{range .Says}}<p><strong>{{index . 0}}</strong>{{if index . 1}} {{index . 1}}{{end}}</p>
+{{end}}{{if .About}}<p>{{.About}}</p>
+{{end}}{{if .Wrong}}<div class="compare"><div><h4>Wrong</h4>
+{{.Wrong}}</div>{{if .Right}}<div><h4>Right</h4>
+{{.Right}}</div>{{end}}</div>
+{{end}}</div>
+</article>
+{{end}}</section>
+{{end}}

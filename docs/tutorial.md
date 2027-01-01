@@ -2,7 +2,7 @@
 
 You can read a little music. You have never written a computer program, and you do not need to. In about an hour you will write a piece for two instruments.
 
-Every piece on this page works. Copy it, change it, and listen.
+Every piece here works. Copy it, change it, and listen.
 
 ## 1. Hear something
 

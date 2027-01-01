@@ -1,43 +1,41 @@
 # Keywords
 
-Every word with a special meaning in Musica. **Draft:** the phase 1 user test may change it. See [grammar](grammar.md) for how they fit together.
+Every word with a special meaning in Musica. See [grammar](grammar.md) for how they fit together.
 
 **To write a first piece you need only:** `composition`, `instrument`, `measure` and note names.
-
-"Phase" is the [roadmap](../README.md#phases) phase that adds the word.
 
 ## Blocks
 
 Each of these is followed by `{ }`.
 
-| Word | Meaning | Example | Phase |
-|---|---|---|---|
-| `composition` | A piece of music | `composition Nocturne { }` | 2 |
-| `part` | Everything one instrument or singer plays | `part vi { }` | 2 |
-| `measure` | One bar; the number is optional | `measure 1 { }` | 2 |
-| `repeat` | Play again | `repeat 4 { }` | 2 |
-| `ending` | A different ending for each repeat | `ending 1 { }` | 4 |
-| `section` | A named part of the piece | `section Chorus { }` | 4 |
-| `pattern` | Music to reuse | `pattern Arpeggio(root) { }` | 4 |
-| `main` | Plays compositions together | `main { }` | 4 |
-| `play` | Plays a composition or pattern | `play Melody { }` | 4 |
-| | Plays a sound file | `play "rain.wav" { }` | 10 |
-| `instrument` | Makes an instrument | `instrument SevenString like Guitar { }` | 5 |
-| `layer` | One of several sounds in an instrument | `layer Cello { }` | 5 |
-| `ensemble` | A group of players | `ensemble StringTrio { }` | 5 |
+| Word | Meaning | Example |
+|---|---|---|
+| `composition` | A piece of music | `composition Nocturne { }` |
+| `part` | Everything one instrument or singer plays | `part vi { }` |
+| `measure` | One bar; the number is optional | `measure 1 { }` |
+| `repeat` | Play again | `repeat 4 { }` |
+| `ending` | A different ending for each repeat | `ending 1 { }` |
+| `section` | A named part of the piece | `section Chorus { }` |
+| `pattern` | Music to reuse | `pattern Arpeggio(root) { }` |
+| `main` | Plays compositions together | `main { }` |
+| `play` | Plays a composition or pattern | `play Melody { }` |
+| | Plays a sound file | `play "rain.wav" { }` |
+| `instrument` | Makes an instrument | `instrument SevenString like Guitar { }` |
+| `layer` | One of several sounds in an instrument | `layer Cello { }` |
+| `ensemble` | A group of players | `ensemble StringTrio { }` |
 
 ## Short names
 
-| Write | Meaning | Phase |
-|---|---|---|
-| `use Violin as vi` | Then `vi.D5` is a violin note | 2 |
-| `use Soprano as so` | The same for a singer | 2 |
-| `use Violin as vi { label "Violin I" }` | Printed name; also `volume`, `pan`, `room`, `bass`, `middle`, `treble`, `even` and `effects` | 4 |
-| `players StringTrio` | In a composition: use the names from an ensemble | 5 |
-| `use "patterns/basic" as te` | Another file; then `te.Arpeggio(C4)` | 4 |
-| `use "patterns"` | Every file of a folder; then `basic.Arpeggio(C4)` | |
-| `use Arpeggio, tap from "patterns/basic"` | Only these names; then simply `Arpeggio(C4)` | |
-| `use "maria/oud"` | A package made by someone else | 9 |
+| Write | Meaning |
+|---|---|
+| `use Violin as vi` | Then `vi.D5` is a violin note |
+| `use Soprano as so` | The same for a singer |
+| `use Violin as vi { label "Violin I" }` | Printed name; also `volume`, `pan`, `room`, `bass`, `middle`, `treble`, `even` and `effects` |
+| `players StringTrio` | In a composition: use the names from an ensemble |
+| `use "patterns/basic" as te` | Another file; then `te.Arpeggio(C4)` |
+| `use "patterns"` | Every file of a folder; then `basic.Arpeggio(C4)` |
+| `use Arpeggio, tap from "patterns/basic"` | Only these names; then simply `Arpeggio(C4)` |
+| `use "maria/oud"` | A package made by someone else |
 
 ## Values with a name
 
@@ -55,22 +53,22 @@ They stand at the top of a file. First the kind, then the name, then `=`. They n
 
 ## About the piece
 
-| Word | Meaning | Example | Phase |
-|---|---|---|---|
-| `instrument` | Who plays, if there is only one | `instrument Piano` | 2 |
-| `tempo` | Quarter notes per minute, or another length | `tempo 90`, `tempo half = 90` | 2 |
-| `to` | Gradual change over the next measure, or over the measures of `at measure` | `tempo 90 to 120` | 2 |
-| `meter` | Beats in a measure | `meter 3/4` | 2 |
-| `key` | `major` or `minor`, for the printed page. It never changes a note | `key D minor` | 2 |
-| `pickup` | A short first measure | `pickup quarter` | 2 |
-| `volume`, `pan` | Change while the music plays; see [mixing](playing.md#mixing) | `at measure 5 to 8 vi. volume 40% to 90%` | 10 |
-| `room` | `none`, `small`, `hall` or `church` | `room church` | 10 |
-| `fade` | `in` or `out`, for the whole piece | `fade out 5 seconds` | 10 |
-| `feel` | `natural`: played like a person. `swing`: eighth notes long and short, as in jazz | `feel natural` | 10 |
-| `by` | Composer | `by "W. A. Mozart"` | 2 |
-| `language` | Language of the words | `language Latin` | 2 |
-| `at measure` | A setting or loudness from outside the measure. With `to`, only in these measures | `at measure 9 tempo 120`, `at measure 5 to 6 key G major` | 2 |
-| `order` | Order of the sections | `order Verse, Chorus, Verse` | 4 |
+| Word | Meaning | Example |
+|---|---|---|
+| `instrument` | Who plays, if there is only one | `instrument Piano` |
+| `tempo` | Quarter notes per minute, or another length | `tempo 90`, `tempo half = 90` |
+| `to` | Gradual change over the next measure, or over the measures of `at measure` | `tempo 90 to 120` |
+| `meter` | Beats in a measure | `meter 3/4` |
+| `key` | `major` or `minor`, for the printed page. It never changes a note | `key D minor` |
+| `pickup` | A short first measure | `pickup quarter` |
+| `volume`, `pan` | Change while the music plays; see [mixing](playing.md#mixing) | `at measure 5 to 8 vi. volume 40% to 90%` |
+| `room` | `none`, `small`, `hall` or `church` | `room church` |
+| `fade` | `in` or `out`, for the whole piece | `fade out 5 seconds` |
+| `feel` | `natural`: played like a person. `swing`: eighth notes long and short, as in jazz | `feel natural` |
+| `by` | Composer | `by "W. A. Mozart"` |
+| `language` | Language of the words | `language Latin` |
+| `at measure` | A setting or loudness from outside the measure. With `to`, only in these measures | `at measure 9 tempo 120`, `at measure 5 to 6 key G major` |
+| `order` | Order of the sections | `order Verse, Chorus, Verse` |
 
 ## Lines in a measure
 
@@ -245,7 +243,7 @@ Units: `Hz` and `kHz`, `ms` and `seconds`, `cents`, and `%`.
 | `as` | A name, if a player has two of a kind | `lowpass 300 Hz as sweep` |
 | `delay` | Echoes, up to 4 seconds apart. `feedback` below 100% | `delay eighth 35% feedback 40%` |
 
-## Accepting a warning (phase 4)
+## Accepting a warning
 
 `allow P201 "two guitarists"` accepts a warning in the next measure. The reason is required.
 

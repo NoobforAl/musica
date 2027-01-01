@@ -29,7 +29,13 @@ const limit = 2 * time.Minute
 type Options struct {
 	musicxml.Options
 	Hand bool // as if someone wrote it on paper with a pen
+	// For a website: one picture this wide, in tenths of a millimetre, without the title and as
+	// high as the music. 0 is a page to print, and OneLine as wide as the music needs.
+	Web int
 }
+
+// OneLine draws everything on one line, for a short example on a website.
+const OneLine = -1
 
 // Score is a drawn piece.
 type Score struct {
@@ -104,6 +110,18 @@ func (s *Sheet) Draw(ctx context.Context) (*Score, error) {
 	}
 	if s.o.Hands { // tablature belongs close to its notes
 		args = append(args, "--justification-brace-group", "0", "--spacing-brace-group", "6")
+	}
+	if s.o.Web != 0 {
+		args = append(args, "--header", "none", "--adjust-page-height", "--page-height", "60000",
+			"--page-margin-left", "20", "--page-margin-right", "20", "--page-margin-top", "20", "--page-margin-bottom", "20")
+		if s.o.Web == OneLine {
+			args = append(args, "--breaks", "none", "--adjust-page-width")
+		} else {
+			args = append(args, "--page-width", strconv.Itoa(s.o.Web))
+		}
+		args = append(args, "--outfile", filepath.Join(folder, "page.svg"), in)
+		s.Pages, err = run(ctx, program, args, folder)
+		return &s.Score, err
 	}
 	if s.Hand {
 		fonts := filepath.Join(data, "hand")

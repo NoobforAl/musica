@@ -1,0 +1,52 @@
+# The pieces that people can hear on the website, and the words that get a printed example.
+# After a change here or in one of the pieces, run: make site-music
+
+[[piece]]
+id = "evening-song"
+title = "Evening Song"
+from = "README.md" # its first piece
+width = 900
+
+[[piece]]
+id = "02-nocturne"
+from = "examples/02-nocturne.muse"
+width = 1100
+
+[[piece]]
+id = "08-singing"
+from = "examples/08-singing.muse"
+width = 1100
+
+[[piece]]
+id = "10-guitar-fingers"
+from = "examples/10-guitar-fingers.muse"
+width = 1300
+
+[[piece]]
+id = "11-bach-invention"
+from = "examples/11-bach-invention.muse"
+width = 1300
+
+[[piece]]
+id = "13-string-quartet"
+from = "examples/13-string-quartet.muse"
+width = 1300
+
+[[piece]]
+id = "14-blues-band"
+from = "examples/14-blues-band.muse"
+width = 1400
+
+[[piece]]
+id = "19-hard-nocturne"
+from = "examples/19-hard-nocturne.muse"
+width = 1400
+
+# As they are named in docs/spec/help.md. "chord in top" is another entry than "chord".
+[words]
+printed = [
+    "measure", "repeat", "ending", "meter", "key", "pickup", "tempo", "then", "also", "sings", "each", "rest", "chord",
+    "same", "pluck", "ppp", "mp", "f", "cresc", "dim", "pedal", "tie", "tremolo", "trill", "staccato", "accent", "tenuto",
+    "legato", "pizzicato", "hold", "strum", "whole", "half", "quarter", "eighth", "sixteenth", "thirtysecond",
+    "up", "reversed", "mirrored", "stretched", "pattern",
+]

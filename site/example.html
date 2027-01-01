@@ -1,0 +1,4 @@
+<h1>{{.Title}}</h1>
+<p>{{.About}}</p>
+{{if .Live}}{{.Live}}{{else}}{{.Code}}{{end}}
+<p><a href="{{.Project}}/blob/main/{{.File}}">This file on GitHub</a> <a href="{{.Base}}examples.html">All examples</a></p>
