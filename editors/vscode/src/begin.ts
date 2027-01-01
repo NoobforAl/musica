@@ -57,7 +57,7 @@ export async function importMusic(server: Server, player: Player): Promise<vscod
 		const made = await vscode.window.withProgress(
 			{
 				location: vscode.ProgressLocation.Notification,
-				title: `Musica: reading ${path.posix.basename(file.path)}`,
+				title: plain(`Musica: reading ${path.posix.basename(file.path)}`),
 				cancellable: true,
 			},
 			(_, cancel) => server.importMusic(wish, cancel)
