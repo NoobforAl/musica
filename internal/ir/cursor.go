@@ -221,13 +221,13 @@ func (p *Piece) LoudnessFor(player string, line int) []Loudness {
 	var out []Loudness
 	own := false
 	for _, l := range p.Loudness {
+		own = own || l.Line > 0 && l.Player == player
 		if (l.Player == "" || l.Player == player) && (l.Line == 0 || l.Line == line) {
-			own = own || l.Line > 0
 			out = append(out, l)
 		}
 	}
 	if own { // a word of this line also ends a change that is for all of them
-		return endChanges(out, func(Loudness) lineOf { return lineOf{} })
+		return endChanges(out, nil, func(Loudness) lineOf { return lineOf{} })
 	}
 	return out
 }
@@ -324,41 +324,60 @@ type lineOf struct {
 // EndChanges lets each cresc and dim end where the next loudness word that reaches all of it
 // begins. The list must be sorted. The same word again only continues the change before it, and
 // of two different changes that begin together the later one counts.
+//
+// If a player has lines with loudness of their own, the same word stays twice: in one of the
+// lines, something can stand between them. LoudnessFor joins them for each line.
 func EndChanges(list []Loudness) []Loudness {
-	return endChanges(list, func(l Loudness) lineOf { return lineOf{l.Player, l.Line} })
+	twice := map[string]bool{}
+	for _, l := range list {
+		if l.Line > 0 {
+			twice[l.Player] = true
+		}
+	}
+	return endChanges(list, twice, func(l Loudness) lineOf { return lineOf{l.Player, l.Line} })
 }
 
-func endChanges(list []Loudness, of func(Loudness) lineOf) []Loudness {
-	open := map[lineOf]int{} // the changes that have not ended yet, as indexes of out
+func endChanges(list []Loudness, twice map[string]bool, of func(Loudness) lineOf) []Loudness {
+	open := map[lineOf][]int{} // the changes that have not ended yet, as indexes of out
 	out := make([]Loudness, 0, len(list))
 	for _, x := range list {
 		who := of(x)
 		if !x.IsChange() {
-			for k, i := range open {
-				if (who.player == "" || who.player == k.player) && (who.line == 0 || who.line == k.line) && out[i].From.Less(x.From) {
-					if x.From.Less(out[i].To) {
-						out[i].To = x.From
-					}
-					delete(open, k)
+			for k, all := range open {
+				if (who.player == "" || who.player == k.player) && (who.line == 0 || who.line == k.line) {
+					open[k] = slices.DeleteFunc(all, func(i int) bool {
+						ends := out[i].From.Less(x.From)
+						if ends && x.From.Less(out[i].To) {
+							out[i].To = x.From
+						}
+						return ends
+					})
 				}
 			}
 			out = append(out, x)
 			continue
 		}
-		if i, ok := open[who]; ok && x.From.Less(out[i].To) {
-			if out[i].Word == x.Word {
+		if all := open[who]; len(all) > 0 && x.From.Less(out[all[len(all)-1]].To) {
+			i := all[len(all)-1]
+			switch {
+			case out[i].Word == x.Word && !twice[x.Player]:
 				if out[i].To.Less(x.To) {
 					out[i].To = x.To
 				}
 				continue
-			}
-			if out[i].From.Cmp(x.From) == 0 {
+			case out[i].Word == x.Word:
+				open[who] = append(all, len(out))
+				out = append(out, x)
+				continue
+			case out[i].From.Cmp(x.From) == 0:
 				out[i] = x
 				continue
 			}
-			out[i].To = x.From
+			for _, i := range all {
+				out[i].To = x.From
+			}
 		}
-		open[who] = len(out)
+		open[who] = append(open[who][:0], len(out))
 		out = append(out, x)
 	}
 	return out

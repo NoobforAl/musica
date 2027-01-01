@@ -24,6 +24,7 @@ type leaf struct {
 	tuplets    []*tuplet
 	note       *ir.Note // nil for a rest
 	line       string   // of the lines that sound together inside a pattern: "" is the first
+	own        int      // its line, as ir.Event counts them
 	voice      int
 	item       int
 	in, out    []bool // for each pitch: tied to the note before, and to the next one
@@ -61,7 +62,7 @@ func leaves(p *ir.Piece, player string) (out []*leaf) {
 			at := c.Start
 			var own []*leaf
 			for k, item := range voice.Items {
-				flatten(item, at, timing.R(1, 1), nil, "", func(l *leaf) {
+				flatten(item, at, timing.R(1, 1), nil, "", v, c.Free(v), func(l *leaf) {
 					l.voice, l.item = v, k
 					own = append(own, l)
 				})
@@ -108,35 +109,38 @@ func apart(list []*leaf) {
 	}
 }
 
-func flatten(n ir.Node, at, scale rat, groups []*tuplet, line string, add func(*leaf)) {
+func flatten(n ir.Node, at, scale rat, groups []*tuplet, line string, own, free int, add func(*leaf)) {
 	switch n := n.(type) {
 	case *ir.Note:
-		add(&leaf{at: at, length: n.Dur.Mul(scale), scale: scale, tuplets: groups, line: line, note: n, in: make([]bool, len(n.Pitches)), out: make([]bool, len(n.Pitches))})
+		add(&leaf{at: at, length: n.Dur.Mul(scale), scale: scale, tuplets: groups, line: line, own: own, note: n, in: make([]bool, len(n.Pitches)), out: make([]bool, len(n.Pitches))})
 	case *ir.Rest:
-		add(&leaf{at: at, length: n.Dur.Mul(scale), scale: scale, tuplets: groups, line: line})
+		add(&leaf{at: at, length: n.Dur.Mul(scale), scale: scale, tuplets: groups, line: line, own: own})
 	case *ir.Sequence:
 		for _, c := range n.Items {
-			flatten(c, at, scale, groups, line, add)
+			flatten(c, at, scale, groups, line, own, free, add)
 			at = at.Add(c.Length().Mul(scale))
 		}
 	case *ir.Parallel:
-		for i, c := range n.Voices {
-			own := line
+		i := 0
+		n.Branches(own, free, func(c ir.Node, own, free int) bool {
+			path := line
 			if i > 0 {
-				own += fmt.Sprint(".", i)
+				path += fmt.Sprint(".", i)
 			}
-			flatten(c, at, scale, groups, own, add)
-		}
+			i++
+			flatten(c, at, scale, groups, path, own, free, add)
+			return true
+		})
 	case *ir.Tuplet:
 		if one := near(n.Ratio); one.Cmp(timing.R(1, 1)) != 0 {
 			groups = append(slices.Clone(groups), &tuplet{one})
 		}
-		flatten(n.Child, at, scale.Mul(n.Ratio), groups, line, add)
+		flatten(n.Child, at, scale.Mul(n.Ratio), groups, line, own, free, add)
 	case *ir.Instance:
-		flatten(n.Body, at, scale, groups, line, add)
+		flatten(n.Body, at, scale, groups, line, own, free, add)
 	case *ir.Repeat:
 		for range n.Times {
-			flatten(n.Child, at, scale, groups, line, add)
+			flatten(n.Child, at, scale, groups, line, own, free, add)
 			at = at.Add(n.Child.Length().Mul(scale))
 		}
 	}

@@ -2,10 +2,12 @@ package musicxml
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
 
+	"musicalang/internal/instrument"
 	"musicalang/internal/ir"
 	xml "musicalang/internal/musicxml"
 	"musicalang/internal/theory"
@@ -19,59 +21,120 @@ type words struct {
 	staff int
 	what  []*xml.Node // direction-type elements
 	sound *xml.Node
+	voice int // 0 for all lines
+}
+
+// wedge is an open cresc or dim on the page.
+type wedge struct {
+	ir.Loudness
+	staff, voice, number int
 }
 
 // directions lists the words of a measure in order.
-func (t *player) directions(k int, m ir.Measure, voices [][]*sign, staff []int) (out []words) {
+func (t *player) directions(k int, m ir.Measure, voices [][]*sign, staff, numbers []int) (out []words) {
 	if t.first {
 		out = t.shared(k, m)
 	}
-	low := 1
-	add := func(at rat, above bool, staff int, what *xml.Node, sound *xml.Node) {
-		out = append(out, words{at, above, staff, []*xml.Node{what}, sound})
+	// voice is 0 for words that are for all lines. Those stand below the first staff.
+	add := func(at rat, staff, voice int, what, sound *xml.Node) {
+		out = append(out, words{at: at, staff: staff, voice: voice, what: []*xml.Node{what}, sound: sound})
+	}
+	stop := func(w wedge, at rat) {
+		add(at, w.staff, w.voice, numbered(xml.El("wedge", attr("type", "stop")), w.number), nil)
 	}
 
 	// A wedge ends before a new loudness word at the same place.
-	inside := func(at rat) bool { return !at.Less(m.Start) && at.Less(m.End()) }
-	if t.wedge {
-		for _, l := range t.wedges() {
-			if m.Start.Less(l.To) && !m.End().Less(l.To) {
-				add(l.To.Sub(m.Start), false, low, xml.El("wedge", attr("type", "stop")), nil)
-				t.wedge = false
-				break
-			}
+	jumps := k+1 == len(t.bars) || t.bars[k+1].measure != t.bars[k].measure+1
+	t.wedges = slices.DeleteFunc(t.wedges, func(w wedge) bool {
+		switch {
+		case m.Start.Less(w.To) && !m.End().Less(w.To):
+			stop(w, w.To.Sub(m.Start))
+		case jumps:
+			stop(w, m.Length) // the music jumps away
+		default:
+			return false
 		}
-		if t.wedge && (k+1 == len(t.bars) || t.bars[k+1].measure != t.bars[k].measure+1) {
-			add(m.Length, false, low, xml.El("wedge", attr("type", "stop")), nil) // the music jumps away
-			t.wedge = false
-		}
-	}
+		return true
+	})
 
 	type place struct {
 		*sign
-		staff int
+		staff, voice int
 	}
 	var notes []place
+	lines := map[int]place{0: {staff: 1}} // where each line stands
 	for v, list := range voices {
 		for _, s := range list {
+			if s.own > 0 {
+				lines[s.own] = place{staff: staff[v], voice: numbers[v]}
+			}
 			if s.note != nil && (s.first || s.at.IsZero()) {
-				notes = append(notes, place{s, staff[v]})
+				notes = append(notes, place{s, staff[v], numbers[v]})
 			}
 		}
 	}
-	sort.SliceStable(notes, func(i, j int) bool { return notes[i].at.Less(notes[j].at) })
+	order := slices.Sorted(maps.Keys(lines))
+	sort.SliceStable(notes, func(i, j int) bool {
+		if c := notes[i].at.Cmp(notes[j].at); c != 0 {
+			return c < 0
+		}
+		return notes[i].own == 0 && notes[j].own > 0 // what is for all comes first
+	})
+	// everyone reports whether a word can stand for all lines, without ending a wedge of one.
+	everyone := func(at rat) bool {
+		for _, line := range order {
+			l := t.loudness(line)
+			if l.level(at) != t.loudness(0).level(at) || slices.ContainsFunc(l.changes, func(c ir.Loudness) bool {
+				return c.From.Less(at) && (at.Less(c.To) || at.Cmp(c.To) == 0 && line > 0 && !t.covered(c))
+			}) {
+				return false
+			}
+		}
+		return true
+	}
+	done := map[int]rat{} // where each voice got its last word; 0 is for all
 	for _, n := range notes {
 		at := m.Start.Add(n.at)
-		loud := t.level(at)
+		line := t.loudness(n.own)
+		loud := line.level(at)
 		if n.note.With != "" && n.first {
 			loud = n.note.With
 		}
-		if loud == "" && t.loud != "" {
+		now, own := t.louder[n.voice]
+		if !own {
+			now = t.loud
+		}
+		if loud == "" && now != "" {
 			loud = "mf"
 		}
-		if n.first && (loud != t.loud || t.arrive[at]) {
-			add(n.at, false, low, xml.El("dynamics", xml.El(loud)), xml.El("sound", attr("dynamics", loudness[loud])))
-			t.loud = loud
+		if n.first {
+			what := []string{loud}
+			same := loud == now
+			aim := line.arrive[at]
+			if aim != "" && aim != loud && n.note.With == "" {
+				what = []string{aim, loud}
+			}
+			if same && aim != "" {
+				last, was := done[n.voice]
+				if !was {
+					last, was = done[0]
+				}
+				same = was && last.Cmp(n.at) == 0
+			}
+			if !same {
+				staff, voice := 1, 0
+				if t.own && n.own > 0 && (n.note.With != "" || !everyone(at)) {
+					staff, voice = n.staff, n.voice
+					t.louder[voice] = loud
+				} else {
+					t.loud = loud
+					clear(t.louder)
+				}
+				done[voice] = n.at
+				for _, w := range what {
+					add(n.at, staff, voice, xml.El("dynamics", xml.El(w)), xml.El("sound", attr("dynamics", loudness[w])))
+				}
+			}
 		}
 		if !n.first {
 			continue
@@ -80,18 +143,23 @@ func (t *player) directions(k int, m ir.Measure, voices [][]*sign, staff []int) 
 		t.manner(n.sign, n.staff, "con sord.", "senza sord.", "muted", "", &out)
 	}
 
-	for _, l := range t.wedges() {
-		if !inside(l.From) || t.wedge {
-			continue
-		}
-		kind := map[string]string{"cresc": "crescendo", "dim": "diminuendo"}[l.Word]
-		add(l.From.Sub(m.Start), false, low, xml.El("wedge", attr("type", kind)), nil)
-		if l.To.Cmp(m.End()) <= 0 {
-			add(l.To.Sub(m.Start), false, low, xml.El("wedge", attr("type", "stop")), nil)
-		} else if k+1 == len(t.bars) || t.bars[k+1].measure != t.bars[k].measure+1 {
-			add(m.Length, false, low, xml.El("wedge", attr("type", "stop")), nil)
-		} else {
-			t.wedge = true
+	for _, line := range order {
+		for _, l := range t.loudness(line).changes {
+			if l.From.Less(m.Start) || !l.From.Less(m.End()) || line > 0 && t.covered(l) ||
+				line >= maxWedges || slices.ContainsFunc(t.wedges, func(w wedge) bool { return w.number == line+1 }) {
+				continue
+			}
+			w := wedge{l, lines[line].staff, lines[line].voice, line + 1}
+			kind := map[string]string{"cresc": "crescendo", "dim": "diminuendo"}[l.Word]
+			add(l.From.Sub(m.Start), w.staff, w.voice, numbered(xml.El("wedge", attr("type", kind)), w.number), nil)
+			switch {
+			case l.To.Cmp(m.End()) <= 0:
+				stop(w, l.To.Sub(m.Start))
+			case jumps:
+				stop(w, m.Length)
+			default:
+				t.wedges = append(t.wedges, w)
+			}
 		}
 	}
 	stops := func(w words) bool { return w.what[0].Name == "wedge" && w.what[0].Is("type") == "stop" }
@@ -104,32 +172,64 @@ func (t *player) directions(k int, m ir.Measure, voices [][]*sign, staff []int) 
 	return out
 }
 
+// maxWedges is how many wedges MusicXML can tell apart.
+const maxWedges = 16
+
+// numbered tells a wedge from others at the same time. Without a number it is 1.
+func numbered(x *xml.Node, number int) *xml.Node {
+	if number > 1 {
+		x.Add(attr("number", number))
+	}
+	return x
+}
+
 // loudness is how strong each word is, in percent of f as MusicXML counts it.
 var loudness = map[string]int{"ppp": 22, "pp": 38, "p": 53, "mp": 69, "mf": 84, "f": 102, "ff": 120, "fff": 136}
 
-// arrivals finds where a wedge ends at a loudness word. The word is then printed even if it is
-// the same as before the wedge.
-func (t *player) arrivals() map[rat]bool {
-	ends, out := map[rat]bool{}, map[rat]bool{}
-	for _, l := range t.wedges() {
-		ends[l.To] = true
-	}
-	for _, l := range t.p.Loudness {
-		if !l.IsChange() && (l.Player == "" || l.Player == t.x.ID) && ends[l.From] {
-			out[l.From] = true
-		}
-	}
-	return out
+// lineLoudness is the loudness of one line.
+type lineLoudness struct {
+	level   func(rat) string
+	changes []ir.Loudness
+	// arrive has the word that each wedge leads to, by place. It is printed even if it is the
+	// same as before the wedge.
+	arrive map[rat]string
 }
 
-// wedges lists the slow changes of loudness that a player has.
-func (t *player) wedges() (out []ir.Loudness) {
-	for _, l := range t.p.Loudness {
-		if l.IsChange() && (l.Player == "" || l.Player == t.x.ID) && l.From.Less(l.To) {
-			out = append(out, l)
+func (t *player) readLoudness(line int) *lineLoudness {
+	l := &lineLoudness{level: t.p.Level(t.x.ID, line), arrive: map[rat]string{}}
+	words := map[rat][]ir.Loudness{}
+	for _, x := range t.p.LoudnessFor(t.x.ID, line) {
+		if !x.IsChange() {
+			if at := words[x.From]; len(at) > 0 && at[0].Narrow != x.Narrow {
+				words[x.From] = nil // a narrower one replaces it at once
+			}
+			words[x.From] = append(words[x.From], x)
+		} else if x.From.Less(x.To) {
+			l.changes = append(l.changes, x)
 		}
 	}
-	return out
+	for _, c := range l.changes {
+		from := l.level(c.From)
+		if from == "" {
+			from = "mf"
+		}
+		for _, x := range words[c.To] { // in "cresc C4 f p D4" it leads to f
+			l.arrive[c.To] = x.Word
+			higher := instrument.Louder(x.Word) - instrument.Louder(from)
+			if c.Word == "cresc" && higher > 0 || c.Word == "dim" && higher < 0 {
+				break
+			}
+		}
+	}
+	return l
+}
+
+// covered reports whether the wedge that is for all lines already shows this one. A word of the
+// line itself can end it earlier.
+func (t *player) covered(l ir.Loudness) bool {
+	return slices.ContainsFunc(t.loudness(0).changes, func(x ir.Loudness) bool {
+		return x.Word == l.Word && x.From.Cmp(l.From) == 0 && !x.To.Less(l.To)
+	})
 }
 
 // manner prints a word where a way of playing begins, and another one where it ends.
@@ -150,7 +250,7 @@ func (t *player) manner(s *sign, staff int, on, off, mark, back string, out *[]w
 	if mark == "pizzicato" {
 		sound = xml.El("sound", attr("pizzicato", map[bool]string{true: "yes", false: "no"}[want == on]))
 	}
-	*out = append(*out, words{s.at, true, staff, []*xml.Node{xml.El("words", want)}, sound})
+	*out = append(*out, words{at: s.at, above: true, staff: staff, what: []*xml.Node{xml.El("words", want)}, sound: sound})
 }
 
 // shared gives the words for everyone, which stand above the first part: tempo and sections.
@@ -209,7 +309,7 @@ func (t *player) shared(k int, m ir.Measure) (out []words) {
 			x.Add(xml.El("beat-unit-dot"))
 		}
 		x.Add(xml.El("per-minute", shown.Decimal()))
-		out = append(out, words{at, true, 1, []*xml.Node{x}, xml.El("sound", attr("tempo", tempo.Decimal()))})
+		out = append(out, words{at: at, above: true, staff: 1, what: []*xml.Node{x}, sound: xml.El("sound", attr("tempo", tempo.Decimal()))})
 	}
 	// A change over several measures has a dashed line after its word, up to where it ends.
 	jumps := k+1 == len(t.bars) || t.bars[k+1].measure != b.measure+1
@@ -222,7 +322,7 @@ func (t *player) shared(k int, m ir.Measure) (out []words) {
 		}
 		t.dashes = false
 		to := x.Value(m.Start.Add(at))
-		out = append(out, words{at, true, 1, []*xml.Node{xml.El("dashes", attr("type", "stop"))}, xml.El("sound", attr("tempo", to.Decimal()))})
+		out = append(out, words{at: at, above: true, staff: 1, what: []*xml.Node{xml.El("dashes", attr("type", "stop"))}, sound: xml.El("sound", attr("tempo", to.Decimal()))})
 	}
 	start := func(x *ir.Tempo, at rat) {
 		mark(at, x.Value(m.Start.Add(at)), x.Unit)
@@ -236,7 +336,7 @@ func (t *player) shared(k int, m ir.Measure) (out []words) {
 				what = append(what, xml.El("dashes", attr("type", "start")))
 				t.dashes = true
 			}
-			out = append(out, words{at, true, 1, what, nil})
+			out = append(out, words{at: at, above: true, staff: 1, what: what})
 			if t.dashes {
 				stop(x)
 			}
@@ -272,6 +372,9 @@ func (t *player) direction(d words, now rat) *xml.Node {
 	}
 	if d.at.Less(now) { // it stands in the middle of the note before
 		out.Add(xml.El("offset", t.units(d.at)-t.units(now)))
+	}
+	if d.voice > 0 {
+		out.Add(xml.El("voice", d.voice))
 	}
 	if t.lines() > 1 {
 		out.Add(xml.El("staff", d.staff))

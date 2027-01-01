@@ -72,8 +72,19 @@ type note struct {
 	ratio      rat            // of a tuplet: 2/3 for a triplet; 0 if there is none
 	stops      bool
 	marks      []string
-	before     []string       // loudness words
+	loud       []loud // the loudness words that were read
+	level      string // the word that counts here, and cresc or dim if one is open
+	wedge      string
+	before     []string       // the loudness words that are written
 	words      map[int]string // by verse; a hyphen at the end if the word goes on
+}
+
+// loud is a loudness word at a note. Words of the same event are one sign on the page.
+type loud struct {
+	word    string
+	event   int
+	measure int // where the sign stands, which can be before the note
+	at      rat
 }
 
 func (n *note) rest() bool { return n.drum == "" && len(n.pitches) == 0 }

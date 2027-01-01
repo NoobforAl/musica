@@ -161,7 +161,7 @@ func (r *reader) parts() error {
 		if len(x.All("measure")) > maxMeasures {
 			return errors.New("this file has too many measures")
 		}
-		p := &partReader{reader: r, info: info[x.Is("id")], p: &part{}, order: map[string]int{}, divisions: 1, first: i == 0, tabs: tabs(x)}
+		p := &partReader{reader: r, info: info[x.Is("id")], p: &part{}, order: map[string]int{}, home: map[string]string{}, divisions: 1, first: i == 0, tabs: tabs(x)}
 		p.identify(x)
 		readers = append(readers, p)
 		r.s.parts = append(r.s.parts, p.p)
@@ -250,7 +250,8 @@ type partReader struct {
 	first     bool
 	info      *xml.Node
 	p         *part
-	order     map[string]int // the voices, in the order they appeared
+	order     map[string]int    // the voices, in the order they appeared
+	home      map[string]string // the staff where each voice began
 	divisions int64
 	moves     struct {
 		steps, half int
@@ -271,7 +272,12 @@ type event struct {
 	measure int
 	at      rat
 	word    string // f, cresc, accent, or stop
+	sign    sign
 }
+
+// sign says whose a loudness word is. Without a voice it is for a staff, and the first staff
+// stands for the whole player.
+type sign struct{ voice, staff, number string }
 
 // tabs finds the staves that show the notes of another staff again, as tablature. A part with
 // tablature only keeps it.
@@ -545,6 +551,7 @@ func (p *partReader) voice(voices map[string]*voice, k *xml.Node, n *note) *voic
 			voices[full] = v
 			if _, ok := p.order[full]; !ok {
 				p.order[full] = len(p.order)
+				p.home[full] = k.Say("staff")
 			}
 		}
 		if len(v.items) == 0 {
@@ -590,7 +597,7 @@ func (p *partReader) chord(i int, k *xml.Node, last *note, group []*note, voices
 			return group
 		}
 		n := *last
-		n.drum, n.words, n.before = p.names[p.drum(k)], nil, nil
+		n.drum, n.words = p.names[p.drum(k)], nil
 		if n.drum == last.drum || slices.ContainsFunc(group, func(g *note) bool { return g.drum == n.drum }) {
 			return group
 		}
@@ -803,14 +810,14 @@ var (
 	}
 )
 
-func (p *partReader) loud(i int, at rat, d *xml.Node) {
+func (p *partReader) loud(i int, at rat, d *xml.Node, s sign) {
 	for _, x := range d.Kids {
 		word := x.Name
 		if instrument.Louder(word) < 0 {
 			word = loudness[word]
 		}
 		if word != "" {
-			p.events = append(p.events, event{i, at, word})
+			p.events = append(p.events, event{i, at, word, s})
 		}
 	}
 }
@@ -826,17 +833,22 @@ func (p *partReader) direction(i int, k *xml.Node, at rat) {
 	if k.Name == "sound" {
 		sound = k
 	}
+	s := sign{voice: k.Say("voice"), staff: k.Say("staff")}
 	var tempo, unit rat
 	slow := false // it says rit. or accel.
 	for _, t := range k.All("direction-type") {
 		for _, d := range t.Kids {
 			switch d.Name {
 			case "dynamics":
-				p.loud(i, at, d)
+				p.loud(i, at, d, s)
 			case "wedge":
 				word := map[string]string{"crescendo": "cresc", "diminuendo": "dim", "stop": "stop"}[d.Is("type")]
 				if word != "" {
-					p.events = append(p.events, event{i, at, word})
+					s := s
+					if s.number = d.Is("number"); s.number == "" {
+						s.number = "1"
+					}
+					p.events = append(p.events, event{i, at, word, s})
 				}
 			case "rehearsal":
 				if m := p.measure(i); m.section == "" && strings.TrimSpace(d.Text) != "" {
@@ -847,7 +859,7 @@ func (p *partReader) direction(i int, k *xml.Node, at rat) {
 			case "metronome":
 				tempo, unit = metronome(d)
 			case "words":
-				slow = p.said(i, at, strings.ToLower(strings.TrimSpace(d.Text))) || slow
+				slow = p.said(i, at, strings.ToLower(strings.TrimSpace(d.Text)), s) || slow
 			case "dashes":
 				switch line := d.Is("number"); {
 				case d.Is("type") == "start" && slow:
@@ -920,7 +932,7 @@ func (p *partReader) jump(i int) {
 
 // said reads words above the staff that change how to play.
 // It reports whether they are about a tempo that changes slowly.
-func (p *partReader) said(i int, at rat, text string) (slow bool) {
+func (p *partReader) said(i int, at rat, text string, s sign) (slow bool) {
 	starts := func(list ...string) bool {
 		return slices.ContainsFunc(list, func(w string) bool { return strings.HasPrefix(text, w) })
 	}
@@ -937,9 +949,9 @@ func (p *partReader) said(i int, at rat, text string) (slow bool) {
 		p.measure(i).gradual = true
 		return true
 	case starts("cresc"):
-		p.events = append(p.events, event{i, at, "cresc"})
+		p.events = append(p.events, event{i, at, "cresc", s})
 	case starts("dim", "decresc"):
-		p.events = append(p.events, event{i, at, "dim"})
+		p.events = append(p.events, event{i, at, "dim", s})
 	case starts("d.c.", "d.s.", "da capo", "dal segno", "to coda", "al fine"):
 		p.jump(i)
 	}
@@ -1032,7 +1044,7 @@ func (p *partReader) marks(k *xml.Node, n *note, voice string) {
 		add("strum")
 	}
 	for _, d := range x.All("dynamics") {
-		p.loud(len(p.p.music), n.at, d)
+		p.loud(len(p.p.music), n.at, d, sign{voice: k.Say("voice"), staff: k.Say("staff")})
 	}
 }
 
@@ -1068,16 +1080,40 @@ func (p *partReader) words(k *xml.Node, n *note) {
 	}
 }
 
-// loudness puts the loudness words before their notes.
+// maxLoud is how often a loudness word may be read for a voice, over a whole part.
+const maxLoud = 20_000_000
+
+// forAll reports whether a loudness word is for the whole player. Most programs give the words
+// for two hands the first voice, or only the first staff.
+func (p *partReader) forAll(s sign) bool {
+	if _, known := p.order[s.voice]; known {
+		return s.voice == "1"
+	}
+	if s.staff == "" || s.staff == "1" {
+		return true
+	}
+	for _, home := range p.home {
+		if home == s.staff {
+			return false
+		}
+	}
+	return true
+}
+
+// loudness gives every note the loudness words that reach its voice.
 func (p *partReader) loudness() {
 	rank := func(e event) int {
+		r := 2
 		switch e.word {
 		case "stop":
-			return 0
+			r = 0
 		case "cresc", "dim":
-			return 2
+			r = 4
 		}
-		return 1
+		if r > 0 && !p.forAll(e.sign) {
+			r++ // the word of one voice replaces the one for all
+		}
+		return r
 	}
 	slices.SortStableFunc(p.events, func(a, b event) int {
 		if a.measure != b.measure {
@@ -1088,10 +1124,49 @@ func (p *partReader) loudness() {
 		}
 		return rank(a) - rank(b)
 	})
-	now, wedge := "mf", ""
-	due := 0
+	if len(p.events)*len(p.order) > maxLoud {
+		p.s.tell("there is too much loudness in too many voices, so it is left out.", 0)
+		return
+	}
+	music := map[string][][]*note{} // by voice and measure
 	for i, voices := range p.p.music {
-		if due == len(p.events) {
+		for _, v := range voices {
+			if music[v.name] == nil {
+				music[v.name] = make([][]*note, len(p.p.music))
+			}
+			music[v.name][i] = v.items
+		}
+	}
+	for name, home := range p.home {
+		if music[name] == nil {
+			continue
+		}
+		base, _, _ := strings.Cut(name, "/")
+		var mine []int
+		for i, e := range p.events {
+			if e.word == "accent" {
+				continue
+			}
+			_, known := p.order[e.sign.voice]
+			if e.word == "stop" || p.forAll(e.sign) || known && e.sign.voice == base || !known && e.sign.staff == home {
+				mine = append(mine, i)
+			}
+		}
+		p.loudnessOf(music[name], mine)
+	}
+	p.accents()
+}
+
+// accents puts an accent on the first note after a sign such as sfz.
+func (p *partReader) accents() {
+	var due []event
+	for _, e := range p.events {
+		if e.word == "accent" {
+			due = append(due, e)
+		}
+	}
+	for i, voices := range p.p.music {
+		if len(due) == 0 {
 			return
 		}
 		var notes []*note
@@ -1104,48 +1179,95 @@ func (p *partReader) loudness() {
 		}
 		slices.SortStableFunc(notes, func(a, b *note) int { return a.at.Cmp(b.at) })
 		for _, n := range notes {
-			owed, ended := "", ""
-			for ; due < len(p.events); due++ {
-				e := p.events[due]
-				if e.measure > i || e.measure == i && n.at.Less(e.at) {
-					break
+			for ; len(due) > 0 && (due[0].measure < i || due[0].measure == i && !n.at.Less(due[0].at)); due = due[1:] {
+				if !slices.Contains(n.marks, "accent") {
+					n.marks = append(n.marks, "accent")
 				}
-				switch e.word {
-				case "accent":
-					if !slices.Contains(n.marks, "accent") {
-						n.marks = append(n.marks, "accent")
-					}
-				case "stop":
-					if wedge != "" { // it needs a loudness to arrive at
-						k := instrument.Louder(now) + map[string]int{"cresc": 1, "dim": -1}[wedge]
-						owed, ended, wedge = loudWords[max(0, min(len(loudWords)-1, k))], wedge, ""
-					}
-				case "cresc", "dim":
-					if wedge == e.word {
-						continue
-					}
-					if owed != "" {
-						if ended == e.word { // two of the same would be one long change
-							n.before = append(n.before, owed)
-						}
-						now, owed = owed, ""
-					}
-					wedge = e.word
-					n.before = append(n.before, e.word)
-				default:
-					owed, wedge = "", ""
-					if now == e.word && len(n.before) > 0 && slices.Contains(n.before, e.word) {
-						continue
-					}
-					now = e.word
-					n.before = append(n.before, e.word)
-				}
-			}
-			if owed != "" {
-				n.before, now = append(n.before, owed), owed
 			}
 		}
 	}
+}
+
+// loudnessOf reads the events of one voice.
+func (p *partReader) loudnessOf(music [][]*note, mine []int) {
+	now, wedge, number := "mf", "", ""
+	written := "" // the last word that the notes got
+	for i, notes := range music {
+		for _, n := range notes {
+			if n.rest() {
+				continue
+			}
+			var owed *loud
+			ended, was := "", wedge
+			put := func(l loud) {
+				n.loud = append(n.loud, l)
+				if instrument.Louder(l.word) >= 0 {
+					written = l.word
+				}
+			}
+			for ; len(mine) > 0; mine = mine[1:] {
+				e := p.events[mine[0]]
+				if e.measure > i || e.measure == i && n.at.Less(e.at) {
+					break
+				}
+				l := loud{e.word, mine[0], e.measure, e.at}
+				switch e.word {
+				case "stop":
+					if wedge != "" && (number == "" || number == e.sign.number) { // it needs a loudness to arrive at
+						k := instrument.Louder(now) + map[string]int{"cresc": 1, "dim": -1}[wedge]
+						l.word = loudWords[max(0, min(len(loudWords)-1, k))]
+						owed, ended, wedge = &l, wedge, ""
+					}
+				case "cresc", "dim":
+					number = e.sign.number
+					if wedge == e.word {
+						continue
+					}
+					if owed != nil {
+						if ended == e.word { // two of the same would be one long change
+							put(*owed)
+						}
+						now, owed = owed.word, nil
+					}
+					wedge = e.word
+					put(l)
+				default:
+					owed, wedge = nil, ""
+					if now == e.word && len(n.loud) > 0 && n.loud[len(n.loud)-1].word == e.word {
+						continue
+					}
+					now = e.word
+					put(l)
+				}
+			}
+			if owed != nil {
+				put(*owed)
+				now = owed.word
+			}
+			n.loud = heard(n.loud, was != "")
+			n.level, n.wedge = written, wedge
+		}
+	}
+}
+
+// heard leaves out the words at one note that the next ones replace at once. arrives says that
+// a cresc or dim ends here, at the first of them.
+func heard(list []loud, arrives bool) (out []loud) {
+	for i, l := range list {
+		level := instrument.Louder(l.word) >= 0
+		more, later := false, false // another word replaces it, and not at the same place
+		for _, x := range list[i+1:] {
+			if !level || instrument.Louder(x.word) >= 0 {
+				more = true
+				later = later || x.measure != l.measure || x.at.Cmp(l.at) != 0
+			}
+		}
+		if !more || level && arrives && !later {
+			out = append(out, l)
+		}
+		arrives = arrives && !level
+	}
+	return out
 }
 
 var loudWords = []string{"ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"}

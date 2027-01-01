@@ -167,31 +167,33 @@ type player struct {
 	first     bool // of all parts; it carries what is for everyone
 	divisions int64
 	staves    int
-	arrive    map[rat]bool    // see arrivals
 	up        theory.Interval // from sounding to printed notes
 	down      bool
 	moves     bool // printed notes differ
 	eight     bool // a small 8 under the clef
 	signs     [][][]*sign
-	level     func(rat) string
+	own       bool // some line has loudness of its own
+	loudness  func(line int) *lineLoudness
 	hands     *hands.Part // nil if it is not shown
 	held      map[*leaf][]held
 
 	// what was printed last
-	loud, meter, transposed string
-	key                     *int
-	tempo                   rat
-	style                   map[string]string // plucked or bowed, muted or open
-	wedge                   bool              // one is open
-	dashes                  bool              // the line after "rit." is open
+	meter, transposed string
+	loud              string         // for all lines
+	louder            map[int]string // for a voice, where it differs
+	key               *int
+	tempo             rat
+	style             map[string]string // plucked or bowed, muted or open
+	wedges            []wedge           // those that are open
+	dashes            bool              // the line after "rit." is open
 }
 
 func (s *score) part(i int, x *ir.Player, first bool) (*part, error) {
-	t := &player{score: s, id: fmt.Sprintf("P%d", i+1), x: x, plays: x.Plays(), first: first, staves: 1, level: s.p.Level(x.ID, 0), style: map[string]string{}}
+	t := &player{score: s, id: fmt.Sprintf("P%d", i+1), x: x, plays: x.Plays(), first: first, staves: 1, own: s.p.OwnLines(x.ID), louder: map[int]string{}, style: map[string]string{}}
 	if t.plays == nil {
 		t.plays = &instrument.Instrument{Name: x.Instrument}
 	}
-	t.arrive = t.arrivals()
+	t.loudness = ir.ByLine(s.p, x.ID, t.readLoudness)
 	list := leaves(s.p, x.ID)
 	for _, l := range list {
 		if l.note != nil {
@@ -504,15 +506,13 @@ func (t *player) measure(k int) *xml.Node {
 		}
 		accidentals(all, t.fifths(m.Start), printed)
 	}
-	todo := t.directions(k, m, voices, staff)
-	used := map[int]int{}
+	numbers := t.numbers(voices, staff)
+	todo := t.directions(k, m, voices, staff, numbers)
 	written := false
-	voice := func(list []*sign, n int) {
+	voice := func(list []*sign, n, number int) {
 		if written {
 			out.Add(xml.El("backup", xml.El("duration", t.units(m.Length))))
 		}
-		number := (n-1)*4 + 1 + used[n]
-		used[n]++
 		for _, x := range list {
 			for len(todo) > 0 && !x.at.Less(todo[0].at) {
 				out.Add(t.direction(todo[0], x.at))
@@ -533,12 +533,12 @@ func (t *player) measure(k int) *xml.Node {
 				if !beamed(list) {
 					beam(list, m)
 				}
-				voice(list, n)
+				voice(list, n, numbers[v])
 				found = true
 			}
 		}
 		if !found {
-			voice(silent, n)
+			voice(silent, n, (n-1)*4+1)
 		}
 	}
 	if t.tab() {
@@ -569,6 +569,21 @@ func (t *player) measure(k int) *xml.Node {
 			line.Add(xml.El("repeat", attr("direction", "backward"), attr("times", b.again)))
 		}
 		out.Add(line)
+	}
+	return out
+}
+
+// numbers gives each line its voice in the file. Voice 1 stands for the whole player when the
+// file is read again, so a line with loudness of its own, other than the top line, has another.
+func (t *player) numbers(voices [][]*sign, staff []int) []int {
+	out, used := make([]int, len(voices)), map[int]int{}
+	for v, list := range voices {
+		n := staff[v]
+		if t.own && n == 1 && used[n] == 0 && len(list) > 0 && list[0].own > 0 {
+			used[n]++
+		}
+		out[v] = (n-1)*4 + 1 + used[n]
+		used[n]++
 	}
 	return out
 }

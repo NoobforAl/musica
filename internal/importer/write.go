@@ -16,8 +16,7 @@ type writer struct {
 	s     *song
 	b     strings.Builder
 	meter timing.Meter
-	loud  map[string]string         // the loudness of each player now
-	again map[string]bool           // it must be written again, because a section began
+	loud  map[string]*marked        // the loudness of each player now
 	open  map[string]map[string]int // the voices that are tied to the next measure, and their place
 	signs []int                     // the measures with a sign for a repeat, from here on
 	width int                       // of the longest short name
@@ -26,11 +25,12 @@ type writer struct {
 func (w *writer) line(text string) { w.b.WriteString(text + "\n") }
 
 func (w *writer) write() string {
-	w.loud, w.again, w.open = map[string]string{}, map[string]bool{}, map[string]map[string]int{}
+	w.loud, w.open = map[string]*marked{}, map[string]map[string]int{}
 	w.s.check()
 	used := map[string]bool{}
 	for _, p := range w.s.parts {
 		p.id = short(p.label, p.instrument, used)
+		w.loud[p.id] = &marked{said: map[int]bool{}}
 		w.width = max(w.width, len(p.id))
 		setup := ""
 		if p.label != "" && p.label != p.instrument && p.label != spaced(p.instrument) {
@@ -76,7 +76,7 @@ func (w *writer) write() string {
 			w.line("section " + quote(list[i].section) + " {")
 			section = true
 			for _, p := range w.s.parts {
-				w.again[p.id] = w.loud[p.id] != ""
+				w.loud[p.id].all, w.loud[p.id].own = level{}, nil // a section forgets the loudness before it
 			}
 		}
 		i = w.block(i, first)
@@ -263,7 +263,9 @@ func (w *writer) measure(i, first int) {
 			w.line(p.id + ". " + strings.Join(w.items(fill(nil, m.length), m.meter.Unit), "  ")) // it stays on the page
 			continue
 		}
-		for k, v := range w.places(p, p.music[i], m) {
+		lines := w.places(p, p.music[i], m)
+		w.loud[p.id].louds(lines, i)
+		for k, v := range lines {
 			w.voice(p, v, m, k)
 		}
 	}
@@ -347,28 +349,6 @@ func (w *writer) voice(p *part, v *voice, m *measure, place int) {
 	start := fmt.Sprintf("%-*s ", w.width+1, p.id+".")
 	if place > 0 {
 		start = "also " + start
-	}
-	for _, n := range items {
-		for _, l := range n.before {
-			if l != "cresc" && l != "dim" {
-				w.loud[p.id] = l
-				w.again[p.id] = false
-			}
-		}
-		if !n.rest() {
-			if w.again[p.id] { // a section forgets the loudness before it
-				n.before = append([]string{w.loud[p.id]}, n.before...)
-			}
-			w.again[p.id] = false
-			break
-		}
-	}
-	for _, n := range items {
-		for _, l := range n.before {
-			if l != "cresc" && l != "dim" {
-				w.loud[p.id] = l
-			}
-		}
 	}
 	w.line(start + strings.Join(w.items(items, m.meter.Unit), "  "))
 	w.sings(v, items, len(start)-1)
