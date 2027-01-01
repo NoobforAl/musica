@@ -8,6 +8,7 @@ import (
 
 	"musicalang/internal/diag"
 	"musicalang/internal/instrument"
+	"musicalang/internal/ir"
 	"musicalang/internal/plan"
 	"musicalang/internal/sema"
 	"musicalang/internal/source"
@@ -193,5 +194,29 @@ func TestTiesBetweenLines(t *testing.T) {
 		if s := strings.Join(got, " "); s != c.want {
 			t.Errorf("%s\ngot  %s\nwant %s", c.body, s, c.want)
 		}
+	}
+}
+
+// Many lines without loudness of their own share what the top line says. Else one word in one of
+// them, and many words above, would fill the memory.
+func TestManyLines(t *testing.T) {
+	text := "composition T {\ninstrument Piano\nmeasure 1 {\nf C5 whole\nalso p C3 whole\n" + strings.Repeat("also E4 whole\n", 500) + "}\n}\n"
+	diags := &diag.List{}
+	p := sema.Compile(syntax.Parse(source.New("test.muse", text), diags), nil, diags).Pieces[0]
+	if diags.Errors() > 0 {
+		t.Fatal(diags.Sorted())
+	}
+	var asked []int
+	words := ir.ByLine(p, p.Players[0].ID, func(line int) []ir.Loudness {
+		asked = append(asked, line)
+		return p.LoudnessFor(p.Players[0].ID, line)
+	})
+	for line := 1; line <= 502; line++ {
+		if got, want := fmt.Sprint(words(line)), fmt.Sprint(p.LoudnessFor(p.Players[0].ID, line)); got != want {
+			t.Fatalf("line %d: got %s, want %s", line, got, want)
+		}
+	}
+	if len(asked) != 2 {
+		t.Errorf("worked out %d times, want 2", len(asked))
 	}
 }

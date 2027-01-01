@@ -242,12 +242,14 @@ func (p *Piece) LoudnessFor(player string, line int) []Loudness {
 	return out
 }
 
-// LoudnessOfLines counts what LoudnessFor can give for all lines that have words of their own.
+// LoudnessOfLines counts what ByLine can take from LoudnessFor, for players whose lines have words
+// of their own.
 func (p *Piece) LoudnessOfLines() int {
 	all, words, lines := 0, map[string]int{}, map[lineOf]bool{}
 	for _, l := range p.Loudness {
 		if words[l.Player]++; l.Line > 0 {
 			lines[lineOf{l.Player, l.Line}] = true
+			lines[lineOf{l.Player, 0}] = true // all the others
 		}
 	}
 	for l := range lines {
@@ -261,12 +263,17 @@ func (p *Piece) OwnLines(player string) bool {
 	return slices.ContainsFunc(p.Loudness, func(l Loudness) bool { return l.Line > 0 && l.Player == player })
 }
 
-// ByLine gives something for each line of a player, and works it out only once. Without own
-// loudness, all lines are like the first.
+// ByLine gives something for each line of a player, and works it out only once. All lines without
+// loudness of their own share what is for line 0, because there may be very many of them.
 func ByLine[T any](p *Piece, player string, get func(line int) T) func(line int) T {
-	own, done := p.OwnLines(player), map[int]T{}
+	own, done := map[int]bool{}, map[int]T{}
+	for _, l := range p.Loudness {
+		if l.Player == player {
+			own[l.Line] = true
+		}
+	}
 	return func(line int) T {
-		if !own {
+		if !own[line] {
 			line = 0
 		}
 		x, ok := done[line]
