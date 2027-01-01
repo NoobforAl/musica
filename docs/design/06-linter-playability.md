@@ -102,6 +102,8 @@ Problems inside a pattern show both the pattern and the call that made it a prob
 
 ## Controlling the linter
 
+In VS Code, the page **Musica: Settings** writes all of this for you, and a quick fix on a warning turns it off in the whole project.
+
 ```toml
 [lint]
 profile = "advanced"

@@ -19,7 +19,9 @@ For writing `.muse` files. Musica is a text language for composing music.
 
   **Musica: Change Notes** and the right-click menu have more: half steps, louder and softer, marks such as staccato, and rests.
 - **Change notes on the paper:** click a printed note. A small bar with the same changes appears beside it.
-- **Import:** **Musica: Import** reads sheet music (MusicXML), MIDI and recordings, and writes a new piece. **Musica: New Project** makes a folder ready for you.
+- **Settings:** **Musica: Settings** is a form for your piece: tempo, meter, key, and for each player the instrument, the name on the paper, the volume and the place. It can also add a player. Below are the settings of the project, in the file `muse.toml`: name, authors, licence, how good the player is, and which warnings you want. Each change is written into your text at once.
+- **Turn a warning off:** press Ctrl+. on it, and choose **Turn … off in the whole project**. In the settings you can turn it on again.
+- **Import:** **Musica: Import Sheet Music, MIDI or a Recording** reads such a file (sheet music as MusicXML), and writes a new piece. **Musica: New Project** makes a folder ready for you.
 - **Suggestions** appear while you type, or press Ctrl+Space. They also have instruments and patterns from your other files and packages, and players you do not have yet. Choose one, and Musica adds the `use` line for you.
 - **Rename** a player or a pattern everywhere with F2. Go to where it is made with F12.
 - **Snippets:** type `composition`, `measure`, `part` or `pattern` and press Tab.
@@ -49,7 +51,8 @@ pattern Climb(root) {
 
 | Setting | Meaning |
 |---|---|
-| `musica.playability` | Warn about music that people cannot play. On at first. To say how good the player is, write a file `muse.toml` beside the music, with `[lint]` and `profile = "beginner"` |
+| `musica.playability` | Warn about music that people cannot play. On at first. How good the player is, you choose in **Musica: Settings** |
+| `musica.showBeats` | Say at the end of the line how full the measure is. On at first |
 | `musica.showMistakesInText` | Write each mistake and warning at the end of its line. On at first |
 | `musica.path` | Use another copy of `musica` |
 

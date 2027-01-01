@@ -11,6 +11,8 @@ Needs musicians or other people:
 - [ ] At least 5 musicians write a piece of 16 measures for two players, using only the [tutorial](tutorial.md).
 - [ ] Someone who is not a programmer makes an instrument of two layers with the [guide](making-instruments.md).
 - [ ] A musician who has never used a code editor installs the VS Code extension and hears a piece within five minutes.
+- [ ] Writers use the newer parts of the extension for a real piece: the notes beside the code, keys that change notes, the next measure, and the page with settings. Is it easy to find them?
+- [ ] A real project on GitHub is added as a package. So far only a small server inside the tests has answered.
 - [ ] Someone looks at the extension in dark, light and high-contrast themes.
 - [ ] Musicians agree with the ranges behind the P101 warnings.
 - [ ] Two players or teachers for each family (guitar, piano, strings, winds, voice, drums) agree with the warnings P204 to P207, and with the [profiles](design/06-linter-playability.md#player-profiles).

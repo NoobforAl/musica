@@ -311,7 +311,7 @@ You can also start from music you already have: `musica import song.musicxml` or
 
 A recording works too: `musica import guitar.mp3 --instrument Guitar`. The result is a guess that you correct by hand. It is best with one instrument alone; singing is harder. If the tempo is wrong, add yours: `--tempo 75 --meter 6/8`.
 
-Musica has simple built-in sounds. Recorded instruments sound much better. `musica sounds get all` downloads all of them (about 4 GB), and `musica sounds get song.muse` only what your piece needs. In VS Code, use **Musica: Download Instruments**. Now and then, `musica sounds update` repairs them and brings new ones.
+Musica has simple built-in sounds. Recorded instruments sound much better. `musica sounds get all` downloads all of them (about 4 GB), and `musica sounds get song.muse` only what your piece needs. In VS Code, use **Musica: Downloads**. Now and then, `musica sounds update` repairs them and brings new ones.
 
 ## Now your own piece
 

@@ -537,6 +537,29 @@
 						}
 					},
 					{
+						"id": "faster",
+						"title": "Write faster",
+						"description": "Alt+Enter adds the next measure. Select notes and press Shift+Alt+Page Up to move them higher, or click a note on the paper.\n[Change Notes](command:musica.changeNotes)",
+						"media": {
+							"markdown": "media/start/faster.md"
+						},
+						"completionEvents": [
+							"onCommand:musica.changeNotes",
+							"onCommand:musica.nextMeasure"
+						]
+					},
+					{
+						"id": "settings",
+						"title": "Choose tempo and players",
+						"description": "A form for the piece and the project. Each change is written into your text.\n[Settings](command:musica.settings)\n[Better Sounds](command:musica.getInstruments)",
+						"media": {
+							"markdown": "media/start/settings.md"
+						},
+						"completionEvents": [
+							"onCommand:musica.settings"
+						]
+					},
+					{
 						"id": "export",
 						"title": "Share it",
 						"description": "Save pages as PNG, PDF or SVG, or save the sound.\n[Export](command:musica.export)",
