@@ -12,6 +12,7 @@
 #include "effects/between.h"
 #include "effects/chain.h"
 #include "effects/room.h"
+#include "effects/strings.h"
 #include "effects/tone.h"
 #include "plan/plan.h"
 #include "schedule/master.h"
@@ -60,7 +61,8 @@ private:
     struct Event {
         std::int64_t at;
         int key;
-        int velocity; // 0 ends the note
+        int velocity;       // 0 ends the note
+        bool pedal = false; // and not a note: 1 is down, and 0 is up
     };
     using Curve = effects::Curve;
     struct Clip {
@@ -82,6 +84,7 @@ private:
         float gain;
         float pan;
         float echo;
+        std::unique_ptr<effects::Strings> strings; // of a piano with a pedal
         effects::Tone tone;
         effects::Even even;
         std::vector<Curve> fades;

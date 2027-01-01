@@ -5,12 +5,12 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 #include "effects/chain.h"
+#include "effects/strings.h"
 #include "schedule/renderer.h"
 #include "signal.h"
 
 using Catch::Matchers::WithinAbs;
 using musica::effects::Chain;
-using musica::effects::Lane;
 using musica::plan::Effect;
 using musica::plan::Kind;
 using musica::plan::kPerSecond;
@@ -135,8 +135,8 @@ TEST_CASE("a delay repeats to the sample", "[effects]") {
                 rate)
             .left;
     for (size_t i = 0; i < out.size(); ++i) {
-        const size_t past = i - 10, step = size_t(rate) / 4;
-        const double want = i == 10 ? 1 : i > 10 && past % step == 0 ? 0.5 * std::pow(0.4, double(past / step) - 1) : 0;
+        const size_t past = i - 10, step = size_t(rate) / 4, echo = past / step;
+        const double want = i == 10 ? 1 : i > 10 && past % step == 0 ? 0.5 * std::pow(0.4, double(echo) - 1) : 0;
         if (std::abs(out[i] - want) > 1e-6) FAIL_CHECK(i << ": " << out[i] << ", not " << want);
     }
 }
@@ -343,4 +343,78 @@ TEST_CASE("tone, evenness and room can change while a player plays", "[effects]"
         (i < 47000 ? first : second) = std::max(i < 47000 ? first : second, double(std::abs(late[i] - dry[i])));
     CHECK(first < 1e-6);
     CHECK(second > 0.005);
+}
+
+namespace {
+
+// A tone of one second, through the strings of a piano. The pedal moves at these times.
+Stereo humming(const std::vector<std::pair<double, bool>>& moves, double hertz, int rate) {
+    auto in = test::sine(hertz, rate, 1, 0.3);
+    in.resize(size_t(rate) * 3);
+    musica::effects::Strings strings(rate);
+    Stereo out{in, in};
+    for (size_t at = 0; at < in.size(); at += size_t(kBlock)) {
+        for (const auto& [seconds, down] : moves)
+            if (const auto place = size_t(seconds * rate); place >= at && place < at + size_t(kBlock))
+                strings.pedal(int(place - at), down);
+        strings.run(out.left.data() + at, out.right.data() + at, int(std::min(size_t(kBlock), in.size() - at)));
+    }
+    for (size_t i = 0; i < in.size(); ++i) out.left[i] -= in[i], out.right[i] -= in[i]; // only what was added
+    return out;
+}
+
+} // namespace
+
+TEST_CASE("the strings of a piano hum only while the pedal is down", "[strings]") {
+    const int rate = GENERATE(44100, 48000, 96000);
+    CAPTURE(rate);
+    const auto none = humming({}, 261.6, rate);
+    CHECK(test::peak(none.left) == 0);
+    const auto held = humming({{0, true}}, 261.6, rate);
+    // They ring on after the tone, softer than it was, and slowly less.
+    CHECK(level(held.left, 1.1, 1.3, rate) < level(test::sine(261.6, rate, 1, 0.3), 0, 1, rate) - 3);
+    CHECK(level(held.left, 1.1, 1.3, rate) > -60);
+    CHECK(level(held.left, 2.7, 2.9, rate) < level(held.left, 1.1, 1.3, rate));
+    CHECK(level(held.left, 2.7, 2.9, rate) > level(held.left, 1.1, 1.3, rate) - 20);
+    // The same at every rate.
+    const auto usual = humming({{0, true}}, 261.6, 48000);
+    CHECK_THAT(level(held.right, 1.1, 1.3, rate), WithinAbs(level(usual.right, 1.1, 1.3, 48000), 0.5));
+
+    const auto let = humming({{0, true}, {1.5, false}}, 261.6, rate);
+    CHECK(level(let.left, 1.1, 1.3, rate) == level(held.left, 1.1, 1.3, rate));
+    CHECK(level(let.left, 1.8, 1.9, rate) < level(held.left, 1.8, 1.9, rate) - 35);
+    CHECK(level(let.left, 2.8, 2.9, rate) < -190);
+    const auto late = humming({{0.5, true}}, 261.6, rate);
+    CHECK(level(late.left, 0, 0.5, rate) < -190);
+    CHECK(level(late.left, 1.1, 1.3, rate) > -60);
+}
+
+TEST_CASE("a pedal does not click", "[strings]") {
+    const auto sound = humming({{0.3, true}, {0.7, false}, {0.7, true}, {0.9, false}}, 220, 48000);
+    CHECK(jump(sound.left) < 0.01);
+}
+
+TEST_CASE("a player's pedal changes only what comes after it", "[strings]") {
+    Plan plan;
+    plan.length = kPerSecond * 3;
+    plan.tracks.push_back({"Piano", "struck"});
+    for (int i = 0; i < 5; ++i) plan.notes.push_back({kPerSecond / 2 * i, kPerSecond / 3, 0, 48 + (4 * i), 90});
+    const auto play = [&](musica::plan::Flicks from) {
+        Renderer renderer(plan, 48000);
+        renderer.seek(from);
+        std::vector<float> out, block(size_t(kBlock) * 2);
+        while (renderer.block(block.data())) out.insert(out.end(), block.begin(), block.end());
+        return out;
+    };
+    const auto dry = play(0);
+    plan.tracks[0].pedals = {{kPerSecond, kPerSecond / 2}, {kPerSecond * 8 / 5, kPerSecond}};
+    const auto wet = play(0);
+    const auto same = size_t(48000 * 2 * 0.9);
+    CHECK(std::equal(dry.begin(), dry.begin() + std::ptrdiff_t(same), wet.begin()));
+    CHECK(dry != wet);
+    CHECK(wet == play(0));
+    // In the middle of a pedal it is down at once.
+    const auto later = play(kPerSecond * 2);
+    plan.tracks[0].pedals.clear();
+    CHECK(later != play(kPerSecond * 2));
 }

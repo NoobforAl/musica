@@ -116,6 +116,9 @@ func add(out *plan.Plan, p *ir.Piece, played []ir.Played, place func(*plan.Note)
 			for _, x := range pedal {
 				if n := (plan.Note{At: x.Down, Until: x.Up, Off: x.Up}); place(&n) {
 					t.Pedal = append(t.Pedal, plan.Press{Down: n.At, Up: n.Until})
+					if sound.Hums() {
+						t.Pedals = append(t.Pedals, foot(t.Pedals, n.Start, n.Length))
+					}
 				}
 			}
 			if pressed += len(pedal); pressed > maxNotes {

@@ -82,6 +82,7 @@ Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
                    track.gain * (recorded ? track.sfzGain : 1),
                    track.pan,
                    track.echo,
+                   nullptr,
                    effects::Tone(track.bass, track.middle, track.treble, rate),
                    effects::Even(track.even, recorded ? track.sfzGain : 1, rate),
                    {},
@@ -108,6 +109,15 @@ Renderer::Renderer(const plan::Plan& plan, int rate, bool apart)
         auto& events = tracks_[size_t(note.track)].events;
         events.push_back({start, note.key, note.velocity});
         events.push_back({end, note.key, 0});
+    }
+    for (size_t i = 0; i < plan.tracks.size(); ++i) {
+        auto& track = tracks_[i];
+        if (!track.instrument || plan.tracks[i].pedals.empty()) continue;
+        track.strings = std::make_unique<effects::Strings>(rate);
+        for (const auto& pedal : plan.tracks[i].pedals) {
+            track.events.push_back({plan::frame(pedal.start, rate), 0, 1, true});
+            track.events.push_back({plan::frame(pedal.start + pedal.length, rate), 0, 0, true});
+        }
     }
     for (const auto& clip : plan.clips)
         tracks_[size_t(clip.track)].clips.push_back(
@@ -159,6 +169,14 @@ void Renderer::seek(plan::Flicks time) {
         track.next = size_t(std::partition_point(track.events.begin(), track.events.end(),
                                                  [&](const Event& event) { return event.at < position_; }) -
                             track.events.begin());
+        if (!track.strings) continue;
+        bool down = false;
+        for (size_t i = track.next; i-- > 0;)
+            if (track.events[i].pedal) {
+                down = track.events[i].velocity > 0;
+                break;
+            }
+        track.strings->silence(down);
     }
 }
 
@@ -194,10 +212,14 @@ void Renderer::play(Track& track) {
              ++track.next) {
             const auto& event = track.events[track.next];
             const int offset = int(event.at - ahead_ - track.start);
-            if (event.velocity > 0) track.instrument->noteOn(offset, event.key, event.velocity);
+            if (event.pedal) {
+                track.strings->pedal(offset, event.velocity > 0);
+                track.instrument->pedal(offset, event.velocity > 0);
+            } else if (event.velocity > 0) track.instrument->noteOn(offset, event.key, event.velocity);
             else track.instrument->noteOff(offset, event.key);
         }
         track.instrument->render(left_.data(), right_.data(), kBlock);
+        if (track.strings) track.strings->run(left_.data(), right_.data(), kBlock);
     } else if (track.sum) {
         left_ = track.sum->parts[0].left;
         right_ = track.sum->parts[0].right;

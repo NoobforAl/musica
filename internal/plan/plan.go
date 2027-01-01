@@ -89,6 +89,7 @@ type Track struct {
 	Changes    map[string][]Point `json:"changes,omitempty"` // of bass, middle, treble, even and echo, in place of them
 	Loud       float64            `json:"loud,omitempty"`    // what its sound is multiplied with later, for effects that depend on it
 	Bus        int                `json:"bus,omitempty"`     // where its sound goes, counted from 1; 0 is the whole
+	Pedals     []Span             `json:"pedals,omitempty"`  // when the strings of a piano are free to hum
 	File       string             `json:"-"`                 // the same file as the piece names it
 	RoomName   string             `json:"-"`                 // of its own room, or empty
 	Own        string             `json:"-"`                 // an SFZ file that the piece brings itself
@@ -96,6 +97,12 @@ type Track struct {
 	Program    int                `json:"-"`
 	Drums      bool               `json:"-"`
 	Pedal      []Press            `json:"-"` // for MIDI; the notes are long enough already
+}
+
+// Span is a stretch of time.
+type Span struct {
+	Start  timing.Flicks `json:"start"`
+	Length timing.Flicks `json:"length"`
 }
 
 // Press is the time that the pedal of a piano is down. One that begins where another ends is the

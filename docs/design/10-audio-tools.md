@@ -100,7 +100,7 @@ Store and distribute samples as **FLAC**: lossless and smaller than WAV.
 ### Default choice
 
 - VSCO 2 CE for orchestral strings, woodwinds, brass, harp and timpani.
-- Salamander for piano, credited in `musica sounds credits` and the documentation. When a key goes up, its strings ring on softly and the key makes a small noise, as loud as in the original SFZ file by kinwie. The pedal noises are not used.
+- Salamander for piano, credited in `musica sounds credits` and the documentation. When a key goes up, its strings ring on softly and the key makes a small noise, as loud as in the original SFZ file by kinwie. The noise of the pedal is 6 dB louder than there. The hum of the other strings is not recorded: the engine works it out (`engine/src/effects/strings.cpp`).
 - FreePats for guitar and bass guitar (CC0). VSCO 2 and VCSL contain neither.
 - Virtuosity Drums (CC0) for the drum kit, MTG SoloSax (CC BY 4.0) for saxophones, jSteelDrum (public domain), and VCSL (CC0) for recorders, keyboards, mallets and other percussion.
 - The full mapping is in the [instrument list](../spec/instruments.md).

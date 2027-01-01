@@ -143,6 +143,7 @@ Phase 1 may overturn numbers 20, 21, 24 and any syntax choice. After phase 1, re
 | 2027-01-01 | A `cresc` without an end sounds as before, but gets a note, I104 | It may be wanted, and is more often forgotten |
 | 2027-01-01 | The piano has the sounds of its keys and strings when a key goes up, as loud as in the original. Who has an older download keeps the old sound, and is told how to get the new ones | The owner listened and agreed. Nobody must download anything |
 | 2027-01-01 | The piano has a pedal: `pedal` and `pedal up`, between notes, one for all lines. It makes notes longer and never cuts a key that is held. Two lines that disagree at one moment are a mistake, E410. In a file that uses `pedal` as a name, it stays that name | The owner approved these words. The plan for the engine did not change, and old pieces work as before |
+| 2027-01-01 | While the pedal of a piano is down, the strings that nobody plays hum along, and the pedal makes its noise. The engine works the hum out; the noise is recorded, and only who wants it downloads it. The plan has a new field, `pedals`, and stays version 3 | The owner chose the loudness by listening. An engine that does not know the field plays as before, and a piece without a pedal sounds exactly as before |
 
 ## Decisions the project owner must make
 

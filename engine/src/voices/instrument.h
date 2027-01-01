@@ -21,6 +21,9 @@ public:
     virtual void noteOn(int offset, int key, int velocity) = 0;
     virtual void noteOff(int offset, int key) = 0;
 
+    // The pedal of a piano goes down or up. This is only for its noise: the notes end when noteOff says so.
+    virtual void pedal(int /*offset*/, bool /*down*/) {}
+
     // Replaces the content of both channels.
     virtual void render(float* left, float* right, int frames) = 0;
 

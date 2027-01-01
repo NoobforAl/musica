@@ -31,7 +31,8 @@ How Musica turns written music into sound. Without the word `feel`, it plays lik
 - A key that is let go exactly when the pedal changes belongs to the old harmony: its note ends there.
 - Without `pedal up`, it stays down until the end of the piece. At a repeat it stays as it is.
 - It works on `Piano`, `UprightPiano`, `ElectricPiano`, `Celesta` and `Vibraphone`, and on instruments made like them. Others ignore the word, and `musica lint` warns (P209).
-- Not yet: the other strings that hum along, and the noise of the pedal itself.
+- On `Piano` and `UprightPiano`, the strings that nobody plays hum along softly while it is down. `Piano` also has the noise of the pedal itself, if its new recordings are there: `musica sounds get Piano`.
+- For this, the foot comes 0.1 seconds before the note, as a pianist does it. Where the pedal changes, it comes down again 0.1 seconds after the new note, so that the old harmony is gone.
 
 ## Other words
 

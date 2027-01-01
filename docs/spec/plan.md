@@ -42,6 +42,7 @@ What `musica` sends to `musica-engine`: one piece as a list of timed notes. The 
 | `loud` | Optional: what the sound of the track is multiplied with later. `compressor` and `distortion` depend on it. 1 if it is missing |
 | `buses` | Optional, beside `tracks`: like tracks, but their sound is the sum of the tracks and earlier buses that name them. What goes into a room stays apart on the way, and gets the same effects |
 | `bus` | Optional: the bus that a track goes into, counted from 1, in place of the whole |
+| `pedals` | Optional, in a track: when the strings of a piano are free, because its pedal is down. Each has a `start` and a `length`, and none begins before the one before it ends. The strings that nobody plays hum along then. The engine also sends controller 300 to the `sfz` file, 127 for down and 0 for up, for the noise of the pedal. It does not make notes longer: their `length` has that already |
 | `sfz` | File of a recorded instrument, used in place of `synth` |
 | `texts` | Optional, beside `tracks`: the content of some `sfz` files, by path. The engine then does not read those files. Musica uses it for files that come with a piece, after checking them |
 | `sfzGain` | Makes recordings from different places equally loud |
@@ -54,7 +55,7 @@ A player who plays in several ways, such as bowed and plucked, has one track for
 
 `title`, `name`, `instrument` and `line` are only for people. The engine ignores names it does not know.
 
-**Limits:** 1,000,000 notes, 256 tracks and buses, 120 seconds for all delays together, 100,000 clips, 20 minutes of sound files, 12 hours. A plan that breaks a rule is refused as a whole.
+**Limits:** 1,000,000 notes, as many pedals for each track, 256 tracks and buses, 120 seconds for all delays together, 100,000 clips, 20 minutes of sound files, 12 hours. A plan that breaks a rule is refused as a whole.
 
 **Rounding:** a note begins at the sample nearest to `start` and ends at the one nearest to `start + length`. It lasts at least one sample. At the same sample, notes end before others begin.
 

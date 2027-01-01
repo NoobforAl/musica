@@ -24,6 +24,16 @@ func (i *Instrument) HasPedal() bool {
 	return i.Kind == Keyboard && i.Tone != "plucked" || i.Name == "Vibraphone" || i.Like == "Vibraphone"
 }
 
+// Hums reports whether its strings hum along while the pedal is down: those of a piano, unless
+// someone brought another sound for it.
+func (i *Instrument) Hums() bool {
+	if i.Synth != nil || i.Plugin != nil || i.File != "" {
+		return false
+	}
+	piano := func(name string) bool { return name == "Piano" || name == "UprightPiano" }
+	return piano(i.Name) || piano(i.Like)
+}
+
 // has reports whether a mark means something here. with has all marks of the note.
 func (i *Instrument) has(mark string, with []string) bool {
 	if i.Techniques[mark] != "" { // it has its own sound for it

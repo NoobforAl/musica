@@ -50,6 +50,7 @@ endif()
 add_library(musica_engine STATIC
     src/plan/plan.cpp src/voices/synth.cpp src/voices/designed.cpp src/voices/sampler.cpp src/schedule/renderer.cpp src/schedule/master.cpp
     src/effects/room.cpp src/effects/tone.cpp src/effects/chain.cpp src/effects/loudness.cpp src/effects/limiter.cpp
+    src/effects/strings.cpp
     src/output/file.cpp src/output/player.cpp src/protocol/session.cpp
     src/plugins/plugin.cpp ${musica_link})
 target_link_libraries(musica_engine

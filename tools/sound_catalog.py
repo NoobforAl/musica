@@ -37,7 +37,7 @@ SOURCES = {
     "salamander": ("sfzinstruments/SalamanderGrandPiano", "3382bf9496bba2486f5ab0de55a264d1dfc38404", {
         "name": "Salamander Grand Piano V3", "author": "Alexander Holm",
         "licence": "CC BY 3.0", "page": "https://github.com/sfzinstruments/SalamanderGrandPiano",
-        "changes": "5 of the 16 loudness layers (all of them in the large one), no pedal noises, and a simpler SFZ file, derived from the one by kinwie on that page"}),
+        "changes": "5 of the 16 loudness layers (all of them in the large one), and a simpler SFZ file, derived from the one by kinwie on that page"}),
     "guitar": ("freepats/spanish-classical-guitar", "6f4eb1b092acc88f5448cea1a0001bd07b971af8", {
         "name": "Spanish Classical Guitar", "author": "Roberto, for the FreePats project",
         "licence": "CC0 1.0", "page": "https://github.com/freepats/spanish-classical-guitar"}),
@@ -310,7 +310,17 @@ def piano(layers):
             release = 0.4 if int(center) < 90 else 4
             out.append(f"<region> sample=Samples/{name}v{layer}.flac lokey={lokey} hikey={hikey} "
                        f"pitch_keycenter={center} offset={skip} ampeg_release={release}")
-    return "\n".join(out + released("str_res") + released("hammer")) + "\n"
+    return "\n".join(out + released("str_res") + released("hammer") + PEDAL) + "\n"
+
+
+# The noise of the pedal, 6 dB louder than in the original: so loud was the version that was chosen by
+# listening. The engine starts it with this controller.
+# What is heard when it goes down ends when it goes up.
+PEDAL = ["<global> trigger=attack hikey=-1 loop_mode=one_shot seq_length=2 amp_veltrack=0",
+         "<group> volume=-14 on_locc300=64 on_hicc300=127 group=6 off_by=7 off_time=0.1",
+         "<region> seq_position=1 sample=Samples/pedalD1.flac", "<region> seq_position=2 sample=Samples/pedalD2.flac",
+         "<group> volume=-13 on_locc300=0 on_hicc300=63 group=7",
+         "<region> seq_position=1 sample=Samples/pedalU1.flac", "<region> seq_position=2 sample=Samples/pedalU2.flac"]
 
 
 def released(name):

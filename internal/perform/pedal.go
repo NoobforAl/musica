@@ -47,6 +47,24 @@ func presses(p *ir.Piece, x *ir.Player, played []ir.Played, f *feel) (out []plan
 	return out, nil
 }
 
+// footTime is how long before a note the pedal goes down, or after it where the pedal changes.
+const footTime = timing.PerSecond / 10
+
+// foot is when the pedal is really down. A pianist has it down before the first note. Where it
+// goes up and down again, the new note comes first, or the strings would catch the old ones.
+func foot(before []plan.Span, start, length timing.Flicks) plan.Span {
+	end, last := start+length, timing.Flicks(0)
+	if len(before) > 0 {
+		last = before[len(before)-1].Start + before[len(before)-1].Length
+	}
+	if len(before) > 0 && last >= start {
+		start += min(footTime, length/2)
+	} else {
+		start = max(start-footTime, last)
+	}
+	return plan.Span{Start: start, Length: end - start}
+}
+
 // ring lets notes sound on while the pedal is down. Only notes whose key goes up while it is down
 // are changed, so a key that is still held when the pedal goes up keeps its note. A key that goes
 // up just when the pedal changes belongs to what was before: its note ends there.

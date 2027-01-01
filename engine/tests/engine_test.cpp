@@ -290,3 +290,36 @@ TEST_CASE("a sound file can come with the plan", "[plan]") {
         "notes": [{"start": 0, "length": 705600000, "track": 0, "key": 69, "velocity": 100}]})"));
     CHECK(peak(sound(plan)) > 0.02);
 }
+
+TEST_CASE("a pedal has a place and a length, one after another", "[plan]") {
+    const auto read = [](const std::string& pedals) {
+        return musica::plan::read(nlohmann::json::parse(
+            R"({"version": 3, "length": 9, "notes": [], "tracks": [{"synth": "struck", "pedals": )" + pedals + "}]}"));
+    };
+    const auto plan = read(R"([{"start": 1, "length": 3}, {"start": 4, "length": 2}])");
+    REQUIRE(plan.tracks[0].pedals.size() == 2);
+    CHECK(plan.tracks[0].pedals[1].start == 4);
+    CHECK_THROWS(read(R"([{"start": 1, "length": 3}, {"start": 3, "length": 2}])"));
+    CHECK_THROWS(read(R"([{"start": 1, "length": 0}])"));
+    CHECK_THROWS(read(R"([{"start": -1, "length": 5}])"));
+    CHECK_THROWS(read(R"([{"start": 1}])"));
+}
+
+TEST_CASE("a pedal starts its noise, and takes turns", "[sampler]") {
+    auto plan = musica::plan::read(nlohmann::json::parse(R"({"version": 3, "length": 2822400000, "notes": [],
+        "tracks": [{"sfz": "/nowhere/x.sfz", "pedals": [{"start": 0, "length": 705600000},
+            {"start": 1411200000, "length": 705600000}]}],
+        "texts": {"/nowhere/x.sfz":
+            "<global>\nhikey=-1\nseq_length=2\non_locc300=64\non_hicc300=127\noff_by=7\noff_time=0.05\n<region>\nsample=*sine\npitch_keycenter=60\nseq_position=1\n<region>\nsample=*sine\npitch_keycenter=72\nseq_position=2\n<global>\nhikey=-1\non_locc300=0\non_hicc300=63\ngroup=7\n<region>\nsample=*silence\n"}})"));
+    const auto wave = side(sound(plan), 0);
+    const auto part = [&](double from, double to) {
+        std::vector<float> out;
+        for (auto i = size_t(from * 48000); i < size_t(to * 48000); ++i) out.push_back(wave[i]);
+        return out;
+    };
+    const double first = test::pitch(part(0.2, 0.8), 48000), second = test::pitch(part(2.2, 2.8), 48000);
+    CAPTURE(first, second);
+    CHECK_THAT(test::cents(first, 261.626), WithinAbs(0, 20));
+    CHECK_THAT(test::cents(second, 523.251), WithinAbs(0, 20));
+    CHECK(peak(part(1.3, 1.9)) < 0.1 * peak(part(0.2, 0.8)));
+}

@@ -9,6 +9,7 @@ import (
 	"musicalang/internal/sema"
 	"musicalang/internal/source"
 	"musicalang/internal/syntax"
+	"musicalang/internal/timing"
 )
 
 // A full measure that repeats, between many empty ones, must not fill the memory. Words that come
@@ -79,6 +80,33 @@ func TestPedal(t *testing.T) {
 			}
 			if s := strings.Join(got, " "); s != c.want {
 				t.Errorf("got  %s\nwant %s", s, c.want)
+			}
+		})
+	}
+}
+
+// The foot is a little before the first note, and a little after it where the pedal changes.
+// At tempo 60 a quarter lasts one second.
+func TestFoot(t *testing.T) {
+	for _, c := range []struct{ name, body, want string }{
+		{"at the start", "instrument Piano\nmeasure 1 { pedal C4 pedal up D4 half. }", "0-1000"},
+		{"later", "instrument Piano\nmeasure 1 { C4 pedal D4 pedal up E4 half }", "900-2000"},
+		{"a change", "instrument Piano\nmeasure 1 { pedal C4 pedal D4 pedal up E4 half }", "0-1000 1100-2000"},
+		{"a short change", "instrument Piano\nmeasure 1 { pedal C4 quarter pedal D4 0.1 pedal up rest 2.9 }", "0-1000 1050-1100"},
+		{"down again soon", "instrument Piano\nmeasure 1 { pedal C4 quarter pedal up rest 0.05 pedal D4 quarter pedal up rest 1.95 }", "0-1000 1000-2050"},
+		{"an upright piano", "instrument UprightPiano\nmeasure 1 { pedal C4 whole }", "0-4000"},
+		{"bars have no strings", "instrument Vibraphone\nmeasure 1 { pedal C4 whole }", ""},
+		{"nor has an electric piano that hums", "instrument ElectricPiano\nmeasure 1 { pedal C4 whole }", ""},
+		{"nobody uses it", "instrument Piano\nmeasure 1 { C4 whole }", ""},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			var got []string
+			for _, x := range piece(t, "tempo 60\n"+c.body).Tracks[0].Pedals {
+				ms := func(f timing.Flicks) int64 { return int64(f) * 1000 / int64(timing.PerSecond) }
+				got = append(got, fmt.Sprintf("%d-%d", ms(x.Start), ms(x.Start+x.Length)))
+			}
+			if s := strings.Join(got, " "); s != c.want {
+				t.Errorf("got %q, want %q", s, c.want)
 			}
 		})
 	}

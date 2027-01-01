@@ -148,3 +148,50 @@ func TestPianoKeysGoUp(t *testing.T) {
 		}
 	}
 }
+
+// The noise of the pedal is only there for a piece that uses it. Who lacks it, or only it, keeps
+// all the rest.
+func TestPedalNoise(t *testing.T) {
+	c := &Catalog{Instruments: map[string]Instrument{"Piano": {Source: "s", SFZ: "p.sfz", Gain: 1, Files: []File{
+		{Path: "p.sfz", Text: "<global>\n<region> sample=a.wav\n<global> trigger=release\n<region> sample=up.wav\n<global> trigger=attack hikey=-1\n<group> on_locc300=64 on_hicc300=127\n<region> sample=noise.wav"},
+		{Path: "a.wav", Size: 1}, {Path: "up.wav", Size: 1}, {Path: "noise.wav", Size: 1},
+	}}}}
+	for _, c2 := range []struct {
+		there, plays string
+		pedal        bool
+		missing      int
+		warning      string
+	}{
+		{"", "", true, 3, ""},
+		{"a.wav", "a.wav", true, 0, "goes up, and the noise of the pedal. To"},
+		{"a.wav", "a.wav", false, 0, "goes up. To"},
+		{"a.wav up.wav", "a.wav up.wav", true, 0, "missing: the noise of the pedal. To"},
+		{"a.wav up.wav", "a.wav up.wav", false, 0, ""},
+		{"a.wav noise.wav", "a.wav noise.wav", true, 0, "goes up. To"},
+		{"a.wav up.wav noise.wav", "a.wav up.wav noise.wav", true, 0, ""},
+		{"a.wav up.wav noise.wav", "a.wav up.wav", false, 0, ""},
+	} {
+		folder := t.TempDir()
+		if err := os.MkdirAll(filepath.Join(folder, "s"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		for f := range strings.FieldsSeq(c2.there) {
+			if err := os.WriteFile(filepath.Join(folder, "s", f), []byte("x"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		p := &plan.Plan{Tracks: []plan.Track{{Instrument: "Piano"}}, Notes: []plan.Note{{Key: 72, Velocity: 90, Length: timing.PerSecond}}}
+		if c2.pedal {
+			p.Tracks[0].Pedals = []plan.Span{{Start: 0, Length: timing.PerSecond}}
+		}
+		missing := c.Use(p, folder)["Piano"]
+		var plays []string
+		for _, f := range c.Instruments["Piano"].recordings(p.Texts[p.Tracks[0].SFZ]) {
+			plays = append(plays, f.Path)
+		}
+		warning := strings.Join(p.Warnings, "; ")
+		if len(missing) != c2.missing || strings.Join(plays, " ") != c2.plays || !strings.Contains(warning, c2.warning) || (c2.warning == "") != (warning == "") {
+			t.Errorf("with %q, pedal %v: missing %v, plays %v, warnings %q", c2.there, c2.pedal, missing, plays, warning)
+		}
+	}
+}

@@ -25,7 +25,11 @@ type brought struct {
 // of the piece need no other download.
 func (c *Catalog) trim(p *plan.Plan, folder string, texts map[string]brought) map[string][]File {
 	used := map[string]map[stroke]bool{} // by sound file
-	own := map[string]string{}           // who plays it
+	pressed := map[string]bool{}         // the sound files of players who use the pedal
+	for _, t := range p.Tracks {
+		pressed[t.SFZ] = pressed[t.SFZ] || len(t.Pedals) > 0
+	}
+	own := map[string]string{} // who plays it
 	for _, n := range p.Notes {
 		file := p.Tracks[n.Track].SFZ
 		if file == "" {
@@ -47,15 +51,17 @@ func (c *Catalog) trim(p *plan.Plan, folder string, texts map[string]brought) ma
 			panic(err) // a test reads them all
 		}
 		all := trim(text, used[place], false)
+		if !pressed[place] {
+			all, _ = cut(all, func(find finder) bool { return !pedal(find) })
+		}
 		inst := c.Instruments[b.name]
-		if len(inst.missing(folder, inst.recordings(all))) > 0 {
-			// What is heard when a key goes up came later. Who has the rest keeps that.
-			if less, kept := cut(all, struck); kept && len(inst.missing(folder, inst.recordings(less))) == 0 {
-				all = less
-				p.Warnings = append(p.Warnings, fmt.Sprintf("New sounds for %s are missing: what is heard when a key goes up. To get them, run: musica sounds get %s", b.name, b.name))
-			} else {
-				short[b.name] = true
-			}
+		less, lacks := inst.without(folder, all)
+		switch {
+		case len(inst.missing(folder, inst.recordings(less))) > 0:
+			short[b.name] = true
+		case len(lacks) > 0:
+			all = less
+			p.Warnings = append(p.Warnings, fmt.Sprintf("New sounds for %s are missing: %s. To get them, run: musica sounds get %s", b.name, strings.Join(lacks, ", and "), b.name))
 		}
 		p.Texts[place] = all
 		if needed[b.name] == nil {
@@ -149,8 +155,34 @@ type finder func(names ...string) string
 // struck reports whether a region is heard when a key goes down, and not when it goes up.
 func struck(find finder) bool { return !strings.HasPrefix(find("trigger"), "release") }
 
-// ready reports whether an instrument can be played, perhaps without what is heard when a key
-// goes up: those recordings came later.
+// pedal reports whether a region is the noise of the pedal. The engine starts it with this
+// controller.
+func pedal(find finder) bool { return find("on_hicc300") != "" }
+
+// without leaves out the recordings that came later, if some of their kind are missing. Who has
+// the rest keeps that. It also returns what will not be heard.
+func (i Instrument) without(folder, text string) (string, []string) {
+	var lacks []string
+	for _, later := range []struct {
+		what string
+		is   func(finder) bool
+	}{
+		{"what is heard when a key goes up", func(find finder) bool { return !struck(find) }},
+		{"the noise of the pedal", pedal},
+	} {
+		these, some := cut(text, later.is)
+		if !some || len(i.missing(folder, i.recordings(these))) == 0 {
+			continue
+		}
+		if less, kept := cut(text, func(find finder) bool { return !later.is(find) }); kept {
+			text, lacks = less, append(lacks, later.what)
+		}
+	}
+	return text, lacks
+}
+
+// ready reports whether an instrument can be played, perhaps without the recordings that came
+// later.
 func (i Instrument) ready(folder string) bool {
 	missing := i.missing(folder, i.Files)
 	if len(missing) == 0 {
@@ -165,7 +197,7 @@ func (i Instrument) ready(folder string) bool {
 		if err != nil {
 			return false
 		}
-		text, _ = cut(text, func(find finder) bool { return !struck(find) })
+		text, _ = cut(text, func(find finder) bool { return !struck(find) || pedal(find) })
 		for _, r := range i.recordings(text) {
 			later[r.Path] = true
 		}

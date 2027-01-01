@@ -55,6 +55,12 @@ struct Effect {
     std::optional<Plugin> plugin;
 };
 
+// A time when the strings of a piano are free, because its pedal is down.
+struct Pedal {
+    Flicks start = 0;
+    Flicks length = 0;
+};
+
 struct Track {
     std::string name;
     std::string synth;   // tone of the built-in synth: struck, plucked, bowed, ...
@@ -79,6 +85,7 @@ struct Track {
     std::array<std::vector<Point>, 5> changes;
     float loud = 1;            // what its sound is multiplied with later, as effects see it
     std::optional<size_t> bus; // where its sound goes, in place of the whole
+    std::vector<Pedal> pedals; // in order
 };
 
 // A sound file, or its beginning, at one time.

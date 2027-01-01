@@ -180,6 +180,17 @@ Track readTrack(const nlohmann::json& item, const nlohmann::json& json) {
     const int bus = item.value("bus", 0); // counted from 1
     need(bus >= 0, "bus");
     if (bus > 0) track.bus = size_t(bus - 1);
+    if (item.contains("pedals")) {
+        need(item["pedals"].size() <= kMaxNotes, "too many pedals");
+        Flicks last = 0;
+        for (const auto& each : item["pedals"]) {
+            const Pedal pedal{each.at("start"), each.at("length")};
+            need(pedal.start >= last && pedal.start <= kLongest, "pedal");
+            need(pedal.length > 0 && pedal.length <= kLongest, "pedal length");
+            last = pedal.start + pedal.length;
+            track.pedals.push_back(pedal);
+        }
+    }
     return track;
 }
 
@@ -201,8 +212,10 @@ Plan read(const nlohmann::json& json) {
         need(plan.tracks.size() + buses.size() <= kMaxTracks, "too many buses");
         for (const auto& item : buses) plan.buses.push_back(readTrack(item, json));
         for (const auto& track : plan.tracks) need(!track.bus || *track.bus < plan.buses.size(), "bus");
-        for (size_t i = 0; i < plan.buses.size(); ++i)
-            need(!plan.buses[i].bus || (*plan.buses[i].bus > i && *plan.buses[i].bus < plan.buses.size()), "bus");
+        for (size_t i = 0; i < plan.buses.size(); ++i) {
+            const auto& bus = plan.buses[i].bus;
+            need(!bus || (*bus > i && *bus < plan.buses.size()), "bus");
+        }
         if (json.contains("effects")) plan.effects = readEffects(json["effects"]);
         double echoes = 0;
         const auto count = [&](const std::vector<Effect>& effects) {

@@ -13,6 +13,10 @@ constexpr int kVoices = 128;
 // 60 dB below the music at 3; the usual 10 takes several times longer.
 constexpr int kQuality = 3;
 
+// The controller that starts the noise of a pedal in the SFZ files of Musica: 127 is down and 0
+// is up. It is not the usual 64, which would also hold the notes, and they have their length.
+constexpr int kPedal = 300;
+
 class Sampler final : public Instrument {
 public:
     Sampler(const std::string& sfz, const std::string& text, int rate) : synth_(sfizz_create_synth(), &sfizz_free) {
@@ -32,13 +36,22 @@ public:
 
     void noteOn(int offset, int key, int velocity) override { sfizz_send_note_on(synth_.get(), offset, key, velocity); }
     void noteOff(int offset, int key) override { sfizz_send_note_off(synth_.get(), offset, key, 0); }
+    void pedal(int offset, bool down) override {
+        if (down == down_) return; // the recordings take turns, and this would count as one
+        down_ = down;
+        sfizz_send_cc(synth_.get(), offset, kPedal, down ? 127 : 0);
+    }
     void render(float* left, float* right, int frames) override {
         float* channels[] = {left, right};
         sfizz_render_block(synth_.get(), channels, 2, frames);
     }
-    void silence() override { sfizz_all_sound_off(synth_.get()); }
+    void silence() override {
+        pedal(0, false);
+        sfizz_all_sound_off(synth_.get());
+    }
 
 private:
+    bool down_ = false;
     std::unique_ptr<sfizz_synth_t, decltype(&sfizz_free)> synth_;
 };
 

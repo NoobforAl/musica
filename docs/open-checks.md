@@ -98,7 +98,7 @@ Task 1 comes first, and may change the order of the others.
 None of these has a word yet. Each word needs a yes from the owner first.
 
 - Signs on notes: sfz, fp, marcato, staccatissimo, grace notes, mordent, turn, glissando and harmonics. Musica now says that it does not have them yet.
-- More for the pedal of the piano: the other strings that hum along, the noise of the pedal, and reading it from a MusicXML file. Writing it, hearing it and printing it works.
+- More for the pedal of the piano: reading it from a MusicXML file. Writing it, hearing it and printing it works. The hum was measured on one grand piano, and the upright piano uses the same.
 - `cresc` for everyone, and over a range: `at measure 1 to 4 cresc`.
 - A word for 64th notes. `each 0.0625` works in 4/4.
 - Moving a theme inside the key. `up majorSecond` makes D F# of C E, not D F.
