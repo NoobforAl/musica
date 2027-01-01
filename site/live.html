@@ -3,6 +3,7 @@
 <button type="button" class="play">{{icon "play"}}{{icon "pause"}}<span>Play</span></button>
 <input type="range" class="where" min="0" max="{{.Seconds}}" step="0.01" value="0" aria-label="Place in the music">
 <span class="time">0:00 of {{.Length}}</span>
+<span class="volume"><button type="button" class="mute" aria-pressed="false" aria-label="Sound off">{{icon "sound"}}{{icon "silent"}}</button><input type="range" class="loud" min="0" max="100" step="5" value="50" aria-label="How loud you hear the music"></span>
 </div>
 <noscript><audio controls preload="none" src="{{.Base}}music/{{.ID}}/sound.mp3"></audio></noscript>
 <div class="panels">

@@ -1,0 +1,41 @@
+// From the Canon in D by Johann Pachelbel, about 1690.
+use Violin as vi
+use Harp as hp
+use Cello as vc
+
+composition "Canon" {
+    key D major
+    meter 4/4
+    tempo 60
+    feel natural
+
+    measure 1 {
+        vi. p F#5 half  E5 half
+        hp. p D4 F#4 A4 F#4  C#4 E4 A4 E4 each eighth
+        vc. p D3 half  A2 half
+    }
+
+    measure 2 {
+        vi. D5 half  C#5 half
+        hp. B3 D4 F#4 D4  A3 C#4 F#4 C#4 each eighth
+        vc. B2 half  F#2 half
+    }
+
+    measure 3 {
+        vi. B4 half  A4 half
+        hp. G3 B3 D4 B3  F#3 A3 D4 A3 each eighth
+        vc. G2 half  D2 half
+    }
+
+    measure 4 {
+        vi. cresc B4 half  C#5 half
+        hp. G3 B3 D4 B3  A3 C#4 E4 C#4 each eighth
+        vc. G2 half  A2 half
+    }
+
+    measure 5 {
+        vi. mp D5 whole
+        hp. D3 A3 D4 F#4 each eighth  A4 half
+        vc. D3 whole
+    }
+}

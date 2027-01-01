@@ -31,7 +31,6 @@ import (
 // piece is music that people can hear on the website.
 type piece struct {
 	ID    string
-	Title string
 	From  string
 	Width int // of the paper, in tenths of a millimetre
 }
@@ -47,19 +46,10 @@ func readWishes(root string) (w wishes, err error) {
 	return w, err
 }
 
-// text is the music of a piece. From a document, it is the first piece in it.
+// text is the music of a piece.
 func (p piece) text(root string) (string, error) {
 	b, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(p.From)))
-	text := strings.ReplaceAll(string(b), "\r\n", "\n")
-	if err != nil || strings.HasSuffix(p.From, ".muse") {
-		return text, err
-	}
-	for block := range strings.SplitSeq(text, "```text\n") {
-		if code, _, ok := strings.Cut(block, "```"); ok && strings.Contains(code, "\ncomposition ") {
-			return code, nil
-		}
-	}
-	return "", fmt.Errorf("%s has no piece", p.From)
+	return strings.ReplaceAll(string(b), "\r\n", "\n"), err
 }
 
 // heard is what the website knows about the sound of a piece. Times are in seconds.
@@ -96,7 +86,7 @@ func sumOf(text string) string {
 
 // makeMusic makes the sound, the paper and the times of everything in site/pieces.toml. It needs
 // the audio engine and the recorded sounds, so it runs on the computer of a person.
-func makeMusic(root string) error {
+func makeMusic(root string, only []string) error {
 	for variable, name := range map[string]string{"MUSICA_ENGINE": "musica-engine", "MUSICA_VEROVIO": "verovio"} {
 		if os.Getenv(variable) == "" {
 			if runtime.GOOS == "windows" {
@@ -111,11 +101,22 @@ func makeMusic(root string) error {
 	if err != nil {
 		return err
 	}
+	for _, name := range only {
+		if !slices.ContainsFunc(w.Piece, func(p piece) bool { return p.ID == name }) {
+			return fmt.Errorf("site/pieces.toml has no %s", name)
+		}
+	}
 	for _, p := range w.Piece {
+		if len(only) > 0 && !slices.Contains(only, p.ID) {
+			continue
+		}
 		if err := p.make(root); err != nil {
 			return fmt.Errorf("%s: %w", p.ID, err)
 		}
 		fmt.Println("Made", p.ID)
+	}
+	if len(only) > 0 {
+		return nil
 	}
 	return makeWords(root, w.Words.Printed)
 }

@@ -58,7 +58,7 @@ var tools = template.FuncMap{"icon": icon, "iconFor": iconFor}
 var (
 	usedIcon = regexp.MustCompile(`href="#i-([a-z]+)"`)
 	symbol   = regexp.MustCompile(`<symbol id="i-([a-z]+)".*?</symbol>`)
-	clef     = regexp.MustCompile(`(?s)viewBox="([^"]+)">.*?(<path[^>]*/>)`)
+	clef     = regexp.MustCompile(`(?s)viewBox="([^"]+)">.*?<path id="clef"( [^>]*/>)`)
 	paint    = regexp.MustCompile(`#[0-9a-f]{6}`)
 )
 
@@ -72,15 +72,15 @@ func (s *site) readIcons() error {
 	for _, m := range symbol.FindAllStringSubmatch(text, -1) {
 		s.icons[m[1]] = m[0]
 	}
-	logo, err := s.read("docs/images/musica.svg")
+	logo, err := s.read("docs/images/musica-small.svg")
 	if err != nil {
 		return err
 	}
 	m := clef.FindStringSubmatch(logo)
 	if m == nil {
-		return fmt.Errorf("docs/images/musica.svg has no clef")
+		return fmt.Errorf("docs/images/musica-small.svg has no clef")
 	}
-	s.icons["clef"] = `<symbol id="i-clef" viewBox="` + m[1] + `">` + paint.ReplaceAllString(m[2], "currentColor") + `</symbol>`
+	s.icons["clef"] = `<symbol id="i-clef" viewBox="` + m[1] + `">` + "<path" + paint.ReplaceAllString(m[2], "currentColor") + `</symbol>`
 	return nil
 }
 

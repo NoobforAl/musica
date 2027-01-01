@@ -29,6 +29,50 @@ theme.addEventListener('click', () => {
 	nameTheme();
 });
 
+// How loud the music is heard, the same on all pages
+
+const volume = { percent: 50, muted: false };
+try {
+	const kept = Number.parseInt(localStorage.getItem('musica-volume') ?? '50', 10);
+	volume.percent = kept >= 0 && kept <= 100 ? kept : 50;
+} catch {
+	// Without storage, it begins at half.
+}
+
+function loudness(live, audio) {
+	const slider = live.querySelector('.loud');
+	const mute = live.querySelector('.mute');
+	const use = () => {
+		const off = volume.muted || volume.percent === 0;
+		// Ears hear half of the wave as only a little softer, so the slider moves in a curve.
+		audio.volume = (volume.percent / 100) ** 2;
+		audio.muted = off;
+		slider.value = String(volume.percent);
+		mute.setAttribute('aria-pressed', String(off));
+		mute.setAttribute('aria-label', off ? 'Sound on' : 'Sound off');
+	};
+	slider.addEventListener('input', () => {
+		volume.percent = Number(slider.value);
+		volume.muted = false;
+		try {
+			localStorage.setItem('musica-volume', slider.value);
+		} catch {
+			// It is used for this page only.
+		}
+		use();
+	});
+	mute.addEventListener('click', () => {
+		if (volume.percent === 0) {
+			volume.percent = 50; // else the button would seem to do nothing
+			volume.muted = false;
+		} else {
+			volume.muted = !volume.muted;
+		}
+		use();
+	});
+	use();
+}
+
 // Music: the word and the printed note light up while they sound
 
 let stopOther = () => {};
@@ -51,6 +95,7 @@ function start(live) {
 		],
 	}));
 	live.querySelector('.bar').hidden = false;
+	loudness(live, audio);
 	live.classList.add('ready');
 
 	let lit = new Set();

@@ -1,11 +1,11 @@
 # The pieces that people can hear on the website, and the words that get a printed example.
 # After a change here or in one of the pieces, run: make site-music
+# For one piece only: go run ./tools/site -music canon
 
 [[piece]]
-id = "evening-song"
-title = "Evening Song"
-from = "README.md" # its first piece
-width = 900
+id = "canon" # on the front page
+from = "site/canon.muse"
+width = 1000
 
 [[piece]]
 id = "02-nocturne"

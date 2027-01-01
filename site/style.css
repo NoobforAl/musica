@@ -252,6 +252,11 @@ nav.staff a:focus-visible rect { stroke: var(--link); stroke-width: 3; }
 .playing .play .icon:nth-child(2) { display: inline; }
 .play { min-width: 7rem; font-size: 1.1rem; padding: 0.7rem 1rem; }
 .where { flex: 1; min-width: 4rem; accent-color: var(--sounds); height: 1.5rem; }
+.volume { display: flex; align-items: center; gap: 0.35rem; }
+.loud { width: 6rem; accent-color: var(--gold); }
+.mute { border-color: transparent; padding: 0.35rem; }
+.mute .icon { display: block; margin: 0; width: 1.5rem; height: 1.5rem; }
+.mute[aria-pressed="false"] .icon:nth-child(2), .mute[aria-pressed="true"] .icon:first-child { display: none; }
 .time { font-variant-numeric: tabular-nums; color: var(--quiet); }
 .panels { display: grid; gap: 1rem; margin-bottom: 0.75rem; }
 .panels > * { min-width: 0; }
@@ -358,6 +363,8 @@ dialog label { font-weight: 600; }
 #results span { color: var(--quiet); font-size: 1rem; }
 
 @media (max-width: 40rem) {
+	.bar { flex-wrap: wrap; gap: 0.5rem 1rem; }
+	.volume { order: 1; }
 	.top { justify-content: space-between; gap: 0.6rem; }
 	/* Each icon stands over its word, four in a row. The two buttons keep only their icons. */
 	.top nav { order: 3; flex-basis: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem 0; }

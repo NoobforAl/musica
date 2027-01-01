@@ -212,7 +212,7 @@ func contents(headings []heading) template.HTML {
 
 // assets are the files that stay as they are.
 func (s *site) assets() error {
-	for _, name := range []string{"musica.svg", "evening-song.png"} {
+	for _, name := range []string{"musica-small.svg", "evening-song.png"} {
 		b, err := os.ReadFile(filepath.Join(s.root, "docs", "images", name))
 		if err != nil {
 			return err

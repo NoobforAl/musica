@@ -131,7 +131,7 @@ func TestSounding(t *testing.T) {
 	data := regexp.MustCompile(`(?s)<script type="application/json">(.*?)</script>`)
 	for _, p := range s.wishes.Piece {
 		url := "examples/" + p.ID + ".html"
-		if p.ID == "evening-song" {
+		if p.ID == "canon" {
 			url = "index.html"
 		}
 		m := data.FindStringSubmatch(pages[url])

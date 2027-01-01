@@ -9,18 +9,18 @@ import (
 )
 
 func main() {
-	music := flag.Bool("music", false, "make the sound and the paper of the pieces again")
+	music := flag.Bool("music", false, "make the sound and the paper of the pieces again, or only of those that are named after it")
 	to := flag.String("to", filepath.Join("dist", "site"), "the folder for the website")
 	flag.Parse()
-	if err := run(".", *to, *music); err != nil {
+	if err := run(".", *to, *music, flag.Args()); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(root, to string, music bool) error {
+func run(root, to string, music bool, only []string) error {
 	if music {
-		return makeMusic(root)
+		return makeMusic(root, only)
 	}
 	s, err := build(root)
 	if err != nil {

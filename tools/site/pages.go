@@ -46,7 +46,7 @@ const long = `composition Song {
 func (s *site) home() error {
 	p := &page{URL: "index.html", Title: "Musica: write music as text", Kind: "home",
 		About: "Musica is a free text language for writing music. Hear it, check it, and print it as sheet music."}
-	live, err := s.live("evening-song", p)
+	live, err := s.live("canon", p)
 	if err != nil {
 		return err
 	}
