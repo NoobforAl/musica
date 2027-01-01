@@ -7,7 +7,7 @@ A package brings instruments, sounds or patterns from another person into your p
 Open a terminal in the folder of your piece, and give the address of the package:
 
 ```text
-musica package add https://example.org/anna-oud-1.0.0.zip
+musica package add github.com/anna/oud
 ```
 
 Musica shows who made it and under which licence, and then the line to write in your piece:
@@ -23,8 +23,11 @@ composition Song {
 
 - `use "anna/oud"` reads the file `oud.muse` of the package. Another file in it is `use "anna/oud/scales"`.
 - The package is now in the folder `packages`. It works without internet, and it goes along when you copy the folder of your piece.
+- `github.com/anna/oud` gets the newest version of a project on GitHub, and `github.com/anna/oud@v1.2.0` exactly this one. Musica writes the address of that version into `muse.toml`, so everyone gets the same files.
+- Any other address of a zip file works: `musica package add https://example.org/anna-oud-1.0.0.zip`.
 - A folder or a zip file on your computer works too: `musica package add my-oud`.
-- On GitHub, use the address of the zip file of a *release* or a *tag*. The zip of a branch changes with every edit, and then Musica refuses it later.
+- In VS Code, the page **Musica: Downloads** has buttons for all of this.
+- A project on GitHub without a version is refused. Without one, its files change with every edit.
 
 | Command | What it does |
 |---|---|
@@ -112,7 +115,14 @@ musica package check my-oud
 musica package pack my-oud
 ```
 
-**5. Put the zip file on the web,** for example in a GitHub release. Share its address.
+**5. Share it.** The easy way is GitHub: put the files of the package, with `package.toml` at the top, into a public project. Give it a tag with the version, such as `v1.0.0`:
+
+```text
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Now everyone can write `musica package add github.com/anna/oud`. For a new version, change `version` in `package.toml` and add a new tag. You can also put the zip file on any other web site, and share its address.
 
 ## Rules
 

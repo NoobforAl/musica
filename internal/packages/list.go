@@ -62,6 +62,44 @@ func (l Locked) Fits(x project.Package) bool {
 	return l.Version == x.Version && (x.From == "" || x.From == l.From)
 }
 
+// Listed is a package of the piece for a person to look at: one that is here, or one that only
+// muse.toml or muse.lock asks for.
+type Listed struct {
+	Locked
+	State State
+	Asks  string   // another version, which muse.toml asks for
+	About *About   // nil if it is not here
+	Use   []string // what stands after use
+}
+
+// List looks at every package of the piece. Large ones take a while.
+func (p *Piece) List() (out []Listed, err error) {
+	wanted, err := p.Wanted()
+	if err != nil {
+		return nil, err
+	}
+	for _, l := range p.Packages {
+		x := Listed{Locked: l}
+		if x.State, err = p.State(l); err != nil {
+			return nil, fmt.Errorf("%s: %w", l.Name, err)
+		}
+		if c, err := p.installed(l); err == nil {
+			x.About, x.Use = &c.About, c.Use()
+		}
+		if w, ok := wanted[l.Name]; ok && !l.Fits(w) {
+			x.Asks = w.Version
+		}
+		out = append(out, x)
+	}
+	for _, name := range slices.Sorted(maps.Keys(wanted)) {
+		if p.Find(name) == nil {
+			w := wanted[name]
+			out = append(out, Listed{Name: name, Version: w.Version, From: w.From, State: Missing})
+		}
+	}
+	return out, nil
+}
+
 // Differences compares the muse.toml of a folder with its muse.lock. It downloads nothing.
 func Differences(folder string) (list []diag.Diagnostic, err error) {
 	set, err := project.Read(folder)

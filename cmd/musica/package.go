@@ -5,23 +5,24 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"maps"
 	"os"
 	"os/signal"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"musicalang/internal/packages"
-	"musicalang/internal/project"
 	"musicalang/internal/studio"
 )
 
 const packageHelp = `Packages bring instruments, sounds and patterns from other people.
 Musica copies them into the folder of the piece, and writes them into its muse.toml.
 
+  musica package add github.com/anna/oud
+                               Get the newest version of a package from GitHub.
+                               For another one: github.com/anna/oud@v1.2.0
   musica package add https://example.org/oud.zip
-                               Get a package. A folder or a zip file on this computer works too
+                               Get a package from another place. A folder or a zip file on
+                               this computer works too
   musica package list          Show the packages of this piece
   musica package fetch         Get every package that muse.toml asks for
   musica package remove anna/oud
@@ -130,92 +131,33 @@ func after(page string) string {
 	return ", " + page
 }
 
-func download(ctx context.Context, p *packages.Piece, address string, stdout io.Writer) (*packages.Contents, func(), error) {
-	return p.Download(ctx, address, func(size int64) {
-		if size > 0 {
-			fmt.Fprintf(stdout, "Downloading %s\n", studio.Megabytes(size))
-		}
-	})
-}
-
-// openPackage looks at a folder or a zip file on this computer.
-func openPackage(name string) (*packages.Contents, func(), error) {
-	info, err := os.Stat(name)
-	if err != nil {
-		return nil, nil, fmt.Errorf("there is no file or folder %s. An address begins with https://", name)
-	}
-	if info.IsDir() {
-		root, err := os.OpenRoot(name)
-		if err != nil {
-			return nil, nil, err
-		}
-		c, err := packages.ReadFolder(root)
-		return c, func() { _ = root.Close() }, err
-	}
-	f, err := os.Open(name)
-	if err != nil {
-		return nil, nil, err
-	}
-	c, err := packages.ReadZip(f, info.Size())
-	return c, func() { _ = f.Close() }, err
-}
-
 func addPackage(ctx context.Context, p *packages.Piece, what string, stdout io.Writer) error {
-	var (
-		c    *packages.Contents
-		done func()
-		err  error
-		from string
-	)
-	if strings.Contains(what, "://") {
-		from = what
-		c, done, err = download(ctx, p, what, stdout)
-	} else {
-		c, done, err = openPackage(what)
-	}
-	if done != nil {
-		defer done()
-	}
-	if err != nil {
+	added, err := p.Add(ctx, what, func(size int64) { downloading(stdout, size) })
+	if packages.InSettings(err) {
+		return err
+	} else if err != nil {
 		return fmt.Errorf("%s: %w", what, err)
 	}
-	if _, err := p.Wanted(); err != nil {
-		return err // a mistake in muse.toml, which could not be changed afterwards
+	printCredits(stdout, added.About)
+	if before, now := added.Before, added.Now; before != nil {
+		switch {
+		case before.Sum == now.Sum:
+		case before.Version == now.Version:
+			fmt.Fprintf(stdout, "Take care: it has the same version as before, but other contents.\n")
+		default:
+			fmt.Fprintf(stdout, "It replaces version %s.\n", before.Version)
+		}
+		if before.Place() != now.Place() {
+			fmt.Fprintf(stdout, "Take care: it comes from another place than before.\n")
+		}
 	}
-	a := c.About
-	var before packages.Locked
-	if l := p.Find(a.Name); l != nil {
-		before = *l
+	if added.Left > 0 {
+		fmt.Fprintf(stdout, "%d files were left out, because they are not music, sound or text.\n", added.Left)
 	}
-	if err := p.Install(c, from, ""); err != nil {
-		return fmt.Errorf("%s: %w", a.Name, err)
-	}
-	x := project.Package{Version: a.Version, From: from}
-	if info, err := os.Stat(what); from == "" && err == nil && info.IsDir() && !filepath.IsAbs(what) && filepath.VolumeName(what) == "" {
-		x.Folder = filepath.ToSlash(filepath.Clean(what))
-	}
-	if err := p.Record(a.Name, &x); err != nil {
-		return err
-	}
-	printCredits(stdout, a)
-	now := *p.Find(a.Name)
-	switch {
-	case before.Name == "" || before.Sum == now.Sum:
-	case before.Version == now.Version:
-		fmt.Fprintf(stdout, "Take care: it has the same version as before, but other contents.\n")
-	default:
-		fmt.Fprintf(stdout, "It replaces version %s.\n", before.Version)
-	}
-	if before.Name != "" && before.From != now.From {
-		fmt.Fprintf(stdout, "Take care: it comes from another place than before.\n")
-	}
-	if len(c.Left) > 0 {
-		fmt.Fprintf(stdout, "%d files were left out, because they are not music, sound or text.\n", len(c.Left))
-	}
-	fmt.Fprintf(stdout, "Ready: %s. Write in your piece:\n", studio.Megabytes(c.Size()))
-	for i, name := range c.Use() {
+	fmt.Fprintf(stdout, "Ready: %s. Write in your piece:\n", studio.Megabytes(added.Size))
+	for i, name := range added.Use {
 		if i == 5 {
-			fmt.Fprintf(stdout, "  … and more in the folder %s/%s\n", packages.Folder, a.Name)
+			fmt.Fprintf(stdout, "  … and more in the folder %s/%s\n", packages.Folder, added.About.Name)
 			break
 		}
 		fmt.Fprintf(stdout, "  use \"%s\"\n", name)
@@ -223,91 +165,24 @@ func addPackage(ctx context.Context, p *packages.Piece, what string, stdout io.W
 	return nil
 }
 
+func downloading(stdout io.Writer, size int64) {
+	if size > 0 {
+		fmt.Fprintf(stdout, "Downloading %s\n", studio.Megabytes(size))
+	}
+}
+
 func fetchPackages(ctx context.Context, p *packages.Piece, stdout io.Writer) error {
-	wanted, failed := p.Wanted()
-	if failed != nil {
-		return failed
-	}
-	list := append([]packages.Locked{}, p.Packages...)
-	for _, name := range slices.Sorted(maps.Keys(wanted)) {
-		if p.Find(name) == nil {
-			list = append(list, packages.Locked{Name: name, Version: wanted[name].Version})
-		}
-	}
-	if len(list) == 0 {
+	some := false
+	err := p.Fetch(ctx, func(_ string, size int64) { downloading(stdout, size) },
+		func(a packages.About) { printCredits(stdout, a) },
+		func(name, version string) {
+			some = true
+			fmt.Fprintf(stdout, "%s %s: ready\n", name, version)
+		})
+	if err == nil && !some {
 		fmt.Fprintln(stdout, "This piece needs no packages.")
 	}
-	for _, l := range list {
-		var err error
-		if x, ok := wanted[l.Name]; ok && (x.Folder != "" || !l.Fits(x) || p.Find(l.Name) == nil) {
-			l.Version = x.Version
-			err = getPackage(ctx, p, l.Name, x, stdout)
-		} else {
-			err = fetchPackage(ctx, p, l, stdout)
-		}
-		if err == nil {
-			fmt.Fprintf(stdout, "%s %s: ready\n", l.Name, l.Version)
-		} else {
-			failed = errors.Join(failed, fmt.Errorf("%s: %w", l.Name, err))
-		}
-	}
-	return failed
-}
-
-// getPackage gets a package that is not in muse.lock yet, or in another version. What is in a
-// folder on this computer may have changed since.
-func getPackage(ctx context.Context, p *packages.Piece, name string, x project.Package, stdout io.Writer) error {
-	var (
-		c    *packages.Contents
-		done func()
-		err  error
-	)
-	switch {
-	case x.From != "":
-		c, done, err = download(ctx, p, x.From, stdout)
-	case x.Folder != "":
-		c, done, err = p.OpenLocal(x.Folder)
-	default:
-		return errors.New("muse.toml does not say where it is. Ask for it, then run: musica package add, and its address or folder")
-	}
-	if err != nil {
-		return err
-	}
-	defer done()
-	if a := c.About; a.Name != name || a.Version != x.Version {
-		return fmt.Errorf("there is %s %s, but muse.toml asks for version %s", a.Name, a.Version, x.Version)
-	}
-	if l := p.Find(name); l != nil && l.Same(c) && l.Fits(x) {
-		if state, err := p.State(*l); err != nil || state == packages.Ready {
-			return err
-		}
-	}
-	if err := p.Install(c, x.From, ""); err != nil {
-		return err
-	}
-	printCredits(stdout, c.About)
-	return nil
-}
-
-func fetchPackage(ctx context.Context, p *packages.Piece, l packages.Locked, stdout io.Writer) error {
-	state, err := p.State(l)
-	switch {
-	case err != nil || state == packages.Ready:
-		return err
-	case state == packages.Changed:
-		return packages.ErrChanged
-	case l.From == "":
-		return errors.New("it came from a folder on another computer. Ask for it, then run: musica package add, and its folder")
-	}
-	c, done, err := download(ctx, p, l.From, stdout)
-	if err != nil {
-		return err
-	}
-	defer done()
-	if c.About.Name != l.Name {
-		return errors.New("its address now has another package")
-	}
-	return p.Install(c, l.From, l.Sum)
+	return err
 }
 
 // checked reads the folder of a package, with the checks that everyone who uses it relies on.

@@ -37,8 +37,10 @@ type Locked struct {
 // Piece is the folder of a piece, with its packages.
 type Piece struct {
 	Packages []Locked
+	Arrived  func(have, total int64) // how far a download is; total is -1 if nobody knows it. It may be nil
 	root     *os.Root
 	client   *http.Client
+	github   string // the address of GitHub; another one in tests
 }
 
 var goodSum = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -49,7 +51,7 @@ func Open(folder string) (*Piece, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := &Piece{root: root, client: &http.Client{CheckRedirect: func(r *http.Request, via []*http.Request) error {
+	p := &Piece{root: root, github: gitHub, client: &http.Client{CheckRedirect: func(r *http.Request, via []*http.Request) error {
 		if r.URL.Scheme != "https" || len(via) > 5 {
 			return errors.New("the address leads to one that is not safe")
 		}
@@ -179,16 +181,21 @@ func (p *Piece) State(l Locked) (State, error) {
 
 // About reads what an installed package says about itself.
 func (p *Piece) About(l Locked) (About, error) {
-	root, err := p.root.OpenRoot(place(l.Name))
-	if err != nil {
-		return About{}, err
-	}
-	defer func() { _ = root.Close() }()
-	c, err := ReadFolder(root)
+	c, err := p.installed(l)
 	if err != nil {
 		return About{}, err
 	}
 	return c.About, nil
+}
+
+// installed looks at a package that is here. Its files can no longer be opened.
+func (p *Piece) installed(l Locked) (*Contents, error) {
+	root, err := p.root.OpenRoot(place(l.Name))
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = root.Close() }()
+	return ReadFolder(root)
 }
 
 func checkAddress(address string) error {
@@ -238,7 +245,11 @@ func (p *Piece) Download(ctx context.Context, address string, size func(int64)) 
 		_ = part.Close()
 		_ = os.Remove(part.Name())
 	}
-	n, err := io.Copy(part, io.LimitReader(resp.Body, maxZip+1))
+	from := io.Reader(resp.Body)
+	if p.Arrived != nil {
+		from = &counted{resp.Body, 0, resp.ContentLength, p.Arrived}
+	}
+	n, err := io.Copy(part, io.LimitReader(from, maxZip+1))
 	if err == nil && n > maxZip {
 		err = errTooBig
 	}
@@ -251,6 +262,20 @@ func (p *Piece) Download(ctx context.Context, address string, size func(int64)) 
 		return nil, nil, err
 	}
 	return c, done, nil
+}
+
+// counted tells how much of a download is there.
+type counted struct {
+	io.Reader
+	have, total int64
+	told        func(have, total int64)
+}
+
+func (c *counted) Read(p []byte) (int, error) {
+	n, err := c.Reader.Read(p)
+	c.have += int64(n)
+	c.told(c.have, c.total)
+	return n, err
 }
 
 // ErrChanged protects what a person changed in a package.
